@@ -1,6 +1,6 @@
 # แผนงาน
 
-ทำแยกแชทได้เพราะทุกด่านยึด docs/design/stage-kit.md เดียวกัน S2 ต้องเสร็จและรวมเข้า main ก่อน แล้วเลือกทำด่านไหนก่อนก็ได้
+ทำแยกแชทได้เพราะทุกด่านยึด docs/design/stage-kit.md และ docs/design/replay.md เดียวกัน S2 ต้องเสร็จและรวมเข้า main ก่อน แล้วเลือกทำด่านไหนก่อนก็ได้
 หนึ่งงานต่อหนึ่งแชท เริ่มด้วย `/start-work รหัส` จบด้วย `/end-work`
 รุ่นที่แนะนำ: Opus สำหรับงานออกแบบและระบบใหม่ Sonnet สำหรับงานที่ทำตามแบบเดิม
 
@@ -16,14 +16,14 @@
 รุ่น: Opus
 
 ## S2 โครงเกมและด่าน 1 คนเดียว
-อ่าน: docs/code.md, docs/design/core.md, docs/design/stage-kit.md, docs/stages/s1.md
-ทำ: config, text, input, hint, stage, desktop, map แบบย่อ ย้ายของกลางจาก drafts/boards/kit.js เข้า js/ แผนที่มีที่ให้ 9 ด่านกับ 3 ที่พิเศษ ปุ่ม ? ในแถบบน และด่าน 1 ครบ 4 โซน
-เสร็จเมื่อ: เล่นด่าน 1 จบได้จากไฟล์เดียว และผ่านชุดทดสอบ
+อ่าน: docs/code.md, docs/design/core.md, docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s1.md
+ทำ: config, text, input, hint, stage, desktop, map แบบย่อ ย้ายของกลางจาก drafts/boards/kit.js เข้า js/ แผนที่มีที่ให้ 9 ด่านกับ 3 ที่พิเศษ ปุ่ม ? ในแถบบน หน้าเลือกวิธีเล่นซ้ำกับ `js/rounds.js` (docs/design/replay.md) และด่าน 1 ครบ 4 โซน
+เสร็จเมื่อ: เล่นด่าน 1 จบได้จากไฟล์เดียว เล่นซ้ำได้ครบ 3 วิธีทุกโซนที่ไม่ใช่จอจริง และผ่านชุดทดสอบ
 รุ่น: Opus
 
 ## S3 โหมดสองคน
 อ่าน: docs/design/players.md, docs/stages/s1.md
-ทำ: players.js เลือกโหมด สลับหน้าที่ เข้าออกกลางเกม ในด่าน 1
+ทำ: หน้า "วันนี้เล่นกี่คน" players.js เลือกโหมด สลับหน้าที่ เข้าออกกลางเกม ในด่าน 1
 เสร็จเมื่อ: บอตสองฝั่งเล่นจบ และออกกลางทางแล้วเล่นต่อคนเดียวได้
 รุ่น: Opus
 
