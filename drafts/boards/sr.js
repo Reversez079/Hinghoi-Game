@@ -102,4 +102,22 @@
       K.card(c, 664, 484, 348, 96, 'cream', 16); K.key(c, 686, 506, 118, 54, 'Space', null, 'hot'); K.text(c, 'คนแป้น กด', 820, 544, 31, K.PLUM, 'left'); });
     b.wib(556, 566, 'happy'); b.goal('พร้อมทั้งคู่ แล้วไปต่อ', none, 0, 0);
   });
+  K.add('srz9', T, (b) => { // ของขยับ ด่าน 1: ผีเสื้อละเมอบินช้า ๆ บินตามไปแตะ
+    trees(b); b.dark(0.72); const L = [[330, 236, 0, 1, 96], [560, 420, 2, 1, 96], [742, 250, 1, 0, 96], [930, 400, 3, 0, 96], [1036, 164, 0, 0, 90]];
+    const path = (c, p) => { c.save(); c.setLineDash([3, 15]); Q.curve(c, p, 6, 'rgba(255,240,200,.6)'); c.restore(); };
+    b.later(() => { path(b.c, [560, 330, 610, 190, 690, 268]); path(b.c, [1040, 480, 1050, 400, 976, 414]); path(b.c, [1060, 330, 1090, 270, 1050, 226]); });
+    L.forEach(([x, y, k, on, s]) => { if (on) b.glow(x, y, 230); b.target(D.fly(on, k, on ? 0.8 : 1), x, y, s, { halo: on ? 96 : 0 }); });
+    b.glow(742, 250, 330); b.actor('wab', 'happy', -430, 1.12, 104); b.burst(560, 420, 0.4, 44); b.arrow([640, 384, 676, 352, 706, 300]);
+    b.wib(716, 292, 'happy'); b.mouse('move'); b.sign(796, 246, 'right', 'บินตามไป');
+    b.goal('ปลุกผีเสื้อละเมอ', (c, on) => D.fly(on, 0)(c), 2, 5);
+  });
+  K.add('srz10', T, (b) => { // หาในที่มืด ด่าน 1: หยุดนิ่งแล้วแสงแผ่กว้าง เห็นไข่ที่ซ่อน
+    trees(b); b.prop(D.nest, 30, 1.2, 1.3); b.prop(D.nest, -330, 1.25, 1.1); b.dark(0.6); b.friend('chick', 'awake', -330, 1.25, 0.9);
+    b.target(D.egg(1, 0.4), 664, 474, 104); b.later(() => { // ความมืดบังทุกอย่างบนเวที เจาะแสงรอบวิบและไข่ที่ฟักแล้ว
+      const [v, m] = Q.canvas(944, 552), hole = (x, y, r) => { const k = m.createRadialGradient(x, y,
+        r * 0.55, x, y, r); k.addColorStop(0, '#000'); k.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = k; m.fillRect(x - r, y - r, r * 2, r * 2); };
+      m.fillStyle = 'rgba(12,7,40,.95)'; m.fillRect(0, 0, 944, 552); m.globalCompositeOperation = 'destination-out'; hole(482, 380, 250); hole(208, 410, 105);
+      b.c.drawImage(v, 168, 76); });
+    b.wib(652, 462); b.mouse(); b.sign(566, 380, 'left', 'หยุดนิ่ง ๆ'); b.goal('ไข่ซ่อนอยู่ไหน', (c, on) => D.egg(0)(c), 1, 4);
+  });
 })();

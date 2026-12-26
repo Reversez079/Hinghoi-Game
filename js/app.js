@@ -8,7 +8,8 @@
   let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = null, asleep = false;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap' }, playing = () => !!Stage.now && ['play', 'pause', 'done', 'ask'].includes(App.page);
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', ways: 'sqmap' }, playing = () => !!Stage.now && ['play', 'pause', 'done',
+    'ask'].includes(App.page);
   function show(name, a) { App.page = name; arg = a; hover = 0; if (name !== 'ask') back = null; S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
     if (name === 'play') S.count(ui, Stage.now); }
   // เปลี่ยนฉากหลังม่านปิดเสมอ หน้าที่ใช้ฉากเดียวกันสลับได้ทันที
@@ -20,17 +21,20 @@
   function behind(fn) { ui.innerHTML = ''; App.page = 'moving'; want = 0; after = fn; }
   // ทำต่อทันทีที่หน้าใหม่เปิด
   const then = (fn) => { if (!after) { fn(); return; } const f = after; after = () => { f(); fn(); }; };
-  function play(sid, z, fresh) {
+  function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { open('book', sid); then(() => S.say(ui, T.soon)); return; }
-    behind(() => { leave(); Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh);
+    behind(() => { leave(); Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
       Scene.over = st.over; show('play'); });
   }
   App.done = (st) => { show('done', st); };
 
   const GO = {
     home: () => open('home'), map: (m) => { if (m) App.mode = +m; open('map'); }, book: (sid) => open('book', sid), set: () => open('set'),
-    play: (sid, z) => play(sid, +z), again: () => play(Stage.now.sid, Stage.now.z, true),
-    next: () => { const n = Game.map.next(Stage.now.sid, Stage.now.z); if (n) play(...n); else open('book', Stage.now.sid); },
+    // เข้าโซนที่เคยเล่นจบแล้วโดยไม่ได้บอกวิธี ให้เลือกวิธีก่อน ที่เล่นค้างไว้เล่นต่อเลย
+    play: (sid, z, way) => { const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
+      if (!way && def && S.many(def) && (d.stars[id] || []).length && !d.at[id]) open('ways', { id, sid, z: +z, def }); else play(sid, +z, false, way); },
+    again: () => play(Stage.now.sid, Stage.now.z, true, Stage.now.way), look: () => Stage.now.look(),
+    next: (sid, z) => { const n = Game.map.next(sid, +z); if (n) GO.play(...n); else open('book', sid); },
     pause: () => show('pause', Stage.now.sid), resume: () => { if (back) { const [n, a] = back; back = null; show(n, a); } else show('play'); },
     ask: () => { back = [App.page, arg]; show('ask'); }, soon: () => S.say(ui, T.soon), two: () => S.say(ui, T.soonTwo),
     fresh: () => { Game.save.clear(); show('home'); S.say(ui, T.cleared); },
@@ -42,7 +46,7 @@
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; } App.mode = l.mode || 1;
-    if (l.to === 'play') play(l.sid, l.z); else if (l.to === 'book') open('book', l.sid); else open('map');
+    if (l.to === 'play') play(l.sid, l.z, false, l.way); else if (l.to === 'book') open('book', l.sid); else open('map');
     if (l.to === 'ask') then(GO.ask);
   }
 
@@ -77,7 +81,8 @@
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
     if (live && (App.page === 'play' || App.page === 'done')) { st.update(dt); if (st.fresh && App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
-    Scene.draw(cb, dt); if (live && Scene.open > 0.9 && App.page !== 'pause') st.draw(ct, App.page === 'ask');
+    Scene.draw(cb, dt); const cards = App.page === 'done' && S.many(st.def); // หน้าเลือกวิธีมีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+    if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, App.page === 'ask');
     if (!own && (In.touched || playing())) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
     App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
