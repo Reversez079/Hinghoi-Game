@@ -175,6 +175,24 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .low i.on { background: #ffcf4a; color: var(--plum); }
 .low .btn { min-height: 56px; padding: 2px 20px 2px 12px; margin-left: 8px; font-size: 27px; }
 .low .btn:disabled { opacity: .45; }
+
+/* วันนี้เล่นกี่คน และหน้าสลับที่ */
+.seats { position: absolute; left: 212px; top: 116px; display: flex; gap: 32px; }
+.seat { display: block; width: 412px; height: 372px; padding: 14px 10px; border-radius: 22px; animation: pin .4s both; }
+.seat b { display: block; font-size: 46px; line-height: 1.35; color: #c9502c; } .seat.go b { color: #8a2f3c; }
+.seat canvas { margin: -4px auto 0; } .seat small { display: block; font-size: 30px; line-height: 1.4; }
+.note { position: absolute; left: 50%; top: 520px; translate: -50% 0; padding: 14px 40px; font-size: 29px; white-space: nowrap; color: #f4fffb;
+  background: var(--grain), linear-gradient(#3fb3ae, #14686f); }
+.swap { position: absolute; left: 236px; top: 116px; width: 808px; height: 338px; padding: 12px 24px; text-align: center; border-radius: 22px; }
+.swap b { display: block; margin-top: 2px; font-size: 34px; line-height: 1.3; color: #c9502c; }
+.both { position: absolute; left: 252px; top: 484px; display: flex; gap: 40px; }
+.both > * { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; width: 368px; height: 96px;
+  padding: 0 16px; font-size: 31px; white-space: nowrap;
+  border-radius: 16px; }
+.both .ok { color: #fff; background: var(--grain), linear-gradient(#5cc47c, #2c8a4a); }
+.both .ok { gap: 10px; }
+.both .ok::after { content: '✓'; font-size: 40px; line-height: 1; }
+.panel .btn [data-duo] canvas { width: 82px; height: 54px; margin: -8px 0; }
 </style>
 <style>
 /* จอคอมจำลอง: ตำแหน่งและพฤติกรรมแบบ Windows 11 ไอคอนและภาพพื้นหลังวาดเอง โครงอยู่ใน js/desktop.js */
@@ -302,6 +320,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     speed: 1, // ความเร็วนาฬิกาของเกม ชุดทดสอบเร่งได้ เด็กเล่นที่ 1 เสมอ
     saveHours: 3, // เก็บดาวและจุดที่เล่นค้างไว้กี่ชั่วโมง (กันเผลอปิดแท็บระหว่างคาบ)
     wib: { play: 112, menu: 84 }, // ขนาดตัวชี้
+    players: { swap: 120 }, // สองคน: ถือเมาส์นานกี่วินาทีแล้วชวนสลับที่จุดพักถัดไป (รอบแรกของโซน)
     camera: 24, // ฉากเลื่อนตามเมาส์ได้ไกลสุด
     lite: { slowFrame: 0.026, after: 0.6 }, // เฟรมช้ากว่านี้สะสมครบกี่วินาที แล้วเปิดโหมดเบา
     hint: {
@@ -352,7 +371,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     name: 'หิ่งห้อยปลุกเมืองคอม', en: 'Firefly: Wake Up PC Town',
     one: 'คนเดียว', two: 'สองคน', practice: 'ลานซ้อม', pick: 'เลือกด่าน', set: 'ตั้งค่า', fresh: 'คนใหม่มาเล่น',
     where: 'จะไปไหนดี', start: 'เริ่มตรงนี้', skill: 'ฝึก: ', soonTag: 'กำลังสร้าง', soon: 'ตรงนี้กำลังสร้างอยู่',
-    soonTwo: 'โหมดสองคนกำลังสร้างอยู่', cleared: 'พร้อมเล่นใหม่แล้ว',
+    who: 'วันนี้เล่นกี่คน', whoOne: 'ฉันคุมทั้งสองตัว', whoTwo: 'คนละตัว แล้วสลับกัน', whoNote: 'เปลี่ยนใจได้ตลอด ที่ปุ่มพัก',
+    friend: 'เพื่อนมาแล้ว', alone: 'เล่นต่อคนเดียว', nowTwo: 'เล่นสองคนแล้ว', nowOne: 'เล่นคนเดียวแล้ว', mouse: 'เมาส์', keys: 'แป้น',
+    swapGoal: 'พร้อมทั้งคู่ แล้วไปต่อ', swap: 'ลุกสลับที่กัน', readyMouse: 'คนเมาส์ คลิก', readyKeys: 'คนแป้น กด', cleared: 'พร้อมเล่นใหม่แล้ว',
     home: 'กลับหน้าแรก', back: 'กลับไปเลือกด่าน', pause: 'พัก', ask: 'ถามวับ', soundBtn: 'เปิดหรือปิดเสียง',
     rest: 'พักก่อน', resume: 'เล่นต่อ', again: 'เริ่มใหม่', zones: 'เลือกโซน',
     askTitle: 'ถามวับ', askBody: 'วับกำลังเตรียมคำตอบอยู่', askTip: 'ตอนนี้ยกมือถามครูได้เลย', askBack: 'กลับไปที่เดิม',
@@ -411,8 +432,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 <script>
 // จำดาวและจุดที่เล่นค้างไว้เฉพาะในคาบ ถ้าเบราว์เซอร์ไม่ให้เก็บ เกมยังเล่นได้ตามปกติ
 (function () {
-  const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน
-    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, opt: { read: 0, sound: 0 } });
+  const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน duo = ดู players.js
+    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, opt: { read: 0, sound: 0 } });
   const S = (Game.save = { data: blank() });
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;
@@ -2238,7 +2259,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     st.near = (x, y) => st.targets.filter((t) => t.show > 0.6 && Math.hypot(t.x - x, t.y - y) < reach(t)).sort((a, b) => Math.hypot(a.x - x,
       a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null;
     const scene = (n) => { // เริ่มฉากที่ n ของโซน
-      st.n = n; st.phase = 'play'; st.wait = 0; const made = plan.make(n, R.rng(key, R.SETS.includes(st.set) ? st.set : 0, n));
+      st.n = n; st.phase = 'play'; st.wait = 0; st.rest = true; // rest = จุดพัก สลับที่ได้
+      const made = plan.make(n, R.rng(key, R.SETS.includes(st.set) ? st.set : 0, n));
         st.targets = made.list.map((t, i) => ({
         ...t, kind: def.kinds ? (i + n + (st.set % 4 || 0)) % def.kinds : 0, big: 1, show: 0, fill: 0, delay: 0.12 * i, power: 0, jump: 0, up: 0 }));
           st.late = 0; st.busy = false; st.order = made.order || st.targets.map((_, i) => i);
@@ -2517,7 +2539,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       tasks = def.tasks(cfg.tasks, rnd, desk, !first, set), word = T.play[id];
     const st = { id, sid, z, def, way: 'main', set, first, look: null, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0,
       hits: 0, phase: 'play', mood: 'normal',
-      targets: tasks, goal: word.goal, can: word.can, fresh: true, how: '', bursts: [] };
+      targets: tasks, goal: word.goal, can: word.can, fresh: true, rest: true, how: '', bursts: [] };
     const task = () => tasks[st.n];
     const act = (e) => {
       if (st.phase !== 'play' || !Desk.full()) return; Hint.touch(); if (e.do === 'right') { if (!def.right) Game.screens.say(document.getElementById('ui'),
@@ -2533,7 +2555,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
       if (st.phase === 'play' && Desk.full()) { Hint.update(dt); const h = Hint.state(); Desk.mark(h.miss || h.blink ? task().at : null); }
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st); }
-      else { st.n++; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
+      else { st.n++; st.rest = true; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
       st.full = st.phase === 'play' || st.phase === 'clear' || st.wait > C.wait.end; // ทำครบแล้วจอย่อกลับไปตั้งบนเวที
       const want = fin && !st.full ? 0 : 0.55, d = want - Scene.dark; Scene.grow = fin ? 1 : st.n / tasks.length;
         Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? want
@@ -2670,7 +2692,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 <script>
 // หน้าจอที่เป็น HTML ทับบนฉาก ปุ่มเป็น <button> จริง ใช้ Tab และ Enter ได้ data-go บอกว่าไปไหน (อ่านใน app.js)
 (function () {
-  const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {} }), H = S.html;
+  const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {}, pics: {} }), H = S.html;
   const icon = (n, px, col) => `<span data-icon="${n}" data-px="${px}"${col ? ` data-c="${col}"` : ''}></span>`;
   S.btn = (go, label, ic, cls) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38) : ''}${label}</button>`;
   S.sq = (go, ic, label, cls) => `<button class="btn nav sq ${cls}" data-go="${go}" aria-label="${label}" title="${label}">${ic === '?'
@@ -2682,7 +2704,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
   H.home = () => `<h1 class="title" aria-label="${T.name}"></h1><div class="card en" lang="en">${T.en}</div>
     <button class="pick" data-go="map:1" data-who="1" style="left:178px"><span class="btn go">${T.one}</span></button>
-    <button class="pick" data-go="two" data-who="2" style="left:730px"><span class="btn go">${T.two}</span></button>
+    <button class="pick" data-go="map:2" data-who="2" style="left:730px"><span class="btn go">${T.two}</span></button>
     <div class="foot">${btn('soon', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
     ? btn('fresh', T.fresh, 'again') : ''}</div>`;
   H.play = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
@@ -2691,7 +2713,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   H.desk = () => `<div class="task"><span class="say" aria-live="polite"></span><span class="pic" role="img"></span><span class="got"></span>
     ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
-    'again')}${btn('book:' + id, T.zones, 'map')}</div></div>`;
+    'again')}${btn('book:' + id, T.zones, 'map')}${Game.players.two()
+    ? btn('mode:1', T.alone) : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
   H.ask = () => `<div class="hang card panel"><h2>${T.askTitle}</h2><p>${T.askBody}</p><p>${T.askTip}</p><div class="row">${btn('resume', T.askBack,
     'play', 'go')}</div></div>`;
   // เลือกวิธีเล่นรอบต่อไป หลังจบโซน หรือเข้าโซนที่เคยเล่นจบแล้ว วิธีที่ยังไม่ได้เล่นใบแรกเป็นสีอำพัน
@@ -2700,7 +2723,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       ${got.length}/${keys.length}"></span></div><div class="ways n${keys.length}">${keys.map((w) => `<button class="btn way${w === next ? ' go' : ''}"
       data-go="play:${sid}:${z}:${w}"><span class="pic" data-way="${w}"></span><b>${w === 'main' ? T.play[id].n : T.ways[w]}</b><em${got.includes(w)
       ? ' class="on"' : ''}><i data-star="${+got.includes(w)}"></i>${got.includes(w) ? T.got : T.tryIt}</em></button>`).join('')}</div>
-      <div class="ways last"><button class="btn" data-go="two"><span data-duo></span>${T.two}</button>${btn('map', T.toMap)}${btn(`next:${sid}:${z}`, T.next,
+      <div class="ways last">${Game.players.two() ? btn('mode:1', T.one)
+      : btn('mode:2', `<span data-duo></span>${T.two}`)}${btn('map', T.toMap)}${btn(`next:${sid}:${z}`, T.next,
         '',
       'nav')}</div>`; };
   // มีวิธีให้เลือกหลายวิธีไหม
@@ -2750,6 +2774,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     all('[data-way]', (e) => { const k = 'w' + arg.id + e.dataset.way; e.append(copy(posters[k] || (posters[k] = wayArt(e.dataset.way, arg)))); });
     all('[data-duo]', (e) => { const [v, c] = Art.paper.canvas(200, 132); ['wib', 'wab'].forEach((w, i) => { const s = 110 * Art.PAPER_PAD;
       c.drawImage(Art.paperDuo(w, 'happy', 110, 0, false).img, 56 + i * 88 - s / 2, 66 - s / 2, s, s); }); e.append(v); });
+    all('[data-pic]', (e) => { const k = 'p' + e.dataset.pic, v = copy(posters[k] || (posters[k] = S.pics[e.dataset.pic]()));
+      v.style.cssText = posters[k].style.cssText; e.append(v); });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });
     all('[data-art]', (e) => { const [k, s, y] = e.dataset.art.split(':'), key = 'a' + k; if (!posters[key]) { const [v, c] = Art.paper.canvas(200, 200);
       c.translate(100, 100 + +y); c.scale(+s, +s); (k === 'sx' ? Art.paperProps.topicStar(1) : Art.paperProps.envelope)(c); posters[key] = v; }
@@ -2802,20 +2828,80 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 })();
 </script>
 <script>
+// เล่นกี่คน ใครถือเมาส์ ใครใช้แป้น และหน้าสลับที่  คนถือเมาส์ = วิบ คนใช้แป้น = วับ ถามที่นี่ที่เดียวทั้งเกม
+(function () {
+  const Game = window.Game, Art = window.Art, Q = Art.paper, V = Art.view, U = Art.board, T = Game.text, S = Game.screens, H = S.html, Save = Game.save,
+    P = (Game.players = { ready: {} });
+  // เก็บในคาบเดียวกับดาว: mode 0 = ยังไม่ได้เลือก  mouse = คนที่ 1 หรือ 2 ถือเมาส์  time = วินาทีตั้งแต่สลับครั้งก่อน  had = ใครถืออะไรมาแล้ว เช่น '1m' '2k'
+  const now = () => Save.data.duo || (Save.data.duo = { mode: 0, mouse: 1, time: 0, turn: false, had: [] });
+  P.count = () => now().mode;
+  P.two = () => now().mode === 2;
+  P.who = () => ({ mouse: now().mouse, keys: 3 - now().mouse });
+  P.set = (n) => { const d = now(); if (d.mode === n) return; Object.assign(d, { mode: n, mouse: 1, time: 0, turn: false, had: [] }); P.ready = {};
+    Save.write(); };
+  P.tick = (dt) => { if (P.two()) now().time += dt; };
+  const mark = () => { const w = P.who(); [w.mouse + 'm', w.keys + 'k'].forEach((k) => { if (!now().had.includes(k)) now().had.push(k); }); };
+  P.had = (n, what) => now().had.includes(n + what);
+  P.full = () => now().had.length === 4;
+  // จบรอบ รอบแรกของโซนสลับตามเวลา รอบเล่นซ้ำสลับทุกรอบ
+  P.done = (st) => { if (!P.two()) return; mark(); if (!st.first) now().turn = true; Save.write(); };
+  // ถึงจุดพักแล้วต้องสลับไหม app.js ถามตอนเริ่มฉากเท่านั้น จึงไม่ตัดกลางท่า  จอจริงสลับครึ่งทางเสมอ
+  P.due = (st) => P.two() && (now().turn || now().time >= Game.config.players.swap || (!!st.desk && st.n === Math.floor(st.targets.length / 2)));
+  // ยืนยันทีละฝั่ง คืน true เมื่อครบทั้งคู่และสลับให้แล้ว
+  P.confirm = (side) => {
+    P.ready[side] = true; if (!P.ready.mouse || !P.ready.keys) return false; const d = now(); mark(); P.ready = {};
+    Object.assign(d, { mouse: 3 - d.mouse, time: 0, turn: false }); Save.write(); return true;
+  };
+
+  H.who = (go) => `${S.bar(go.sid ? 'book:' + go.sid : 'map', 'map', T.back)}<div class="hang card goal">${T.who}</div><div class="seats">
+    ${[[T.one, T.whoOne], [T.two, T.whoTwo]].map(([t, d], i) => `<button class="btn seat${i ? ' go' : ''}" data-go="mode:${[i + 1, go.sid, go.z, go.way]
+    .filter(Boolean).join(':')}"><b>${t}</b><span data-pic="seat${i + 1}"></span><small>${d}</small></button>`).join('')}</div>
+    <div class="card note">${T.whoNote}</div>`;
+  H.swap = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal">${T.swapGoal}</div><div class="card swap"><span data-pic="swap"></span>
+    <b>${T.swap}</b></div><div class="both"><button class="btn go" data-go="ready:mouse" aria-pressed="${!!P.ready.mouse}"><span data-pic="left"></span>
+    ${T.readyMouse}</button><div class="card" data-side="keys" aria-live="polite"><span data-pic="space"></span>${T.readyKeys}</div></div>`;
+  // ฝั่งที่พร้อมแล้วขึ้นเครื่องหมายถูก
+  P.show = (ui) => [['mouse', '[data-go="ready:mouse"]'], ['keys', '[data-side=keys]']].forEach(([k, q]) => { const e = ui.querySelector(q);
+    if (!e) return; e.classList.toggle('ok', !!P.ready[k]); if (k === 'mouse') { e.disabled = !!P.ready[k]; e.setAttribute('aria-pressed', !!P.ready[k]); } });
+
+  // ภาพในการ์ด วาดครั้งเดียวแล้วเก็บ
+  const pic = (w, h, fn) => () => { const [v, c] = Q.canvas(w * 2, h * 2); c.scale(2, 2); fn(c);
+    v.style.width = w + 'px'; v.style.height = h + 'px'; return v; };
+  const duo = (c, who, x, y, s) => { const w = s * Art.PAPER_PAD; c.drawImage(Art.paperDuo(who, 'happy', s * 2, 0, false).img, x - w / 2, y - w / 2, w, w); };
+  const keys = (c, x, y, s) => { V.piece(c, V.box2(x - 62 * s, y - 24 * s, 124 * s, 52 * s, 9), '#5b4390', 5); for (let j = 0; j < 3; j++)
+    for (let i = 0; i < 7; i++) V.piece(c, V.box2(x + (-54 + i * 15.6) * s, y + (-17 + j * 14) * s, 12.5 * s, 11 * s, 2), '#fff', 0); };
+  const tag = (c, x, y, t, k) => { const w = U.width(c, t, 27) + 36; V.piece(c, V.box2(x - w / 2, y, w, 50, 14), k, 6); U.text(c, t, x, y + 35, 27); };
+  const bend = (c, p, head, k) => { Q.curve(c, p, 12, k); V.piece(c, V.poly(head), k, 4); };
+  const seat = (gap) => (c) => { duo(c, 'wib', 180 - gap, 90, 122); duo(c, 'wab', 180 + gap, 90, 122); U.mouse(c, 180 - gap, 206, 0.46);
+    keys(c, 180 + gap, 206, 0.86); if (gap > 60) Q.line(c, [[180, 44], [180, 238]], 5, '#c9762c'); };
+  Object.assign(S.pics, {
+    seat1: pic(360, 246, seat(56)), seat2: pic(360, 246, seat(94)), left: pic(52, 72, (c) => U.mouse(c, 25, 43, 0.44, 'left')),
+    space: pic(122, 60, (c) => U.key(c, 4, 2, 118, 54, 'Space', null, 'hot')),
+    swap: pic(760, 270, (c) => { [['wib', T.mouse, 130, '#ffd86a'], ['wab', T.keys, 630, '#9adcf4']].forEach(([w, t, x, k]) => { duo(c, w, x, 106, 162);
+      tag(c, x, 204, t, k); }); U.mouse(c, 252, 226, 0.5); keys(c, 510, 226, 0.85);
+    bend(c, [248, 72, 380, 6, 502, 68], [[492, 46], [526, 82], [478, 86]], '#e8604a');
+    bend(c, [510, 128, 380, 190, 260, 132], [[270, 154], [236, 118], [284, 114]], '#2f9a9a'); })
+  });
+})();
+</script>
+<script>
 // เริ่มเกม วนลูป เปลี่ยนหน้า และวาดตัวชี้
 (function () {
   const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
     Desk = Game.desktop,
-    G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', mode: 1, ready: false });
+    G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
+    Duo = Game.players;
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
-  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = null, asleep = false;
+  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', ways: 'sqmap' }, playing = () => !!Stage.now && ['play', 'pause', 'done',
-    'ask'].includes(App.page);
-  function show(name, a) { App.page = name; arg = a; hover = 0; if (name !== 'ask') back = null; S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
-    if (name === 'play') S.count(ui, Stage.now); }
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', ways: 'sqmap', who: 'sqmap' }, playing = () => !!Stage.now && ['play', 'pause', 'done',
+    'ask', 'swap'].includes(App.page);
+  function show(name, a) { App.page = name; arg = a; hover = 0; if (name !== 'ask' && name !== 'pause') back = [];
+    S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
+    if (name === 'play') S.count(ui, Stage.now);
+    if (name === 'swap') Duo.show(ui); }
   // เปลี่ยนฉากหลังม่านปิดเสมอ หน้าที่ใช้ฉากเดียวกันสลับได้ทันที
   function open(name, a) {
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
@@ -2830,17 +2916,23 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     behind(() => { leave(); Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
       Scene.over = st.over; show('play'); });
   }
-  App.done = (st) => { show('done', st); };
+  App.done = (st) => { Duo.done(st); show('done', st); };
 
   const GO = {
-    home: () => open('home'), map: (m) => { if (m) App.mode = +m; open('map'); }, book: (sid) => open('book', sid), set: () => open('set'),
+    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, book: (sid) => open('book', sid), set: () => open('set'),
     // เข้าโซนที่เคยเล่นจบแล้วโดยไม่ได้บอกวิธี ให้เลือกวิธีก่อน ที่เล่นค้างไว้เล่นต่อเลย
-    play: (sid, z, way) => { const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
+    play: (sid, z, way) => { if (!Duo.count() && Stage.zone(sid, z)) { open('who', { sid, z, way }); return; }
+      const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
       if (!way && def && S.many(def) && (d.stars[id] || []).length && !d.at[id]) open('ways', { id, sid, z: +z, def }); else play(sid, +z, false, way); },
     again: () => play(Stage.now.sid, Stage.now.z, true, Stage.now.way), look: () => Stage.now.look(),
     next: (sid, z) => { const n = Game.map.next(sid, +z); if (n) GO.play(...n); else open('book', sid); },
-    pause: () => show('pause', Stage.now.sid), resume: () => { if (back) { const [n, a] = back; back = null; show(n, a); } else show('play'); },
-    ask: () => { back = [App.page, arg]; show('ask'); }, soon: () => S.say(ui, T.soon), two: () => S.say(ui, T.soonTwo),
+    // back = หน้าที่ซ้อนอยู่ข้างล่างหน้าพักและหน้าถามวับ
+    pause: () => { if (App.page !== 'play') back.push([App.page, arg]); show('pause', Stage.now.sid); },
+    resume: () => { const b = back.pop(); if (b) show(...b); else show('play'); }, ask: () => { back.push([App.page, arg]); show('ask'); },
+    // เปลี่ยนจำนวนคนได้ทุกเมื่อ ด่านไม่เริ่มใหม่  มาจากหน้าเลือกกี่คน = เข้าโซนที่เลือกไว้
+    mode: (n, sid, z, way) => { Duo.set(+n); if (sid) { GO.play(sid, z, way); return; } if (App.page === 'pause') { back = []; show('play'); }
+      else show(App.page, arg); if (!Stage.now || !Stage.now.desk) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
+    ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
     fresh: () => { Game.save.clear(); show('home'); S.say(ui, T.cleared); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); const b = ui.querySelector('.tr');
       if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
@@ -2849,7 +2941,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   };
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
-    const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; } App.mode = l.mode || 1;
+    const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; } if (l.to === 'play' || l.mode === 2) Duo.set(l.mode);
     if (l.to === 'play') play(l.sid, l.z, false, l.way); else if (l.to === 'book') open('book', l.sid); else open('map');
     if (l.to === 'ask') then(GO.ask);
   }
@@ -2883,9 +2975,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const own = real && App.page === 'play' && Desk.zoom > 0.5; if (own !== App.own) { App.own = own; game.classList.toggle('real', own);
       } // own = ใช้ตัวชี้ของเครื่อง
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
+    if (live && App.page === 'play' && Scene.open > 0.95) { Duo.tick(dt);
+      if (st.rest) { st.rest = false; if (Duo.due(st)) show('swap'); } } // ถึงจุดพัก
     if (live && (App.page === 'play' || App.page === 'done')) { st.update(dt); if (st.fresh && App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
-    Scene.draw(cb, dt); if (live && st.above) st.above(ct); const cards = App.page === 'done' && S.many(st.def); // หน้าเลือกวิธีมีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+    Scene.draw(cb, dt); if (live && st.above) st.above(ct); 
+    const cards = App.page === 'swap' || (App.page === 'done' && S.many(st.def)); // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
     if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, App.page === 'ask');
     if (!own && (In.touched || playing())) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
@@ -2897,8 +2992,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const send = (kind) => (e) => { if (App.page === 'play' && Stage.now && Scene.open > 0.95) Stage.now.event(kind, e); };
   In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
-  key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play') GO.pause(); else if (App.page === 'pause' || App.page === 'ask') GO.resume(); }
-  else send('key')(e); } };
+  key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play' || App.page === 'swap') GO.pause();
+    else if (App.page === 'pause' || App.page === 'ask') GO.resume(); }
+  else if (App.page === 'swap') { if (e.code === 'Space' && !e.repeat) GO.ready('keys'); } else send('key')(e); } };
   // ปุ่มทั้งหมดกดผ่านที่นี่ ปุ่มที่คลิกแล้วไม่ค้างโฟกัส เพื่อให้ Space ใช้ในเกมได้
   ui.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b || App.page === 'moving') return; b.blur(); App.go(b.dataset.go); };
 

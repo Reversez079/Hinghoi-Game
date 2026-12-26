@@ -58,3 +58,21 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .low i.on { background: #ffcf4a; color: var(--plum); }
 .low .btn { min-height: 56px; padding: 2px 20px 2px 12px; margin-left: 8px; font-size: 27px; }
 .low .btn:disabled { opacity: .45; }
+
+/* วันนี้เล่นกี่คน และหน้าสลับที่ */
+.seats { position: absolute; left: 212px; top: 116px; display: flex; gap: 32px; }
+.seat { display: block; width: 412px; height: 372px; padding: 14px 10px; border-radius: 22px; animation: pin .4s both; }
+.seat b { display: block; font-size: 46px; line-height: 1.35; color: #c9502c; } .seat.go b { color: #8a2f3c; }
+.seat canvas { margin: -4px auto 0; } .seat small { display: block; font-size: 30px; line-height: 1.4; }
+.note { position: absolute; left: 50%; top: 520px; translate: -50% 0; padding: 14px 40px; font-size: 29px; white-space: nowrap; color: #f4fffb;
+  background: var(--grain), linear-gradient(#3fb3ae, #14686f); }
+.swap { position: absolute; left: 236px; top: 116px; width: 808px; height: 338px; padding: 12px 24px; text-align: center; border-radius: 22px; }
+.swap b { display: block; margin-top: 2px; font-size: 34px; line-height: 1.3; color: #c9502c; }
+.both { position: absolute; left: 252px; top: 484px; display: flex; gap: 40px; }
+.both > * { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; width: 368px; height: 96px;
+  padding: 0 16px; font-size: 31px; white-space: nowrap;
+  border-radius: 16px; }
+.both .ok { color: #fff; background: var(--grain), linear-gradient(#5cc47c, #2c8a4a); }
+.both .ok { gap: 10px; }
+.both .ok::after { content: '✓'; font-size: 40px; line-height: 1; }
+.panel .btn [data-duo] canvas { width: 82px; height: 54px; margin: -8px 0; }

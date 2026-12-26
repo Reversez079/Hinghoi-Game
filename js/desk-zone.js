@@ -14,7 +14,7 @@
       tasks = def.tasks(cfg.tasks, rnd, desk, !first, set), word = T.play[id];
     const st = { id, sid, z, def, way: 'main', set, first, look: null, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0,
       hits: 0, phase: 'play', mood: 'normal',
-      targets: tasks, goal: word.goal, can: word.can, fresh: true, how: '', bursts: [] };
+      targets: tasks, goal: word.goal, can: word.can, fresh: true, rest: true, how: '', bursts: [] };
     const task = () => tasks[st.n];
     const act = (e) => {
       if (st.phase !== 'play' || !Desk.full()) return; Hint.touch(); if (e.do === 'right') { if (!def.right) Game.screens.say(document.getElementById('ui'),
@@ -30,7 +30,7 @@
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
       if (st.phase === 'play' && Desk.full()) { Hint.update(dt); const h = Hint.state(); Desk.mark(h.miss || h.blink ? task().at : null); }
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st); }
-      else { st.n++; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
+      else { st.n++; st.rest = true; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
       st.full = st.phase === 'play' || st.phase === 'clear' || st.wait > C.wait.end; // ทำครบแล้วจอย่อกลับไปตั้งบนเวที
       const want = fin && !st.full ? 0 : 0.55, d = want - Scene.dark; Scene.grow = fin ? 1 : st.n / tasks.length;
         Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? want

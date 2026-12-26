@@ -78,7 +78,8 @@
     st.near = (x, y) => st.targets.filter((t) => t.show > 0.6 && Math.hypot(t.x - x, t.y - y) < reach(t)).sort((a, b) => Math.hypot(a.x - x,
       a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null;
     const scene = (n) => { // เริ่มฉากที่ n ของโซน
-      st.n = n; st.phase = 'play'; st.wait = 0; const made = plan.make(n, R.rng(key, R.SETS.includes(st.set) ? st.set : 0, n));
+      st.n = n; st.phase = 'play'; st.wait = 0; st.rest = true; // rest = จุดพัก สลับที่ได้
+      const made = plan.make(n, R.rng(key, R.SETS.includes(st.set) ? st.set : 0, n));
         st.targets = made.list.map((t, i) => ({
         ...t, kind: def.kinds ? (i + n + (st.set % 4 || 0)) % def.kinds : 0, big: 1, show: 0, fill: 0, delay: 0.12 * i, power: 0, jump: 0, up: 0 }));
           st.late = 0; st.busy = false; st.order = made.order || st.targets.map((_, i) => i);

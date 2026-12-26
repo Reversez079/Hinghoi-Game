@@ -1,7 +1,7 @@
 // จำดาวและจุดที่เล่นค้างไว้เฉพาะในคาบ ถ้าเบราว์เซอร์ไม่ให้เก็บ เกมยังเล่นได้ตามปกติ
 (function () {
-  const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน
-    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, opt: { read: 0, sound: 0 } });
+  const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน duo = ดู players.js
+    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, opt: { read: 0, sound: 0 } });
   const S = (Game.save = { data: blank() });
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;
