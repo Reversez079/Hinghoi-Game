@@ -66,6 +66,16 @@
         B(-28, -110, 56, 28, [16, 16, 4, 4]), g(c, 0, -110, 0, -82, '#ffffff', '#cfd8ea'), 5); P(c, O(0, -95, 9), '#ffcf4a', 3);
     }
   };
+  CAST.octo = (c, m) => { // หนวด ปลาหมึกถือธงหลายผืน
+    for (let i = 0; i < 6; i++) { const x = -45 + i * 18, e = i < 3 ? -1 : 1; Q.curve(c, [x, -30, x + e * 10, -6, x + e * (20 - Math.abs(i - 2.5) * 2),
+      -4], 17, i % 2 ? '#e87aa8' : '#d8649a'); }
+    for (const e of [-1, 1]) { Q.curve(c, [e * 34, -44, e * 70, -40, e * 66, -78], 13, '#e87aa8'); Q.line(c, [[e * 66, -74], [e * 66, -116]], 4,
+      '#a8683c'); P(c, Y([[e * 66, -116], [e * 98, -106], [e * 66, -94]]), e < 0 ? '#ffcf4a' : '#5cc8d8', 4); }
+    P(c, (d) => { d.beginPath(); d.moveTo(-48, -26); d.bezierCurveTo(-66, -128, 66, -128, 48, -26); d.quadraticCurveTo(0, -10, -48, -26); d.closePath();
+      }, g(c, 0, -106, 0, -18, '#ffa8cc', '#d8649a'), 7);
+    for (const [x, y, r] of [[-22, -84, 6], [16, -90, 8], [30, -72, 5]]) { O(x, y, r)(c); c.fillStyle = 'rgba(255,255,255,.4)'; c.fill(); } face(c, 0,
+      -52, 1.15, m);
+  };
   const cache = {};
   Art.friend = (name, mood) => cache[name + mood] || (cache[name + mood] = V.cutout(220, 220, 110, 190, (c) => CAST[name](c,
     mood === 'sleep' ? 'sleep' : 'awake'), 2));

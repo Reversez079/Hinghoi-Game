@@ -6,6 +6,10 @@
   K.add = (id, theme, fn) => K.list.push({ id, theme, fn });
   const text = (K.text = (c, t, x, y, s, col, al, f) => { c.fillStyle = col || PLUM; c.font = `700 ${s || 28}px ${f || FONT}`;
     c.textAlign = al || 'center'; c.fillText(t, x, y); });
+  K.small = (c, fn, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); fn(c); c.restore(); };
+  K.face = (c, n, x, y, s, m) => { const f = Art.friend(n, m || 'awake'); c.drawImage(f.img, x - s / 2, y - s / 2, s, s); };
+  // ปุ่มถามวับ อยู่ที่เดิมทุกจอ
+  K.ask = (c, x, y, s) => { K.card(c, x, y, s, s * 0.94, 'nav'); text(c, '?', x + s / 2, y + s * 0.72, s * 0.7, '#ffe07a'); };
   K.width = (c, t, s) => { c.font = `700 ${s}px ${FONT}`; return c.measureText(t).width; };
   // แผ่นป้ายกระดาษแข็งแบบเดียวกับปุ่มในเกม
   K.card = (c, x, y, w, h, kind, r) => {
@@ -64,6 +68,7 @@
     }
     later.forEach((f) => f()); c.drawImage(set.parts.front, 0, 0); for (let i = 0; i < 14; i++) c.drawImage(Art.paperGuide.spark, 82 + i * 86 - 17,
       644 - 17, 34, 34); if (hud) goal(c, hud); K.card(c, 24, 14, 72, 68, 'nav'); c.drawImage(Art.paperUI.icon('pause', 42, '#f4fffb'), 39, 27, 42, 42);
+        K.ask(c, 108, 14, 72);
       K.card(c, 1184, 14, 72, 68, 'nav'); c.drawImage(Art.paperUI.icon('sound', 42, '#f4fffb'), 1199, 27, 42, 42); top.forEach((f) => f()); return cv;
   };
   function goal(c, h) { const w = K.width(c, h.t, 31), n = h.of || 0, W2 = w + 58 + (n ? n * 50 + 10 : 0), x = 640 - W2 / 2; K.card(c, x, 14, W2, 62);

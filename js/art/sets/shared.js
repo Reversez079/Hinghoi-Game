@@ -1,6 +1,7 @@
 // ของที่ใช้มากกว่าหนึ่งด่าน โหลดก่อนไฟล์ฉากของทุกด่าน
 (function () {
-  const Art = window.Art, Q = Art.paper, V = Art.view, D = Art.paperProps, g = D.grad, P = V.piece, B = V.box2, O = V.disc, Y = V.poly, I = '#4a2f52';
+  const Art = window.Art, Q = Art.paper, V = Art.view, D = Art.paperProps, g = D.grad, P = V.piece, B = V.box2, O = V.disc, Y = V.poly, I = '#4a2f52',
+    CR = '#fff0d0'; Art.sets = Art.sets || {};
   // ดอกไม้หน้าเดียว ตูม = ยังไม่ทำ บาน = ทำแล้ว
   const PET = [['#ff9fc0', '#d8487e'], ['#ffd86a', '#e8952a'], ['#cdb0ff', '#8459d6'], ['#8fd8ff', '#3a8fd0']];
   D.bloom = (on, k) => (c) => {
@@ -29,4 +30,22 @@
       K[Math.floor(r() * 5)], 9); if (r() > 0.45) P(c, Y([[x - 8, -h], [x + w / 2, -h - 44], [x + w + 8, -h]]), '#e8604a', 5); for (let y = 26 - h;
         y < -24; y += 36) for (let q = x + 14; q < x + w - 22; q += 30) { c.fillStyle = r() > 0.3 ? '#fff6d0' : '#fffdf4'; B(q, y, 16, 20, 3)(c);
           c.fill(); } x += w + 5; } } };
+  // ทะเลและท่าเรือ ใช้ในด่าน 7 และ 8
+  D.isle = (k) => (c) => { P(c, (d) => { d.beginPath(); d.moveTo(-100, 0); d.quadraticCurveTo(-50, -58, 0, -56); d.quadraticCurveTo(56, -56, 100, 0);
+    d.closePath(); }, g(c, 0, -58, 0, 0, '#ffe6b0', '#dca868'), 7); if (k === 'coco') { Q.curve(c, [0, -48, 20, -100, 6, -150], 13, '#b8763f');
+      for (const a of [-2.9, -2.2, -0.9, -0.2]) { c.save(); c.translate(6, -152); c.rotate(a); P(c, (d) => { d.beginPath(); d.moveTo(0, 0);
+        d.quadraticCurveTo(38, -26, 78, 8); d.quadraticCurveTo(38, 4, 0, 0); d.closePath(); }, '#4ab870', 4); c.restore(); } for (const x of [-4,
+          14]) P(c, O(x, -142, 10), '#8a5430', 3); } else if (k === 'volcano') { P(c, Y([[-62, -36], [-20, -132], [20, -132], [62, -36]]), g(c, 0, -132,
+            0, -36, '#a86a7a', '#6a3a5a'), 5); P(c, Y([[-20, -132], [20, -132], [12, -106], [0, -118], [-12, -100]]), '#ff8a3c', 3);
+              } else for (const [x, h] of [[-38, 80], [0, 110], [38, 78]]) { c.save(); c.translate(x, -44); c.scale(0.34, 0.34); D.tree(c); c.restore(); } };
+  D.far = (c) => { P(c, B(-900, -40, 1800, 60), '#4a9ac8', 0); for (const [x, k, s] of [[-470, 'coco', 1.5], [430, 'volcano', 1.7]]) { c.save();
+    c.translate(x, -30); c.scale(s, s); D.isle(k)(c); c.restore(); } };
+  D.wave = (c) => { for (const [y, a, b] of [[-30, '#63b8e0', '#3f8cc8'], [0, '#8ad0f0', '#4a9ad0']]) { P(c, (d) => { d.beginPath(); d.moveTo(-860, 20);
+    d.lineTo(-860, y - 10); for (let x = -860; x < 860; x += 86) d.quadraticCurveTo(x + 43, y - 46, x + 86, y - 10); d.lineTo(860, 20); d.closePath();
+      }, g(c, 0, y - 40, 0, 20, a, b), 7); } };
+  Art.sets.port = { sky: ['#5a7ad0', '#f0a8b8', '#ffe0a0'], stars: 0, moon: [640, 330, 46, '#ffe9a0'], back: [[D.far, 0, 2.9, 1800, 400, 0], [D.wave, 0,
+    2.2, 1800, 90, 0]], floor: ['plank', ['#d8a878', '#c08e60']], night: '#7a78b0' };
+  Art.sets.sea = { ...Art.sets.port, floor: ['water', ['#4a9ad0', '#6ab8e4']] };
+  D.ship = (c) => { P(c, B(-7, -330, 14, 260, 3), '#a8683c', 5); P(c, Y([[-190, -78], [190, -78], [140, 0], [-140, 0]]), g(c, 0, -78, 0, 0, '#ff936a',
+    '#c43c3a'), 9); P(c, B(-196, -92, 392, 18, 6), CR, 5); for (const x of [-90, 0, 90]) P(c, O(x, -44, 15), g(c, 0, -60, 0, -30, '#d8f6ff', '#7cc8ff'), 4); };
 })();

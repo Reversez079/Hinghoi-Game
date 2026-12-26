@@ -25,14 +25,25 @@
   });
   const W3 = D.pwin('ห้องใบไม้', 340, 230, ['#8fdc7a', '#3f9a5c'], (c, w, h) => { D.roomIn(['#e2f8c8', '#a8d890'])(c, w, h); fr('owl', 'awake', 40, 84,
     0.86)(c); });
-  K.add('s5z3', T, (b) => { // หน้าต่างที่ย่อไว้ หลับอยู่ที่แถบล่าง
+  const W4 = D.pwin('ห้องนอนฮูก', 300, 250, ['#ffb06a', '#e8604a'], (c, w, h) => { D.roomIn(['#ffe6c0', '#ffc49a'])(c, w, h); fr('owl', 'awake', -20, 92,
+    0.95)(c); fr('owl', 'sleep', 78, 92, 0.95)(c); });
+  K.add('s5z3', T, (b) => { // ยืดหน้าต่างที่มุม
+    b.dark(0.55); b.glow(560, 340, 640); b.target(W4, 480, 330, 122, { box: 480 }); b.actor('wab', 'happy', 430, 1.3, 104);
+    b.top((c = b.c) => { c.save(); c.setLineDash([16, 12]); c.lineWidth = 6; c.strokeStyle = '#ffe07a'; B(289, 168, 580, 382, 20)(c); c.stroke();
+      c.restore(); for (const [x, y, r] of [[663, 483, 1]]) { P(c, O(x, y, 25), '#ffb93e', 7); c.save(); c.translate(x, y); c.rotate(0.62 * r);
+      for (const e of [-1, 1]) { Y([[e * 19, 0], [e * 8, -9], [e * 8, 9]])(c); c.fillStyle = K.PLUM; c.fill(); } Q.line(c, [[-10, 0], [10, 0]], 5,
+      K.PLUM); c.restore(); } });
+    b.arrow([700, 502, 760, 528, 826, 536]); b.wib(676, 494, 'happy'); b.mouse('hold'); b.sign(690, 432, 'right', 'จับมุม ดึงออก');
+      b.goal('ยืดห้องให้ฮูกอยู่ได้ครบ', owl, 1, 4);
+  });
+  K.add('s5z4', T, (b) => { // หน้าต่างที่ย่อไว้ หลับอยู่ที่แถบล่าง
     b.dark(0.6); b.glow(430, 320, 520); b.target(W3, 410, 330, 112, { box: 480 }); b.spot(816, 560, 0.9, 600); b.actor('wab', 'happy', 470, 1.35, 108);
     b.top((c = b.c) => { K.card(c, 384, 556, 512, 96, 'cream', 22); APP.forEach((f, i) => { c.save(); c.translate(462 + i * 118, 600); c.scale(0.8, 0.8);
       f(c); c.restore(); if (i !== 2) K.text(c, 'z z', 500 + i * 118, 566, 26, '#8a6aa8'); else { c.fillStyle = '#3f9a5c'; B(440 + i * 118, 641, 44, 6,
       3)(c); c.fill(); } }); });
     b.wib(822, 612); b.mouse('left'); b.sign(816, 548, 'up', 'ปลุก', 'left'); b.goal('หาฮูกที่ซ่อนอยู่', owl, 2, 4);
   });
-  K.add('s5z4', null, (b) => b.desk(['ดูสีในบันทึก แล้วระบายในโปรแกรมวาดรูป', 3], (c) => {
+  K.add('s5z5', null, (b) => b.desk(['ดูสีในบันทึก แล้วระบายในโปรแกรมวาดรูป', 3], (c) => {
     K.running = ['note', 'paint']; K.item(c, 'pc', 82, 136, 'พีซีเครื่องนี้', 0, '#fff'); K.item(c, 'bin', 82, 264, 'ถังขยะ', 0, '#fff'); K.win(c, 180,
       128, 520, 390, 'รายการสี', 'note', (d) => { ['ดาว = สีเหลือง', 'ใบไม้ = สีเขียว', 'บ้าน = สีแดง'].forEach((t, i) => K.ui(d, t, 34, 62 + i * 54,
       28)); }, { back: 1 });

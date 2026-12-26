@@ -55,7 +55,8 @@
       684, 21, INK, 'right'); K.ui(c, '26/12/2569', 1258, 710, 21, INK, 'right');
     c.strokeStyle = INK; c.lineWidth = 3; for (const r of [6, 12]) { c.beginPath(); c.arc(1082, 696, r, -2.3, -0.84); c.stroke(); } flat(c, O(1082, 696,
       2.6), INK); flat(c, Y([[1104, 684], [1109, 684], [1117, 677], [1117, 699], [1109, 692], [1104, 692]]), INK);
-    flat(c, B(0, 0, W, 84), '#fff3da'); flat(c, B(0, 80, W, 5), '#e39a3c'); text(c, ask[0], 28, 54, 33, K.PLUM, 'left'); const n = ask[2] || 5;
-      for (let i = 0; i < n; i++) c.drawImage(Art.paperUI.star(i < ask[1], 40), 1240 - (n - i) * 46, 20, 40, 40);
+    flat(c, B(0, 0, W, 84), '#fff3da'); flat(c, B(0, 80, W, 5), '#e39a3c'); text(c, ask[0], 28, 54, 33, K.PLUM, 'left'); K.ask(c, 1196, 10, 62);
+      const n = ask[2] || 5;
+      for (let i = 0; i < n; i++) c.drawImage(Art.paperUI.star(i < ask[1], 40), 1170 - (n - i) * 46, 20, 40, 40);
   };
 })();

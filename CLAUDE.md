@@ -20,7 +20,9 @@
 | โหมดคนเดียวและสองคน | docs/design/players.md |
 | การพิมพ์ เปลี่ยนภาษา Caps Lock Numpad ลานซ้อม | docs/design/typing.md |
 | สิ่งที่ทุกด่านต้องเหมือนกัน เส้นเรื่อง เพื่อนประจำด่าน (อ่านก่อนทำด่านใดก็ตาม) | docs/design/stage-kit.md |
-| ด่าน 1 ถึง 8 และด่านพิเศษไปรษณีย์ (s9) | docs/stages/s1.md ถึง s9.md |
+| ด่าน 1 ถึง 9 | docs/stages/s1.md ถึง s9.md |
+| ไปรษณีย์เล่นรอเพื่อน (sp) และหอดูดาวโหมดท้าทาย (sx) | docs/stages/sp.md, sx.md |
+| ปุ่ม ? ถามวับ คำถาม 30 ข้อและเลขประจำข้อ | docs/design/ask.md |
 | โครงโค้ด งบความเร็วเครื่อง และการทดสอบ | docs/code.md |
 | เรื่องที่ตกลงแล้ว และเรื่องที่ไม่ทำ | docs/decisions.md |
 | ที่มาของข้อมูล | docs/sources.md |

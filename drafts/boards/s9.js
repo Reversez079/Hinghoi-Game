@@ -1,81 +1,32 @@
 (function () {
-  const K = window.Boards, { P, B, O, Y, g } = K, Art = window.Art, Q = Art.paper, D = Art.paperProps, T = Art.sets.s9, TOWN = Art.sets.s9town;
-  const env = (c) => { c.scale(0.86, 0.86); D.envelope(c); }, face = (c, n, x, y, s) => { const f = Art.friend(n, 'awake'); c.drawImage(f.img, x - s / 2,
-    y - s / 2, s, s); };
-  const small = (c, fn, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); fn(c); c.restore(); };
-  const cap = (c, x, y, t, w) => K.key(c, x, y, w || 50, 46, t, null, '');
-  K.add('s9z1', T, (b) => { // เลือกงานจากจดหมายสามใบ
-    b.dark(0.45); b.prop(D.pigeon, 0, 2, 1.55, { w: 640, h: 360 }); b.prop(D.counter, 0, 1.12, 1, { w: 900, h: 170 }); b.glow(640, 300, 900);
-      b.actor('wab', 'happy', -430, 1.02, 118);
-    const job = (c, x, who, name, task, gift, gs, hot, how) => { K.card(c, x, 122, 244, 304, hot ? 'go' : 'cream', 18); face(c, who, x + 72, 178, 150);
-      P(c, O(x + 182, 184, 42), '#fffdf6', 4); small(c, gift, x + 182, 216, gs);
-      K.text(c, name, x + 122, 284, 27, '#a8583c'); K.text(c, task, x + 122, 324, 30); how(c, x + 122); };
-    b.top((c = b.c) => {
-      job(c, 236, 'snail', 'อืดฝากมา', 'คัดกล่อง 4 ใบ', D.tree, 0.27, 0, (d, x) => K.mouse(d, x, 386, 0.42, 'hold'));
-      job(c, 518, 'worm', 'แบ็กฝากมา', 'จ่าหน้าซอง', (d) => { d.translate(0, -108); D.lamp(d, true); }, 0.44, 1, (d, x) => { cap(d, x - 52, 354, 'ก');
-        cap(d, x + 6, 354, 'A'); });
-      job(c, 800, 'hamster', 'ตุ้ยฝากมา', 'ทำซ้ำ 3 อัน', D.flowers, 0.46, 0, (d, x) => { cap(d, x - 72, 354, 'Ctrl', 72); cap(d, x + 14, 354, 'C'); });
-    });
-    b.wib(712, 420, 'happy'); b.mouse('left'); b.goal('เลือกงานที่อยากทำ', env, 3, 5);
+  const K = window.Boards, { P, B, O, Y, g } = K, Art = window.Art, Q = Art.paper, D = Art.paperProps, T = Art.sets.s9, icons = (c, l,
+    sel) => l.forEach(([n, t], i) => K.item(c, n, 82, 136 + i * 128, t, i === sel, '#fff'));
+  const app = (c, fn, pic, title) => K.win(c, 190, 108, 960, 534, title || 'ทำป้าย', 'paint', (d, w, h) => { d.fillStyle = '#eef1f6'; d.fillRect(0, 0, w,
+    62); ['ไฟล์', 'รูปภาพ', 'ตัวหนังสือ'].forEach((t, i) => K.ui(d, t, 26 + i * 118, 42, 26)); B(w - 164, 9, 144, 45, 8)(d); d.fillStyle = '#2f7fe0';
+    d.fill(); K.ui(d, 'บันทึก', w - 92, 41, 26, '#fff', 'center'); d.fillStyle = '#dfe5ee'; d.fillRect(0, 62, w, h); d.fillStyle = '#f7f9fc';
+    d.fillRect(0, 62, 190, h); [D.catDraw, D.carDraw, D.starDraw].forEach((f, i) => { d.save(); d.translate(95, 132 + i * 126);
+    if (pic && !i) d.globalAlpha = 0.35; f(d); d.restore(); }); B(230, 92, w - 270, h - 124, 8)(d); d.fillStyle = '#fffdf4'; d.fill(); fn(d); });
+  K.add('s9z1', null, (b) => b.desk(['เปิดโปรแกรมทำป้าย แล้วพิมพ์ชื่อเล่น', 1], (c) => { K.running = ['paint']; K.lang = 'ไทย'; icons(c, [['pc',
+    'พีซีเครื่องนี้'], ['folder', 'งานของฉัน'], ['paint', 'ทำป้าย']], 2); app(c, (d) => { d.save(); d.setLineDash([10, 8]); d.lineWidth = 3;
+    d.strokeStyle = '#2f7fe0'; B(290, 124, 400, 84, 6)(d); d.stroke(); d.restore(); K.text(d, 'ฉันชื่อ ส้ม', 314, 184, 50, '#c9502c', 'left');
+    d.fillStyle = '#1d2433'; d.fillRect(556, 138, 4, 58); K.ui(d, 'พิมพ์สิ่งที่ชอบ', 314, 278, 32, '#a9b2c4'); K.ui(d, 'HELLO', 314, 362, 32, '#a9b2c4');
+    }); K.cursor(c, 780, 340); }));
+  K.add('s9z2', null, (b) => b.desk(['ลากรูปมาวาง ตั้งชื่อ แล้วบันทึก', 3], (c) => { K.running = ['paint']; K.lang = 'ENG'; icons(c, [['pc',
+    'พีซีเครื่องนี้'], ['folder', 'งานของฉัน'], ['paint', 'ทำป้าย']]); app(c, (d) => { K.text(d, 'ฉันชื่อ ส้ม', 314, 184, 50, '#c9502c', 'left');
+    K.text(d, 'ชอบแมว', 314, 284, 40, K.PLUM, 'left'); K.text(d, 'HELLO', 314, 380, 48, '#2f7a9a', 'left'); d.save(); d.translate(730, 280); d.scale(1.9,
+    1.9); d.globalAlpha = 0.85; D.catDraw(d); d.restore(); }, 1, 'ป้ายของส้ม'); b.arrow([330, 270, 560, 200, 800, 372], '#2f7fe0'); K.cursor(c, 926, 446); }));
+  const PO = D.poster, cast = [['chick', -600, 1.6], ['mole', -300, 1.6], ['snail', 270, 1.65], ['owl', 640, 1.6], ['worm', -400, 1.08], ['hamster', 235,
+    1.1], ['crab', 420, 1.1], ['octo', 20, 1.62]];
+  K.add('s9z3', T, (b) => { // เปิดไฟล์กลับมา ป้ายขึ้นกลางเมือง
+    b.dark(0); b.actor('wab', 'happy', 350, 1.15, 122, 12); b.friend('hamster', 'awake', -400, 1.15, 1.05); b.later(() => { const c = b.c;
+      for (const x of [520, 760]) Q.line(c, [[x, 90], [x, 230]], 5, '#d9a878'); }); b.target(PO, 640, 330, 128, { box: 360 }); b.wib(420, 440, 'happy');
+      b.burst(640, 330, 0.45, 210); b.burst(640, 330, 0.3, 160); b.mouse(); b.goal('ป้ายของเธอขึ้นกลางเมืองแล้ว!', () => {}, 0, 0);
   });
-  const CH = [D.chute('สวน', (c) => small(c, D.bloom(true, 0), 0, 8, 0.42), ['#8fdc9a', '#3a8a5c']), D.chute('หอ', (c) => small(c, (d) => face(d, 'owl',
-    0, 0, 130), 0, -4, 0.62), ['#a898f4', '#5a46b8']),
-    D.chute('ท่าเรือ', (c) => small(c, (d) => face(d, 'crab', 0, 0, 130), 0, -2, 0.62), ['#7cc8ff', '#2f78b8'])], PA = ['สวน', 'ท่าเรือ', 'หอ'].map((t,
-      i) => D.parcel(t, [0, ['#ffc0a0', '#d9785a'], ['#d8c4ff', '#9478c8']][i]));
-  K.add('s9z2', T, (b) => { // งานสั้น: อ่านชื่อ ลากลงช่อง
-    b.dark(0.5); CH.forEach((f, i) => b.prop(f, -330 + i * 330, 1.5, 1.35, { w: 200, h: 300 })); b.prop(D.belt, 0, 1.04, 1, { w: 900, h: 90 });
-      b.glow(640, 380, 860); b.glow(860, 330, 300); b.friend('snail', 'awake', 690, 1.8, 0.95);
-    b.target(PA[2], 400, 522, 88, { dim: 0.2 }); b.target(PA[0], 250, 522, 88, { dim: 0.2 }); b.arrow([700, 440, 780, 380, 840, 408]); b.target(PA[1],
-      640, 482, 100); b.wib(690, 476, 'happy'); b.actor('wab', 'normal', 440, 1.04, 112); b.mouse('hold'); b.goal('ส่งกล่องให้ถูกช่อง', env, 1, 4);
-  });
-  K.add('s9z3', T, (b) => { // งานสั้น: จ่าหน้าซองสองภาษา
-    b.dark(0.5); b.prop(D.pigeon, 0, 2, 1.55, { w: 640, h: 360 }); b.glow(640, 300, 760); b.actor('wab', 'happy', -570, 1.72, 104); b.friend('worm',
-      'awake', 600, 1.72, 0.9);
-    b.top((c = b.c) => { K.card(c, 400, 122, 480, 282, 'cream', 14); small(c, D.stamp('owl', true, ['#e4dcff', '#b8a4f0']), 812, 190, 0.95); K.text(c,
-      'ถึง', 430, 202, 30, '#a8583c', 'left'); P(c, B(492, 160, 246, 62, 10), '#fff', 3); K.text(c, 'ฮูก', 512, 204, 38, '#3a8a4a', 'left');
-      K.text(c, 'ที่', 430, 292, 30, '#a8583c', 'left'); P(c, B(492, 248, 358, 68, 10), '#fff', 3); K.text(c, 'TOW', 512, 296, 42, '#3a8a4a', 'left');
-        const w = K.width(c, 'TOW', 42); c.fillStyle = '#d9493d'; c.fillRect(516 + w, 260, 4, 44); K.text(c, 'ER', 526 + w, 296, 42, 'rgba(107,47,60,.3)',
-        'left');
-      K.text(c, 'ตอนนี้แป้นเป็น ENG', 430, 372, 28, K.PLUM, 'left'); });
-    b.keys({ hot: ['e'], lang: 'en' }); b.goal('จ่าหน้าซองให้ถูก', env, 2, 4);
-  });
-  K.add('s9z4', null, (b) => b.desk(['งานใหญ่: ทำป้ายกล่องตามที่ตุ้ยสั่ง', 2, 4], (c) => { // งานใหญ่ รวมหลายทักษะ ไม่มีคำใบ้
-    K.running = ['note', 'paint']; [['pc', 'พีซีเครื่องนี้'], ['folder', 'รอส่ง'], ['folder', 'ส่งแล้ว']].forEach(([n, t], i) => K.item(c, n, 82,
-      136 + i * 128, t, 0, '#fff'));
-    K.win(c, 180, 118, 420, 400, 'ใบสั่งงาน', 'note', (d) => { ['1. พิมพ์ว่า ขนม', '2. พิมพ์ว่า CAKE', '3. ใส่รูปดาว 3 ดวง', '4. บันทึกในแฟ้ม',
-      '    ส่งแล้ว'].forEach((t, i) => { K.ui(d, t, 30, 58 + i * 52, 27, i < 2 ? '#8a94a8' : '#1d2433'); if (i < 2) Q.line(d, [[262, 48 + i * 52], [272,
-      58 + i * 52], [290, 36 + i * 52]], 5, '#3fa563'); }); }, { back: 1 });
-    K.win(c, 520, 200, 680, 430, 'ป้ายกล่อง', 'paint', (d, w, h) => { d.fillStyle = '#eef1f6'; d.fillRect(0, 0, 118, h); [D.catDraw, D.carDraw,
-      D.starDraw].forEach((f, i) => small(d, f, 59, 70 + i * 112, 0.8)); d.fillStyle = '#dfe5ee'; d.fillRect(118, 0, w, h); B(152, 34, 494, 314, 10)(d);
-      d.fillStyle = '#fffdf4'; d.fill();
-      K.text(d, 'ขนม', 400, 130, 76, '#c9502c'); K.text(d, 'CAKE', 400, 216, 60, '#2f7a9a'); [290, 400].forEach((x) => small(d, D.starDraw, x, 288,
-        0.92)); d.save(); d.globalAlpha = 0.6; small(d, D.starDraw, 510, 288, 0.92); d.restore(); }); K.cursor(c, 1032, 540);
-  }));
-  const HOUSE = (c) => D.house(c), LAMP = (c) => { P(c, B(-6, -150, 12, 150, 3), '#8a5430', 4); c.save(); c.translate(0, -176); c.scale(0.8, 0.8);
-    D.lamp(c, true); c.restore(); };
-  K.add('s9z5', TOWN, (b) => { // เมืองของฉัน: แต่งด้วยท่าเมาส์และปุ่มลัด
-    b.dark(0); [[D.house, -470, 1.75, 1.2], [D.tree, -250, 1.9, 1.1], [HOUSE, 130, 1.8, 1.25], [D.tree, 420, 1.7, 1.2], [LAMP, -360, 1.3, 1], [LAMP, -80,
-      1.4, 1], [D.flowers, -190, 1.2, 1.1], [D.flowers, 480, 1.3, 1.1]].forEach(([f, X, z, k]) => b.prop(f, X, z, k)); b.friend('chick', 'awake', -440,
-      1.4, 0.8); b.friend('mole', 'awake', -20, 1.6, 0.7); b.actor('wab', 'happy', 60, 1.3, 104);
-    b.top((c = b.c) => { K.card(c, 770, 236, 262, 208, 'cream', 14); ['เปลี่ยนสี', 'คัดลอก', 'เอาออก'].forEach((t, i) => { if (!i) {
-      c.fillStyle = '#ffd27a'; B(778, 244, 246, 62, 10)(c); c.fill(); } K.text(c, t, 838, 287 + i * 64, 30, K.PLUM, 'left'); }); ['#ffb03a', '#7cc8ff',
-      '#ff7a5a'].forEach((k, i) => P(c, O(804, 276 + i * 64, 14), k, 2));
-      K.card(c, 250, 560, 780, 104, 'cream', 22); [[D.house, 0.27, 2], [D.tree, 0.26, 3], [LAMP, 0.36, 5], [D.flowers, 0.55, 4], [D.mailbox, 0.33,
-        1]].forEach(([f, s, n], i) => { small(c, f, 318 + i * 150, 648, s); P(c, O(368 + i * 150, 582, 19), '#e2604a', 3); K.text(c, String(n),
-        368 + i * 150, 592, 26, '#fff'); }); });
-    b.wib(970, 286, 'happy'); b.mouse('right'); b.goal('เมืองของฉัน แต่งได้ตามใจ', env, 0, 0);
-  });
-  const ROW = [['chick', 3, 'คลิก'], ['mole', 2, 'เคาะ'], ['snail', 3, 'ลาก'], ['worm', 1, 'พิมพ์'], ['owl', 2, 'หน้าต่าง'], ['hamster', 1, 'ไฟล์'],
-    ['crab', 0, 'เน็ต'], ['all', 1, 'งานใหญ่']], COL = [['#fff2b0', '#ffce5a'], ['#ffe0c0', '#e8a878'], ['#ffd8c8', '#f09a80'], ['#e8f8c8', '#a8d880'],
-    ['#e4dcff', '#b8a4f0'], ['#d8ecff', '#90c0ec'], ['#d0f0f4', '#7cc4d8'], ['#ffe07a', '#ffa62e']];
-  K.add('s9z6', T, (b) => { // สมุดแสตมป์: เห็นว่าอะไรเก่งแล้ว อะไรยังไม่ได้ลอง
-    b.dark(0.55); b.prop(D.counter, 0, 1.05, 1.1, { w: 900, h: 170 }); b.glow(640, 340, 900);
-    b.top((c = b.c) => { P(c, B(196, 108, 888, 500, 18), '#a8443c', 12); [212, 646].forEach((x) => P(c, B(x, 120, 422, 476, 12), g(c, x, 0, x + 422, 0,
-      '#fffaf0', '#ffeccc'), 4)); Q.line(c, [[640, 124], [640, 592]], 6, 'rgba(107,47,60,.25)');
-      ROW.forEach(([n, k, t], i) => { const x = 212 + Math.floor(i / 4) * 434, y = 182 + (i % 4) * 116; K.text(c, t, x + 16, y + 10, 27, K.PLUM, 'left');
-        for (let j = 0; j < 3; j++) small(c, D.stamp(n, j < k, COL[i]), x + 186 + j * 91, y, 0.88); });
-      K.card(c, 380, 632, 250, 66, 'go'); K.text(c, 'รับงานต่อ', 505, 676, 32); K.card(c, 656, 632, 250, 66, 'nav'); K.text(c, 'พอแค่นี้', 781, 676, 32,
-        '#fff'); });
-    b.goal('สมุดแสตมป์วันนี้', env, 0, 0);
-  });
+  K.add('s9z4', T, (b) => { // ฉากจบ: เพื่อนทุกด่านออกมาโค้ง
+    b.dark(0); cast.sort((x, y) => y[2] - x[2]).forEach(([n, X, z], i) => b.friend(n, 'awake', X, z, 1.05, (i % 2) * 14)); b.actor('wib', 'happy', -80,
+      1.12, 136, 16); b.actor('wab', 'happy', 80, 1.12, 136, 4);
+    b.top((c = b.c) => { c.drawImage(S.title || (S.title = Art.paperUI.title([['เมือง', ['#fff6c0', '#ffc23e']], ['ตื่น', ['#ffd2b8', '#f2705a']],
+      ['แล้ว!', ['#dcfff4', '#5fd0c4']]], 96, 900, 210)), 190, 66, 900, 210); }); for (const [x, y] of [[300, 330], [980, 320], [640, 350]]) b.burst(x, y,
+      0.4, 70); K.card && b.top((c = b.c) => { K.card(c, 470, 648, 340, 62, 'go'); K.text(c, 'ดูใบสรุปวันนี้', 640, 690, 31); });
+  }); const S = {};
 })();

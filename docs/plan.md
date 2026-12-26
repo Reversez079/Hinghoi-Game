@@ -17,7 +17,7 @@
 
 ## S2 โครงเกมและด่าน 1 คนเดียว
 อ่าน: docs/code.md, docs/design/core.md, docs/design/stage-kit.md, docs/stages/s1.md
-ทำ: config, text, input, hint, stage, desktop, map แบบย่อ ย้ายของกลางจาก drafts/boards/kit.js เข้า js/ และด่าน 1 ครบ 4 โซน
+ทำ: config, text, input, hint, stage, desktop, map แบบย่อ ย้ายของกลางจาก drafts/boards/kit.js เข้า js/ แผนที่มีที่ให้ 9 ด่านกับ 3 ที่พิเศษ ปุ่ม ? ในแถบบน และด่าน 1 ครบ 4 โซน
 เสร็จเมื่อ: เล่นด่าน 1 จบได้จากไฟล์เดียว และผ่านชุดทดสอบ
 รุ่น: Opus
 
@@ -60,20 +60,36 @@
 อ่าน: docs/design/stage-kit.md, docs/stages/s6.md, docs/code.md
 รุ่น: Sonnet
 
-## S11 ด่าน 7
+## S11 ด่าน 7 ท่าเรือเน็ต
 อ่าน: docs/design/stage-kit.md, docs/stages/s7.md, docs/code.md
+รุ่น: Opus (เบราว์เซอร์จำลองใช้ต่อในด่าน 8 และหอดูดาว)
+
+## S17 ด่าน 8 อ่าวปลาหมึก
+อ่าน: docs/design/stage-kit.md, docs/stages/s8.md, docs/code.md
 รุ่น: Sonnet
 
-## S12 ด่าน 8 และฉากจบ
-อ่าน: docs/design/stage-kit.md, docs/stages/s8.md, docs/design/core.md
+## S12 ด่าน 9 และฉากจบ
+อ่าน: docs/design/stage-kit.md, docs/stages/s9.md, docs/design/core.md
 รุ่น: Opus
 
-## S16 ไปรษณีย์หิ่งห้อย (ด่านพิเศษเล่นรอเพื่อน)
+## S18 ถามวับ
+เริ่มได้หลัง S4 (มีข้อ 21-24 ให้ใช้ก่อน) แล้วแต่ละด่านเติมข้อของตัวเอง
+อ่าน: docs/design/stage-kit.md, docs/design/ask.md, docs/code.md
+ทำ: หน้าเลือกคำถาม ช่องใส่เลข ลิงก์ `#q21` กลับมาที่เดิม และโปสเตอร์ A4
+เสร็จเมื่อ: กด ? จากกลางโซน ทำข้อ 21 แล้วกลับมาเล่นต่อที่เดิมได้
+รุ่น: Sonnet
+
+## S16 ไปรษณีย์หิ่งห้อย (เล่นรอเพื่อน)
 เริ่มได้เมื่อมีด่านเสร็จอย่างน้อย 3 ด่าน แนะนำหลัง S8 แล้วเพิ่มงานตามด่านที่เสร็จ
-อ่าน: docs/design/stage-kit.md, docs/stages/s9.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/stages/sp.md, docs/code.md
 ทำ: หน้าเลือกงาน ตัวเลือกงานตามฝีมือ เมืองของฉัน สมุดแสตมป์ และงานใหญ่บนจอจริง
 เสร็จเมื่อ: รับงานต่อกัน 15 งานไม่ซ้ำหน้าตา กดพอแค่นี้ได้ทุกหน้า และทักษะที่ผิดบ่อยออกบ่อยขึ้น
 รุ่น: Opus
+
+## S19 หอดูดาว (โหมดท้าทาย)
+ทำหลังด่าน 7 ทำทีละ 2-3 ดาวต่อแชทได้
+อ่าน: docs/design/stage-kit.md, docs/stages/sx.md, docs/code.md
+รุ่น: Sonnet
 
 ## S13 เสียง
 อ่าน: docs/design/screens.md
