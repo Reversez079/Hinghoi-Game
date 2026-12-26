@@ -1,7 +1,9 @@
 // เล่นซ้ำ: แจกโจทย์ไม่ให้ซ้ำ ปรับระดับ และวิธีเล่นกลาง แต่ละวิธีคืน "แผน" ให้ Stage.start เดินตาม
 // แผน: { count กี่ฉาก, make(n, rnd) => { list เป้า, order ลำดับที่ต้องทำ (ไม่ใส่ = อันไหนก่อนก็ได้) }, hold(n) วินาทีที่ต้องนิ่ง,
 //   trial ฉากแรกคือช่วงลองเอง, strict ต้องทำตามลำดับ, secret ห้ามเฉลยเป้าถัดไปจนกว่าเด็กจะติด, tally ไม่ใส่ตัวนับ = false,
-//   clear พักหลังจบฉากกี่วินาที, begin() เริ่มฉาก, tick(dt), under(c, top) วาดใต้เป้า, over(c, top) วาดทับเป้า, low() แผ่นล่างของจอ, look() กดดูอีกครั้ง }
+//   clear พักหลังจบฉากกี่วินาที, begin() เริ่มฉาก, tick(dt), roam ไม่ส่องสปอตไลต์ (เป้าบินได้ หรือมีแสงของวิธีเอง), flap(t) บีบความกว้าง 0-1, under(c,
+//   top) วาดใต้เป้า, above(c, top, paint) วาดทุกเฟรมบน canvas บน, air เป้าที่ยังไม่ทำวาดใน above, over(c, top) วาดทับเป้า, low() แผ่นล่างของจอ, look()
+//   กดดูอีกครั้ง }
 (function () {
   const Game = window.Game, Art = window.Art, Q = Art.paper, V = Art.view, B = Art.board, C = Game.config, T = Game.text, Scene = Game.scene, Save = Game.save,
     R = (Game.rounds = { ways: {}, SETS: Array.from({ length: 12 }, (_, i) => i) });
@@ -87,6 +89,61 @@
       over: (c, top) => { const t = st.targets[st.next]; if (st.phase === 'play' && t && t.show >= 1) R.num(c, st.next + 1, t.x - t.s * 0.62,
         top(t) - t.s * 0.62); },
       low: () => (st.phase === 'clear' || st.phase === 'end' ? { say: T.pics[st.deal[st.n]] + '!', big: true } : null)
+    };
+  };
+
+  // ของขยับ: ทุกตัวบินทางเดียวกันเร็วเท่ากันจึงไม่ชนกัน พ้นม่านแล้ววนกลับ ตามไม่ทันก็ช้าลงเอง ตื่นแล้วหยุดลอยอยู่กับที่
+  R.ways.move = (st) => {
+    const cfg = { ...C.ways.move, ...C.zones[st.id].move }, L = 100, W = 1080, seen = (t) => t.x > 210 && t.x < 1070; let way = 1, ease = 1;
+    const sway = (t, x) => t.mid + Math.sin(x / 74 + t.beat) * cfg.sway;
+    return {
+      count: cfg.lens.length, roam: true, air: true,
+      make: (n, rnd) => {
+        const k = cfg.lens[n], s = cfg.size[R.level(st.id)], y = R.shuffle([...Array(k).keys()], rnd), tip = Game.input.tip; way = rnd() > 0.5 ? 1 : -1;
+        const list = y.map((v, i) => { const t = { s, x: Math.round(240 + ((i + 0.5) * 800) / k + (rnd() - 0.5) * 40), mid: 190 + ((v + 0.5) * 270) / k,
+          beat: rnd() * 6 }; t.y = sway(t, t.x); return t; });
+        // ตัวชี้อยู่ตรงไหน เลื่อนเลนนั้นขึ้นหรือลง ไม่ให้ตื่นเองตั้งแต่เริ่ม
+        list.forEach((t) => { if (Math.hypot(t.x - tip.x, t.y - tip.y) < 140) { t.mid += t.mid > 320 ? -150 : 150; t.y = sway(t, t.x); } }); return { list };
+      },
+      tick: (dt) => {
+        if (st.phase !== 'play') return; ease += (1 / (1 + Game.hint.state().late * 0.6) - ease) * Math.min(1, dt * 2);
+        const step = cfg.speed[R.level(st.id)] * (1 + st.n * 0.08) * ease * way * dt;
+        st.targets.forEach((t) => { if (t.done) return; t.x += step; if (t.x > L + W) t.x -= W; if (t.x < L) t.x += W; t.y = sway(t, t.x); });
+        // ชี้เป้าที่เห็นอยู่บนเวทีเสมอ
+        const now = st.targets[st.next]; if (now && !seen(now)) { const i = st.targets.findIndex((t) => !t.done && seen(t)); if (i >= 0) st.next = i; }
+      },
+      flap: (t) => (Scene.lite ? 1 : 0.86 + 0.14 * Math.cos(st.t * (t.done ? 5 : 8) + t.beat)),
+      above: (c, top, paint) => { c.fillStyle = 'rgba(255,240,200,.75)'; st.targets.forEach((t) => { if (t.done || t.show < 1 || st.phase !== 'play') return;
+        for (let i = 1; i < 7; i++) { const x = t.x - way * (t.s * 0.42 + i * 17); c.beginPath(); c.arc(x, sway(t, x), 5 - i * 0.5, 0, 7); c.fill(); } });
+        st.targets.forEach((t) => { if (!t.done) paint(t); }); }
+    };
+  };
+
+  // หาในที่มืด: ขยับอยู่เห็นแค่รอบตัว หยุดนิ่งแล้วแสงแผ่กว้าง ของที่เคยเห็นแล้วมีแสงจาง ๆ ค้างไว้ให้กลับมาหาได้
+  R.ways.dark = (st, def, own) => {
+    const cfg = { ...C.ways.dark, ...C.zones[st.id].dark }, K = 0.5, X = 168, Y = 66, [veil, m] = Q.canvas(944 * K, 566 * K), [hole, h] = Q.canvas(128, 128),
+      g = h.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.6, 0.96], [0.82, 0.5], [1, 0]].forEach(([s, a]) => g.addColorStop(s, `rgba(0,0,0,${a})`));
+    h.fillStyle = g; h.fillRect(0, 0, 128, 128); let r = cfg.near, night = 1;
+    return {
+      count: cfg.lens.length, secret: true, roam: true, hold: () => cfg.hold,
+      make: (n, rnd) => { const tip = Game.input.tip; return { list: own.layout(Array(10).fill(cfg.size[R.level(st.id)]), [], rnd, n, st.set)
+        .filter((t) => Math.hypot(t.x - tip.x, t.y - tip.y) > 170).slice(0, cfg.lens[n]) }; },
+      tick: (dt) => {
+        const play = st.phase === 'play', far = cfg.light[R.level(st.id)], calm = play && st.calm > C.still.settle, p = Game.input.tip;
+        r = calm ? Math.min(far, r + dt * cfg.grow) : Math.max(cfg.near, r - dt * cfg.grow * 3); night = Math.max(0, Math.min(1,
+          night + (play ? dt * 3 : -dt * 1.6)));
+        st.targets.forEach((t) => { if (Math.hypot(t.x - p.x, t.y - p.y) < r * 0.75) t.seen = 1; });
+      },
+      above: (c, top) => {
+        if (!night) return; const p = Game.input.tip, cut = (x, y, q) => m.drawImage(hole, (x - X - q) * K, (y - Y - q) * K, q * 2 * K, q * 2 * K);
+        m.globalCompositeOperation = 'copy'; m.fillStyle = 'rgba(12,7,40,.95)'; m.fillRect(0, 0, veil.width, veil.height);
+          m.globalCompositeOperation = 'destination-out';
+        cut(p.x, p.y, r); st.targets.forEach((t) => { if (!t.done && !t.seen) return; m.globalAlpha = t.done ? 1 : 0.45; cut(t.x, top(t), t.s * 1.25); });
+        m.globalAlpha = 1; m.drawImage(Scene.front(), X, Y, 944, 60, 0, 0, veil.width, 60 * K); // กันสาดอยู่หน้าความมืด
+        c.globalAlpha = night; c.drawImage(veil, X, Y, 944, 566); c.globalAlpha = 1; if (Scene.lite || st.phase !== 'play' || r <= cfg.near + 4) return;
+        c.save(); c.beginPath(); c.rect(X, Y, 944, 562); c.clip(); c.lineWidth = 4; [1, 0.84, 0.68].forEach((k, i) => { c.strokeStyle = `rgba(255,226,140,${0.12
+          + i * 0.12})`; c.beginPath(); c.arc(p.x, p.y, r * k, 0, 7); c.stroke(); }); c.restore();
+      }
     };
   };
 })();

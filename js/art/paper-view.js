@@ -39,7 +39,7 @@
   V.paste = (c, s, x, y, w, h, d, dim) => {
     const a = c.globalAlpha; let img = s.img;
     if (d) { // เงากับชิ้นงานรวมเป็นภาพเดียว เก็บไว้ใช้ซ้ำ
-      if (!s.both) { const [v, e] = Q.canvas(img.width, img.height), k = img.width / w; e.globalAlpha = 0.42; e.drawImage(s.shade, d * 0.6 * k, d * k);
+      if (!s.both) { const [v, e] = Q.canvas(img.width, img.height), k = Math.min(3, img.width / w); e.globalAlpha = 0.42; e.drawImage(s.shade, d * 0.6 * k, d * k);
         e.globalAlpha = 1; e.drawImage(img, 0, 0); s.both = v; }
       img = s.both;
     }

@@ -81,7 +81,7 @@
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
     if (live && (App.page === 'play' || App.page === 'done')) { st.update(dt); if (st.fresh && App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
-    Scene.draw(cb, dt); const cards = App.page === 'done' && S.many(st.def); // หน้าเลือกวิธีมีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+    Scene.draw(cb, dt); if (live && st.above) st.above(ct); const cards = App.page === 'done' && S.many(st.def); // หน้าเลือกวิธีมีการ์ดเต็มจอ ไม่วาดตัวละครทับ
     if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, App.page === 'ask');
     if (!own && (In.touched || playing())) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);

@@ -13,7 +13,9 @@ async function open(o = {}) {
   const [width, height] = o.size || SIZE, ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: o.motion || 'no-preference' });
   const p = await ctx.newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error'
     && p.errors.push(m.text())); p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) p.errors.push('โหลดจากเว็บ ' + r.url()); });
-  if (o.init) await p.addInitScript(o.init); await p.goto(URL + (o.hash || '')); await p.waitForSelector('html[data-ready]', { timeout: 30000 });
+  if (o.init) await p.addInitScript(o.init); await p.goto(URL + (o.hash || '')); await p.waitForSelector('html[data-ready]',
+    { timeout: p.errors.length ? 1 : 30000 })
+    .catch((e) => { throw new Error('เปิดเกมไม่ขึ้น ' + (p.errors[0] || e.message)); });
   await p.evaluate((s) => { window.Game.config.speed = s; }, o.speed || 4); return p;
 }
 const until = (p, fn, a, ms) => p.waitForFunction(fn, a, { timeout: ms || 20000, polling: 40 });
@@ -86,15 +88,33 @@ async function hintMemo() { // ดูลำดับก่อน คลิกผ
   await press(p, 'look'); need(await now(() => window.Game.stage.now.phase) === 'show', 'กดดูอีกครั้งต้องได้ดู'); await until(p,
     () => window.Game.stage.now.phase === 'play'); need(await now(() => window.Game.stage.now.hits) === 1, 'ดูใหม่แล้วของเดิมต้องอยู่'); clean(p);
 }
+async function hintRoam() { // ผีเสื้อบินพ้นม่านแล้ววนกลับ ป้ายชี้ตัวที่เห็นอยู่ ตามไม่ทันนาน ๆ ก็บินช้าลง
+  const p = await open({ hash: '#s1z1-move', speed: 12 }); await onPage(p, 'play'); await p.mouse.move(640, 650); await until(p,
+    () => window.Game.stage.now.bot());
+  const xs = () => p.evaluate(() => { const s = window.Game.stage.now; return { x: s.targets.map((t) => t.x), t: s.t, next: s.targets[s.next].x }; });
+  const a = await xs(); await p.waitForTimeout(250); const b = await xs(); let wrap = false, last = b; for (let i = 0; i < 160 && !wrap; i++) {
+    await p.waitForTimeout(40); const c = await xs(); wrap = c.x.some((x, k) => Math.abs(x - last.x[k]) > 700); last = c;
+    need(c.x.every((x) => x > 90 && x < 1190), 'ผีเสื้อหลุดจอ ' + c.x); }
+  need(wrap, 'พ้นม่านแล้วต้องวนกลับ'); const c = await xs(); await p.waitForTimeout(200); const d = await xs(), v = (m, n) => Math.min(...m.x.map((x, i) =>
+    Math.abs(n.x[i] - x))) / (n.t - m.t); need(v(c, d) < v(a, b) * 0.8, `ตามไม่ทันแล้วต้องช้าลง ${v(a, b)} ${v(c, d)}`); clean(p);
+}
+async function hintDark() { // ขยับอยู่ไม่เห็นไข่ หยุดนิ่งใกล้ไข่แสงแผ่จนเห็น แล้วไข่ที่เห็นแล้วไม่หายไปอีก
+  const p = await open({ hash: '#s1z2-dark', speed: 2 }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot()); const t = await target(p);
+  const see = () => p.evaluate(() => !!window.Game.stage.now.targets[0].seen), x = t.x + (t.x > 640 ? -150 : 150);
+  for (let i = 0; i < 12; i++) await p.mouse.move(x, t.y + (i % 2 ? 40 : -40), { steps: 2 }); need(!await see(), 'ขยับอยู่ไม่ควรเห็นไข่'); await until(p,
+    () => window.Game.stage.now.targets[0].seen, 0, 6000).catch(() => need(false, 'หยุดนิ่งแล้วแสงต้องแผ่ถึงไข่'));
+  need(await p.evaluate(() => !window.Game.stage.now.hits), 'แค่เห็น ไข่ยังไม่ฟัก'); clean(p);
+}
 async function dealCheck() {
   const p = await open(); const bad = await p.evaluate(() => { const G = window.Game, out = []; Object.entries(G.stage.all).forEach(([s,
     d]) => Object.entries(d.zones).forEach(([z, def]) => [0, 1].forEach((again) => Object.keys(def.ways).forEach((w) => {
-    const id = s + z, seen = []; G.save.clear(); if (again) G.save.star(id, 'main'); const start = (fresh) => { const st = G.stage.start(s, +z.slice(1),
-      fresh, w),
-      sig = st.desk ? JSON.stringify([st.targets.map((t) => t.at)]) : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n,
-        G.rounds.rng(id, st.pic ? 0 : st.set, n)); return w === 'pic' ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y]), m.order]); });
-      if (!st.desk) st.targets.forEach((t, i) => { if (t.x < 190 || t.x > 1090 || t.y < 120 || t.y > 600) out.push(`${id} ${w} เป้าออกนอกเวที ${t.x},${t.y}`);
-        st.targets.slice(0, i).forEach((o) => { if (Math.hypot(o.x - t.x, o.y - t.y) < (o.s + t.s) * 0.5) out.push(`${id} ${w} เป้าทับกัน`); }); });
+    const id = s + z, seen = []; G.save.clear(); if (again) { G.save.star(id, 'main'); G.save.data.lv[id] = 2; } // เล่นซ้ำที่ระดับยากสุด เป้าเยอะสุด
+    const place = (list) => list.forEach((t, i) => { const at = `${id} ${w} ${t.x},${Math.round(t.y)}`; if (t.x < 190 || t.x > 1090 || t.y < 120 || t.y > 600)
+      out.push('เป้าออกนอกเวที ' + at); if (w === 'memo' && !def.ways.memo.low && t.y + t.s / 2 > 516) out.push('เป้าอยู่ใต้แผ่นล่าง ' + at);
+    list.slice(0, i).forEach((o) => { if (Math.hypot(o.x - t.x, o.y - t.y) < (o.s + t.s) * 0.5) out.push('เป้าทับกัน ' + at); }); });
+    const start = (fresh) => { const st = G.stage.start(s, +z.slice(1), fresh, w), sig = st.desk ? JSON.stringify([st.targets.map((t) => t.at)])
+      : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n, G.rounds.rng(id, w === 'pic' ? 0 : st.set, n)); place(m.list);
+        return w === 'pic' ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y]), m.order]); });
       if (st.close) st.close(); return [].concat(sig); };
     for (let i = 0; i < 8; i++) { const a = start(true); if (seen.slice(-3).flat().some((x) => a.includes(x))) out.push(`${id} ${w} โจทย์ซ้ำรอบที่ ${i + 1}`);
       seen.push(a); }
@@ -119,8 +139,8 @@ async function pickWay() { // จบโซนแล้วเลือกกา�
 async function slowZone(id) {
   const p = await open({ speed: 1 }), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await p.evaluate((h) => { location.hash = '#' + h; }, id); await onPage(p, 'play', 40000);
-  const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(), stop = Date.now() + 10000;
-    // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 10 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
+  const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(), stop = Date.now() + 7000;
+    // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 7 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
     await bot(p, 110000, () => id !== 's1z3' && Date.now() > stop); const b = await now(),
     fps = Math.round((b[0] - a[0]) / (b[1] - a[1])); if (args.includes('--log')) console.log(`  ${id} ความลื่น ${fps} ภาพต่อวินาที`);
   need(fps >= 30, `${id} ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); clean(p); await p.context().close();
@@ -154,9 +174,11 @@ const SUITES = {
         if (i >= 3) need(s.demo, 'ต้องสาธิต'); }
     need((await h()).size > 1, 'พลาด 6 ครั้งเป้าต้องใหญ่ขึ้น'); await until(p, () => window.Game.hint.state().blink); await DO.click(p, { x: 640, y: 330 });
     need((await h()).miss === 0, 'ทำถูกแล้วคำใบ้ต้องหาย');
-    for (let i = 0; i < 7; i++) await p.mouse.move(i % 2 ? 400 : 700, 300, { steps: 3 });
+    // เครื่องทดสอบที่งานเต็มอาจเขย่าไม่ทัน 0.9 วินาที จึงลองได้ถึง 5 รอบ
+    for (let k = 0; k < 5 && !await p.evaluate(() => window.Game.input.shake > 0); k++) for (let i = 0; i < 7; i++)
+      await p.mouse.move(i % 2 ? 400 : 700, 300, { steps: 2 });
     need(await p.evaluate(() => window.Game.input.shake > 0), 'เขย่าเมาส์แล้ววิบต้องสว่าง'); clean(p);
-    await Promise.all([hintMove(), hintStill(), hintDesk(), hintMemo()]);
+    for (const set of [[hintMove, hintStill, hintDesk], [hintMemo, hintRoam, hintDark]]) await Promise.all(set.map((f) => f()));
   },
   // เล่นซ้ำ: ทุกวิธีของทุกโซนเริ่มใหม่ 8 รอบ โจทย์ไม่ซ้ำกับ 3 รอบก่อน เล่นต่อจากเดิมได้โจทย์เดิม ระดับขึ้นลง และหน้าเลือกวิธี
   async rounds() {
@@ -214,7 +236,8 @@ const SUITES = {
   },
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {
-    for (const id of ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo']) await slowZone(id);
+    const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
+    for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {

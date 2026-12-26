@@ -66,7 +66,8 @@
     v.style.width = v.style.height = px + 'px'; e.append(v); });
   // ภาพบนการ์ดวิธีเล่น วิธีหลักใช้เป้าของโซน
   const wayArt = (w, st) => { const [v, c] = Art.paper.canvas(472, 352); c.translate(236, 176); c.scale(1.9, 1.9);
-    if (w === 'main') { c.scale(0.95, 0.95); st.def.look(c, 'on', 0, 0); } else Art.paperProps.way[w](c); return v; };
+    if (w === 'main') { c.scale(0.95, 0.95); st.def.look(c, 'on', 0, 0); } else (st.def.ways[w].card || Art.paperProps.way[w])(c);
+    return v; };
   let title = null; const posters = {};
   const face = (who) => { const [v, c] = Art.paper.canvas(236, 200); if (who === 'star') { c.translate(118, 104); c.scale(1.9, 1.9); Art.paperProps.starDraw(c);
   } else c.drawImage(Art.friend(who, 'awake').img, 0, -18, 236, 236); return v; };
