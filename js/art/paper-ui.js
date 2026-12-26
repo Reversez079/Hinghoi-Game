@@ -79,7 +79,7 @@
   const folder = (c, x, y, s, k) => { c.save(); c.translate(x, y); c.scale(s, s); P(c, B(-34, -54, 30, 16, 5), k[1], 3); P(c, B(-34, -46, 68, 46, 6),
     k[1], 5); P(c, B(-26, -52, 48, 30, 3), '#fff', 3); P(c, B(-36, -36, 72, 38, 6), k[0], 5); c.restore(); };
   const SKY = [['#2d2a80', '#a050a8'], ['#31508e', '#7fb6c8'], ['#5c8fd0', '#ffd9a0'], ['#1f5668', '#5fae8c'], ['#4a3aa0', '#d88ac0'], ['#8a4a50',
-    '#ffb87a'], ['#23407e', '#7cc0dc'], ['#5a2f8e', '#ff9a72']];
+    '#ffb87a'], ['#23407e', '#7cc0dc'], ['#5a2f8e', '#ff9a72'], ['#3f5aa8', '#f6b8a0']];
   const ART = [
     (c) => { use(c, 'tree', -84, 0, 0.42); use(c, 'flowers', 82, 0, 0.6); use(c, 'lamp', 0, -58, 0.95); },
     (c) => { use(c, 'house', -20, 0, 0.42); c.save(); c.translate(84, -34); c.rotate(-0.6); P(c, B(-5, -10, 10, 52, 3), '#c98a50', 4); P(c, B(-26, -28,
@@ -101,7 +101,13 @@
           [-6, -44], [44, -44]]), '#ffb48c', 5); P(c, Y([[-70, -40], [58, -40], [36, -8], [-48, -8]]), g(c, 0, -40, 0, -8, '#ff8a5e', '#c9433d'), 6); } } },
     (c) => { use(c, 'tower', 62, 0, 0.32); use(c, 'house', -70, 0, 0.32); use(c, 'lamp', 0, -88, 0.62); const K = ['#ffcf4a', '#ff8a5e', '#7fdc9a',
       '#7cc8ff', '#fff0d0'], r = Q.rng(4); for (let i = 0; i < 26; i++) { c.save(); c.translate(-118 + r() * 236, -140 + r() * 80); c.rotate(r() * 3);
-        c.fillStyle = K[i % 5]; c.fillRect(-4, -3, 8, 6); c.restore(); } }
+        c.fillStyle = K[i % 5]; c.fillRect(-4, -3, 8, 6); c.restore(); } },
+    // อ่าวปลาหมึก ต่อท้ายไว้ เลขของโปสเตอร์เดิมจึงไม่เลื่อน (ลำดับจริงอยู่ที่ js/map.js)
+    (c) => { P(c, O(-84, -96, 15), '#fff0b4', 6); for (const [x, k, t] of [[-70, '#ffcf4a', 0], [70, '#7fdc9a', 0], [100, '#ff8a5e', -26]]) {
+      P(c, B(x - 2, -92 + t, 5, 80, 2), '#a8683c', 3); P(c, Y([[x + 3, -92 + t], [x + 40, -80 + t], [x + 3, -66 + t]]), k, 4); }
+    c.drawImage(Art.friend('octo', 'awake').img, -78, -128, 150, 150); for (const [y, k] of [[-22, '#4fa8c8'], [-6, '#2f7fae']]) { c.beginPath();
+      c.moveTo(-130, 14); for (let i = 0; i < 9; i++) { const x = -130 + i * 32; c.lineTo(x, y); c.quadraticCurveTo(x + 16, y - 13, x + 32, y); }
+      c.lineTo(160, 14); c.closePath(); c.fillStyle = k; c.fill(); } }
   ];
   U.poster = (i, w, h) => {
     const [v, c] = cv(w, h, 2), k = w / 250; c.scale(k, k); const H = h / k; c.fillStyle = g(c, 0, 0, 0, H, ...SKY[i]); c.fillRect(0, 0, 250, H);

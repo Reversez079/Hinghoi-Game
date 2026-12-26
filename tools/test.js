@@ -1,0 +1,182 @@
+// ชุดทดสอบกลาง เปิดไฟล์ที่ build แล้วด้วย file:// แล้วเล่นด้วยเมาส์และปุ่มจริง
+//   node tools/test.js            ครบทุกชุดแบบขนาน
+//   node tools/test.js s1         ทุกโซนของด่าน 1      node tools/test.js s1z3   โซนเดียว
+//   node tools/test.js text loop  เฉพาะชุดที่ระบุ      node tools/test.js s1 --sheet   รวมภาพเป็นแผ่นเดียว (test-results/)
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..'), URL = 'file://' + path.join(ROOT, 'hinghoi-game.html'), OUT = path.join(ROOT, 'test-results');
+const args = process.argv.slice(2), sheet = args.includes('--sheet'), picks = args.filter((a) => !a.startsWith('--')), SIZE = [1280, 720];
+const need = (ok, why) => { if (!ok) throw new Error(why); };
+let browser;
+
+// เปิดเกมหนึ่งหน้า o: { hash, size, speed, init, motion }
+async function open(o = {}) {
+  const [width, height] = o.size || SIZE, ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: o.motion || 'no-preference' });
+  const p = await ctx.newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error'
+    && p.errors.push(m.text())); p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) p.errors.push('โหลดจากเว็บ ' + r.url()); });
+  if (o.init) await p.addInitScript(o.init); await p.goto(URL + (o.hash || '')); await p.waitForSelector('html[data-ready]', { timeout: 30000 });
+  await p.evaluate((s) => { window.Game.config.speed = s; }, o.speed || 4); return p;
+}
+const until = (p, fn, a, ms) => p.waitForFunction(fn, a, { timeout: ms || 20000, polling: 40 });
+const onPage = (p, name, ms) => until(p, (n) => window.Game.app.page === n && window.Game.scene.open > 0.5, name, ms);
+// พิกัดเกม 1280x720 เป็นพิกัดบนจอ
+const spot = async (p, x, y) => { const b = await p.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(); return [r.left, r.top,
+  r.width / 1280]; }); return [b[0] + x * b[2], b[1] + y * b[2]]; };
+const press = (p, go) => p.click(`[data-go="${go}"]`);
+
+// ท่าที่บอตทำได้ ด่านใหม่ส่ง bot คืนรายการนี้ { do, x, y, ... }
+const DO = {
+  move: async (p, s) => p.mouse.move(...await spot(p, s.x, s.y), { steps: p.steps || 4 }),
+  still: async (p, s) => { await DO.move(p, s); await p.waitForTimeout(s.ms || 400); },
+  click: async (p, s) => { await DO.move(p, s); await p.mouse.down(); await p.mouse.up(); },
+  dblclick: async (p, s) => p.mouse.dblclick(...await spot(p, s.x, s.y)),
+  right: async (p, s) => p.mouse.click(...await spot(p, s.x, s.y), { button: 'right' }),
+  drag: async (p, s) => { await DO.move(p, s); await p.mouse.down(); for (const [x, y] of s.to) await p.mouse.move(...await spot(p, x, y), { steps: 6 });
+    await p.mouse.up(); },
+  wheel: async (p, s) => { await DO.move(p, s); await p.mouse.wheel(0, s.dy); },
+  key: async (p, s) => p.keyboard.press(s.key), type: async (p, s) => p.keyboard.type(s.text, { delay: 20 })
+};
+// บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
+async function bot(p, ms = 90000, stop) {
+  const end = Date.now() + ms; let n = 0; while (Date.now() < end) {
+    const s = await p.evaluate(() => (window.Game.app.page === 'done' ? 'done' : window.Game.app.page === 'play' && window.Game.stage.now.bot()));
+    if (s === 'done') return n; if (!s) { await p.waitForTimeout(25); continue; } if (stop && await stop(n)) return n; for (const a of s) await DO[a.do](p, a);
+      n++;
+  } throw new Error(`บอตเล่นไม่จบใน ${ms / 1000} วินาที ทำไป ${n} ก้าว: ` + await p.evaluate(() => { const s = window.Game.stage.now;
+    return JSON.stringify({ page: window.Game.app.page, n: s && s.n, phase: s && s.phase }); }));
+}
+const clean = (p) => need(!p.errors.length, p.errors.join('\n'));
+
+const SUITES = {
+  // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
+  async flow() {
+    const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
+    await onPage(p, 'home'); await shot(); await press(p, 'map:1'); await onPage(p, 'map'); await shot();
+    need(await p.locator('.place').count() === 9 && await p.locator('.spot').count() === 3, 'แผนที่ต้องมี 9 ด่านกับ 3 ที่พิเศษ');
+    await press(p, 'book:s1'); await onPage(p, 'book'); await shot(); await press(p, 'play:s1:3'); await onPage(p, 'play'); await bot(p, 20000, (n) => n === 3);
+    const at = () => p.evaluate(() => { const s = window.Game.stage.now; return [s.id, s.n, s.hits].join(); }), was = await at();
+    await p.keyboard.press('Escape'); await onPage(p, 'pause', 5000).catch(() => 0); need(await p.locator('[data-go=resume]').count(), 'Esc ต้องพักเกม');
+      await shot();
+    await p.keyboard.press('Escape'); await onPage(p, 'play'); await press(p, 'ask'); await shot(); await press(p, 'resume');
+      need(await at() === was, 'พักแล้วกลับมาไม่เหมือนเดิม');
+    const n = await p.evaluate(() => window.Game.stage.now.n); await press(p, 'pause'); await press(p, 'book:s1'); await onPage(p, 'book');
+    await p.reload(); await p.waitForSelector('html[data-ready]'); await p.evaluate(() => { window.Game.config.speed = 4; location.hash = '#s1z3'; });
+    await onPage(p, 'play'); need(await p.evaluate(() => window.Game.stage.now.n) === n, 'เปิดใหม่แล้วไม่ต่อจากเดิม'); await bot(p);
+    await press(p, 'map'); await onPage(p, 'map'); await press(p, 'home'); await onPage(p, 'home'); await press(p, 'fresh');
+    need(await p.evaluate(() => !window.Game.save.any()), 'คนใหม่มาเล่นต้องล้างดาว'); await press(p, 'set'); await shot(); clean(p); return shots;
+  },
+  // พลาดซ้ำแล้วได้คำใบ้ครบ 3 ระดับ คลิกขวาไม่นับว่าพลาด
+  async hint() {
+    const p = await open({ hash: '#s1z3' }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot());
+    const h = () => p.evaluate(() => ({ ...window.Game.hint.state(), size: window.Game.stage.now.targets[0].big })); await DO.right(p, { x: 640, y: 330 });
+    need((await h()).miss === 0, 'คลิกขวาไม่ควรนับว่าพลาด'); for (let i = 1; i <= 6; i++) { await DO.click(p, { x: 240, y: 200 }); const s = await h();
+      need(s.miss === i && s.trail === i >= 2 && s.big === i >= 6, `คำใบ้ผิดเมื่อพลาด ${i} ครั้ง ` + JSON.stringify(s));
+        if (i >= 3) need(s.demo, 'ต้องสาธิต'); }
+    need((await h()).size > 1, 'พลาด 6 ครั้งเป้าต้องใหญ่ขึ้น'); await until(p, () => window.Game.hint.state().blink); await DO.click(p, { x: 640, y: 330 });
+    need((await h()).miss === 0, 'ทำถูกแล้วคำใบ้ต้องหาย');
+    for (let i = 0; i < 7; i++) await p.mouse.move(i % 2 ? 400 : 700, 300, { steps: 3 });
+    need(await p.evaluate(() => window.Game.input.shake > 0), 'เขย่าเมาส์แล้ววิบต้องสว่าง'); clean(p);
+  },
+  // ลิงก์ตรงจุดทุกโซน โซนที่ยังไม่สร้างพาไปหน้าด่าน
+  async link() {
+    const p = await open(), all = await p.evaluate(() => window.Game.text.stages.flatMap((s) => [['#' + s.id, 'book', s.id], ...s.z.map((_, i) => [`#${s.id}z${i
+      + 1}`, window.Game.stage.zone(s.id, i + 1) ? 'play' : 'book', s.id])])); all.push(['#s1z3-2p', 'play', 's1'], ['#s1z3-memo-2p-40', 'play', 's1'], ['#q21',
+      'ask'], ['#map', 'map'], ['#q21', 'ask']); await p.evaluate(() => { window.Game.config.speed = 12; });
+    for (const [hash, page, sid] of all) { await p.evaluate((h) => { location.hash = h; }, hash); await onPage(p, page);
+      if (page === 'play') need(await p.evaluate(() => window.Game.stage.now.sid) === sid, hash);
+      if (page === 'book') need((await p.locator('.book h2').textContent()).startsWith(sid.slice(1) + '.'), hash + ' เปิดผิดด่าน'); }
+    clean(p); const q = await open({ hash: '#zzz' }); await onPage(q, 'home'); clean(q);
+  },
+  // เบราว์เซอร์ไม่ให้เก็บข้อมูล และปิดภาพเคลื่อนไหวของ Windows
+  async store() {
+    const p = await open({ hash: '#s1z3', motion: 'reduce', init: () => Object.defineProperty(window, 'localStorage', { get() { throw new Error('ปิดไว้');
+      } }) });
+    await onPage(p, 'play'); await bot(p); clean(p);
+  },
+  // ข้อความไม่ล้นและปุ่มไม่ทับกัน ทุกหน้า 3 ขนาดจอ
+  async text() {
+    await Promise.all([[1280, 720], [1366, 768], [1920, 1080]].map(async (size) => {
+      const p = await open({ size, speed: 12 }), ids = await p.evaluate(() => window.Game.text.stages.map((s) => s.id)), check = async (name) => {
+        await p.waitForTimeout(700); const bad = await p.evaluate(() => { const out = [], g = document.getElementById('game').getBoundingClientRect(),
+          k = g.width / 1280,
+          all = [...document.querySelectorAll('#ui button, #ui .card, #ui h2, #ui p, #ui b, #ui small, #ui em')];
+        const name = (e) => (e.textContent.trim() || e.getAttribute('aria-label') || e.className).slice(0, 30);
+        for (const e of all) { const r = e.getBoundingClientRect(); if (!r.width) continue;
+          if (r.left < g.left - 1 || r.right > g.right + 1 || r.top < g.top - 1
+          || r.bottom > g.bottom + 1) out.push('ออกนอกจอ ' + name(e)); if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline')
+          out.push('ล้น ' + name(e)); if (parseFloat(getComputedStyle(e).fontSize) < 24) out.push('ตัวเล็กกว่า 24 ' + name(e));
+        const box = e.parentElement.closest('.card, .btn'); if (box) { const q = box.getBoundingClientRect(), a = document.createRange();
+          a.selectNodeContents(e); const w = a.getBoundingClientRect();
+          if (w.right > q.right - 4 * k || r.left < q.left - 16 * k || w.left < q.left - 16 * k || r.bottom > q.bottom + 1)
+            out.push('ล้นออกจากแผ่น ' + name(e)); } }
+        const b = [...document.querySelectorAll('#ui button')].map((e) => [name(e), e.getBoundingClientRect()]);
+          b.forEach(([n, r], i) => b.slice(i + 1).forEach(([m, q]) => {
+          if (r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1)
+            out.push(`ทับกัน ${n} กับ ${m}`); })); return out; });
+        need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
+      await onPage(p, 'home'); await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
+        await onPage(p, 'map');
+      await check('map'); for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); await check(id); await press(p, 'map');
+        await onPage(p, 'map'); }
+      await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play'); await check('play'); await press(p, 'pause'); await check('pause');
+      await press(p, 'resume'); await p.evaluate(() => { window.Game.config.speed = 6; }); await bot(p); await check('done'); clean(p); }));
+  },
+  // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม
+  async slow() {
+    const p = await open({ speed: 1 }), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play', 40000);
+    const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(); await bot(p, 110000); const b = await now(),
+      fps = Math.round((b[0] - a[0]) / (b[1] - a[1])); if (args.includes('--log')) console.log(`  ความลื่น ${fps} ภาพต่อวินาที`);
+    need(fps >= 30, `ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); clean(p);
+  },
+  // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
+  async loop() {
+    const p = await open({ hash: '#s1z3', speed: 14, init: () => { const make = Document.prototype.createElement; window.made = [];
+      Document.prototype.createElement = function (t) { const e = make.apply(this, arguments);
+        if (String(t).toLowerCase() === 'canvas') window.made.push(new WeakRef(e));
+        return e; }; } }), c = await p.context().newCDPSession(p), log = []; p.steps = 1;
+    for (let i = 1; i <= 10; i++) { await onPage(p, 'play'); await bot(p); await c.send('HeapProfiler.collectGarbage');
+      const m = (await c.send('Runtime.getHeapUsage')).usedSize / 1e6;
+      const px = await p.evaluate(() => window.made.reduce((n, w) => { const v = w.deref(); return n + (v ? v.width * v.height * 4 : 0); }, 0) / 1e6);
+      log.push([m.toFixed(1), Math.round(px)]); if (i < 10) await press(p, i % 3 ? 'again' : 'next'); if (i % 3 === 0 && i < 10) await p.evaluate(() => {
+        location.hash = ''; location.hash = '#s1z3'; }); }
+    const [a, b] = [log[3], log[9]]; if (args.includes('--log')) console.log('  หน่วยความจำ [JS MB, ภาพ MB]', JSON.stringify(log));
+    need(b[0] < 80 && b[0] - a[0] < 2 && b[1] - a[1] < 12, 'หน่วยความจำเพิ่ม ' + JSON.stringify(log)); clean(p);
+  }
+};
+
+async function zone(id) { // บอตเล่นหนึ่งโซนจากลิงก์ตรง เสียงปิดอยู่ (ค่าเริ่มต้น)
+  const p = await open({ hash: '#' + id }); await onPage(p, 'play'); const shots = [], shot = async () => { if (sheet) shots.push(await p.screenshot()); };
+  if (sheet) { await p.evaluate(() => { window.Game.config.speed = 1; }); await p.waitForTimeout(1500); await shot();
+    await p.evaluate(() => { window.Game.config.speed = 4; }); }
+  // ถ่ายฉากละภาพตอนทำเป้าไปแล้วสองเป้า
+  let seen = -1, k = 0; await bot(p, 60000, async () => { if (!sheet) return false; const n = await p.evaluate(() => window.Game.stage.now.n);
+    if (n !== seen) { seen = n; k = 0; } if (++k === 3) { await p.waitForTimeout(120); await shot(); } return false; });
+  need(await p.evaluate((i) => (window.Game.save.data.stars[i] || []).length > 0, id), 'จบแล้วไม่ได้ดาว'); await p.waitForTimeout(500); await shot(); clean(p);
+    return shots;
+}
+async function paste(shots, file) { // รวมภาพทุกจอเป็นแผ่นเดียว
+  const p = await browser.newPage({ viewport: { width: 1300, height: 800 } }); await p.setContent(`<body style="margin:0;display:grid;gap:4px;
+    grid-template-columns:repeat(3,1fr)">${shots.map((s) => `<img style="width:100%" src="data:image/png;base64,${s.toString('base64')}">`).join('')}`);
+  fs.mkdirSync(OUT, { recursive: true }); await p.screenshot({ path: file, fullPage: true }); console.log('ภาพ ' + path.relative(ROOT, file));
+}
+
+(async () => {
+  execFileSync('python3', [path.join(ROOT, 'build.py')], { stdio: ['ignore', 'ignore', 'inherit'] }); browser = await chromium.launch();
+    const first = await open(),
+    zones = await first.evaluate(() => Object.entries(window.Game.stage.all).flatMap(([s, d]) => Object.keys(d.zones).map((z) => s + z)));
+      await first.context().close();
+  const suites = Object.keys(SUITES), jobs = picks.length ? [] : [...suites, ...zones];
+    picks.forEach((k) => { const z = zones.filter((id) => id === k || id.startsWith(k + 'z'));
+    if (SUITES[k]) jobs.push(k); else if (z.length) jobs.push(...z); else {
+      console.log(`ไม่รู้จัก ${k} มี: ${[...suites, ...zones].join(' ')}`); process.exitCode = 1; } });
+  // slow วัดความลื่น ต้องรันเดี่ยวก่อน ไม่ให้ใครแย่ง CPU ที่เหลือชุดนานเริ่มก่อน พร้อมกัน 4 งาน
+  const order = ['loop', 'text', 'link'], queue = jobs.sort((a, b) => (order.indexOf(b) >= 0) - (order.indexOf(a) >= 0)), shots = [];
+  const work = async (list) => { while (list.length) {
+    const k = list.shift(), t = Date.now(); try {
+      const r = await (SUITES[k] ? SUITES[k]() : zone(k)); if (r) shots.push([k, r]); console.log(`ผ่าน ${k} ${((Date.now() - t) / 1000).toFixed(0)}s`);
+    } catch (e) { process.exitCode = 1; console.log(`พัง ${k}\n` + String(e.message).split('\n').slice(0, 10).map((l) => '  ' + l.slice(0, 400)).join('\n')); }
+  } };
+  const alone = queue.filter((k) => k === 'slow'), rest = queue.filter((k) => k !== 'slow');
+  await work(alone); await Promise.all([0, 1, 2, 3].map(() => work(rest)));
+  if (sheet && shots.length) await paste(shots.sort().flatMap((s) => s[1]), path.join(OUT, (picks[0] || 'all') + '.png')); await browser.close();
+})();

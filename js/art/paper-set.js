@@ -83,26 +83,28 @@
       540, 'rgba(255,232,180,.72)', 'rgba(255,214,140,.24)'); Y([[142, 0], [178, 0], [268, 540], [52, 540]])(d); d.fill(); }), mul: Q.canvas(W / 2, H / 2)
   });
   // t: { sky, stars, moon, back: [[fn, X, z, w, h, y]], wall, hole, brick, trim, floor: [ชนิด, [สี, สี]], night }
+  // หรือส่งฟังก์ชันวาดเอง: face (ผนังหลัง) side (ผนังข้าง) ground (พื้น) ceil (เพดาน) gloss (เงาพื้น)
+  // คืน img = ภาพกล้องตรงกลาง และ draw(c, cx) = วาดใหม่ตามกล้อง
   Art.set = (t) => {
-    const K = parts(), [img, c] = Q.canvas(W, H);
-    c.fillStyle = g(c, 0, 90, 0, 430, ...t.sky); c.fillRect(0, 0, W, H); const r = Q.rng(t.seed || 5);
-    for (let i = 0; i < (t.stars || 0); i++) { c.fillStyle = 'rgba(255,248,220,.85)'; O(170 + r() * 940, 80 + r() * 210, 0.9 + r() * 1.6)(c); c.fill(); }
-    if (t.moon) { const [x, y, q, k] = t.moon; c.save(); c.shadowColor = k || '#ffe9a0'; c.shadowBlur = 44; c.fillStyle = k || '#fff0b4'; O(x, y, q)(c);
-      c.fill(); c.fill(); c.restore(); }
-    const floor = V.ground({ w: 1640, Y: 0, z0: 0.98, z1: 2.1, len: 820 }, (f, w, L) => { FLOOR[t.floor[0]](f, w, L, t.floor[1]); f.fillStyle = g(f, 0,
-      0, 0, L, 'rgba(40,10,70,0)', 'rgba(40,10,70,.3)'); f.fillRect(0, 0, w, L); });
+    const K = parts(), [img, c] = Q.canvas(W, H), [far, s] = Q.canvas(W, H);
+    s.fillStyle = g(s, 0, 90, 0, 430, ...t.sky); s.fillRect(0, 0, W, H); const r = Q.rng(t.seed || 5);
+    for (let i = 0; i < (t.stars || 0); i++) { s.fillStyle = 'rgba(255,248,220,.85)'; O(170 + r() * 940, 80 + r() * 210, 0.9 + r() * 1.6)(s); s.fill(); }
+    if (t.moon) { const [x, y, q, k] = t.moon; s.save(); s.shadowColor = k || '#ffe9a0'; s.shadowBlur = 44; s.fillStyle = k || '#fff0b4'; O(x, y, q)(s);
+      s.fill(); s.fill(); s.restore(); }
+    const floor = V.ground({ w: 1640, Y: 0, z0: 0.98, z1: 2.1, len: 820 }, t.ground || ((f, w, L) => { FLOOR[t.floor[0]](f, w, L, t.floor[1]);
+      f.fillStyle = g(f, 0, 0, 0, L, 'rgba(40,10,70,0)', 'rgba(40,10,70,.3)'); f.fillRect(0, 0, w, L); }));
     const back = (t.back || []).map(([fn, X, z, w, h, y]) => V.card({ X, z, w, h, y: y || 0, d: 0.05, edge: '#7a5a8a', foot: 0.3 }, fn));
-      back.forEach((s) => V.stand(c, s, 0, 1));
-    const refl = [];
-    if (t.wall) {
-      V.lay(c, V.ground({ w: 1640, Y: 566, z0: 0.92, z1: 2.1, len: 820 }, (f, w, L) => { f.fillStyle = t.roof || '#2a2070'; f.fillRect(0, 0, w, L);
-        for (let i = 0; i < 8; i++) { f.fillStyle = 'rgba(255,220,160,.12)'; f.fillRect(0, i * 110, w, 26); } }), 0);
-      const w = V.card({ X: 0, z: 2.1, w: 1600, h: 570, d: 0.12, edge: '#ffd9a0', foot: 0.3, flat: 1 }, flat(t)); V.stand(c, w, 0, 1); refl.push(w);
-        [-760, 760].forEach((X) => V.wall(c, V.side({ X, z0: 0.92, z1: 2.1, h: 566, len: 820 }, sideWall(t)), 0, 1));
+    let room = null; if (t.wall || t.face) {
+      const ceil = V.ground({ w: 1640, Y: 566, z0: 0.92, z1: 2.1, len: 820 }, t.ceil || ((f, w, L) => { f.fillStyle = t.roof || '#2a2070';
+        f.fillRect(0, 0, w, L); for (let i = 0; i < 8; i++) { f.fillStyle = 'rgba(255,220,160,.12)'; f.fillRect(0, i * 110, w, 26); } }));
+      const wall = V.card({ X: 0, z: 2.1, w: 1600, h: 570, d: 0.12, edge: '#ffd9a0', foot: 0.3, flat: 1 }, t.face || flat(t));
+      room = { ceil, wall, sides: [-760, 760].map((X) => V.side({ X, z0: 0.92, z1: 2.1, h: 566, len: 820 }, t.side || sideWall(t))) };
     }
-    V.lay(c, floor, 0); const sh = shine[t.floor[0]];
-    if (sh > 0.3) { c.save(); c.beginPath(); c.rect(0, 427, W, 300); c.clip(); c.globalAlpha = sh; [...refl, ...back].forEach((s) => V.stand(c, s, 0,
-      -0.9, s.refl)); c.restore(); }
-    return { img, shine: sh, night: t.night || '#4c4696', parts: K };
+    const sh = t.gloss || shine[t.floor[0]], refl = room ? [room.wall] : [];
+    const draw = (d, C) => { d.drawImage(far, 0, 0); back.forEach((q) => V.stand(d, q, C, 1)); if (room) { V.lay(d, room.ceil, C);
+      V.stand(d, room.wall, C, 1); room.sides.forEach((q) => V.wall(d, q, C, 1)); } V.lay(d, floor, C);
+    if (sh > 0.3) { d.save(); d.beginPath(); d.rect(0, 427, W, 300); d.clip(); d.globalAlpha = sh; [...refl, ...back].forEach((q) => V.stand(d, q, C,
+      -0.9, q.refl)); d.restore(); } };
+    draw(c, 0); return { img, draw, shine: sh, night: t.night || '#4c4696', parts: K };
   };
 })();

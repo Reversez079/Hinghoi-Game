@@ -1,0 +1,31 @@
+/* ส่วนเพิ่มของเกมจริง ต่อจาก paper-ui.css: แผนที่ 9 ด่าน รายการโซน และปุ่มถามวับ */
+:root { color-scheme: dark; }
+body { margin: 0; background: #1d1340; overflow: hidden; }
+.stage { width: min(100vw, 177.78vh); margin: auto; }
+.two { left: 108px; }
+.q { font-size: 50px; line-height: 1; color: #ffe07a; }
+
+/* แผนที่ */
+.town { position: absolute; left: 196px; top: 112px; display: grid; grid-template-columns: repeat(5, 164px); gap: 18px 16px; }
+.place { display: block; min-height: 0; height: 142px; padding: 0; text-align: center; border-radius: 14px; animation: pin .4s both; }
+.place canvas { width: 118px; height: 100px; margin: 0 auto; }
+.place b { display: block; margin-top: -3px; font-size: 25px; line-height: 40px; }
+.place i { position: absolute; left: -14px; top: -12px; width: 42px; height: 42px; line-height: 42px; font-style: normal; font-size: 27px; border-radius: 50%;
+  background: #ffcf4a; box-shadow: 0 2px 5px rgba(20, 4, 44, .5); }
+.place.first { background: var(--grain), linear-gradient(#ffe07a, #ffb03a); }
+.extra { position: absolute; left: 236px; top: 448px; display: flex; gap: 20px; }
+.spot { width: 256px; height: 150px; padding: 0 16px 0 4px; gap: 2px; border-radius: 18px; }
+.spot canvas { width: 96px; height: 96px; }
+.spot b { display: block; font-size: 32px; line-height: 1.4; } .spot small { display: block; font-size: 24px; line-height: 1.4; opacity: .9; }
+.mark { width: 66px; font-size: 88px; line-height: 1; color: #c9484e; }
+
+/* รายการโซน */
+.book p { white-space: nowrap; }
+.book canvas.big { height: 290px; }
+.zones .btn .no { flex: none; width: 46px; height: 46px; line-height: 46px; text-align: center; border-radius: 50%; color: #fff6e2;
+  background: linear-gradient(#ff936a, #cf4038); }
+.zones .btn .got { width: auto; margin-left: auto; border-radius: 0; background: none; color: #c9502c; font-size: 34px; }
+.zones .later { filter: saturate(.55) brightness(.93); }
+.zones .later em { margin-left: auto; font: 500 24px 'Noto Sans Thai Looped', sans-serif; }
+.zones.n6 { gap: 18px; } .zones.n6 .btn { min-height: 60px; }
+.panel.end { top: 104px; }
