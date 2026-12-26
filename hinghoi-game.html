@@ -147,10 +147,121 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .zones.n6 { gap: 18px; } .zones.n6 .btn { min-height: 60px; }
 .panel.end { top: 104px; }
 </style>
+<style>
+/* จอคอมจำลอง: ตำแหน่งและพฤติกรรมแบบ Windows 11 ไอคอนและภาพพื้นหลังวาดเอง โครงอยู่ใน js/desktop.js */
+#desk { position: absolute; inset: 0; pointer-events: none; }
+#desk:empty { display: none; }
+.mon { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+/* กรอบจอและขาตั้ง เห็นตอนจอยังตั้งอยู่บนเวที */
+.mon::before { content: ''; position: absolute; inset: -30px -30px -46px; border-radius: 34px; background: linear-gradient(#5b4390, #33235e); }
+.mon::after { content: ''; position: absolute; z-index: -1; left: 400px; top: 100%; width: 480px; height: 150px;
+  background: linear-gradient(#33235e, #4a3678); clip-path: polygon(36% 0, 64% 0, 68% 78%, 100% 84%, 100% 100%, 0 100%, 0 84%, 32% 78%); }
+/* ตอนเล่นใช้ตัวชี้จริงของเครื่อง */
+.in.real, .in.real .btn { cursor: default; }
+.in.real .mon { pointer-events: auto; }
+.in.real .scr { pointer-events: none; }
+.in.real .scr button { pointer-events: auto; }
+.task { position: absolute; left: 0; right: 0; top: 0; height: 84px; display: flex; align-items: center; gap: 18px; padding: 0 20px 0 28px; font-size: 33px;
+  background: #fff3da; border-bottom: 5px solid #e39a3c; }
+.task .pic svg { width: 64px; height: 64px; display: block; }
+.task .got { margin-left: auto; display: flex; gap: 6px; }
+.task .got canvas { width: 40px; height: 40px; }
+.pc .lit { background: rgba(255, 224, 122, .38) !important; outline: 5px solid #ffd23f; outline-offset: -2px;
+  border-radius: 9px; animation: lit .7s infinite alternate; }
+@keyframes lit { to { outline-color: #fff; } }
+.pc { position: relative; width: 1280px; height: 636px; overflow: hidden; cursor: default; color: #1b1b1f;
+  font: 24px/1.4 'Leelawadee UI', 'Segoe UI', 'Noto Sans Thai Looped', sans-serif;
+  background: #183a7a radial-gradient(circle at 24% 118%, #ffc46b 0 17%, #ff8f6b 17.2% 27%, #d9608f 27.2% 38%, #8a55c4 38.2% 50%, #4c56c0 50.2% 63%,
+    #2a4a9c 63.2% 78%, transparent 78.2%); }
+:where(.pc) button { font: inherit; color: inherit; border: 0; cursor: default; background: none; padding: 0; }
+.pc button:focus-visible { outline: 3px solid #1b1b1f; outline-offset: -3px; }
+.pc svg { flex: none; display: block; }
+.dicon { position: absolute; width: 132px; padding: 8px 2px 6px; border-radius: 6px; text-align: center; color: #fff; text-shadow: 0 1px 3px #000,
+  0 0 2px #000; border: 1px solid transparent; }
+.dicon svg { width: 58px; margin: 0 auto 2px; }
+.dicon:hover { background: rgba(255, 255, 255, .14); }
+.dicon.sel { background: rgba(255, 255, 255, .26); border-color: rgba(255, 255, 255, .5); }
+.dicon input { width: 124px; font: inherit; text-align: center; border: 2px solid #0f6cbd; padding: 0; }
+
+.tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #e9eef8; border-top: 1px solid #c3cbdc; display: flex;
+  align-items: center; justify-content: center; gap: 6px; z-index: 900; }
+.tbar button { height: 54px; border-radius: 7px; }
+.tbar button:hover, .tbar .on { background: #fff; }
+.app { position: relative; width: 56px; display: grid; place-items: center; }
+.app svg { width: 36px; }
+.app.run::after { content: ''; position: absolute; bottom: 2px; width: 8px; height: 4px; border-radius: 3px; background: #7b8296; }
+.app.run.act::after { width: 22px; background: #0f6cbd; }
+.tbar .find { width: 190px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #cdd3e2; border-radius: 30px;
+  height: 46px; padding: 0 16px; color: #55596a; }
+.tbar .find svg { width: 24px; }
+.tray { position: absolute; right: 8px; display: flex; align-items: center; gap: 2px; }
+.tray button { padding: 0 12px; display: flex; align-items: center; gap: 12px; }
+.tray svg { width: 26px; }
+.tray .clock { display: block; text-align: right; line-height: 1.08; }
+
+.start { position: absolute; left: 330px; bottom: 76px; width: 620px; height: 536px; background: #f3f5fb; border: 1px solid #b9c0d2;
+  border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); z-index: 950;
+  padding: 24px 30px; display: flex; flex-direction: column; }
+.start[hidden], .ctx[hidden] { display: none; }
+.start .sfind { border: 1px solid #c3c8d6; border-bottom: 2px solid #0f6cbd; border-radius: 30px; background: #fff; padding: 7px 20px; color: #6b7080; }
+.start b { margin: 18px 6px 8px; }
+.pins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pins button { padding: 12px 0 8px; border-radius: 7px; }
+.pins button:hover { background: #fff; }
+.pins svg { width: 50px; margin: 0 auto 6px; }
+.start footer { margin: auto -30px -24px; padding: 0 34px; height: 74px; border-top: 1px solid #d5dae6; background: #e8ecf6;
+  border-radius: 0 0 12px 12px; display: flex; align-items: center; justify-content: space-between; }
+.start footer span { display: flex; align-items: center; gap: 12px; }
+.start footer svg { width: 34px; }
+
+.win { position: absolute; background: #fff; border: 1px solid #8f96a8; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); display: flex;
+  flex-direction: column; overflow: hidden; min-width: 0; }
+.win.max { border-radius: 0; border: 0; }
+.win.min { display: none; }
+.wtop { height: 52px; flex: none; background: #dfe6f3; display: flex; align-items: flex-end; touch-action: none; }
+.win:not(.act) .wtop { background: #f0f2f7; color: #7b8092; }
+.wtab { display: flex; align-items: center; gap: 10px; background: #fff; height: 44px; margin-left: 8px; padding: 0 20px 0 14px;
+  border-radius: 9px 9px 0 0; white-space: nowrap; }
+.wtab svg { width: 28px; }
+.wctl { margin-left: auto; align-self: stretch; display: flex; }
+.wctl button { width: 60px; display: grid; place-items: center; }
+.wctl button:hover { background: #cbd4e6; }
+.wctl .x:hover { background: #c42b1c; color: #fff; }
+.wctl svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.wmenu { display: flex; align-items: center; gap: 6px; height: 52px; flex: none; padding: 0 10px; border-bottom: 1px solid #dfe2ea; white-space: nowrap; }
+.wmenu span { padding: 5px 12px; border-radius: 6px; }
+.wmenu span:hover { background: #eceff6; }
+.wmenu .addr { flex: 1; background: #eff2f8; }
+.win textarea { flex: 1; border: 0; outline: 0; resize: none; padding: 12px 18px; font: 28px/1.6 'Leelawadee UI', 'Noto Sans Thai Looped', sans-serif;
+  color: #1b1b1f; background: #fff; user-select: text; -webkit-user-select: text; }
+.wfoot { flex: none; height: 44px; padding: 4px 18px; background: #f3f5fa; border-top: 1px solid #dfe2ea; color: #4d5262; display: flex;
+  justify-content: space-between; white-space: nowrap; }
+.wbody { flex: 1; display: flex; min-height: 0; }
+.wside { width: 190px; flex: none; border-right: 1px solid #dfe2ea; padding: 10px 8px; overflow: hidden; }
+.wside div { padding: 5px 10px; border-radius: 6px; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+.wside div:hover, .wside .on { background: #e4ebf7; }
+.wside svg { width: 28px; }
+.files { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 14px; overflow: hidden; }
+.files button { width: 142px; padding: 8px 2px; border-radius: 6px; }
+.files button:hover { background: #e9f1fb; }
+.files button.sel { background: #cde3f8; }
+.files svg { width: 62px; margin: 0 auto 4px; }
+.empty svg { width: 120px; margin: 0 auto 10px; opacity: .55; }
+.empty { margin: auto; text-align: center; color: #5b6072; padding: 20px; }
+
+.ctx { position: absolute; width: 330px; background: #f7f8fc; border: 1px solid #b9c0d2; border-radius: 10px; box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
+  padding: 6px; z-index: 960; }
+.ctx button { display: flex; width: 100%; gap: 14px; align-items: center; padding: 7px 14px; border-radius: 6px; text-align: left; }
+.ctx button:hover { background: #e3e9f5; }
+.ctx svg { width: 28px; }
+.ctx hr { border: 0; border-top: 1px solid #d5dae6; margin: 5px 0; }
+.snap { position: absolute; background: rgba(210, 228, 255, .5); border: 2px solid #fff; border-radius: 10px; z-index: 5; }
+</style>
 </head>
 <body>
 <main class="stage"><div class="in" id="game">
   <canvas class="base" width="1280" height="720" aria-hidden="true"></canvas>
+  <div id="desk"></div>
   <div id="ui"></div>
   <canvas class="top" width="1280" height="720" aria-hidden="true"></canvas>
 </div></main>
@@ -172,13 +283,19 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       grow: 1.6, // ใหญ่ขึ้นกี่เท่า
       demoTime: 3 // ภาพสาธิตตอนเปิดโซน นานสุดกี่วินาที
     },
+    still: { slack: 14, settle: 0.12 }, // ท่าหยุดนิ่ง: มือสั่นได้กี่พิกเซล และต้องนิ่งกี่วินาทีจึงเริ่มนับ
     signHits: 2, // ทำถูกกี่ครั้งแล้วป้ายคำสั่งหายไป
     hitSlack: 10, // เผื่อขอบเป้าให้กี่พิกเซล
     area: { x0: 200, x1: 1080, y0: 150, y1: 585 }, // ที่วางเป้าได้
     gap: 46, // ระยะห่างน้อยสุดระหว่างขอบเป้า
     wait: { clear: 1.7, end: 2.6 }, // พักหลังจบฉาก และหลังจบโซน (วินาที)
     zones: {
-      // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขคือขนาดโคม
+      // spread = ไกลจากกลางจอแค่ไหน (1 = มุมจอ)
+      s1z1: { scenes: [[130], [112, 112, 112, 112], [100, 100, 98, 98, 96, 96, 94, 94], [90, 90, 88, 88, 86, 86, 84, 84]], spread: [0, 0.75, 0.85, 1] },
+      // hold = ต้องนิ่งกี่วินาที
+      s1z2: { scenes: [[140], [124, 118, 112], [104, 98, 92], [84, 78, 72]], hold: [0.6, 0.7, 0.85, 1] },
+      s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
+      // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขใน scenes คือขนาดเป้า
       s1z3: { scenes: [[130], [100, 96, 92, 88, 84], [84, 80, 76, 72, 68], [70, 66, 62, 58, 54], [58, 54, 50, 47, 44]] }
     }
   };
@@ -225,7 +342,21 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     ],
     // goal = ป้ายบนสุด word = ป้ายที่เป้า can = สิ่งที่ทำเป็นแล้วในหน้าจบ
     play: {
-      s1z3: { goal: 'ปลุกโคมให้ครบ', word: 'คลิก', can: 'ชี้และคลิก' }
+      s1z1: { goal: 'ปลุกดอกไม้', word: 'บินไปหา', can: 'ขยับเมาส์' },
+      s1z2: { goal: 'ฟักไข่ให้ครบ', word: 'หยุดนิ่ง ๆ', can: 'หยุดเมาส์ให้นิ่ง' },
+      s1z3: { goal: 'ปลุกโคมให้ครบ', word: 'คลิก', can: 'ชี้และคลิก' },
+      s1z4: { goal: 'คลิกรูปนี้', can: 'คลิกรูปบนจอคอม' }
+    },
+    // จอคอมจำลอง ใช้คำเดียวกับ Windows 11 ภาษาไทย
+    desk: {
+      name: { pc: 'พีซีเครื่องนี้', bin: 'ถังรีไซเคิล', folder: 'งานของฉัน', note: 'บันทึก', explorer: 'ตัวสำรวจไฟล์', web: 'อินเทอร์เน็ต', paint: 'ระบายสี',
+        calc: 'เครื่องคิดเลข', photo: 'รูปภาพ', song: 'เพลง', gear: 'การตั้งค่า' },
+      noteApp: 'Notepad', blank: 'ไม่มีชื่อ', start: 'เริ่ม', find: 'ค้นหา', findLong: 'ค้นหาแอป การตั้งค่า และเอกสาร', pinned: 'ที่ปักหมุดไว้',
+        user: 'นักเรียน',
+      lang: ['ไทย', 'ENG'], langBtn: 'เปลี่ยนภาษา', netBtn: 'เครือข่ายและเสียง', min: 'ย่อ', max: 'ขยาย', close: 'ปิด', menu: ['ไฟล์', 'แก้ไข', 'มุมมอง'],
+      paper: 'พื้นที่พิมพ์', at: (row, col) => `บรรทัด ${row}, คอลัมน์ ${col}`, chars: (n) => `${n} อักขระ`, items: (n) => `${n} รายการ`,
+      empty: 'โฟลเดอร์นี้ว่าง',
+      side: { docs: 'เอกสาร', photo: 'รูปภาพ', down: 'ดาวน์โหลด', song: 'เพลง' }
     }
   };
 })();
@@ -288,7 +419,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       { passive: false });
     window.addEventListener('keydown', (e) => {
       state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
-      if (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton)) e.preventDefault();
+      const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
+      if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton))) e.preventDefault();
       call('key', { code: e.code, key: e.key, repeat: e.repeat });
     });
     window.addEventListener('keyup', (e) => { state(e); I.keys.delete(e.code); });
@@ -1119,6 +1251,53 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 })();
 </script>
 <script>
+// ไอคอนในจอคอมจำลอง วาดเองทั้งหมด (SVG) ใช้โดย js/desktop.js
+(function () {
+  const Art = window.Art, S = (Art.deskSvg = (inner, box) => `<svg viewBox="0 0 ${box || '48 48'}" aria-hidden="true">${inner}</svg>`);
+  Art.deskIcons = {
+    start: S('<path d="M23 25C10 26 3 18 5 6c12-1 19 6 18 19z" fill="#f5a524"/><path d="M25 25c13 1 20-7 18-19-12-1-19 6-18 19z" fill="#2b8de0"/>'
+      + '<path d="M23 27c-9 0-14 5-13 14 9 1 14-5 13-14z" fill="#ffd23f"/><path d="M25 27c9 0 14 5 13 14-9 1-14-5-13-14z" fill="#5bc8ff"/>'),
+    find: S('<circle cx="21" cy="21" r="13" fill="none" stroke="#1b1b1f" stroke-width="4"/><path d="M31 31l11 11"'
+      + ' stroke="#1b1b1f" stroke-width="4" stroke-linecap="round"/>'),
+    folder: S('<path d="M4 12a4 4 0 0 1 4-4h10l5 6h17a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#d98a1f"/>'
+      + '<rect x="4" y="18" width="40" height="24" rx="4" fill="#ffc83d"/>'),
+    explorer: S('<path d="M4 12a4 4 0 0 1 4-4h10l5 6h17a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#d98a1f"/>'
+      + '<rect x="4" y="17" width="40" height="25" rx="4" fill="#ffc83d"/>'
+      + '<rect x="13" y="29" width="22" height="13" rx="3" fill="#2b8de0"/>'),
+    note: S('<rect x="8" y="6" width="32" height="38" rx="4" fill="#fff" stroke="#6f87b5" stroke-width="2"/>'
+      + '<path d="M8 10a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v5H8z" fill="#3c8fd6"/>'
+      + '<path d="M14 23h20M14 30h20M14 37h12" stroke="#6f87b5" stroke-width="2.6" stroke-linecap="round"/>'),
+    web: S('<circle cx="24" cy="24" r="19" fill="#1fa58c"/><path d="M5 24h38M24 5c-13 11-13 27 0 38M24 5c13 11 13 27 0 38" fill="none"'
+      + ' stroke="#fff" stroke-width="2.6"/>'),
+    paint: S('<path d="M24 5C12 5 4 13 4 24s9 19 18 19c5 0 5-4 3-7s0-6 5-6h6c5 0 8-3 8-8C44 12 35 5 24 5z" fill="#f3dfc6" stroke="#a87b4f" stroke-width="2"/>'
+      + '<circle cx="15" cy="17" r="4" fill="#e8596a"/><circle cx="26" cy="12" r="4" fill="#ffb52e"/><circle cx="36" cy="19" r="4" fill="#2b8de0"/>'),
+    calc: S('<rect x="8" y="4" width="32" height="40" rx="5" fill="#3f4a5c"/><rect x="13" y="9" width="22" height="9" rx="2" fill="#cfe6ff"/>'
+      + '<path d="M16 25h.01M24 25h.01M32 25h.01M16 32h.01M24 32h.01M32 32h.01M16 38h.01M24 38h.01M32 38h.01"'
+      + ' stroke="#fff" stroke-width="5" stroke-linecap="round"/>'),
+    gear: S('<path d="M24 6v36M6 24h36M11 11l26 26M37 11L11 37" stroke="#6b7488" stroke-width="7" stroke-linecap="round"/>'
+      + '<circle cx="24" cy="24" r="12" fill="#6b7488"/><circle cx="24" cy="24" r="6" fill="#fff"/>'),
+    photo: S('<rect x="4" y="8" width="40" height="32" rx="4" fill="#fff" stroke="#8d97ab" stroke-width="2"/>'
+      + '<rect x="8" y="12" width="32" height="24" fill="#8fd3f5"/>'
+      + '<circle cx="31" cy="19" r="4" fill="#ffd23f"/><path d="M8 36l11-14 8 9 5-5 8 10z" fill="#3fae6a"/>'),
+    song: S('<rect x="5" y="5" width="38" height="38" rx="8" fill="#d9608f"/><path d="M19 33V15l14-3v18" fill="none" stroke="#fff" stroke-width="3.4"/>'
+      + '<ellipse cx="15.5" cy="33" rx="4.5" ry="3.6" fill="#fff"/><ellipse cx="29.5" cy="30" rx="4.5" ry="3.6" fill="#fff"/>'),
+    bin: S('<path d="M10 14h28l-3 27a4 4 0 0 1-4 3H17a4 4 0 0 1-4-3z" fill="#dfe8f2" stroke="#7f8ea3" stroke-width="2"/>'
+      + '<path d="M19 21l1 16M29 21l-1 16M24 21v16" stroke="#7f8ea3" stroke-width="2.5"/>'
+      + '<rect x="7" y="8" width="34" height="7" rx="3" fill="#b4c2d3" stroke="#7f8ea3" stroke-width="2"/>'),
+    pc: S('<rect x="4" y="7" width="40" height="27" rx="3" fill="#3f4a5c"/><rect x="7" y="10" width="34" height="21" fill="#5bc8ff"/>'
+      + '<path d="M20 34h8l2 7H18z" fill="#8d97ab"/><rect x="13" y="40" width="22" height="3" fill="#6b7488"/>'),
+    down: S('<path d="M24 6v24M13 21l11 11 11-11M8 41h32" fill="none" stroke="#0f6cbd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),
+    turn: S('<path d="M39 24a15 15 0 1 1-5-11M35 5v9h-9" fill="none" stroke="#1b1b1f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'),
+    user: S('<circle cx="24" cy="24" r="21" fill="#8a9bd8"/><circle cx="24" cy="19" r="8" fill="#fff"/><path d="M10 39c3-14 25-14 28 0" fill="#fff"/>'),
+    power: S('<path d="M15 13a16 16 0 1 0 18 0M24 5v18" fill="none" stroke="#1b1b1f" stroke-width="4" stroke-linecap="round"/>'),
+    net: S('<path d="M4 19c12-12 28-12 40 0M11 27c8-8 18-8 26 0M18 34c4-4 8-4 12 0" fill="none"'
+      + ' stroke="#1b1b1f" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="40" r="3"/>'),
+    vol: S('<path d="M6 18h8l11-10v32L14 30H6z"/><path d="M32 17c4 4 4 10 0 14M38 11c7 7 7 19 0 26" fill="none"'
+      + ' stroke="#1b1b1f" stroke-width="3.5" stroke-linecap="round"/>')
+  };
+})();
+</script>
+<script>
 // ของที่ใช้มากกว่าหนึ่งด่าน โหลดก่อนไฟล์ฉากของทุกด่าน
 (function () {
   const Art = window.Art, Q = Art.paper, V = Art.view, D = Art.paperProps, g = D.grad, P = V.piece, B = V.box2, O = V.disc, Y = V.poly, I = '#4a2f52',
@@ -1599,18 +1778,20 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     S.glows.forEach((g) => hole(g.x, g.y, g.r, g.r, g.a)); S.spots.forEach((s) => { hole(s.x, s.y, 150 * s.w, 150 * s.w, s.a);
       hole(s.x, s.f, 200 * s.w, 62 * s.w, 0.9 * s.a); }); m.globalAlpha = 1; return v;
   }
-  // ฉากกับแสงเงา ยังไม่มีเป้า
-  function scenery(c, C) {
+  // ฉากกับของที่ตั้งบนพื้น ยังไม่มีแสงและเป้า
+  function world(c, C) {
     if (C) set.draw(c, C); else c.drawImage(set.img, 0, 0);
     const up = props.filter((p) => p.p > 0.015); c.save(); c.beginPath(); c.rect(168, 400, 944, 230); c.clip(); c.globalAlpha = set.shine;
     up.forEach((p) => V.stand(c, p.card, C, -0.9 * p.p, p.card.refl)); c.globalAlpha = 0.5;
     up.forEach((p) => V.cast(c, p.card, C, p.p, (p.card.bx - X) / 900, 0.26)); c.restore(); up.forEach((p) => V.stand(c, p.card, C, p.p));
+  }
+  function lights(c) {
     if (S.dark > 0.01) { const v = night(); c.globalCompositeOperation = 'multiply'; c.drawImage(v, 0, 0, W, H); }
     c.globalCompositeOperation = 'screen'; S.spots.forEach((s) => { if (s.a < 0.01) return; const w = s.w * 320; c.globalAlpha = s.a;
       c.drawImage(set.parts.beam, s.x - w / 2, 60, w, s.f - 40); }); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
   const strip = (c, img, x, y, w, h) => c.drawImage(img, x, y, w, h, x, y, w, h);
-  let store = null, kept = '';
+  let store = null, kept = '', plain = null, held = '';
   S.draw = (c, dt) => {
     if (!set) return; const moving = pop(dt), C = S.lite ? 0 : S.C,
       spots = S.spots.map((s) => [Math.round(s.x), Math.round(s.y), Math.round(s.f), s.a.toFixed(2)]),
@@ -1618,9 +1799,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, S.open.toFixed(3), S.lite, S.stamp].join('|');
     if (key === last && !moving) return; last = key; S.paints = (S.paints || 0) + 1;
     if (S.open > 0) {
-      if (S.lite) { // โหมดเบา: เก็บฉากเป็นภาพ เป้าขยับก็วาดใหม่แค่เป้า
-        if (!store) store = Q.canvas(W, H); if (kept !== base) { kept = base; scenery(store[1], 0); } strip(c, store[0], 50, 60, 1180, 604);
-      } else scenery(c, C);
+      if (S.lite) { // โหมดเบา: เก็บฉากเป็นภาพสองชั้น แสงเปลี่ยนไม่ต้องวาดของในฉากใหม่ เป้าขยับก็วาดใหม่แค่เป้า
+        if (!store) { store = Q.canvas(W, H); plain = Q.canvas(W, H); }
+        if (kept !== base) { kept = base; const now = id + props.map((p) => p.p); if (held !== now) { held = now; world(plain[1], 0); }
+          store[1].drawImage(plain[0], 0, 0); lights(store[1]); } strip(c, store[0], 50, 60, 1180, 604);
+      } else { world(c, C); lights(c); }
       if (S.over) S.over(c);
     }
     if (S.open < 1) { if (!curtain) { curtain = Q.canvas(330, 580); Art.stageParts.drape(curtain[1], 330, 560); }
@@ -1654,19 +1837,25 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   H.touch = () => { idle = 0; };
   H.hit = () => { idle = miss = demo = 0; };
   H.miss = () => { idle = 0; miss++; };
+  H.stuck = (n) => { miss = Math.max(miss, n); }; // หาเป้าไม่เจอนาน นับเหมือนพลาด n ครั้ง
+  H.busy = () => { idle = demo = 0; }; // กำลังทำถูกอยู่
   H.wrongButton = () => { wrong = 2; }; // กดปุ่มเมาส์ผิดข้าง
   H.show = (t) => { demo = t || N.demoTime; }; // สาธิตตอนเปิดโซน
   H.state = () => ({ trail: miss >= N.trail || idle >= N.idle, blink: idle >= N.idle, demo: demo > 0 || miss >= N.demo, big: miss >= N.big, miss, idle });
 
   // ภาพสาธิต: วิบโปร่งแสงบินมาที่เป้า แล้วเมาส์ข้าง ๆ กดให้ดู วน 2.4 วินาที
+  // ท่าบินผ่าน: เมาส์เลื่อนตาม ท่าหยุดนิ่ง: วงแหวนค่อย ๆ เต็ม
   function show(c, p, r, how, t) {
     const u = (t % 2.4) / 2.4, fly = Math.min(1, u / 0.45), e = 1 - Math.pow(1 - fly, 3), side = p.x < 500 ? 1 : -1, x = p.x + side * 190 * (1 - e),
-      y = p.y + 150 * (1 - e), press = u > 0.52 && u < 0.72, size = 112, w = size * Art.PAPER_PAD, far = r + 100;
+      y = p.y + 150 * (1 - e), tap = !/move|still/.test(how), press = u > 0.52 && u < 0.72, size = 112, w = size * Art.PAPER_PAD, far = r + 100;
     c.globalAlpha = 0.6 * Math.min(1, (1 - u) * 5); Art.view.paste(c, Art.paperDuo('wib', 'normal', size, 0, true), x - Art.PAPER_TIP.x * size,
       y - Art.PAPER_TIP.y * size, w, w, 0); c.globalAlpha = 1;
-    if (press) { c.strokeStyle = '#ffe07a'; c.lineWidth = 7; c.globalAlpha = 1 - (u - 0.52) / 0.2; c.beginPath(); c.arc(p.x, p.y, r + (u - 0.52) * 190, 0, 7);
+    if (how === 'still' && u > 0.45) { c.strokeStyle = '#ffe07a'; c.lineWidth = 12; c.beginPath(); c.arc(p.x, p.y, r * 0.93, -1.571,
+      -1.571 + Math.min(1, (u - 0.45) / 0.42) * 6.283); c.stroke(); }
+    if (press && how !== 'still') { c.strokeStyle = '#ffe07a'; c.lineWidth = 7; c.globalAlpha = 1 - (u - 0.52) / 0.2; c.beginPath(); c.arc(p.x, p.y,
+      r + (u - 0.52) * 190, 0, 7);
       c.stroke(); c.globalAlpha = 1; }
-    B.putMouse(c, p.x + (p.x < 430 ? far : -far), p.y + 6, 1.15, how, press ? 'left' : '');
+    const go = tap ? 0 : 1 - e; B.putMouse(c, p.x + (p.x < 430 ? far : -far) + side * 70 * go, p.y + 6 + 55 * go, 1.15, how, tap && press ? 'left' : '');
   }
   // o: { p: เป้า, r: รัศมีเป้า, tip, how, word, sign: ยังขึ้นป้ายไหม, t }
   H.draw = (c, o) => {
@@ -1674,7 +1863,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     if (s.demo) { show(c, o.p, o.r, o.how, o.t); return; }
     // ป้ายอยู่ซ้ายของเป้าเสมอ เพราะวิบยืนทางขวาล่าง ยกเว้นชิดม่านซ้าย
     if (o.sign || s.trail) { const left = o.p.x - o.r - 200 > 172, gap = o.r + 8 + Math.abs(Math.sin(o.t * 2.6)) * 9;
-      B.putSign(c, o.p.x + (left ? -gap : gap), o.p.y, left ? 'left' : 'right', o.word, o.how); }
+      B.putSign(c, o.p.x + (left ? -gap : gap), o.p.y, left ? 'left' : 'right', o.word, /move|still/.test(o.how) ? '' : o.how); }
   };
   // เมาส์มุมจอ ขยับตามปุ่มที่เด็กกดจริง กดผิดข้างมีป้ายชี้ปุ่มที่ถูก
   H.mouse = (c, how) => { const b = Game.input.button; B.putMouse(c, 1196, 632, 1, how, b === 'left' || b === 'right' ? b : '');
@@ -1684,7 +1873,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 <script>
 // โครงร่วมของทุกด่าน: ลองเอง เล่นจริง จบโซน ไฟล์ด่านส่งแค่ข้อมูลเข้ามาทาง Stage.add
 (function () {
-  const Game = window.Game, Art = window.Art, V = Art.view, G = Art.paperGuide, T = Game.text, C = Game.config, Hint = Game.hint, Scene = Game.scene;
+  const Game = window.Game, Art = window.Art, V = Art.view, G = Art.paperGuide, T = Game.text, C = Game.config, Hint = Game.hint, Scene = Game.scene,
+    In = Game.input;
   const Stage = (Game.stage = { all: {}, now: null });
   // def: { set, zones: { z3: {...} } } ดูตัวอย่างและความหมายของทุกช่องใน js/stages/s1.js
   Stage.add = (sid, def) => { Stage.all[sid] = def; };
@@ -1712,50 +1902,80 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     click: { how: 'left', down: (e, st) => {
       if (e.button === 'right') { Hint.wrongButton(); return null; } if (e.button !== 'left') return null;
       const t = st.near(e.x, e.y); if (!t) return 'miss'; if (t.done) { t.jump = 1; return null; } return t;
+    } },
+    // seek = ไม่มีคำว่าพลาด นับเวลาที่ยังหาเป้าไม่เจอแทน  tick เรียกทุกเฟรม คืนรายการเป้าที่ทำสำเร็จ
+    move: { how: 'move', seek: true, tick: (st) => { // บินผ่าน วัดทั้งเส้นทางตั้งแต่เฟรมก่อน บินเร็วก็ไม่หลุด
+      const b = In.tip, a = st.was || b, L = (b.x - a.x) ** 2 + (b.y - a.y) ** 2; st.was = b;
+      return st.targets.filter((t) => { if (t.done || t.show < 0.6) return false;
+        const u = L ? Math.max(0, Math.min(1, ((t.x - a.x) * (b.x - a.x) + (t.y - a.y) * (b.y - a.y)) / L)) : 0;
+        return Math.hypot(a.x + (b.x - a.x) * u - t.x, a.y + (b.y - a.y) * u - t.y) < st.reach(t); });
+    } },
+    still: { how: 'still', seek: true, tick: (st, dt) => { // หยุดนิ่งบนเป้า มือสั่นนิดหน่อยได้ ขยับออกแล้ววงแหวนค้างไว้
+      const p = In.tip, a = st.was; if (!a || Math.hypot(a.x - p.x, a.y - p.y) > C.still.slack) { st.was = p; st.calm = 0; } else st.calm += dt;
+      const t = st.near(p.x, p.y); st.busy = !!t && !t.done && st.calm > C.still.settle; if (!st.busy) return [];
+      st.next = st.targets.indexOf(t); st.live = true; Hint.busy(); t.fill = Math.min(1, t.fill + dt / C.zones[st.id].hold[st.n]); return t.fill < 1 ? [] : [t];
     } }
   };
 
   Stage.start = (sid, z, fresh) => {
-    const id = `${sid}z${z}`, def = Stage.zone(sid, z), act = Stage.acts[def.act], word = T.play[id], scenes = C.zones[id].scenes, cut = {};
-    if (fresh) Game.save.at(id, 0);
+    const id = `${sid}z${z}`, def = Stage.zone(sid, z); if (fresh) Game.save.at(id, 0);
+    if (def.desk) return (Stage.now = Stage.desk(id, sid, z, def)); // โซนจอจริง อยู่ใน js/desk-zone.js
+    const act = Stage.acts[def.act], word = T.play[id], scenes = C.zones[id].scenes, cut = {};
     const st = { id, sid, z, def, scenes, n: Math.min(Game.save.data.at[id] || 0, scenes.length - 1), t: 0, wait: 0, phase: 'play', hits: 0, mood: 'normal',
       until: 0, targets: [], bursts: [], how: act.how, goal: word.goal, can: word.can };
-    const look = (t, i) => { const on = t.done, k = on ? 'on' : i === st.next && Scene.spots[0] && Scene.spots[0].a > 0.5 ? 'spot' : 'off';
-      return cut[k] || (cut[k] = V.cutout(260, 260, 130, 130, (c) => def.look(c, k), 1.5)); };
-    const size = (t) => t.s * t.big, reach = (t) => size(t) / 2 + C.hitSlack, left = () => st.targets.findIndex((t) => !t.done);
+    // ภาพเป้าทุกสถานะ วาดเก็บไว้ตั้งแต่ม่านยังปิด วาดระหว่างเล่นเครื่องช้าจะกระตุก
+    const bake = (k, kind, part) => { const key = k + kind + part; return cut[key] || (cut[key] = V.cutout(260, 260, 130, 130, (c) => def.look(c, k, kind,
+      part),
+      1.5)); };
+    const look = (t, i) => { const lit = def.spot && i === st.next && Scene.spots[0] && Scene.spots[0].a > 0.5;
+      return t.done ? bake('on', t.kind, 0) : bake(lit ? 'spot' : 'off', t.kind, def.parts ? Math.floor(t.fill * (def.parts - 0.01)) : 0); };
+    for (let i = 0; i < (def.kinds || 1); i++) { bake('on', i, 0); if (def.spot) bake('spot', i, 0); for (let j = 0; j < (def.parts || 1); j++) bake('off',
+      i, j); }
+    const size = (t) => t.s * t.big, reach = (st.reach = (t) => size(t) / 2 + C.hitSlack), sink = def.leave === 'down' ? -1 : 1,
+      top = (t) => t.y - t.up * sink, left = () => st.targets.findIndex((t) => !t.done);
     st.near = (x, y) => st.targets.filter((t) => t.show > 0.6 && Math.hypot(t.x - x, t.y - y) < reach(t)).sort((a, b) => Math.hypot(a.x - x,
       a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null;
     const scene = (n) => { // เริ่มฉากที่ n ของโซน
-      st.n = n; st.phase = 'play'; st.wait = 0; st.targets = Stage.spread(scenes[n], def.avoid || []).map((t, i) => ({ ...t, big: 1, show: 0,
-        delay: 0.12 * i, power: 0, jump: 0, up: 0 })); if (n === 0) Object.assign(st.targets[0], { x: 640, y: 330 });
+      st.n = n; st.phase = 'play'; st.wait = 0; st.targets = (def.layout || Stage.spread)(scenes[n], def.avoid || [], Math.random, n).map((t, i) => ({
+        ...t, kind: def.kinds ? (i + n) % def.kinds : 0, big: 1, show: 0, fill: 0, delay: 0.12 * i, power: 0, jump: 0, up: 0 })); st.late = 0; st.busy = false;
+      // เป้าลองเองอยู่กลางเวที ท่าที่แค่ชี้ก็สำเร็จ ต้องไม่โผล่ใต้ตัวชี้พอดี
+      if (n === 0) { const t = st.targets[0], y = def.firstY || 330; Object.assign(t, { y, x: act.seek ? [640, 880, 460].find((x) => Math.hypot(x - In.tip.x,
+        y - In.tip.y) > t.s / 2 + 80) : 640 }); }
       st.next = 0; Hint.reset(); if (n === 0 || !Game.save.data.opt.read) Hint.show(); st.fresh = true;
     };
     const hit = (t) => {
       t.done = true; t.jump = 1; st.hits++; st.fresh = true; st.mood = 'happy'; st.until = st.t + 0.8; st.bursts.push({ t, at: st.t }); Hint.hit();
+        st.late = 0; st.busy = false;
       st.next = left(); if (st.next >= 0) return; const end = st.n === scenes.length - 1; st.phase = end ? 'end' : 'clear';
         st.wait = end ? C.wait.end : C.wait.clear;
       if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1);
     };
     st.event = (kind, e) => {
-      Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; const r = act[kind](e, st); if (!r) return; if (r !== 'miss') { hit(r); return; }
+      if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; const r = act[kind](e, st); if (!r) return; if (r !== 'miss') {
+        hit(r); return; }
       Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; const t = st.targets[st.next]; t.shake = 0.5; if (Hint.state().big) t.big = C.hint.grow;
     };
     st.update = (dt) => {
       st.t += dt; if (st.t > st.until) st.mood = st.phase === 'end' ? 'happy' : st.t % 4 < 0.14 ? 'blink' : 'normal';
-      if (st.phase === 'play') Hint.update(dt); let live = 0;
+      if (st.phase === 'play') { Hint.update(dt); if (act.tick && In.touched && Scene.open > 0.95) act.tick(st, dt).forEach(hit); if (act.seek) seek(); }
+      let live = st.live ? 1 : 0; st.live = false;
       st.targets.forEach((t) => { t.delay -= dt; const s = t.show, g = t.delay > 0 ? 0 : 1; t.show = Scene.lite ? g : Math.min(1, s + g * dt * 3.2);
         const p = t.power; t.power = Scene.lite ? +!!t.done : Math.min(1, p + (t.done ? dt * 5 : 0)); t.jump = Scene.lite ? 0 : Math.max(0, t.jump - dt * 1.7);
         t.shake = Math.max(0, (t.shake || 0) - dt); if (st.phase === 'clear' && st.wait < 1.1) t.up += dt * (260 + t.up * 2.4);
-        if (s !== t.show || p !== t.power || t.jump || t.shake || (t.up && t.y - t.up > -90)) live = 1; });
+        if (s !== t.show || p !== t.power || t.jump || t.shake || (t.up && t.up < 800)) live = 1; });
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st);
         } else scene(st.n + 1); } }
       // ยิ่งปลุกได้มาก สวนยิ่งสว่าง และของในสวนเด้งตั้งขึ้น
       const all = scenes.length, part = st.targets.filter((t) => t.done).length / (st.targets.length || 1), fin = st.phase === 'end' || st.phase === 'over';
       Scene.grow = (st.n + part) / all; const want = fin ? 0 : 0.8 - 0.4 * (st.n / all), d = want - Scene.dark; Scene.dark = Scene.lite ||
         Math.abs(d) < 0.01 ? want : Scene.dark + d * Math.min(1, dt * 2.5);
-      Scene.glows = st.targets.filter((t) => t.power && !(Scene.lite && t.up)).map((t) => ({ x: t.x, y: t.y - t.up, r: 330 * t.s / 100 + 60, a: t.power }));
+      Scene.glows = st.targets.filter((t) => t.power && !(Scene.lite && t.up)).map((t) => ({ x: t.x, y: top(t), r: 330 * t.s / 100 + 60, a: t.power }));
       light(dt); if (live) st.tick = st.t; Scene.stamp = [st.n, st.tick, st.next, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
     };
+    function seek() { // ยังไม่เจอเป้านานเท่าไร คำใบ้ยิ่งชัด
+      const t = st.targets[st.next], late = Math.floor(Hint.state().idle / C.hint.idle); if (!t || late <= st.late) return; st.late = late;
+      Hint.stuck(late + 1); if (Hint.state().big) t.big = C.hint.grow;
+    }
     function light(dt) { // สปอตไลต์ส่องเป้าที่ทำได้ตอนนี้
       const t = st.phase === 'play' && st.targets[st.next], s = Scene.spots[0] || (Scene.spots[0] = { x: 640, y: 330, f: 560, w: 1, a: 0 }), k = Scene.lite
         ? 1 : Math.min(1, dt * 7), go = (v, g) => (Math.abs(g - v) < 0.6 ? g : v + (g - v) * k);
@@ -1764,21 +1984,26 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       s.a = Math.abs(a - s.a) < 0.03 ? a : s.a + (a - s.a) * k;
     }
     const paint = (c, t, i, k, art) => { const e = t.show < 1 ? 1 - Math.pow(1 - t.show, 3) * 1.4 : 1, w = (260 * size(t) * k * Math.max(0, e)) / 100;
-      const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w > 1) V.paste(c, art, t.x + wob, t.y - t.up, w, w, t.done ? 0 : 8); };
+      const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w > 1) V.paste(c, art, t.x + wob, top(t), w, w, t.done ? 0 : 8); };
+    const ring = (c, t) => { const r = size(t) * 0.86; c.lineWidth = size(t) * 0.11; c.strokeStyle = 'rgba(255,255,255,.28)'; c.beginPath();
+      c.arc(t.x, t.y, r, 0, 7); c.stroke(); c.strokeStyle = '#ffcf4a'; c.beginPath(); c.arc(t.x, t.y, r, -1.571, -1.571 + t.fill * 6.283); c.stroke(); };
     // เป้าทั้งหมด วาดบนฉากหลังความมืด
-    st.over = (c) => st.targets.forEach((t, i) => { if (t.power) Scene.halo(c, t.x, t.y - t.up, 1.3 * size(t), 0.8 * t.power);
-      paint(c, t, i, 1 + Math.sin(t.jump * 3.14) * 0.26, look(t, i)); });
+    st.over = (c) => st.targets.forEach((t, i) => { if (t.power) Scene.halo(c, t.x, top(t), 1.3 * size(t), 0.8 * t.power);
+      paint(c, t, i, 1 + Math.sin(t.jump * 3.14) * 0.26, look(t, i));
+      if (t.fill && !t.done && i !== st.next) ring(c, t); });
     st.draw = (c, still) => { // canvas บน: ตัวละคร เป้าที่กะพริบ และคำใบ้
       const t = st.targets[st.next], fin = st.phase === 'end' || st.phase === 'over',
         hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       if (def.cast) def.cast(c, Scene, { fin, clear: st.phase === 'clear', hop, t: st.t });
       if (still) return; // มีแผ่นป้ายบังอยู่ วาดแค่ตัวละคร
       if (st.phase === 'play' && t && t.show >= 1) {
-        const h = Hint.state(), k = 1.04 + Math.sin(st.t * (h.blink ? 9 : 5)) * (h.blink ? 0.1 : 0.04), r = size(t) * 0.5; if (!t.shake) paint(c, t, st.next, k,
-          look(t, st.next)); Hint.draw(c, { p: t, r, tip: Game.input.tip, how: st.how, word: word.word, sign: st.n === 0 || st.hits < C.signHits + 1,
+        const h = Hint.state(), k = 1.04 + Math.sin(st.t * (h.blink ? 9 : 5)) * (h.blink ? 0.1 : 0.04), r = size(t) * 0.5; if (!t.shake) paint(c, t, st.next,
+          st.busy ? 1.02 : k,
+          look(t, st.next)); if (act.how === 'still') ring(c, t); if (!st.busy) Hint.draw(c, { p: t, r: act.how === 'still' ? r * 1.85 : r,
+            tip: Game.input.tip, how: st.how, word: word.word, sign: st.n === 0 || st.hits < C.signHits + 1,
             t: st.t });
       }
-      st.bursts = st.bursts.filter((b) => { const a = (st.t - b.at) / 0.8; if (a >= 1) return false; G.burst(c, b.t.x, b.t.y - b.t.up, b.t.s / 2, a);
+      st.bursts = st.bursts.filter((b) => { const a = (st.t - b.at) / 0.8; if (a >= 1) return false; G.burst(c, b.t.x, top(b.t), b.t.s / 2, a);
         return true; });
       if (st.phase === 'end') for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1;
         G.burst(c, 230 + ((i * 397) % 820), 190 + ((i * 131) % 150), 20, a); }
@@ -1787,22 +2012,284 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     // บอตถามว่าต้องทำอะไรต่อ ด่านกำหนดเองได้ด้วย def.bot
     st.bot = () => { const t = st.phase === 'play' && st.targets[st.next]; if (!t || t.show < 1) return null; return def.bot ? def.bot(st, t)
       : [{ do: def.act, x: t.x, y: t.y }]; };
+    // ไอคอนตัวนับในป้ายบนสุด [หลับ, ตื่น]
+    st.icons = [false, true].map((on) => { const [v, c] = Art.paper.canvas(108, 108); c.translate(54, 51); c.scale(0.8, 0.8); def.icon(c, on); return v; });
     scene(st.n); return (Stage.now = st);
   };
 })();
 </script>
 <script>
-// ด่าน 1 สวนมืด ตอนนี้มีโซน 3 โคมไฟ
+// จอคอมจำลองแบบ Windows 11 ใช้ร่วมทุกด่าน: ไอคอนบนจอ แถบงาน เมนูเริ่ม หน้าต่าง คลิกขวา
+// Desk.open({ icons, pins, menu }) แล้วรับทุกอย่างที่เด็กทำทาง Desk.on(e)  e = { do, art, id }
+//   do: click ไอคอนหรือพื้นจอ (art เป็น null), start เปิดเมนูเริ่ม, open close min max move front หน้าต่าง, type พิมพ์ (e.text), menu เลือกเมนูคลิกขวา,
+// right คลิกขวา
 (function () {
-  const Game = window.Game, D = window.Art.paperProps;
+  const Game = window.Game, Art = window.Art, T = Game.text.desk, I = Art.deskIcons, S = Art.deskSvg, W = 1280, H = 636, FLOOR = 572; // FLOOR = ขอบบนของแถบงาน
+  const Desk = (Game.desktop = { on: null, zoom: 0, want: 0, apps: {}, live: false }), layer = document.getElementById('desk');
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const add = (p, tag, cls, html) => p.appendChild(el(tag, cls, html)), tell = (what, art, more) => Desk.on && Desk.on({ do: what, art: art || null, ...more });
+  const svg = (d) => S(d, '20 20'), title = (k) => (k === 'note' ? T.noteApp : T.name[k]);
+  let mon = null, pc = null, bar = null, tray = null, start = null, ctx = null, startBtn = null, opt = {}, wins = {}, apps = {}, top = 10, count = 0, rise = 0,
+    pose = '', timer = 0;
+
+  // o: { icons: [ชื่อไอคอน หรือ { art, name, id }], pins: [โปรแกรมบนแถบงาน], menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ }
+  Desk.open = (o) => {
+    Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
+      pose = '';
+    bar = el('div', 'tbar'); startBtn = taskbar('start', T.start); startBtn.onclick = () => { tell('click', 'start'); toggle(start.hidden); };
+    const find = add(bar, 'button', 'find', I.find + T.find); find.onclick = () => toggle(start.hidden);
+    (o.pins || ['explorer', 'web', 'note']).forEach(pin); tray = add(bar, 'div', 'tray'); const lang = add(tray, 'button', '', T.lang[0]);
+    lang.setAttribute('aria-label', T.langBtn); lang.onclick = () => { lang.textContent = T.lang[+(lang.textContent === T.lang[0])]; };
+    add(tray, 'button', '', I.net + I.vol).setAttribute('aria-label', T.netBtn); clock(add(tray, 'button', 'clock')); menus();
+    (o.icons || []).forEach((d, i) => { const it = typeof d === 'string' ? { art: d } : d; Desk.icon(it.art, it.name || T.name[it.art], i, it.id); });
+    pc.append(start, ctx, bar); pc.addEventListener('pointerdown', outside); pc.addEventListener('contextmenu', right);
+  };
+  Desk.close = () => { clearInterval(timer); layer.textContent = ''; mon = pc = Desk.pc = Desk.on = null; Desk.live = false; wins = {}; apps = {}; top = 10;
+    count = 0; };
+  function clock(b) {
+    const tick = () => { const d = new Date(); b.innerHTML = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}<br>${d.getDate()}/${d.getMonth()
+      + 1}/${d.getFullYear() + 543}`; }; tick(); timer = setInterval(tick, 20000);
+  }
+
+  // จอเลื่อนขึ้นเวทีแล้วขยายจนเต็ม want 1 = เต็มจอ 0 = ตั้งอยู่บนเวที  open = ม่านเปิดแค่ไหน ม่านบังจอได้
+  Desk.tick = (dt, open, jump) => {
+    if (!mon) return; const calm = Game.scene.lite; if (open > 0.9 || Desk.want) rise = calm ? 1 : Math.min(1, rise + dt * 1.6);
+    const goal = rise >= 1 ? Desk.want : 0, step = dt * (jump ? 5 : 1.5); Desk.zoom = calm ? goal : Desk.zoom + Math.max(-step, Math.min(step,
+      goal - Desk.zoom));
+    const ease = (u) => u * u * (3 - 2 * u), z = ease(Desk.zoom), up = 1 - Math.pow(1 - rise, 3), mix = (a, b) => a + (b - a) * z, k = mix(0.42, 1);
+    const side = mix(168 + 480 * (1 - open), 0), next = [k, mix(640 - (W * 0.42) / 2, 0), mix(222, 84) + (1 - up) * 460, side, mix(66, 0), mix(100, 0)]
+      .map((v) => v.toFixed(3)); if (next.join() === pose) return; pose = next.join();
+    mon.style.transform = `translate(${next[1]}px, ${next[2]}px) scale(${next[0]})`; layer.style.clipPath = `inset(${next[4]}px ${next[3]}px ${next[5]}px)`;
+  };
+  Desk.full = () => Desk.live && Desk.zoom > 0.98;
+
+  // ไอคอนบนจอ เรียงลงมาจากซ้ายบน คอลัมน์ละ 4  คลิกหนึ่งทีเลือก สองทีเปิด
+  Desk.icon = (art, name, slot, id) => {
+    const b = add(pc, 'button', 'dicon', I[art] + name); b.style.left = 12 + Math.floor(slot / 4) * 142 + 'px'; b.style.top = 10 + (slot % 4) * 138 + 'px';
+    const run = art === 'note' ? 'note' : /photo|song/.test(art) ? art : 'explorer'; return Desk.pick(b, art, id || art, pc, () => Desk.run(run, name));
+  };
+  Desk.pick = (b, art, id, box, run) => {
+    b.dataset.art = art; b.dataset.id = id; b.onclick = () => { unpick(box); b.classList.add('sel'); tell('click', art, { id }); }; b.ondblclick = run;
+    b.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } }; return b;
+  };
+  const unpick = (box) => box.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
+  // จุดกลางของไอคอนเป็นพิกัดเกม ใช้กับคำใบ้และบอต
+  const find = (id) => pc && [...pc.querySelectorAll('[data-id]')].find((e) => e.dataset.id === id && e.offsetParent);
+  Desk.at = (id) => { const e = find(id); if (!e) return null; const r = e.getBoundingClientRect(), g = layer.getBoundingClientRect(), k = 1280 / g.width;
+    return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, r: (r.width / 2) * k }; };
+  Desk.mark = (id) => { if (!pc) return; const e = id && find(id); pc.querySelectorAll('.lit').forEach((x) => x !== e && x.classList.remove('lit'));
+    if (e) e.classList.add('lit'); };
+  Desk.tidy = () => { Object.keys(wins).forEach((k) => shut(k)); toggle(false); ctx.hidden = true; unpick(pc); }; // เก็บจอให้โล่งก่อนข้อใหม่
+
+  // แถบงาน
+  function taskbar(k, name) { const b = add(bar, 'button', 'app', I[k]); b.setAttribute('aria-label', name); b.title = name;
+    b.dataset.id = b.dataset.art = k; return b; }
+  function pin(k) {
+    const b = (apps[k] = taskbar(k, title(k))); b.onclick = () => { tell('click', k); if (!wins[k]) Desk.run(k);
+      else if (wins[k].classList.contains('act')) hide(k);
+    else Desk.front(k); };
+  }
+  // เมนูเริ่ม และเมนูคลิกขวา
+  function menus() {
+    start = el('div', 'start', `<div class="sfind">${T.findLong}</div><b>${T.pinned}</b><div class="pins"></div><footer><span>${I.user}${T.user}</span>
+      <span>${I.power}</span></footer>`); start.hidden = true;
+    ['explorer', 'web', 'note', 'paint', 'calc', 'photo', 'song', 'gear'].forEach((k) => { add(start.querySelector('.pins'), 'button', '', I[k]
+      + title(k)).onclick = () => { toggle(false); Desk.run(k); }; });
+    ctx = el('div', 'ctx'); ctx.hidden = true; (opt.menu || []).forEach(([art, name, id]) => { add(ctx, 'button', '', I[art] + name).onclick = () => {
+      ctx.hidden = true; tell('menu', art, { id }); }; });
+  }
+  function toggle(on) { start.hidden = !on; startBtn.classList.toggle('on', on); if (on) { ctx.hidden = true; tell('start'); } }
+  function outside(e) {
+    if (!e.target.closest('.ctx')) ctx.hidden = true; if (!e.target.closest('.start, .tbar')) toggle(false);
+    if (e.target === pc && e.button === 0) { Desk.front(null); unpick(pc); tell('click'); }
+  }
+  function right(e) {
+    e.preventDefault(); const b = e.target.closest('[data-id]'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
+      if (e.target !== pc || !opt.menu) return;
+    const [x, y] = spot(e); toggle(false); ctx.hidden = false; ctx.style.left = Math.min(W - 340, x) + 'px'; ctx.style.top = Math.min(FLOOR - 20
+      - opt.menu.length * 50, y) + 'px';
+  }
+  const spot = (e) => { const r = pc.getBoundingClientRect(), q = W / r.width; return [(e.clientX - r.left) * q, (e.clientY - r.top) * q]; };
+
+  // หน้าต่าง
+  Desk.front = (k) => {
+    Object.keys(wins).forEach((n) => wins[n].classList.toggle('act', n === k)); if (k) { wins[k].classList.remove('min'); wins[k].style.zIndex = ++top; }
+    Object.keys(apps).forEach((n) => { apps[n].classList.toggle('run', !!wins[n]); apps[n].classList.toggle('act', n === k && !!wins[n]); });
+  };
+  const hide = (k) => { wins[k].classList.add('min'); Desk.front(null); tell('min', k); };
+  const place = (w, x, y, a, b) => { w.box = [x, y, a, b]; Object.assign(w.style, { left: x + 'px', top: y + 'px', width: a + 'px', height: b + 'px' }); };
+  function shut(k) { wins[k].remove(); delete wins[k]; if (!(opt.pins || []).includes(k)) { apps[k].remove(); delete apps[k]; } Desk.front(null); }
+  // เปิดโปรแกรม k หน้าตาข้างในมาจาก Desk.apps[k](หน้าต่าง, arg) ด่านเพิ่มเองได้ คืน element ของหน้าต่าง
+  Desk.run = (k, arg) => {
+    if (wins[k]) { Desk.front(k); return wins[k]; } if (!apps[k]) { pin(k); bar.append(tray); }
+    const w = (wins[k] = add(pc, 'section', 'win')), n = count++ % 4, big = k === 'explorer'; w.setAttribute('aria-label', title(k));
+    w.innerHTML = `<div class="wtop"><div class="wtab">${I[k]}<span>${k === 'note' ? T.blank : title(k)}</span></div><div class="wctl">
+      <button aria-label="${T.min}">${svg('<path d="M4 10h12"/>')}</button>
+      <button aria-label="${T.max}">${svg('<rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/>')}</button>
+      <button class="x" aria-label="${T.close}">${svg('<path d="M4 4l12 12M16 4L4 16"/>')}</button></div></div>`;
+    place(w, 330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400); const [mi, ma, x] = w.querySelectorAll('.wctl button'),
+      head = w.querySelector('.wtop');
+    const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
+    mi.onclick = () => hide(k); ma.onclick = full; x.onclick = () => { shut(k); tell('close', k); };
+    w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
+    head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k);
+    (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k); return w;
+  };
+  // ลากแถบบน ชนขอบบนเต็มจอ ชนขอบข้างครึ่งจอ
+  function drag(w, head, k) {
+    let from = null, zone = null, ghost = null, moved = false;
+    head.onpointerdown = (e) => { if (e.button || e.target.closest('.wctl')) return; head.setPointerCapture(e.pointerId); from = [...spot(e), ...w.box]; };
+    head.onpointermove = (e) => {
+      if (!from) return; const [x, y] = spot(e); if (Math.hypot(x - from[0], y - from[1]) < 6 && !moved) return;
+      if (w.classList.contains('max')) { w.classList.remove('max'); place(w, x - w.old[2] / 2, 0, w.old[2], w.old[3]); from = [x, y, ...w.box]; }
+      moved = true; place(w, from[2] + x - from[0], Math.max(0, Math.min(FLOOR - 50, from[3] + y - from[1])), w.box[2], w.box[3]);
+      zone = y < 6 ? [0, 0, W, FLOOR] : x < 12 ? [0, 0, W / 2, FLOOR] : x > W - 12 ? [W / 2, 0, W / 2, FLOOR] : null; if (ghost) ghost.remove();
+      ghost = zone && add(pc, 'div', 'snap'); if (ghost) place(ghost, zone[0] + 8, zone[1] + 8, zone[2] - 16, zone[3] - 16);
+    };
+    head.onpointerup = head.onpointercancel = () => {
+      if (ghost) ghost.remove(); if (zone) { if (zone[2] === W) { w.old = [300, 60, 660, 400]; w.classList.add('max'); } place(w, ...zone); }
+      if (from && moved) tell('move', k); from = zone = ghost = null; moved = false;
+    };
+  }
+
+  // โปรแกรมพื้นฐาน
+  Desk.apps.note = (w) => {
+    add(w, 'div', 'wmenu', T.menu.map((t) => `<span>${t}</span>`).join('')); const t = add(w, 'textarea'), f = add(w, 'div', 'wfoot');
+    t.setAttribute('aria-label', T.paper); t.spellcheck = false; const info = () => { const up = t.value.slice(0, t.selectionStart).split('\n');
+      f.innerHTML = `<span>${T.at(up.length, up[up.length - 1].length + 1)}</span><span>${T.chars(t.value.length)}</span>`; };
+    t.onkeyup = t.onclick = info; t.oninput = () => { info(); tell('type', 'note', { text: t.value }); }; info();
+    requestAnimationFrame(() => t.isConnected && t.focus({ preventScroll: true }));
+  };
+  // Desk.files[ชื่อแฟ้ม] = [[ไอคอน, ชื่อ]] ด่านใส่ของตัวเองได้
+  Desk.files = {};
+  const SIDE = { docs: 'note', photo: 'photo', down: 'down', song: 'song' };
+  Desk.apps.explorer = function list(w, name) {
+    name = name || T.side.docs; w.querySelectorAll('.wmenu, .wbody, .wfoot').forEach((e) => e.remove()); const items = Desk.files[name] || [];
+    add(w, 'div', 'wmenu', '<span>←</span><span>→</span><span>↑</span><span class="addr"></span>').lastChild.textContent = name === T.name.pc ? name
+      : `${T.name.pc}  ›  ${name}`; const b = add(w, 'div', 'wbody'), s = add(b, 'div', 'wside'), f = add(b, 'div', 'files');
+    Object.keys(SIDE).forEach((k) => { add(s, 'div', T.side[k] === name ? 'on' : '', I[SIDE[k]] + T.side[k]).onclick = () => list(w, T.side[k]); });
+    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(art, n))));
+    if (!items.length) add(f, 'div', 'empty', T.empty); add(w, 'div', 'wfoot', `<span>${T.items(items.length)}</span>`);
+  };
+})();
+</script>
+<script>
+// โซนจอจริง: รายการงานทีละข้อบนจอคอมจำลอง หน้าตาเดียวกับ Stage.start (event update draw bot) app.js จึงใช้ได้เหมือนกัน
+// def: { desk: ตัวเลือกของ Desk.open, tasks: (จำนวน, rnd) => [งาน], cast }
+//   งาน: { pic: ไอคอนในป้าย, ask: ข้อความในป้าย (ไม่ใส่ = text.play.goal), at: id ของที่ต้องทำ, ok: (e) => true ถูก, false พลาด, null ไม่เกี่ยว, bot }
+(function () {
+  const Game = window.Game, Art = window.Art, Stage = Game.stage, Scene = Game.scene, Hint = Game.hint, Desk = Game.desktop, G = Art.paperGuide,
+    C = Game.config,
+    T = Game.text;
+  // งานพื้นฐาน: คลิกรูปที่เหมือนในป้าย
+  Desk.find = (art) => ({ pic: art, at: art, ok: (e) => (e.do === 'click' ? e.art === art : null) });
+
+  Stage.desk = (id, sid, z, def) => {
+    const cfg = C.zones[id], tasks = def.tasks(cfg.tasks, Math.random), word = T.play[id];
+    const st = { id, sid, z, def, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0, hits: 0, phase: 'play', mood: 'normal',
+      targets: tasks, goal: word.goal, can: word.can, fresh: true, how: '', bursts: [] };
+    const task = () => tasks[st.n];
+    const act = (e) => {
+      if (st.phase !== 'play' || !Desk.full()) return; Hint.touch(); if (e.do === 'right') { if (!def.right) Game.screens.say(document.getElementById('ui'),
+        T.leftBtn); return; } const r = task().ok(e); if (r === null || r === undefined) return; if (!r) { Hint.miss(); if (Hint.state().trail) Desk.tidy();
+          return; }
+      Hint.hit(); Desk.mark(null); task().done = true; st.hits++; st.fresh = true; st.bursts.push(st.t); const end = st.n === tasks.length - 1;
+      if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1); st.phase = end ? 'end' : 'clear';
+      st.wait = end ? cfg.next + C.wait.end : cfg.next;
+    };
+    tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(def.desk); Desk.on = act;
+    st.event = () => {};
+    st.update = (dt) => {
+      st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
+      if (st.phase === 'play' && Desk.full()) { Hint.update(dt); const h = Hint.state(); Desk.mark(h.miss || h.blink ? task().at : null); }
+      if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st); }
+      else { st.n++; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
+      st.full = st.phase === 'play' || st.phase === 'clear' || st.wait > C.wait.end; // ทำครบแล้วจอย่อกลับไปตั้งบนเวที
+      const want = fin && !st.full ? 0 : 0.55, d = want - Scene.dark; Scene.grow = fin ? 1 : st.n / tasks.length;
+        Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? want
+        : Scene.dark + d * Math.min(1, dt * 2.5); Scene.stamp = 'desk';
+    };
+    st.draw = (c, still) => {
+      const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
+      if (Desk.zoom < 0.4) { c.save(); c.beginPath(); c.rect(168, 66, 944, 554); c.clip(); c.translate(0, Desk.zoom * 1200); // ตัวละครหลบลงใต้เวทีตอนจอขยาย
+        def.cast(c, Scene, { fin, clear: false, hop, t: st.t }); c.restore(); }
+      if (still) return; const at = st.phase === 'play' && Desk.full() && Hint.state().trail && Desk.at(task().at);
+      if (at && Game.input.touched) G.trail(c, Game.input.tip, at, at.r, st.t);
+      st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
+        });
+      if (st.phase === 'end' && !st.full) for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1; G.burst(c, 230 + ((i * 397) % 820),
+        190 + ((i * 131) % 150), 20, a); }
+    };
+    // แถบงานบนสุด: ข้อความ รูปในป้าย และดาว
+    st.count = (ui) => {
+      const t = task(), pic = ui.querySelector('.pic'); ui.querySelector('.say').textContent = t.ask || st.goal;
+        pic.innerHTML = t.pic ? Art.deskIcons[t.pic] : '';
+      pic.setAttribute('aria-label', t.pic ? T.desk.name[t.pic] || T.desk.start : ''); ui.querySelector('.got').replaceChildren(...tasks.map((_,
+        i) => Art.paperUI.star(i < st.n || !!tasks[i].done, 40)));
+      // ดาวดวงล่าสุดอยู่ตรงไหน ใช้โปรยกระดาษ
+      const b = ui.querySelector('.got').children[st.n].getBoundingClientRect(), g = ui.parentNode.getBoundingClientRect();
+      st.star = ((b.left + b.width / 2 - g.left) * 1280) / g.width;
+    };
+    st.bot = () => { const t = st.phase === 'play' && Desk.full() && task(); if (!t) return null; if (t.bot) return t.bot(); const p = Desk.at(t.at);
+      return p && [{ do: 'click', x: p.x, y: p.y }]; };
+    st.close = () => Desk.close(); return st;
+  };
+})();
+</script>
+<script>
+// ด่าน 1 สวนมืด: ดอกไม้หลับ รังไข่ โคมไฟ จอจริง
+(function () {
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, Z = Game.config.zones, bloom = [0, 1, 2, 3].map((k) => [D.bloom(false, k), D.bloom(true, k)]),
+    eggs = [0, 1, 2, 3].map((k) => D.egg(k));
+  const shuffle = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]];
+    } return a; };
+  // ดอกไม้: 4 ดอก = สี่ทิศ 8 ดอก = รอบเวทีถึงมุม แถวกลางเหลื่อมกันไม่ให้ก้านบังดอกล่าง ซ้ายล่างเว้นให้วับ
+  const FOUR = [[0, -1], [0, 1], [-1, 0], [1, 0]], EIGHT = [[-1, -1], [-0.05, -1], [1, -1], [-0.52, 0], [0.5, 0], [-0.6, 1], [0.12, 1], [1, 1]];
+  const garden = (sizes, avoid, rnd, n) => { const far = Z.s1z1.spread[n], at = shuffle(sizes.length > 4 ? EIGHT : FOUR, rnd), jit = (k) => (rnd() - 0.5) * k;
+    return sizes.map((s, i) => { const [x, y] = at[i] || [0, 0]; return { s, x: Math.round(640 + x * 395 * far + jit(36)),
+      y: Math.round(342 + y * 148 * far + jit(20)) }; }); };
+  // รังวางบนพื้น ใบเล็กอยู่ลึกเข้าไป
+  const nests = (sizes, avoid, rnd) => { const col = shuffle([430, 680, 930], rnd); return sizes.map((s, i) => ({ s,
+    x: Math.round(col[i % 3] + (rnd() - 0.5) * 110),
+    y: Math.round(598 - (124 - s) * 1.9 - s * 0.72 + (rnd() - 0.5) * 24) })); };
+  // เพื่อนบนเวที: วับยืนซ้ายเสมอ
+  const wab = (S, c, s) => S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
   // ตัวอย่างโซน ด่านอื่นใช้ช่องเดียวกันนี้
   Game.stage.add('s1', {
     set: 's1', // ฉากใน Art.sets
     zones: {
+      z1: { // บินแตะให้บาน ไม่ต้องคลิก
+        act: 'move', ways: ['main'], kinds: 4, layout: garden, leave: 'down',
+        look: (c, k, kind) => bloom[kind][+(k === 'on')](c),
+        icon: (c, on) => { c.translate(0, -8); c.scale(0.68, 0.68); bloom[0][+on](c); },
+        props: [
+          { art: 'tree', x: -560, z: 1.75, k: 1.3 }, { art: 'tree', x: 560, z: 1.85, k: 1.2 }, { art: 'mush', x: 430, z: 1.35, k: 1.1, at: 0.15 },
+          { art: 'flowers', x: -230, z: 1.6, at: 0.3 }, { art: 'mush', x: -300, z: 1.4, k: 0.9, at: 0.45 }, { art: 'flowers', x: 250, z: 1.5, at: 0.6 },
+          { art: 'tree', x: 300, z: 2, k: 1.1, at: 0.75 }, { art: 'flowers', x: 20, z: 1.7, at: 0.9 }
+        ],
+        cast: (c, S, s) => wab(S, c, s)
+      },
+      z2: { // หยุดนิ่งให้ไข่ฟัก
+        act: 'still', ways: ['main'], parts: 4, layout: nests, firstY: 450, leave: 'down',
+        look: (c, k, kind, part) => { c.save(); c.translate(0, 72); c.scale(1.15, 1.15); D.nest(c); c.restore();
+          if (k === 'on') c.drawImage(Art.friend('chick', 'awake').img, -88, -88, 176, 176); else eggs[part](c); },
+        icon: (c, on) => { if (on) c.drawImage(Art.friend('chick', 'awake').img, -72, -72, 144, 144); else { c.globalAlpha = 0.6; eggs[0](c);
+          c.globalAlpha = 1; } },
+        props: [
+          { art: 'tree', x: -560, z: 1.7, k: 1.3 }, { art: 'tree', x: 580, z: 1.8, k: 1.3 }, { art: 'mush', x: -120, z: 1.9, at: 0.15 },
+          { art: 'flowers', x: 330, z: 2, at: 0.3 }, { art: 'flowers', x: -430, z: 1.5, at: 0.45 }, { art: 'mush', x: 560, z: 1.5, k: 1.1, at: 0.6 },
+          { art: 'tree', x: -260, z: 2.05, k: 1.1, at: 0.75 }, { art: 'flowers', x: 120, z: 2, at: 0.9 }
+        ],
+        cast: (c, S, s) => wab(S, c, s)
+      },
       z3: {
-        act: 'click', // ท่าใน Stage.acts
+        act: 'click', // ท่าใน Stage.acts: click move still
+        // ใส่เพิ่มได้: kinds จำนวนชนิดของเป้า, parts จำนวนภาพระหว่างทำ (ไข่ร้าว), layout(ขนาด, avoid, rnd, ฉากที่) วางเป้าเอง, firstY ความสูงของเป้าลองเอง,
+        // leave 'down' จบฉากแล้วจมลงใต้เวที
         ways: ['main'], // วิธีเล่นที่มีแล้ว วิธีละ 1 ดาว
-        look: (c, k) => D.lamp(c, k === 'on', k === 'spot'), // หน้าตาเป้า: off หลับ, spot ถึงตา, on ตื่นแล้ว วาดรอบ 0,0 กว้างราว 100
+        spot: true, // มีหน้าตา spot แยก (ไม่ใส่ = ใช้ off)
+        look: (c, k) => D.lamp(c, k === 'on', k === 'spot'), // หน้าตาเป้า (c, สถานะ, ชนิด, ทำไปแล้วกี่ส่วน 0-3)
+        // off หลับ, spot ถึงตา, on ตื่นแล้ว วาดรอบ 0,0 กว้างราว 100
         icon: (c, on) => D.lamp(c, on), // ตัวนับในป้ายบนสุด
         avoid: [[890, 150, 60], [262, 560, 95]], // ห้ามวางเป้าทับดวงจันทร์และวับ
         props: [ // at 0-1 = เด้งขึ้นเมื่อเล่นไปแล้วเท่าไร
@@ -1812,8 +2299,16 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
           { art: 'tree', x: -240, z: 2, k: 1.1, at: 0.9 }
         ],
         // ตัวละครบนเวที วาดทุกเฟรม
-        cast: (c, S, s) => { S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
+        cast: (c, S, s) => { wab(S, c, s);
           if (s.fin) S.friend(c, 'chick', 'awake', 170, 1000, 1.2, s.hop(0)); }
+      },
+      z4: { // จอจริง: คลิกไอคอนให้ตรงกับรูปในป้าย บนจอก่อน แล้วค่อยแถบงาน ปิดท้ายด้วยปุ่มเริ่ม
+        ways: ['main'], desk: { icons: ['pc', 'bin', 'folder', 'note'], pins: ['web', 'paint', 'calc'] },
+        tasks: (n, rnd) => [...shuffle(['pc', 'bin', 'folder', 'note'], rnd).slice(0, n - 2), shuffle(['web', 'paint', 'calc'], rnd)[0],
+          'start'].map(Game.desktop.find),
+        props: [{ art: 'tree', x: -560, z: 1.75, k: 1.3 }, { art: 'tree', x: 560, z: 1.85, k: 1.2 }, { art: 'flowers', x: 430, z: 1.35, k: 1.1 },
+          { art: 'mush', x: -430, z: 1.5 }],
+        cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'chick', 'awake', 170, 1000, 1.2, s.hop(0)); }
       }
     }
   });
@@ -1838,6 +2333,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     <div class="foot">${btn('soon', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
     ? btn('fresh', T.fresh, 'again') : ''}</div>`;
   H.play = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>`;
+  // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
+  H.desk = () => `<div class="task"><span class="say" aria-live="polite"></span><span class="pic" role="img"></span><span class="got"></span>
+    ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
     'again')}${btn('book:' + id, T.zones, 'map')}</div></div>`;
   H.ask = () => `<div class="hang card panel"><h2>${T.askTitle}</h2><p>${T.askBody}</p><p>${T.askTip}</p><div class="row">${btn('resume', T.askBack,
@@ -1850,11 +2348,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน
   S.count = (ui, st) => {
+    if (st.count) { st.count(ui); return; }
     const box = ui.querySelector('.lamps'); if (!box) return; const n = st.targets.filter((t) => t.done).length; ui.querySelector('.say').textContent = st.goal;
     while (box.children.length > st.targets.length) box.lastChild.remove(); while (box.children.length < st.targets.length) {
       const v = document.createElement('canvas'); v.width = v.height = 108; box.append(v); }
     [...box.children].forEach((v, i) => { const on = i < n ? '1' : '0'; if (v.dataset.on === on) return; v.dataset.on = on; const c = v.getContext('2d');
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 108, 108); c.translate(54, 51); c.scale(0.8, 0.8); st.def.icon(c, i < n); });
+      c.clearRect(0, 0, 108, 108); c.drawImage(st.icons[+on], 0, 0); });
   };
   let title = null; const posters = {};
   const face = (who) => { const [v, c] = Art.paper.canvas(236, 200); if (who === 'star') { c.translate(118, 104); c.scale(1.9, 1.9); Art.paperProps.starDraw(c);
@@ -1862,7 +2361,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const copy = (src) => { const v = document.createElement('canvas'); v.width = src.width; v.height = src.height; v.getContext('2d').drawImage(src, 0, 0);
     return v; };
   S.show = (ui, name, arg) => {
-    ui.innerHTML = `<section class="scr" data-name="${name}">${H[name](arg)}</section>`; const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
+    ui.innerHTML = `<section class="scr" data-name="${name}">${H[name === 'play' && Game.stage.now.desk ? 'desk' : name](arg)}</section>`;
+    const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
     all('[data-icon]', (e) => { const px = +e.dataset.px, v = U.icon(e.dataset.icon, px, e.dataset.c); v.style.width = v.style.height = px + 'px'; e.append(v);
       });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });
@@ -1920,6 +2420,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 // เริ่มเกม วนลูป เปลี่ยนหน้า และวาดตัวชี้
 (function () {
   const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
+    Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', mode: 1, ready: false });
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
@@ -1932,14 +2433,15 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // เปลี่ยนฉากหลังม่านปิดเสมอ หน้าที่ใช้ฉากเดียวกันสลับได้ทันที
   function open(name, a) {
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
-    behind(() => { Stage.now = null; Scene.load(key); Scene.dark = key === 'home' ? 0.8 : 0.35; show(name, a); });
+    behind(() => { leave(); Scene.load(key); Scene.dark = key === 'home' ? 0.8 : 0.35; show(name, a); });
   }
+  const leave = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; };
   function behind(fn) { ui.innerHTML = ''; App.page = 'moving'; want = 0; after = fn; }
   // ทำต่อทันทีที่หน้าใหม่เปิด
   const then = (fn) => { if (!after) { fn(); return; } const f = after; after = () => { f(); fn(); }; };
   function play(sid, z, fresh) {
     const def = Stage.zone(sid, z); if (!def) { open('book', sid); then(() => S.say(ui, T.soon)); return; }
-    behind(() => { Stage.now = null; Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh);
+    behind(() => { leave(); Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh);
       Scene.over = st.over; show('play'); });
   }
   App.done = (st) => { show('done', st); };
@@ -1984,13 +2486,19 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     curtain += Math.max(-dt * 2.2, Math.min(dt * 1.3, want - curtain)); if (Math.abs(want - curtain) < 0.001) curtain = want;
     Scene.open = curtain === 1 ? 1 : 1 - Math.pow(1 - curtain, 2.4);
     if (after && curtain <= 0) { const f = after; after = null; f(); last = performance.now(); slow = 0; }
-    const to = playing() ? ((In.tip.x - 640) / 640) * C.camera : 0; Scene.C += (to - Scene.C) * Math.min(1, dt * 4);
+    const real = !!(st && st.desk), to = playing() && !real ? ((In.tip.x - 640) / 640) * C.camera : 0; Scene.C += (to - Scene.C) * Math.min(1, dt * 4);
       if (Math.abs(to - Scene.C) < 0.2) Scene.C = to;
+    if (real) { Desk.want = App.page === 'play' && st.full !== false ? 1 : 0; Desk.tick(dt, Scene.open, App.page === 'moving');
+      const b = ui.querySelector('.task');
+      if (b) b.style.transform = `translateY(${Math.round((1 - Desk.zoom) * -96)}px)`; }
+    const own = real && App.page === 'play' && Desk.zoom > 0.5; if (own !== App.own) { App.own = own; game.classList.toggle('real', own);
+      } // own = ใช้ตัวชี้ของเครื่อง
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
     if (live && (App.page === 'play' || App.page === 'done')) { st.update(dt); if (st.fresh && App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
     Scene.draw(cb, dt); if (live && Scene.open > 0.9 && App.page !== 'pause') st.draw(ct, App.page === 'ask');
-    if (In.touched || playing()) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal', clock);
+    if (!own && (In.touched || playing())) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
+      clock);
     App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();
