@@ -1,8 +1,8 @@
 // คำใบ้ 3 ระดับตามที่เด็กติด: กะพริบและจุดนำทาง, สาธิตท่า, เป้าใหญ่ขึ้น และภาพเมาส์มุมจอ
 (function () {
   const Game = window.Game, Art = window.Art, B = Art.board, G = Art.paperGuide, H = (Game.hint = {}), N = Game.config.hint;
-  let idle = 0, miss = 0, demo = 0, wrong = 0;
-  H.reset = () => { idle = miss = demo = wrong = 0; };
+  let idle = 0, miss = 0, demo = 0, wrong = 0, slow = 1;
+  H.reset = (k) => { idle = miss = demo = wrong = 0; slow = k || 1; }; // k = ให้เวลาคิดนานขึ้นกี่เท่าก่อนใบ้
   H.update = (dt) => { idle += dt; demo = Math.max(0, demo - dt); wrong = Math.max(0, wrong - dt); };
   H.touch = () => { idle = 0; };
   H.hit = () => { idle = miss = demo = 0; };
@@ -11,7 +11,8 @@
   H.busy = () => { idle = demo = 0; }; // กำลังทำถูกอยู่
   H.wrongButton = () => { wrong = 2; }; // กดปุ่มเมาส์ผิดข้าง
   H.show = (t) => { demo = t || N.demoTime; }; // สาธิตตอนเปิดโซน
-  H.state = () => ({ trail: miss >= N.trail || idle >= N.idle, blink: idle >= N.idle, demo: demo > 0 || miss >= N.demo, big: miss >= N.big, miss, idle });
+  H.state = () => ({ trail: miss >= N.trail || idle >= N.idle * slow, blink: idle >= N.idle * slow, late: Math.floor(idle / (N.idle * slow)),
+    demo: demo > 0 || miss >= N.demo, big: miss >= N.big, miss, idle });
 
   // ภาพสาธิต: วิบโปร่งแสงบินมาที่เป้า แล้วเมาส์ข้าง ๆ กดให้ดู วน 2.4 วินาที
   // ท่าบินผ่าน: เมาส์เลื่อนตาม ท่าหยุดนิ่ง: วงแหวนค่อย ๆ เต็ม

@@ -24,6 +24,9 @@
     }
     props.forEach((p) => { p.p = 0; p.v = 0; });
   };
+  S.front = () => set.parts.front; // กรอบโรงละคร ใช้เจาะรูปกันสาดและม่าน
+  // เปิดช่องระหว่างม่านบน canvas บน ของที่วาดในช่องนี้จะไม่ทับม่าน
+  S.gap = (c) => { const x = 168 + 480 * (1 - S.open); c.beginPath(); c.rect(x, 66, 1280 - x * 2, 562); c.clip(); };
   S.halo = (c, x, y, r, a) => { c.globalCompositeOperation = 'screen'; c.globalAlpha = a; c.drawImage(set.parts.halo, x - r, y - r, r * 2, r * 2);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; };
 

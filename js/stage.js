@@ -1,6 +1,7 @@
 // โครงร่วมของทุกด่าน: ลองเอง เล่นจริง จบโซน ไฟล์ด่านส่งแค่ข้อมูลเข้ามาทาง Stage.add
 (function () {
-  const Game = window.Game, Art = window.Art, V = Art.view, G = Art.paperGuide, T = Game.text, C = Game.config, Hint = Game.hint, Scene = Game.scene,
+  const Game = window.Game, Art = window.Art, V = Art.view, G = Art.paperGuide, T = Game.text, C = Game.config, R = Game.rounds, Hint = Game.hint,
+    Scene = Game.scene,
     In = Game.input;
   const Stage = (Game.stage = { all: {}, now: null });
   // def: { set, zones: { z3: {...} } } ดูตัวอย่างและความหมายของทุกช่องใน js/stages/s1.js
@@ -38,96 +39,135 @@
         return Math.hypot(a.x + (b.x - a.x) * u - t.x, a.y + (b.y - a.y) * u - t.y) < st.reach(t); });
     } },
     still: { how: 'still', seek: true, tick: (st, dt) => { // หยุดนิ่งบนเป้า มือสั่นนิดหน่อยได้ ขยับออกแล้ววงแหวนค้างไว้
-      const p = In.tip, a = st.was; if (!a || Math.hypot(a.x - p.x, a.y - p.y) > C.still.slack) { st.was = p; st.calm = 0; } else st.calm += dt;
-      const t = st.near(p.x, p.y); st.busy = !!t && !t.done && st.calm > C.still.settle; if (!st.busy) return [];
-      st.next = st.targets.indexOf(t); st.live = true; Hint.busy(); t.fill = Math.min(1, t.fill + dt / C.zones[st.id].hold[st.n]); return t.fill < 1 ? [] : [t];
+      const p = In.tip, a = st.was; if (!a || Math.hypot(a.x - p.x, a.y - p.y) > C.still.slack) { st.was = p; st.calm = 0; st.told = null; } else st.calm += dt;
+      const t = st.near(p.x, p.y); if (t && !t.done && !st.ok(t)) { st.busy = false; if (st.calm > 0.45 && st.told !== t) { st.told = t; st.miss(t); }
+        return []; } st.busy = !!t && !t.done && st.calm > C.still.settle; if (!st.busy) return [];
+      st.next = st.targets.indexOf(t); Hint.busy(); const was = Math.floor(t.fill * 4);
+      // วงแหวนอยู่ canvas บน ฉากวาดใหม่เมื่อไข่ร้าวเพิ่ม
+      t.fill = Math.min(1, t.fill + dt / st.plan.hold(st.n)); if (Math.floor(t.fill * 4) !== was) st.live = true;
+      return t.fill < 1 ? [] : [t];
     } }
   };
 
-  Stage.start = (sid, z, fresh) => {
-    const id = `${sid}z${z}`, def = Stage.zone(sid, z); if (fresh) Game.save.at(id, 0);
-    if (def.desk) return (Stage.now = Stage.desk(id, sid, z, def)); // โซนจอจริง อยู่ใน js/desk-zone.js
-    const act = Stage.acts[def.act], word = T.play[id], scenes = C.zones[id].scenes, cut = {};
-    const st = { id, sid, z, def, scenes, n: Math.min(Game.save.data.at[id] || 0, scenes.length - 1), t: 0, wait: 0, phase: 'play', hits: 0, mood: 'normal',
-      until: 0, targets: [], bursts: [], how: act.how, goal: word.goal, can: word.can };
+  Stage.start = (sid, z, fresh, way) => {
+    const id = `${sid}z${z}`, base = Stage.zone(sid, z); if (!base.ways[way]) way = 'main';
+    const def = { ...base, ...base.ways[way] }, // ค่าของวิธีนี้ทับค่าของโซน
+      key = way === 'main' ? id : `${id}-${way}`,
+      first = way === 'main' && !(Game.save.data.stars[id] || []).includes('main'); if (fresh) Game.save.at(key, 0);
+    // เล่นค้างไว้ได้โจทย์เดิม เริ่มใหม่ได้โจทย์ใหม่
+    const deal = (Game.save.data.at[key] && R.last(key)) || (way === 'pic' ? R.deal(key, Object.keys(Game.pics), C.ways.pic.pics) : R.deal(key, R.SETS));
+    if (def.desk) return (Stage.now = Stage.desk(id, sid, z, def, deal[0], first)); // โซนจอจริง อยู่ใน js/desk-zone.js
+    const act = Stage.acts[def.act], word = T.play[id], cut = {};
+    const st = { id, sid, z, def: base, way, first, deal, set: deal[0], order: [], n: 0, t: 0, wait: 0, phase: 'play', hits: 0, mood: 'normal',
+      until: 0, targets: [], bursts: [], how: act.how, goal: (way !== 'main' && word[way]) || word.goal, can: word.can },
+      plan = (st.plan = R.ways[way](st, def, base.ways[way])), last = plan.count - 1; st.n = Math.min(Game.save.data.at[key] || 0, last); st.look = plan.look;
     // ภาพเป้าทุกสถานะ วาดเก็บไว้ตั้งแต่ม่านยังปิด วาดระหว่างเล่นเครื่องช้าจะกระตุก
     const bake = (k, kind, part) => { const key = k + kind + part; return cut[key] || (cut[key] = V.cutout(260, 260, 130, 130, (c) => def.look(c, k, kind,
       part),
       1.5)); };
     const look = (t, i) => { const lit = def.spot && i === st.next && Scene.spots[0] && Scene.spots[0].a > 0.5;
-      return t.done ? bake('on', t.kind, 0) : bake(lit ? 'spot' : 'off', t.kind, def.parts ? Math.floor(t.fill * (def.parts - 0.01)) : 0); };
-    for (let i = 0; i < (def.kinds || 1); i++) { bake('on', i, 0); if (def.spot) bake('spot', i, 0); for (let j = 0; j < (def.parts || 1); j++) bake('off',
+      return t.done || t.flash ? bake('on', t.kind, 0) : bake(lit ? 'spot' : 'off', def.plain ? 0 : t.kind,
+        def.parts ? Math.floor(t.fill * (def.parts - 0.01)) : 0); };
+    for (let i = 0; i < (def.kinds || 1); i++) { bake('on', i, 0); if (def.spot) bake('spot', i, 0); if (!i || !def.plain) for (let j = 0;
+      j < (def.parts || 1); j++) bake('off',
       i, j); }
     const size = (t) => t.s * t.big, reach = (st.reach = (t) => size(t) / 2 + C.hitSlack), sink = def.leave === 'down' ? -1 : 1,
-      top = (t) => t.y - t.up * sink, left = () => st.targets.findIndex((t) => !t.done);
+      top = (t) => t.y - t.up * sink, left = () => { const i = st.order.find((k) => !st.targets[k].done); return i === undefined ? -1 : i; };
+    st.ok = (t) => !plan.strict || t === st.targets[st.next];
+      st.tally = () => (plan.tally === false || st.phase === 'end' ? [] : st.order.map((k) => st.targets[k]));
     st.near = (x, y) => st.targets.filter((t) => t.show > 0.6 && Math.hypot(t.x - x, t.y - y) < reach(t)).sort((a, b) => Math.hypot(a.x - x,
       a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null;
     const scene = (n) => { // เริ่มฉากที่ n ของโซน
-      st.n = n; st.phase = 'play'; st.wait = 0; st.targets = (def.layout || Stage.spread)(scenes[n], def.avoid || [], Math.random, n).map((t, i) => ({
-        ...t, kind: def.kinds ? (i + n) % def.kinds : 0, big: 1, show: 0, fill: 0, delay: 0.12 * i, power: 0, jump: 0, up: 0 })); st.late = 0; st.busy = false;
+      st.n = n; st.phase = 'play'; st.wait = 0; const made = plan.make(n, R.rng(key, R.SETS.includes(st.set) ? st.set : 0, n));
+        st.targets = made.list.map((t, i) => ({
+        ...t, kind: def.kinds ? (i + n + (st.set % 4 || 0)) % def.kinds : 0, big: 1, show: 0, fill: 0, delay: 0.12 * i, power: 0, jump: 0, up: 0 }));
+          st.late = 0; st.busy = false; st.order = made.order || st.targets.map((_, i) => i);
       // เป้าลองเองอยู่กลางเวที ท่าที่แค่ชี้ก็สำเร็จ ต้องไม่โผล่ใต้ตัวชี้พอดี
-      if (n === 0) { const t = st.targets[0], y = def.firstY || 330; Object.assign(t, { y, x: act.seek ? [640, 880, 460].find((x) => Math.hypot(x - In.tip.x,
+      if (n === 0 && plan.trial) { const t = st.targets[0], y = def.firstY || 330; Object.assign(t, { y, x: act.seek ? [640, 880,
+        460].find((x) => Math.hypot(x - In.tip.x,
         y - In.tip.y) > t.s / 2 + 80) : 640 }); }
-      st.next = 0; Hint.reset(); if (n === 0 || !Game.save.data.opt.read) Hint.show(); st.fresh = true;
+      st.next = left(); st.fresh = true; if (plan.begin) plan.begin(); else st.intro();
     };
+    // เด็กเริ่มลงมือได้แล้ว สาธิตก่อนถ้าไม่เป็นการเฉลย
+    st.intro = () => { Hint.reset(plan.secret ? 3 : 1); if (plan.secret ? st.n === 0 && !(Game.save.data.stars[id] || []).includes(way) : st.n === 0
+      || !Game.save.data.opt.read) Hint.show(); };
+    // เป้าถัดไปบอกให้เห็นได้ไหม วิธีจำลำดับบอกเมื่อเด็กติด
+    const open = () => { const h = Hint.state(); return !plan.secret || h.trail || h.demo || st.busy; };
     const hit = (t) => {
       t.done = true; t.jump = 1; st.hits++; st.fresh = true; st.mood = 'happy'; st.until = st.t + 0.8; st.bursts.push({ t, at: st.t }); Hint.hit();
-        st.late = 0; st.busy = false;
-      st.next = left(); if (st.next >= 0) return; const end = st.n === scenes.length - 1; st.phase = end ? 'end' : 'clear';
-        st.wait = end ? C.wait.end : C.wait.clear;
-      if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1);
+        st.late = 0; st.busy = false; R.mark(id, true, first);
+      st.next = left(); if (st.next >= 0) return; const end = st.n === last; st.targets.forEach((o) => { if (!o.done) { o.done = true; o.jump = 1; } });
+        st.phase = end ? 'end' : 'clear';
+        st.wait = end ? plan.end || C.wait.end : plan.clear || C.wait.clear;
+      if (end) { st.goal = T.can + st.can; Game.save.star(id, way); Game.save.at(key, 0); } else Game.save.at(key, st.n + 1);
     };
     st.event = (kind, e) => {
-      if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; const r = act[kind](e, st); if (!r) return; if (r !== 'miss') {
-        hit(r); return; }
-      Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; const t = st.targets[st.next]; t.shake = 0.5; if (Hint.state().big) t.big = C.hint.grow;
+      if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; const r = act[kind](e, st); if (!r) return;
+      if (r !== 'miss' && st.ok(r)) hit(r); else st.miss(r !== 'miss' && r);
+    };
+    st.miss = (at) => { // at = เป้าที่ทำผิดลำดับ
+      Hint.miss(); R.mark(id, false, first); st.mood = 'oops'; st.until = st.t + 0.8; const t = st.targets[st.next]; if (at) at.shake = 0.5;
+        if (open()) t.shake = 0.5;
+      if (Hint.state().big) t.big = C.hint.grow;
     };
     st.update = (dt) => {
       st.t += dt; if (st.t > st.until) st.mood = st.phase === 'end' ? 'happy' : st.t % 4 < 0.14 ? 'blink' : 'normal';
-      if (st.phase === 'play') { Hint.update(dt); if (act.tick && In.touched && Scene.open > 0.95) act.tick(st, dt).forEach(hit); if (act.seek) seek(); }
+      if (st.phase === 'play') { Hint.update(dt); if (act.tick && In.touched && Scene.open > 0.95) act.tick(st, dt).filter(st.ok).forEach(hit);
+        if (act.seek && st.phase === 'play') seek(); }
+      if (plan.tick) plan.tick(dt);
       let live = st.live ? 1 : 0; st.live = false;
       st.targets.forEach((t) => { t.delay -= dt; const s = t.show, g = t.delay > 0 ? 0 : 1; t.show = Scene.lite ? g : Math.min(1, s + g * dt * 3.2);
-        const p = t.power; t.power = Scene.lite ? +!!t.done : Math.min(1, p + (t.done ? dt * 5 : 0)); t.jump = Scene.lite ? 0 : Math.max(0, t.jump - dt * 1.7);
+        const p = t.power; const lit = t.done || t.flash;
+        t.power = Scene.lite ? +!!lit : Math.max(0, Math.min(1, p + (lit ? dt * 5 : -dt * 5))); t.jump = Scene.lite ? 0 : Math.max(0, t.jump - dt * 1.7);
         t.shake = Math.max(0, (t.shake || 0) - dt); if (st.phase === 'clear' && st.wait < 1.1) t.up += dt * (260 + t.up * 2.4);
         if (s !== t.show || p !== t.power || t.jump || t.shake || (t.up && t.up < 800)) live = 1; });
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st);
         } else scene(st.n + 1); } }
       // ยิ่งปลุกได้มาก สวนยิ่งสว่าง และของในสวนเด้งตั้งขึ้น
-      const all = scenes.length, part = st.targets.filter((t) => t.done).length / (st.targets.length || 1), fin = st.phase === 'end' || st.phase === 'over';
+      const all = plan.count, part = 1 - st.order.filter((k) => !st.targets[k].done).length / (st.order.length || 1),
+        fin = st.phase === 'end' || st.phase === 'over';
       Scene.grow = (st.n + part) / all; const want = fin ? 0 : 0.8 - 0.4 * (st.n / all), d = want - Scene.dark; Scene.dark = Scene.lite ||
         Math.abs(d) < 0.01 ? want : Scene.dark + d * Math.min(1, dt * 2.5);
       Scene.glows = st.targets.filter((t) => t.power && !(Scene.lite && t.up)).map((t) => ({ x: t.x, y: top(t), r: 330 * t.s / 100 + 60, a: t.power }));
-      light(dt); if (live) st.tick = st.t; Scene.stamp = [st.n, st.tick, st.next, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
+      light(dt); if (live) st.tick = st.t; Scene.stamp = [st.n, st.tick, st.next, st.busy, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
     };
     function seek() { // ยังไม่เจอเป้านานเท่าไร คำใบ้ยิ่งชัด
-      const t = st.targets[st.next], late = Math.floor(Hint.state().idle / C.hint.idle); if (!t || late <= st.late) return; st.late = late;
-      Hint.stuck(late + 1); if (Hint.state().big) t.big = C.hint.grow;
+      const t = st.targets[st.next], late = Hint.state().late; if (!t || late <= st.late) return; st.late = late;
+      Hint.stuck(late + 1); if (late === 2) R.mark(id, false, first); // หาไม่เจอนาน นับว่ายากไป
+      if (Hint.state().big) t.big = C.hint.grow;
     }
     function light(dt) { // สปอตไลต์ส่องเป้าที่ทำได้ตอนนี้
-      const t = st.phase === 'play' && st.targets[st.next], s = Scene.spots[0] || (Scene.spots[0] = { x: 640, y: 330, f: 560, w: 1, a: 0 }), k = Scene.lite
+      const t = st.phase === 'play' && open() && !plan.roam && st.targets[st.next], s = Scene.spots[0] || (Scene.spots[0] = { x: 640, y: 330, f: 560, w: 1,
+        a: 0 }),
+        k = Scene.lite
         ? 1 : Math.min(1, dt * 7), go = (v, g) => (Math.abs(g - v) < 0.6 ? g : v + (g - v) * k);
       if (t) { s.x = go(s.x, t.x); s.y = go(s.y, t.y); s.f = go(s.f, Math.max(556, Math.min(600, t.y + 60)));
         } const a = t && Scene.open > 0.9 && t.show >= 1 ? 1 : 0;
       s.a = Math.abs(a - s.a) < 0.03 ? a : s.a + (a - s.a) * k;
     }
     const paint = (c, t, i, k, art) => { const e = t.show < 1 ? 1 - Math.pow(1 - t.show, 3) * 1.4 : 1, w = (260 * size(t) * k * Math.max(0, e)) / 100;
-      const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w > 1) V.paste(c, art, t.x + wob, top(t), w, w, t.done ? 0 : 8); };
+      const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w > 1) V.paste(c, art, t.x + wob, top(t), w * (plan.flap ? plan.flap(t) : 1), w,
+        t.done ? 0 : 8); };
     const ring = (c, t) => { const r = size(t) * 0.86; c.lineWidth = size(t) * 0.11; c.strokeStyle = 'rgba(255,255,255,.28)'; c.beginPath();
       c.arc(t.x, t.y, r, 0, 7); c.stroke(); c.strokeStyle = '#ffcf4a'; c.beginPath(); c.arc(t.x, t.y, r, -1.571, -1.571 + t.fill * 6.283); c.stroke(); };
     // เป้าทั้งหมด วาดบนฉากหลังความมืด
-    st.over = (c) => st.targets.forEach((t, i) => { if (t.power) Scene.halo(c, t.x, top(t), 1.3 * size(t), 0.8 * t.power);
+    st.over = (c) => { if (plan.under) plan.under(c, top); st.targets.forEach((t, i) => { if (plan.air && !t.done) return; if (t.power) Scene.halo(c, t.x,
+      top(t), 1.3 * size(t), 0.8 * t.power);
       paint(c, t, i, 1 + Math.sin(t.jump * 3.14) * 0.26, look(t, i));
-      if (t.fill && !t.done && i !== st.next) ring(c, t); });
+      if (t.fill && !t.done && (i !== st.next || !open())) ring(c, t); }); if (plan.over) plan.over(c, top); };
+    // ของที่ขยับทุกเฟรมวาดบน canvas บน ใต้ตัวละคร ฉากหลังจึงไม่ต้องวาดใหม่ app.js เรียกทุกหน้าที่ยังเห็นเวที
+    st.above = plan.above && ((c) => { c.save(); Scene.gap(c); plan.above(c, top, (t) => paint(c, t, st.targets.indexOf(t), 1, look(t, -1))); c.restore(); });
     st.draw = (c, still) => { // canvas บน: ตัวละคร เป้าที่กะพริบ และคำใบ้
       const t = st.targets[st.next], fin = st.phase === 'end' || st.phase === 'over',
         hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
-      if (def.cast) def.cast(c, Scene, { fin, clear: st.phase === 'clear', hop, t: st.t });
+      if (def.cast) def.cast(c, Scene, { fin, clear: st.phase === 'clear', show: st.phase === 'show', way, hop, t: st.t });
       if (still) return; // มีแผ่นป้ายบังอยู่ วาดแค่ตัวละคร
-      if (st.phase === 'play' && t && t.show >= 1) {
-        const h = Hint.state(), k = 1.04 + Math.sin(st.t * (h.blink ? 9 : 5)) * (h.blink ? 0.1 : 0.04), r = size(t) * 0.5; if (!t.shake) paint(c, t, st.next,
-          st.busy ? 1.02 : k,
-          look(t, st.next)); if (act.how === 'still') ring(c, t); if (!st.busy) Hint.draw(c, { p: t, r: act.how === 'still' ? r * 1.85 : r,
-            tip: Game.input.tip, how: st.how, word: word.word, sign: st.n === 0 || st.hits < C.signHits + 1,
+      if (st.phase === 'play' && t && t.show >= 1 && open()) {
+        const h = Hint.state(), k = 1.04 + Math.sin(st.t * (h.blink ? 9 : 5)) * (h.blink ? 0.1 : 0.04), r = size(t) * 0.5; c.save();
+        if (plan.roam) { Scene.gap(c); } // เป้าที่บินได้ต้องหายไปหลังม่าน
+        if (!t.shake) paint(c, t, st.next, st.busy ? 1.02 : k, look(t, st.next)); c.restore(); if (act.how === 'still') ring(c, t);
+          if (!st.busy) Hint.draw(c, { p: t, r: act.how === 'still' ? r * 1.85 : r,
+            tip: Game.input.tip, how: st.how, word: def.word || word.word, sign: plan.secret ? st.n === 0 : st.n === 0 || st.hits < C.signHits + 1,
             t: st.t });
       }
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b.at) / 0.8; if (a >= 1) return false; G.burst(c, b.t.x, top(b.t), b.t.s / 2, a);

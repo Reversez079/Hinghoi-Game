@@ -1,5 +1,6 @@
 // โซนจอจริง: รายการงานทีละข้อบนจอคอมจำลอง หน้าตาเดียวกับ Stage.start (event update draw bot) app.js จึงใช้ได้เหมือนกัน
-// def: { desk: ตัวเลือกของ Desk.open, tasks: (จำนวน, rnd) => [งาน], cast }
+// def: { desk: ตัวเลือกของ Desk.open, tasks: (จำนวน, rnd, ตัวเลือกจอ, เล่นซ้ำไหม, ชุดที่) => [งาน], cast }
+//   desk เป็น (rnd, เล่นซ้ำไหม, ชุดที่) => ตัวเลือก ได้ เพื่อให้ไอคอนเปลี่ยนที่ทุกรอบ
 //   งาน: { pic: ไอคอนในป้าย, ask: ข้อความในป้าย (ไม่ใส่ = text.play.goal), at: id ของที่ต้องทำ, ok: (e) => true ถูก, false พลาด, null ไม่เกี่ยว, bot }
 (function () {
   const Game = window.Game, Art = window.Art, Stage = Game.stage, Scene = Game.scene, Hint = Game.hint, Desk = Game.desktop, G = Art.paperGuide,
@@ -8,9 +9,11 @@
   // งานพื้นฐาน: คลิกรูปที่เหมือนในป้าย
   Desk.find = (art) => ({ pic: art, at: art, ok: (e) => (e.do === 'click' ? e.art === art : null) });
 
-  Stage.desk = (id, sid, z, def) => {
-    const cfg = C.zones[id], tasks = def.tasks(cfg.tasks, Math.random), word = T.play[id];
-    const st = { id, sid, z, def, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0, hits: 0, phase: 'play', mood: 'normal',
+  Stage.desk = (id, sid, z, def, set, first) => {
+    const cfg = C.zones[id], rnd = Game.rounds.rng(id, set), desk = typeof def.desk === 'function' ? def.desk(rnd, !first, set) : def.desk,
+      tasks = def.tasks(cfg.tasks, rnd, desk, !first, set), word = T.play[id];
+    const st = { id, sid, z, def, way: 'main', set, first, look: null, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0,
+      hits: 0, phase: 'play', mood: 'normal',
       targets: tasks, goal: word.goal, can: word.can, fresh: true, how: '', bursts: [] };
     const task = () => tasks[st.n];
     const act = (e) => {
@@ -21,7 +24,7 @@
       if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1); st.phase = end ? 'end' : 'clear';
       st.wait = end ? cfg.next + C.wait.end : cfg.next;
     };
-    tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(def.desk); Desk.on = act;
+    tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(desk); Desk.on = act;
     st.event = () => {};
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
