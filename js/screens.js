@@ -16,6 +16,9 @@
     <div class="foot">${btn('soon', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
     ? btn('fresh', T.fresh, 'again') : ''}</div>`;
   H.play = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>`;
+  // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
+  H.desk = () => `<div class="task"><span class="say" aria-live="polite"></span><span class="pic" role="img"></span><span class="got"></span>
+    ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
     'again')}${btn('book:' + id, T.zones, 'map')}</div></div>`;
   H.ask = () => `<div class="hang card panel"><h2>${T.askTitle}</h2><p>${T.askBody}</p><p>${T.askTip}</p><div class="row">${btn('resume', T.askBack,
@@ -28,11 +31,12 @@
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน
   S.count = (ui, st) => {
+    if (st.count) { st.count(ui); return; }
     const box = ui.querySelector('.lamps'); if (!box) return; const n = st.targets.filter((t) => t.done).length; ui.querySelector('.say').textContent = st.goal;
     while (box.children.length > st.targets.length) box.lastChild.remove(); while (box.children.length < st.targets.length) {
       const v = document.createElement('canvas'); v.width = v.height = 108; box.append(v); }
     [...box.children].forEach((v, i) => { const on = i < n ? '1' : '0'; if (v.dataset.on === on) return; v.dataset.on = on; const c = v.getContext('2d');
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 108, 108); c.translate(54, 51); c.scale(0.8, 0.8); st.def.icon(c, i < n); });
+      c.clearRect(0, 0, 108, 108); c.drawImage(st.icons[+on], 0, 0); });
   };
   let title = null; const posters = {};
   const face = (who) => { const [v, c] = Art.paper.canvas(236, 200); if (who === 'star') { c.translate(118, 104); c.scale(1.9, 1.9); Art.paperProps.starDraw(c);
@@ -40,7 +44,8 @@
   const copy = (src) => { const v = document.createElement('canvas'); v.width = src.width; v.height = src.height; v.getContext('2d').drawImage(src, 0, 0);
     return v; };
   S.show = (ui, name, arg) => {
-    ui.innerHTML = `<section class="scr" data-name="${name}">${H[name](arg)}</section>`; const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
+    ui.innerHTML = `<section class="scr" data-name="${name}">${H[name === 'play' && Game.stage.now.desk ? 'desk' : name](arg)}</section>`;
+    const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
     all('[data-icon]', (e) => { const px = +e.dataset.px, v = U.icon(e.dataset.icon, px, e.dataset.c); v.style.width = v.style.height = px + 'px'; e.append(v);
       });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });

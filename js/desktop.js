@@ -1,0 +1,153 @@
+// จอคอมจำลองแบบ Windows 11 ใช้ร่วมทุกด่าน: ไอคอนบนจอ แถบงาน เมนูเริ่ม หน้าต่าง คลิกขวา
+// Desk.open({ icons, pins, menu }) แล้วรับทุกอย่างที่เด็กทำทาง Desk.on(e)  e = { do, art, id }
+//   do: click ไอคอนหรือพื้นจอ (art เป็น null), start เปิดเมนูเริ่ม, open close min max move front หน้าต่าง, type พิมพ์ (e.text), menu เลือกเมนูคลิกขวา,
+// right คลิกขวา
+(function () {
+  const Game = window.Game, Art = window.Art, T = Game.text.desk, I = Art.deskIcons, S = Art.deskSvg, W = 1280, H = 636, FLOOR = 572; // FLOOR = ขอบบนของแถบงาน
+  const Desk = (Game.desktop = { on: null, zoom: 0, want: 0, apps: {}, live: false }), layer = document.getElementById('desk');
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const add = (p, tag, cls, html) => p.appendChild(el(tag, cls, html)), tell = (what, art, more) => Desk.on && Desk.on({ do: what, art: art || null, ...more });
+  const svg = (d) => S(d, '20 20'), title = (k) => (k === 'note' ? T.noteApp : T.name[k]);
+  let mon = null, pc = null, bar = null, tray = null, start = null, ctx = null, startBtn = null, opt = {}, wins = {}, apps = {}, top = 10, count = 0, rise = 0,
+    pose = '', timer = 0;
+
+  // o: { icons: [ชื่อไอคอน หรือ { art, name, id }], pins: [โปรแกรมบนแถบงาน], menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ }
+  Desk.open = (o) => {
+    Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
+      pose = '';
+    bar = el('div', 'tbar'); startBtn = taskbar('start', T.start); startBtn.onclick = () => { tell('click', 'start'); toggle(start.hidden); };
+    const find = add(bar, 'button', 'find', I.find + T.find); find.onclick = () => toggle(start.hidden);
+    (o.pins || ['explorer', 'web', 'note']).forEach(pin); tray = add(bar, 'div', 'tray'); const lang = add(tray, 'button', '', T.lang[0]);
+    lang.setAttribute('aria-label', T.langBtn); lang.onclick = () => { lang.textContent = T.lang[+(lang.textContent === T.lang[0])]; };
+    add(tray, 'button', '', I.net + I.vol).setAttribute('aria-label', T.netBtn); clock(add(tray, 'button', 'clock')); menus();
+    (o.icons || []).forEach((d, i) => { const it = typeof d === 'string' ? { art: d } : d; Desk.icon(it.art, it.name || T.name[it.art], i, it.id); });
+    pc.append(start, ctx, bar); pc.addEventListener('pointerdown', outside); pc.addEventListener('contextmenu', right);
+  };
+  Desk.close = () => { clearInterval(timer); layer.textContent = ''; mon = pc = Desk.pc = Desk.on = null; Desk.live = false; wins = {}; apps = {}; top = 10;
+    count = 0; };
+  function clock(b) {
+    const tick = () => { const d = new Date(); b.innerHTML = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}<br>${d.getDate()}/${d.getMonth()
+      + 1}/${d.getFullYear() + 543}`; }; tick(); timer = setInterval(tick, 20000);
+  }
+
+  // จอเลื่อนขึ้นเวทีแล้วขยายจนเต็ม want 1 = เต็มจอ 0 = ตั้งอยู่บนเวที  open = ม่านเปิดแค่ไหน ม่านบังจอได้
+  Desk.tick = (dt, open, jump) => {
+    if (!mon) return; const calm = Game.scene.lite; if (open > 0.9 || Desk.want) rise = calm ? 1 : Math.min(1, rise + dt * 1.6);
+    const goal = rise >= 1 ? Desk.want : 0, step = dt * (jump ? 5 : 1.5); Desk.zoom = calm ? goal : Desk.zoom + Math.max(-step, Math.min(step,
+      goal - Desk.zoom));
+    const ease = (u) => u * u * (3 - 2 * u), z = ease(Desk.zoom), up = 1 - Math.pow(1 - rise, 3), mix = (a, b) => a + (b - a) * z, k = mix(0.42, 1);
+    const side = mix(168 + 480 * (1 - open), 0), next = [k, mix(640 - (W * 0.42) / 2, 0), mix(222, 84) + (1 - up) * 460, side, mix(66, 0), mix(100, 0)]
+      .map((v) => v.toFixed(3)); if (next.join() === pose) return; pose = next.join();
+    mon.style.transform = `translate(${next[1]}px, ${next[2]}px) scale(${next[0]})`; layer.style.clipPath = `inset(${next[4]}px ${next[3]}px ${next[5]}px)`;
+  };
+  Desk.full = () => Desk.live && Desk.zoom > 0.98;
+
+  // ไอคอนบนจอ เรียงลงมาจากซ้ายบน คอลัมน์ละ 4  คลิกหนึ่งทีเลือก สองทีเปิด
+  Desk.icon = (art, name, slot, id) => {
+    const b = add(pc, 'button', 'dicon', I[art] + name); b.style.left = 12 + Math.floor(slot / 4) * 142 + 'px'; b.style.top = 10 + (slot % 4) * 138 + 'px';
+    const run = art === 'note' ? 'note' : /photo|song/.test(art) ? art : 'explorer'; return Desk.pick(b, art, id || art, pc, () => Desk.run(run, name));
+  };
+  Desk.pick = (b, art, id, box, run) => {
+    b.dataset.art = art; b.dataset.id = id; b.onclick = () => { unpick(box); b.classList.add('sel'); tell('click', art, { id }); }; b.ondblclick = run;
+    b.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } }; return b;
+  };
+  const unpick = (box) => box.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
+  // จุดกลางของไอคอนเป็นพิกัดเกม ใช้กับคำใบ้และบอต
+  const find = (id) => pc && [...pc.querySelectorAll('[data-id]')].find((e) => e.dataset.id === id && e.offsetParent);
+  Desk.at = (id) => { const e = find(id); if (!e) return null; const r = e.getBoundingClientRect(), g = layer.getBoundingClientRect(), k = 1280 / g.width;
+    return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, r: (r.width / 2) * k }; };
+  Desk.mark = (id) => { if (!pc) return; const e = id && find(id); pc.querySelectorAll('.lit').forEach((x) => x !== e && x.classList.remove('lit'));
+    if (e) e.classList.add('lit'); };
+  Desk.tidy = () => { Object.keys(wins).forEach((k) => shut(k)); toggle(false); ctx.hidden = true; unpick(pc); }; // เก็บจอให้โล่งก่อนข้อใหม่
+
+  // แถบงาน
+  function taskbar(k, name) { const b = add(bar, 'button', 'app', I[k]); b.setAttribute('aria-label', name); b.title = name;
+    b.dataset.id = b.dataset.art = k; return b; }
+  function pin(k) {
+    const b = (apps[k] = taskbar(k, title(k))); b.onclick = () => { tell('click', k); if (!wins[k]) Desk.run(k);
+      else if (wins[k].classList.contains('act')) hide(k);
+    else Desk.front(k); };
+  }
+  // เมนูเริ่ม และเมนูคลิกขวา
+  function menus() {
+    start = el('div', 'start', `<div class="sfind">${T.findLong}</div><b>${T.pinned}</b><div class="pins"></div><footer><span>${I.user}${T.user}</span>
+      <span>${I.power}</span></footer>`); start.hidden = true;
+    ['explorer', 'web', 'note', 'paint', 'calc', 'photo', 'song', 'gear'].forEach((k) => { add(start.querySelector('.pins'), 'button', '', I[k]
+      + title(k)).onclick = () => { toggle(false); Desk.run(k); }; });
+    ctx = el('div', 'ctx'); ctx.hidden = true; (opt.menu || []).forEach(([art, name, id]) => { add(ctx, 'button', '', I[art] + name).onclick = () => {
+      ctx.hidden = true; tell('menu', art, { id }); }; });
+  }
+  function toggle(on) { start.hidden = !on; startBtn.classList.toggle('on', on); if (on) { ctx.hidden = true; tell('start'); } }
+  function outside(e) {
+    if (!e.target.closest('.ctx')) ctx.hidden = true; if (!e.target.closest('.start, .tbar')) toggle(false);
+    if (e.target === pc && e.button === 0) { Desk.front(null); unpick(pc); tell('click'); }
+  }
+  function right(e) {
+    e.preventDefault(); const b = e.target.closest('[data-id]'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
+      if (e.target !== pc || !opt.menu) return;
+    const [x, y] = spot(e); toggle(false); ctx.hidden = false; ctx.style.left = Math.min(W - 340, x) + 'px'; ctx.style.top = Math.min(FLOOR - 20
+      - opt.menu.length * 50, y) + 'px';
+  }
+  const spot = (e) => { const r = pc.getBoundingClientRect(), q = W / r.width; return [(e.clientX - r.left) * q, (e.clientY - r.top) * q]; };
+
+  // หน้าต่าง
+  Desk.front = (k) => {
+    Object.keys(wins).forEach((n) => wins[n].classList.toggle('act', n === k)); if (k) { wins[k].classList.remove('min'); wins[k].style.zIndex = ++top; }
+    Object.keys(apps).forEach((n) => { apps[n].classList.toggle('run', !!wins[n]); apps[n].classList.toggle('act', n === k && !!wins[n]); });
+  };
+  const hide = (k) => { wins[k].classList.add('min'); Desk.front(null); tell('min', k); };
+  const place = (w, x, y, a, b) => { w.box = [x, y, a, b]; Object.assign(w.style, { left: x + 'px', top: y + 'px', width: a + 'px', height: b + 'px' }); };
+  function shut(k) { wins[k].remove(); delete wins[k]; if (!(opt.pins || []).includes(k)) { apps[k].remove(); delete apps[k]; } Desk.front(null); }
+  // เปิดโปรแกรม k หน้าตาข้างในมาจาก Desk.apps[k](หน้าต่าง, arg) ด่านเพิ่มเองได้ คืน element ของหน้าต่าง
+  Desk.run = (k, arg) => {
+    if (wins[k]) { Desk.front(k); return wins[k]; } if (!apps[k]) { pin(k); bar.append(tray); }
+    const w = (wins[k] = add(pc, 'section', 'win')), n = count++ % 4, big = k === 'explorer'; w.setAttribute('aria-label', title(k));
+    w.innerHTML = `<div class="wtop"><div class="wtab">${I[k]}<span>${k === 'note' ? T.blank : title(k)}</span></div><div class="wctl">
+      <button aria-label="${T.min}">${svg('<path d="M4 10h12"/>')}</button>
+      <button aria-label="${T.max}">${svg('<rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/>')}</button>
+      <button class="x" aria-label="${T.close}">${svg('<path d="M4 4l12 12M16 4L4 16"/>')}</button></div></div>`;
+    place(w, 330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400); const [mi, ma, x] = w.querySelectorAll('.wctl button'),
+      head = w.querySelector('.wtop');
+    const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
+    mi.onclick = () => hide(k); ma.onclick = full; x.onclick = () => { shut(k); tell('close', k); };
+    w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
+    head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k);
+    (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k); return w;
+  };
+  // ลากแถบบน ชนขอบบนเต็มจอ ชนขอบข้างครึ่งจอ
+  function drag(w, head, k) {
+    let from = null, zone = null, ghost = null, moved = false;
+    head.onpointerdown = (e) => { if (e.button || e.target.closest('.wctl')) return; head.setPointerCapture(e.pointerId); from = [...spot(e), ...w.box]; };
+    head.onpointermove = (e) => {
+      if (!from) return; const [x, y] = spot(e); if (Math.hypot(x - from[0], y - from[1]) < 6 && !moved) return;
+      if (w.classList.contains('max')) { w.classList.remove('max'); place(w, x - w.old[2] / 2, 0, w.old[2], w.old[3]); from = [x, y, ...w.box]; }
+      moved = true; place(w, from[2] + x - from[0], Math.max(0, Math.min(FLOOR - 50, from[3] + y - from[1])), w.box[2], w.box[3]);
+      zone = y < 6 ? [0, 0, W, FLOOR] : x < 12 ? [0, 0, W / 2, FLOOR] : x > W - 12 ? [W / 2, 0, W / 2, FLOOR] : null; if (ghost) ghost.remove();
+      ghost = zone && add(pc, 'div', 'snap'); if (ghost) place(ghost, zone[0] + 8, zone[1] + 8, zone[2] - 16, zone[3] - 16);
+    };
+    head.onpointerup = head.onpointercancel = () => {
+      if (ghost) ghost.remove(); if (zone) { if (zone[2] === W) { w.old = [300, 60, 660, 400]; w.classList.add('max'); } place(w, ...zone); }
+      if (from && moved) tell('move', k); from = zone = ghost = null; moved = false;
+    };
+  }
+
+  // โปรแกรมพื้นฐาน
+  Desk.apps.note = (w) => {
+    add(w, 'div', 'wmenu', T.menu.map((t) => `<span>${t}</span>`).join('')); const t = add(w, 'textarea'), f = add(w, 'div', 'wfoot');
+    t.setAttribute('aria-label', T.paper); t.spellcheck = false; const info = () => { const up = t.value.slice(0, t.selectionStart).split('\n');
+      f.innerHTML = `<span>${T.at(up.length, up[up.length - 1].length + 1)}</span><span>${T.chars(t.value.length)}</span>`; };
+    t.onkeyup = t.onclick = info; t.oninput = () => { info(); tell('type', 'note', { text: t.value }); }; info();
+    requestAnimationFrame(() => t.isConnected && t.focus({ preventScroll: true }));
+  };
+  // Desk.files[ชื่อแฟ้ม] = [[ไอคอน, ชื่อ]] ด่านใส่ของตัวเองได้
+  Desk.files = {};
+  const SIDE = { docs: 'note', photo: 'photo', down: 'down', song: 'song' };
+  Desk.apps.explorer = function list(w, name) {
+    name = name || T.side.docs; w.querySelectorAll('.wmenu, .wbody, .wfoot').forEach((e) => e.remove()); const items = Desk.files[name] || [];
+    add(w, 'div', 'wmenu', '<span>←</span><span>→</span><span>↑</span><span class="addr"></span>').lastChild.textContent = name === T.name.pc ? name
+      : `${T.name.pc}  ›  ${name}`; const b = add(w, 'div', 'wbody'), s = add(b, 'div', 'wside'), f = add(b, 'div', 'files');
+    Object.keys(SIDE).forEach((k) => { add(s, 'div', T.side[k] === name ? 'on' : '', I[SIDE[k]] + T.side[k]).onclick = () => list(w, T.side[k]); });
+    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(art, n))));
+    if (!items.length) add(f, 'div', 'empty', T.empty); add(w, 'div', 'wfoot', `<span>${T.items(items.length)}</span>`);
+  };
+})();

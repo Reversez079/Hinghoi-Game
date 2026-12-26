@@ -42,18 +42,20 @@
     S.glows.forEach((g) => hole(g.x, g.y, g.r, g.r, g.a)); S.spots.forEach((s) => { hole(s.x, s.y, 150 * s.w, 150 * s.w, s.a);
       hole(s.x, s.f, 200 * s.w, 62 * s.w, 0.9 * s.a); }); m.globalAlpha = 1; return v;
   }
-  // ฉากกับแสงเงา ยังไม่มีเป้า
-  function scenery(c, C) {
+  // ฉากกับของที่ตั้งบนพื้น ยังไม่มีแสงและเป้า
+  function world(c, C) {
     if (C) set.draw(c, C); else c.drawImage(set.img, 0, 0);
     const up = props.filter((p) => p.p > 0.015); c.save(); c.beginPath(); c.rect(168, 400, 944, 230); c.clip(); c.globalAlpha = set.shine;
     up.forEach((p) => V.stand(c, p.card, C, -0.9 * p.p, p.card.refl)); c.globalAlpha = 0.5;
     up.forEach((p) => V.cast(c, p.card, C, p.p, (p.card.bx - X) / 900, 0.26)); c.restore(); up.forEach((p) => V.stand(c, p.card, C, p.p));
+  }
+  function lights(c) {
     if (S.dark > 0.01) { const v = night(); c.globalCompositeOperation = 'multiply'; c.drawImage(v, 0, 0, W, H); }
     c.globalCompositeOperation = 'screen'; S.spots.forEach((s) => { if (s.a < 0.01) return; const w = s.w * 320; c.globalAlpha = s.a;
       c.drawImage(set.parts.beam, s.x - w / 2, 60, w, s.f - 40); }); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
   const strip = (c, img, x, y, w, h) => c.drawImage(img, x, y, w, h, x, y, w, h);
-  let store = null, kept = '';
+  let store = null, kept = '', plain = null, held = '';
   S.draw = (c, dt) => {
     if (!set) return; const moving = pop(dt), C = S.lite ? 0 : S.C,
       spots = S.spots.map((s) => [Math.round(s.x), Math.round(s.y), Math.round(s.f), s.a.toFixed(2)]),
@@ -61,9 +63,11 @@
         Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, S.open.toFixed(3), S.lite, S.stamp].join('|');
     if (key === last && !moving) return; last = key; S.paints = (S.paints || 0) + 1;
     if (S.open > 0) {
-      if (S.lite) { // โหมดเบา: เก็บฉากเป็นภาพ เป้าขยับก็วาดใหม่แค่เป้า
-        if (!store) store = Q.canvas(W, H); if (kept !== base) { kept = base; scenery(store[1], 0); } strip(c, store[0], 50, 60, 1180, 604);
-      } else scenery(c, C);
+      if (S.lite) { // โหมดเบา: เก็บฉากเป็นภาพสองชั้น แสงเปลี่ยนไม่ต้องวาดของในฉากใหม่ เป้าขยับก็วาดใหม่แค่เป้า
+        if (!store) { store = Q.canvas(W, H); plain = Q.canvas(W, H); }
+        if (kept !== base) { kept = base; const now = id + props.map((p) => p.p); if (held !== now) { held = now; world(plain[1], 0); }
+          store[1].drawImage(plain[0], 0, 0); lights(store[1]); } strip(c, store[0], 50, 60, 1180, 604);
+      } else { world(c, C); lights(c); }
       if (S.over) S.over(c);
     }
     if (S.open < 1) { if (!curtain) { curtain = Q.canvas(330, 580); Art.stageParts.drape(curtain[1], 330, 560); }

@@ -37,7 +37,8 @@
       { passive: false });
     window.addEventListener('keydown', (e) => {
       state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
-      if (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton)) e.preventDefault();
+      const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
+      if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton))) e.preventDefault();
       call('key', { code: e.code, key: e.key, repeat: e.repeat });
     });
     window.addEventListener('keyup', (e) => { state(e); I.keys.delete(e.code); });

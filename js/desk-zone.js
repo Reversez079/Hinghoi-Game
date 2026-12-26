@@ -1,0 +1,61 @@
+// โซนจอจริง: รายการงานทีละข้อบนจอคอมจำลอง หน้าตาเดียวกับ Stage.start (event update draw bot) app.js จึงใช้ได้เหมือนกัน
+// def: { desk: ตัวเลือกของ Desk.open, tasks: (จำนวน, rnd) => [งาน], cast }
+//   งาน: { pic: ไอคอนในป้าย, ask: ข้อความในป้าย (ไม่ใส่ = text.play.goal), at: id ของที่ต้องทำ, ok: (e) => true ถูก, false พลาด, null ไม่เกี่ยว, bot }
+(function () {
+  const Game = window.Game, Art = window.Art, Stage = Game.stage, Scene = Game.scene, Hint = Game.hint, Desk = Game.desktop, G = Art.paperGuide,
+    C = Game.config,
+    T = Game.text;
+  // งานพื้นฐาน: คลิกรูปที่เหมือนในป้าย
+  Desk.find = (art) => ({ pic: art, at: art, ok: (e) => (e.do === 'click' ? e.art === art : null) });
+
+  Stage.desk = (id, sid, z, def) => {
+    const cfg = C.zones[id], tasks = def.tasks(cfg.tasks, Math.random), word = T.play[id];
+    const st = { id, sid, z, def, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0, hits: 0, phase: 'play', mood: 'normal',
+      targets: tasks, goal: word.goal, can: word.can, fresh: true, how: '', bursts: [] };
+    const task = () => tasks[st.n];
+    const act = (e) => {
+      if (st.phase !== 'play' || !Desk.full()) return; Hint.touch(); if (e.do === 'right') { if (!def.right) Game.screens.say(document.getElementById('ui'),
+        T.leftBtn); return; } const r = task().ok(e); if (r === null || r === undefined) return; if (!r) { Hint.miss(); if (Hint.state().trail) Desk.tidy();
+          return; }
+      Hint.hit(); Desk.mark(null); task().done = true; st.hits++; st.fresh = true; st.bursts.push(st.t); const end = st.n === tasks.length - 1;
+      if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1); st.phase = end ? 'end' : 'clear';
+      st.wait = end ? cfg.next + C.wait.end : cfg.next;
+    };
+    tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(def.desk); Desk.on = act;
+    st.event = () => {};
+    st.update = (dt) => {
+      st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
+      if (st.phase === 'play' && Desk.full()) { Hint.update(dt); const h = Hint.state(); Desk.mark(h.miss || h.blink ? task().at : null); }
+      if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st); }
+      else { st.n++; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
+      st.full = st.phase === 'play' || st.phase === 'clear' || st.wait > C.wait.end; // ทำครบแล้วจอย่อกลับไปตั้งบนเวที
+      const want = fin && !st.full ? 0 : 0.55, d = want - Scene.dark; Scene.grow = fin ? 1 : st.n / tasks.length;
+        Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? want
+        : Scene.dark + d * Math.min(1, dt * 2.5); Scene.stamp = 'desk';
+    };
+    st.draw = (c, still) => {
+      const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
+      if (Desk.zoom < 0.4) { c.save(); c.beginPath(); c.rect(168, 66, 944, 554); c.clip(); c.translate(0, Desk.zoom * 1200); // ตัวละครหลบลงใต้เวทีตอนจอขยาย
+        def.cast(c, Scene, { fin, clear: false, hop, t: st.t }); c.restore(); }
+      if (still) return; const at = st.phase === 'play' && Desk.full() && Hint.state().trail && Desk.at(task().at);
+      if (at && Game.input.touched) G.trail(c, Game.input.tip, at, at.r, st.t);
+      st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
+        });
+      if (st.phase === 'end' && !st.full) for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1; G.burst(c, 230 + ((i * 397) % 820),
+        190 + ((i * 131) % 150), 20, a); }
+    };
+    // แถบงานบนสุด: ข้อความ รูปในป้าย และดาว
+    st.count = (ui) => {
+      const t = task(), pic = ui.querySelector('.pic'); ui.querySelector('.say').textContent = t.ask || st.goal;
+        pic.innerHTML = t.pic ? Art.deskIcons[t.pic] : '';
+      pic.setAttribute('aria-label', t.pic ? T.desk.name[t.pic] || T.desk.start : ''); ui.querySelector('.got').replaceChildren(...tasks.map((_,
+        i) => Art.paperUI.star(i < st.n || !!tasks[i].done, 40)));
+      // ดาวดวงล่าสุดอยู่ตรงไหน ใช้โปรยกระดาษ
+      const b = ui.querySelector('.got').children[st.n].getBoundingClientRect(), g = ui.parentNode.getBoundingClientRect();
+      st.star = ((b.left + b.width / 2 - g.left) * 1280) / g.width;
+    };
+    st.bot = () => { const t = st.phase === 'play' && Desk.full() && task(); if (!t) return null; if (t.bot) return t.bot(); const p = Desk.at(t.at);
+      return p && [{ do: 'click', x: p.x, y: p.y }]; };
+    st.close = () => Desk.close(); return st;
+  };
+})();

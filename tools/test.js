@@ -46,6 +46,45 @@ async function bot(p, ms = 90000, stop) {
 }
 const clean = (p) => need(!p.errors.length, p.errors.join('\n'));
 
+// คำใบ้ของท่าที่ไม่มีคำว่าพลาด และของจอจริง
+async function hintMove() { // หาเป้าไม่เจอนานขึ้น คำใบ้ชัดขึ้น แม้เมาส์ขยับอยู่ บินผ่านเร็ว ๆ ก็บาน
+  const p = await open({ hash: '#s1z1' }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot());
+  const wave = async (fn) => { for (let i = 0; i < 300 && !await p.evaluate(fn); i++) await p.mouse.move(700 + (i % 2) * 200, 640, { steps: 2 });
+    need(await p.evaluate(fn), 'ขยับเมาส์อยู่แต่หาไม่เจอ ต้องได้คำใบ้ ' + fn); };
+  await wave(() => window.Game.hint.state().trail); await wave(() => window.Game.stage.now.targets[0].big > 1); const t = await target(p);
+  await p.mouse.move(t.x - 170, t.y); await p.waitForTimeout(80); await p.mouse.move(t.x + 170, t.y); await until(p, () => window.Game.stage.now.hits === 1);
+  need(await p.evaluate(() => !window.Game.hint.state().miss), 'แตะโดนแล้วคำใบ้ต้องหาย'); clean(p);
+}
+async function hintStill() { // บินผ่านไข่ไม่ฟัก ขยับออกกลางทางวงแหวนค้างไว้
+  const p = await open({ hash: '#s1z2', speed: 1 }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot());
+  const t = await target(p), fill = () => p.evaluate(() => window.Game.stage.now.targets[0].fill); await p.mouse.move(t.x - 250, t.y);
+  await p.mouse.move(t.x + 250, t.y, { steps: 8 }); need(await fill() < 0.1, 'แค่บินผ่าน ไข่ไม่ควรฟัก'); await p.mouse.move(t.x, t.y);
+  await until(p, () => window.Game.stage.now.targets[0].fill > 0.2); await p.mouse.move(t.x - 250, t.y); await p.waitForTimeout(150); const a = await fill();
+  await p.waitForTimeout(300); need(a > 0.2 && a < 1 && await fill() === a, 'ขยับออกแล้ววงแหวนต้องค้างไว้ ' + a); clean(p);
+}
+async function hintDesk() { // คลิกผิดไอคอนถูกมีกรอบสว่าง คลิกขวาไม่นับ หน้าต่างและเมนูเริ่มใช้ได้
+  const p = await open({ hash: '#s1z4' }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot());
+  const lit = () => { const e = document.querySelector('#desk .lit'); return e && e.dataset.id === window.Game.stage.now.targets[0].at; };
+  await DO.right(p, { x: 700, y: 300 }); await p.waitForTimeout(80); need(!await p.evaluate(lit), 'คลิกขวาไม่ควรนับว่าพลาด');
+  await DO.click(p, { x: 700, y: 300 }); await until(p, lit, 0, 5000).catch(() => need(false, 'คลิกผิดแล้วไอคอนที่ถูกต้องมีกรอบสว่าง'));
+  await p.evaluate(() => window.Game.desktop.run('note')); await p.waitForTimeout(80); await p.keyboard.type('a b แมว');
+  need(await p.inputValue('#desk textarea') === 'a b แมว', 'พิมพ์ในบันทึกต้องได้'); await p.keyboard.press('Escape'); await onPage(p, 'pause',
+    5000).catch(() => 0);
+  await p.keyboard.press('Escape'); await until(p, () => window.Game.desktop.full()); need(await p.inputValue('#desk textarea') === 'a b แมว',
+    'พักแล้วของบนจอต้องอยู่ครบ');
+  await p.locator('#desk .wctl .x').click(); need(!await p.locator('#desk .win').count(), 'ปิดหน้าต่างต้องได้'); clean(p);
+}
+async function slowZone(id) {
+  const p = await open({ speed: 1 }), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await p.evaluate((h) => { location.hash = '#' + h; }, id); await onPage(p, 'play', 40000);
+  const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(), stop = Date.now() + 10000;
+    // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 10 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
+    await bot(p, 110000, () => id !== 's1z3' && Date.now() > stop); const b = await now(),
+    fps = Math.round((b[0] - a[0]) / (b[1] - a[1])); if (args.includes('--log')) console.log(`  ${id} ความลื่น ${fps} ภาพต่อวินาที`);
+  need(fps >= 30, `${id} ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); clean(p); await p.context().close();
+}
+const target = (p) => p.evaluate(() => { const t = window.Game.stage.now.targets[0]; return { x: t.x, y: t.y }; });
+
 const SUITES = {
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
@@ -75,6 +114,7 @@ const SUITES = {
     need((await h()).miss === 0, 'ทำถูกแล้วคำใบ้ต้องหาย');
     for (let i = 0; i < 7; i++) await p.mouse.move(i % 2 ? 400 : 700, 300, { steps: 3 });
     need(await p.evaluate(() => window.Game.input.shake > 0), 'เขย่าเมาส์แล้ววิบต้องสว่าง'); clean(p);
+    await Promise.all([hintMove(), hintStill(), hintDesk()]);
   },
   // ลิงก์ตรงจุดทุกโซน โซนที่ยังไม่สร้างพาไปหน้าด่าน
   async link() {
@@ -94,11 +134,12 @@ const SUITES = {
   },
   // ข้อความไม่ล้นและปุ่มไม่ทับกัน ทุกหน้า 3 ขนาดจอ
   async text() {
-    await Promise.all([[1280, 720], [1366, 768], [1920, 1080]].map(async (size) => {
+    // แต่ละขนาดจอเปิดสองหน้าพร้อมกัน: เมนู กับ ในโซน
+    const sizes = [[1280, 720], [1366, 768], [1920, 1080]]; await Promise.all(sizes.flatMap((s) => [[s, true], [s, false]]).map(async ([size, menu]) => {
       const p = await open({ size, speed: 12 }), ids = await p.evaluate(() => window.Game.text.stages.map((s) => s.id)), check = async (name) => {
         await p.waitForTimeout(700); const bad = await p.evaluate(() => { const out = [], g = document.getElementById('game').getBoundingClientRect(),
           k = g.width / 1280,
-          all = [...document.querySelectorAll('#ui button, #ui .card, #ui h2, #ui p, #ui b, #ui small, #ui em')];
+          all = [...document.querySelectorAll('#ui button, #ui .card, #ui h2, #ui p, #ui b, #ui small, #ui em, #desk button, #desk b')];
         const name = (e) => (e.textContent.trim() || e.getAttribute('aria-label') || e.className).slice(0, 30);
         for (const e of all) { const r = e.getBoundingClientRect(); if (!r.width) continue;
           if (r.left < g.left - 1 || r.right > g.right + 1 || r.top < g.top - 1
@@ -113,20 +154,18 @@ const SUITES = {
           if (r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1)
             out.push(`ทับกัน ${n} กับ ${m}`); })); return out; });
         need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
-      await onPage(p, 'home'); await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
+      await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
         await onPage(p, 'map');
       await check('map'); for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); await check(id); await press(p, 'map');
-        await onPage(p, 'map'); }
+        await onPage(p, 'map'); } clean(p); await p.context().close(); return; }
+      for (const z of ['#s1z1', '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play'); await check(z); }
+      await p.locator('#desk .app').first().click(); await check('เมนูเริ่ม');
       await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play'); await check('play'); await press(p, 'pause'); await check('pause');
       await press(p, 'resume'); await p.evaluate(() => { window.Game.config.speed = 6; }); await bot(p); await check('done'); clean(p); }));
   },
-  // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม
+  // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {
-    const p = await open({ speed: 1 }), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play', 40000);
-    const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(); await bot(p, 110000); const b = await now(),
-      fps = Math.round((b[0] - a[0]) / (b[1] - a[1])); if (args.includes('--log')) console.log(`  ความลื่น ${fps} ภาพต่อวินาที`);
-    need(fps >= 30, `ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); clean(p);
+    for (const id of ['s1z3', 's1z1', 's1z2', 's1z4']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {
