@@ -1,0 +1,35 @@
+// คำใบ้ 3 ระดับตามที่เด็กติด: กะพริบและจุดนำทาง, สาธิตท่า, เป้าใหญ่ขึ้น และภาพเมาส์มุมจอ
+(function () {
+  const Game = window.Game, Art = window.Art, B = Art.board, G = Art.paperGuide, H = (Game.hint = {}), N = Game.config.hint;
+  let idle = 0, miss = 0, demo = 0, wrong = 0;
+  H.reset = () => { idle = miss = demo = wrong = 0; };
+  H.update = (dt) => { idle += dt; demo = Math.max(0, demo - dt); wrong = Math.max(0, wrong - dt); };
+  H.touch = () => { idle = 0; };
+  H.hit = () => { idle = miss = demo = 0; };
+  H.miss = () => { idle = 0; miss++; };
+  H.wrongButton = () => { wrong = 2; }; // กดปุ่มเมาส์ผิดข้าง
+  H.show = (t) => { demo = t || N.demoTime; }; // สาธิตตอนเปิดโซน
+  H.state = () => ({ trail: miss >= N.trail || idle >= N.idle, blink: idle >= N.idle, demo: demo > 0 || miss >= N.demo, big: miss >= N.big, miss, idle });
+
+  // ภาพสาธิต: วิบโปร่งแสงบินมาที่เป้า แล้วเมาส์ข้าง ๆ กดให้ดู วน 2.4 วินาที
+  function show(c, p, r, how, t) {
+    const u = (t % 2.4) / 2.4, fly = Math.min(1, u / 0.45), e = 1 - Math.pow(1 - fly, 3), side = p.x < 500 ? 1 : -1, x = p.x + side * 190 * (1 - e),
+      y = p.y + 150 * (1 - e), press = u > 0.52 && u < 0.72, size = 112, w = size * Art.PAPER_PAD, far = r + 100;
+    c.globalAlpha = 0.6 * Math.min(1, (1 - u) * 5); Art.view.paste(c, Art.paperDuo('wib', 'normal', size, 0, true), x - Art.PAPER_TIP.x * size,
+      y - Art.PAPER_TIP.y * size, w, w, 0); c.globalAlpha = 1;
+    if (press) { c.strokeStyle = '#ffe07a'; c.lineWidth = 7; c.globalAlpha = 1 - (u - 0.52) / 0.2; c.beginPath(); c.arc(p.x, p.y, r + (u - 0.52) * 190, 0, 7);
+      c.stroke(); c.globalAlpha = 1; }
+    B.putMouse(c, p.x + (p.x < 430 ? far : -far), p.y + 6, 1.15, how, press ? 'left' : '');
+  }
+  // o: { p: เป้า, r: รัศมีเป้า, tip, how, word, sign: ยังขึ้นป้ายไหม, t }
+  H.draw = (c, o) => {
+    const s = H.state(); if (s.trail && Game.input.touched) G.trail(c, o.tip, o.p, o.r, o.t);
+    if (s.demo) { show(c, o.p, o.r, o.how, o.t); return; }
+    // ป้ายอยู่ซ้ายของเป้าเสมอ เพราะวิบยืนทางขวาล่าง ยกเว้นชิดม่านซ้าย
+    if (o.sign || s.trail) { const left = o.p.x - o.r - 200 > 172, gap = o.r + 8 + Math.abs(Math.sin(o.t * 2.6)) * 9;
+      B.putSign(c, o.p.x + (left ? -gap : gap), o.p.y, left ? 'left' : 'right', o.word, o.how); }
+  };
+  // เมาส์มุมจอ ขยับตามปุ่มที่เด็กกดจริง กดผิดข้างมีป้ายชี้ปุ่มที่ถูก
+  H.mouse = (c, how) => { const b = Game.input.button; B.putMouse(c, 1196, 632, 1, how, b === 'left' || b === 'right' ? b : '');
+    if (wrong) B.putSign(c, 1190, 556, 'up', Game.text.leftBtn, ''); };
+})();
