@@ -1,5 +1,6 @@
 # แผนงาน
 
+ทำแยกแชทได้เพราะทุกด่านยึด docs/design/stage-kit.md เดียวกัน S2 ต้องเสร็จและรวมเข้า main ก่อน แล้วเลือกทำด่านไหนก่อนก็ได้
 หนึ่งงานต่อหนึ่งแชท เริ่มด้วย `/start-work รหัส` จบด้วย `/end-work`
 รุ่นที่แนะนำ: Opus สำหรับงานออกแบบและระบบใหม่ Sonnet สำหรับงานที่ทำตามแบบเดิม
 
@@ -15,8 +16,8 @@
 รุ่น: Opus
 
 ## S2 โครงเกมและด่าน 1 คนเดียว
-อ่าน: docs/code.md, docs/design/core.md, docs/stages/s1.md
-ทำ: config, text, input, hint, stage, map แบบย่อ และด่าน 1 ครบ 4 โซน
+อ่าน: docs/code.md, docs/design/core.md, docs/design/stage-kit.md, docs/stages/s1.md
+ทำ: config, text, input, hint, stage, desktop, map แบบย่อ ย้ายของกลางจาก drafts/boards/kit.js เข้า js/ และด่าน 1 ครบ 4 โซน
 เสร็จเมื่อ: เล่นด่าน 1 จบได้จากไฟล์เดียว และผ่านชุดทดสอบ
 รุ่น: Opus
 
@@ -27,7 +28,7 @@
 รุ่น: Opus
 
 ## S4 เปลี่ยนภาษาและลานซ้อม
-อ่าน: docs/design/typing.md, docs/stages/s4.md
+อ่าน: docs/design/stage-kit.md, docs/design/typing.md, docs/stages/s4.md
 ทำ: ตรวจสาเหตุที่ผิดใน input.js โซน s4z2 และลานซ้อมแป้นไทย/อังกฤษ
 เสร็จเมื่อ: พิมพ์ผิดภาษาแล้วเกมบอกสาเหตุถูก และฝึกซ้ำได้คำใหม่ทุกรอบ
 รุ่น: Opus
@@ -39,32 +40,32 @@
 รุ่น: Sonnet
 
 ## S6 ด่าน 2
-อ่าน: docs/stages/s2.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/stages/s2.md, docs/code.md
 รุ่น: Sonnet
 
 ## S7 ด่าน 3
-อ่าน: docs/stages/s3.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/stages/s3.md, docs/code.md
 รุ่น: Sonnet
 
 ## S8 ด่าน 4 โซนที่เหลือ
-อ่าน: docs/design/typing.md, docs/stages/s4.md
+อ่าน: docs/design/stage-kit.md, docs/design/typing.md, docs/stages/s4.md
 ทำ: s4z1, s4z3, s4z4, s4z5 และเพิ่มในลานซ้อม
 รุ่น: Opus
 
 ## S9 ด่าน 5
-อ่าน: docs/stages/s5.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/stages/s5.md, docs/code.md
 รุ่น: Opus (ระบบหน้าต่างใช้ต่อในด่าน 6-8)
 
 ## S10 ด่าน 6
-อ่าน: docs/stages/s6.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/stages/s6.md, docs/code.md
 รุ่น: Sonnet
 
 ## S11 ด่าน 7
-อ่าน: docs/stages/s7.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/stages/s7.md, docs/code.md
 รุ่น: Sonnet
 
 ## S12 ด่าน 8 และฉากจบ
-อ่าน: docs/stages/s8.md, docs/design/core.md
+อ่าน: docs/design/stage-kit.md, docs/stages/s8.md, docs/design/core.md
 รุ่น: Opus
 
 ## S13 เสียง

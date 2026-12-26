@@ -16,39 +16,7 @@
     { n: 'house', X: -500, w: 260, z0: 1.42, z1: 1.9, h: 190, full: 300, l: 3, in: 1, roof: [[-370, 190, -500, 292]], col: ['#ff7f58', '#b23a3a'] },
     { n: 'tower', X: 520, w: 240, z0: 1.42, z1: 1.9, h: 330, full: 330, l: 4, in: -1, roof: [[400, 330, 640, 330]], col: ['#b79aff', '#7d5fe0'] }
   ];
-  const glow = (r, g, b, mid) => {
-    const [v, d] = Q.canvas(256, 256), q = d.createRadialGradient(128, 128, 0, 128, 128, 128);
-    [[0, 1], [0.4, mid], [0.72, mid * 0.35], [1, 0]].forEach(([s, a]) => q.addColorStop(s, `rgba(${r},${g},${b},${a})`)); d.fillStyle = q; d.fillRect(0,
-      0, 256, 256); return v;
-  };
-  function drape(c, w, h) { // ม่านพับนุ่ม แสงเข้มสลับ
-    const n = 6, k = w / n; for (let i = 0; i < n; i++) { const g = c.createLinearGradient(i * k, 0, (i + 1) * k, 0); [[0, '#0a4650'], [0.35,
-      '#27a3a3'], [0.5, '#4cc7c0'], [0.7, '#1b8088'], [1, '#0a4650']].forEach(([s, a]) => g.addColorStop(s, a)); c.fillStyle = g; c.beginPath();
-        c.rect(i * k, 0, k + 1, h); c.ellipse(i * k + k / 2, h, k / 2, 9, 0, 0, 7); c.fill(); }
-    const q = c.createLinearGradient(0, 0, 0, h); [[0, 'rgba(8,4,40,.75)'], [0.2, 'rgba(8,4,40,.15)'], [0.75, 'rgba(8,4,40,0)'], [1,
-      'rgba(8,4,40,.45)']].forEach(([s, a]) => q.addColorStop(s, a)); c.globalCompositeOperation = 'source-atop'; c.fillStyle = q; c.fillRect(0, 0, w, h + 12);
-  }
-  function frame(c) { // กล่องลูกฟูก มีความหนาและเงาด้านใน
-    const kraft = c.createLinearGradient(0, 0, 0, H); kraft.addColorStop(0, '#e0b078'); kraft.addColorStop(1, '#a8713f');
-    c.save(); c.shadowColor = 'rgba(8,2,30,.7)'; c.shadowBlur = 24; c.shadowOffsetY = 8; c.beginPath(); c.rect(-40, -40, W + 80, H + 140);
-      c.roundRect(58, 66, W - 116, 760, 14); c.fillStyle = kraft; c.fill('evenodd'); c.restore();
-    c.save(); c.beginPath(); c.rect(0, 0, W, H + 140); c.roundRect(58, 66, W - 116, 760, 14); c.clip('evenodd'); c.fillStyle = 'rgba(110,60,24,.16)';
-      for (let x = 0; x < W; x += 14) c.fillRect(x, 0, 5, 64); for (let y = 66; y < H; y += 14) c.fillRect(0, y, W, 5); c.restore();
-    c.strokeStyle = '#7b4a28'; c.lineWidth = 7; c.beginPath(); c.roundRect(58, 66, W - 116, 760, 14); c.stroke();
-      c.strokeStyle = 'rgba(255,232,190,.7)'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(53, 61, W - 106, 770, 18); c.stroke();
-    for (let i = 0; i < 12; i++) { const x = 60 + i * 96.7; V.piece(c, (d) => { d.beginPath(); d.moveTo(x, 62); d.lineTo(x + 96.7, 62);
-      d.lineTo(x + 96.7, 82); d.quadraticCurveTo(x + 48, 122, x, 82); d.closePath(); }, D.grad(c, 0, 62, 0, 108, i % 2 ? '#e0593f' : '#e8d2a8',
-        i % 2 ? '#ff9468' : '#fff6e0'), 12); }
-  }
-  function pit(c) { // ขอบเวที ไฟเวที และผู้ชมด้านหลังย้อนแสง
-    c.fillStyle = D.grad(c, 0, LIP, 0, LIP + 34, '#d99a5c', '#8a5430'); c.fillRect(0, LIP, W, 34); c.fillStyle = 'rgba(255,240,200,.8)'; c.fillRect(0,
-      LIP, W, 3); c.fillStyle = D.grad(c, 0, LIP + 34, 0, H, '#1a1040', '#0d0826'); c.fillRect(0, LIP + 34, W, H);
-    for (let i = 0; i < 13; i++) { const x = 100 + i * 90, k = i % 3, y = 716; c.save(); c.shadowColor = 'rgba(255,190,110,.75)'; c.shadowBlur = 5;
-      c.shadowOffsetY = -2.5; c.fillStyle = '#2b2152'; c.beginPath(); if (k === 0) c.roundRect(x - 34, y - 52, 68, 70, 14); else c.ellipse(x, y, 36, 44,
-        0, 0, 7); c.fill(); if (k === 1) for (const s of [-1, 1]) { Q.curve(c, [x + s * 9, y - 40, x + s * 10, y - 60, x + s * 22, y - 60], 5,
-          '#2b2152'); V.disc(x + s * 23, y - 59, 6)(c); c.fill(); } if (k === 2) for (const s of [-1, 1]) { V.disc(x + s * 26, y - 36, 13)(c); c.fill();
-            } c.restore(); }
-  }
+  const { glow, drape, frame, pit } = Art.stageParts;
 
   Art.paperStage = function () {
     const bake = (w, h, fn) => { const [v, d] = Q.canvas(w, h); fn(d); return v; };
