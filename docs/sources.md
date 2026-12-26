@@ -13,4 +13,7 @@
 - Lost and Found Co.: ห้องผ่าครึ่งมุมเฉียง โทนไม้อุ่น เส้นบางสีน้ำตาล ของใช้เต็มห้อง หน้าตัวละครเรียบ พื้นหลังนอกห้องสีเดียว
   https://store.steampowered.com/app/2101390/
 - Paper Mario TTYD: ตัวกระดาษขอบขาวเส้นหนา ฉากเหมือนกล่องละครมองตรง มีเวที ม่าน แสงส่อง และผู้ชม
+  ดูภาพรอบสอง: ฉากเป็นกล่องลึกจริง ของในฉากไม่มีเส้นดำ มีแต่ตัวละครที่มีเส้นและขอบ พื้นขัดเงาสะท้อน แสงอุ่นตัดเงาน้ำเงิน มีลำแสงจากหน้าต่าง
   https://www.mariowiki.com/Stage_(Paper_Mario:_The_Thousand-Year_Door)
+  แสง เงา และการสะท้อนบนพื้น (SSR) เป็นเหตุที่เวอร์ชัน Switch ลดความละเอียด (จากผลค้นหา ยังไม่ได้อ่านบทความเต็ม): https://www.nintendolife.com/news/2024/05/video-digital-foundrys-technical-analysis-of-paper-mario-the-thousand-year-door-on-switch
+- ชี้เป้าให้เด็ก: ใช้ลูกศร ไฮไลต์ หรือการกระเพื่อม และเป้าต้องใหญ่: https://developers.google.com/building-for-kids/designing-engaging-apps

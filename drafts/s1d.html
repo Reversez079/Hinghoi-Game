@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>สองแนวภาพ รอบปรับปรุง</title>
+<meta name="claude:search" content="ภาพร่างเกมหิ่งห้อยปลุกเมืองคอม รอบปรับปรุง บ้านอุ่นที่หาโคมเจอง่าย และโรงละครกระดาษ 2.5D มีแสงเงาและพื้นสะท้อน
+  ลองคลิกปลุกโคมได้ทั้งสองแบบ">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/fonts.css">
+<link rel="stylesheet" href="s1d.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>บ้านอุ่น กับ โรงละครกระดาษ รอบปรับปรุง</h1>
+  <p>เล่นเหมือนกันทั้งคู่: คลิกปลุกโคมที่หลับอยู่ให้ครบ 5 ดวง</p>
+</header>
+<section class="cozy"><div class="wrap">
+  <h2>แบบ 1 บ้านอุ่นในเคสคอม</h2>
+  <div class="stage"><div class="in" id="room">
+    <canvas class="base" width="1280" height="720"></canvas><canvas class="top" width="1280" height="720" role="img" aria-label="ห้องของวิบกับวับ
+      มีโคมหลับ 5 ดวงให้คลิก"></canvas>
+    <div class="goal"><span class="say"></span><span class="lamps"></span></div>
+    <button class="again" hidden>เล่นอีกครั้ง</button>
+  </div></div>
+  <div class="notes">
+    <div><h3>โคมหน้าตาเดียว</h3><p>ทุกดวงเป็นโคมหน้าหลับ มีขอบขาวหนา คลิกแล้วยิ้มและขอบขาวหายไป ขอบขาวจึงแปลว่า "ยังต้องคลิก"</p></div>
+    <div><h3>ห้องหรี่ โคมไม่หรี่</h3><p>ความมืดทับเฉพาะของในห้อง โคมจึงสว่างกว่าทุกอย่างเสมอ</p></div>
+    <div><h3>คำสั่งอยู่ที่เป้า</h3><p>กล่อง "คลิก" ชี้ที่โคมทีละดวง พลาดหรือหยุดนิ่งนานจะมีจุดนำทางจากวิบไปหาโคม</p></div>
+  </div>
+  <h3>หน้าแรก</h3>
+  <div class="stage"><div class="in">
+    <canvas class="base" id="homeCozy" width="1280" height="720" aria-hidden="true"></canvas>
+    <div class="logo"><b>หิ่งห้อย<br>ปลุกเมืองคอม</b><span>Firefly: Wake Up PC Town</span></div>
+    <div class="modes">
+      <button><span><canvas class="duo" data-kit="cozy" data-who="wib" data-size="96"></canvas></span>คนเดียว</button>
+      <button><span><canvas class="duo" data-kit="cozy" data-who="wib" data-size="96"></canvas><canvas class="duo" data-kit="cozy"
+        data-who="wab" data-size="96"></canvas></span>สองคน</button>
+    </div>
+    <div class="minor"><button>ลานซ้อม</button><button>แผนที่</button><button>ตั้งค่า</button></div>
+  </div></div>
+</div></section>
+<section class="paper"><div class="wrap">
+  <h2>แบบ 2 โรงละครกระดาษ 2.5D</h2>
+  <div class="stage"><div class="in" id="show">
+    <canvas class="base" width="1280" height="720"></canvas><canvas class="top" width="1280" height="720" role="img" aria-label="โรงละครกระดาษ
+      มีโคมหลับ 5 ดวงให้คลิก"></canvas>
+    <div class="goal"><span class="say"></span><span class="lamps"></span></div>
+    <button class="again" hidden>เล่นอีกครั้ง</button>
+  </div></div>
+  <div class="notes">
+    <div><h3>ห้องลึกจริง</h3><p>มีผนัง พื้น เพดาน และเมืองนอกหน้าต่าง ขยับเมาส์แล้วของใกล้เลื่อนมากกว่าของไกล</p></div>
+    <div><h3>แสง เงา และพื้นสะท้อน</h3><p>โคมแต่ละดวงส่องพื้นเป็นวง ของทอดเงาหนีแสง และพื้นขัดเงาสะท้อนทั้งฉาก</p></div>
+    <div><h3>เริ่มจากเวทีว่าง</h3><p>ตอนแรกมีแค่โคมกับตัวละคร คลิกโคมแล้วของรอบ ๆ จึงเด้งตั้งขึ้น ของในฉากไม่มีเส้นดำ โคมกับตัวละครเท่านั้นที่มีขอบขาว</p></div>
+  </div>
+  <h3>หน้าแรก</h3>
+  <div class="stage"><div class="in">
+    <canvas class="base" id="homePaper" width="1280" height="720" aria-hidden="true"></canvas>
+    <div class="logo"><b>หิ่งห้อยปลุกเมืองคอม</b><span>Firefly: Wake Up PC Town</span></div>
+    <div class="modes">
+      <button><span><canvas class="duo" data-kit="paper" data-who="wib" data-size="104"></canvas></span>คนเดียว</button>
+      <button><span><canvas class="duo" data-kit="paper" data-who="wib" data-size="104"></canvas><canvas class="duo" data-kit="paper"
+        data-who="wab" data-size="104"></canvas></span>สองคน</button>
+    </div>
+    <div class="minor"><button>ลานซ้อม</button><button>แผนที่</button><button>ตั้งค่า</button></div>
+  </div></div>
+</div></section>
+<script src="../js/art/guide.js"></script>
+<script src="../js/art/cozy-kit.js"></script>
+<script src="../js/art/cozy-duo.js"></script>
+<script src="../js/art/cozy-things.js"></script>
+<script src="../js/art/cozy-room.js"></script>
+<script src="../js/art/paper-kit.js"></script>
+<script src="../js/art/paper-duo.js"></script>
+<script src="../js/art/paper-view.js"></script>
+<script src="../js/art/paper-props.js"></script>
+<script src="../js/art/paper-stage.js"></script>
+<script src="s1d.js"></script>
+</body>
+</html>

@@ -168,27 +168,26 @@
     for (const [x, y] of [[-10, 3], [12, 3]]) K.oval(c, x, y, 4.6, 5, '#4a3a42', 1.6);
   };
   T.books = (c) => { [['#4f8f8b', 0, 0], ['#e9b44c', 3, 9], ['#d8594c', -2, 17]].forEach(([k, d, z]) => K.box(c, d, 0, z, 34, 26, 8, k, { r: 2 })); };
-  T.lantern = (c, on, s) => { // โคมกระดาษพับ จุดกลางคือกลางโคม
-    const q = s / 96; c.save(); c.scale(q, q);
-    K.oval(c, 0, 0, 42, 36, on ? K.grad(c, 0, -34, 0, 36, '#fffbe2', '#ffd27a') : K.grad(c, 0, -34, 0, 36, '#efe2cf', '#cdb7a4'), 3);
-    for (const d of [18, 32]) for (const e of [-1, 1]) K.curve(c, [0, -36, e * d * 1.9, 0, 0, 36], 1.8, on ? '#eda94e' : '#a78d80');
-    K.rect(c, -15, -43, 30, 9, 3, '#8a5a3a', 2.6); K.rect(c, -15, 34, 30, 9, 3, '#8a5a3a', 2.6); K.line(c, [[0, 43], [0, 56]], 2.6, '#d8594c');
-      K.oval(c, 0, 58, 4, 5, '#d8594c', 2); c.restore();
-  };
-  T.lamp = (c, on, s, col, h) => { // โคมมีขา จุดกลางคือกลางโป๊ะ
-    const q = s / 96; c.save(); c.scale(q, q);
-    K.oval(c, 0, h, 24, 12, '#8a5a3a', 2.6 / Math.sqrt(q)); K.line(c, [[0, 26], [0, h]], 9); K.line(c, [[0, 26], [0, h - 2]], 4.5, '#c98d5e');
-    if (on) K.oval(c, 0, 30, 12, 13, '#fffbe2', 2.2);
-    K.path(c, [[-23, -34], [23, -34], [45, 30], [-45, 30]], 7); K.ink(c, on ? K.grad(c, 0, -34, 0, 32, K.lite(col, 0.35), '#fff3bd') : K.grad(c, 0, -34,
-      0, 32, K.lite(col, 0.1), K.dark(col, 0.2)), 2.8 / Math.sqrt(q));
-    K.line(c, [[-37, 20], [37, 20]], 4, on ? '#fffaf0' : K.lite(col, 0.4)); K.curve(c, [-14, -26, -20, -4, -26, 12], 3, on ? '#fffaf0' : K.lite(col,
-      0.4)); c.restore();
-  };
-  T.jar = (c, on, s) => { // โหลแก้วใส่หลอดไฟดวงเล็ก
-    const q = s / 96; c.save(); c.scale(q, q);
-    c.beginPath(); c.roundRect(-34, -30, 68, 76, 20); K.ink(c, on ? '#fff3b8' : '#c9dad6', 4.5);
-    for (const [x, y, k] of [[-14, 26, '#ff9d6b'], [13, 24, '#ffd45e'], [0, 6, '#8fdcd0'], [-13, -10, '#ffd45e'], [15, -12, '#ff9d6b']]) K.oval(c, x, y,
-      9, 10, on ? k : '#8b8fae', 3);
-    K.rect(c, -30, -46, 60, 18, 5, '#c98d5e', 4.5); K.curve(c, [-24, -12, -27, 10, -23, 30], 5, '#fff'); c.restore();
+  // โคมหิ่งห้อย: เป้าหมายเดียวของฉาก หน้าตาเหมือนกันทุกดวง หลับและมีขอบขาวหนา = ยังไม่ติด ยิ้มและไม่มีขอบขาว = ติดแล้ว
+  T.lantern = (c, on, s) => {
+    const q = s / 96, L = K.L; c.save(); c.scale(q, q);
+    const body = () => { c.beginPath(); c.ellipse(0, 0, 44, 39, 0, 0, 7); c.roundRect(-17, -50, 34, 14, 4); c.roundRect(-17, 36, 34, 12, 4); };
+    c.setLineDash([]); c.lineJoin = 'round'; body(); if (!on) { c.lineWidth = 22; c.strokeStyle = '#fffdf4'; c.stroke(); } c.lineWidth = 7;
+      c.strokeStyle = L; c.stroke();
+    K.rect(c, -17, -50, 34, 14, 4, on ? '#d8594c' : '#8d7f9a', 0); K.rect(c, -17, 36, 34, 12, 4, on ? '#d8594c' : '#8d7f9a', 0);
+    c.beginPath(); c.ellipse(0, 0, 44, 39, 0, 0, 7); c.fillStyle = on ? K.grad(c, 0, -38, 0, 40, '#fffce0', '#ffc64d') : K.grad(c, 0, -38, 0, 40,
+      '#e4e0f2', '#b3aacb');
+    c.fill(); c.lineWidth = 3.6; c.strokeStyle = L; c.stroke();
+    const rib = on ? '#f0a83c' : '#978db3';
+    for (const e of [-1, 1]) { c.beginPath(); c.ellipse(0, 0, 30, 38, 0, e < 0 ? 1.7 : -1.44, e < 0 ? 4.58 : 1.44); c.lineWidth = 2.4;
+      c.strokeStyle = rib; c.stroke(); }
+    c.lineWidth = 4.6; c.strokeStyle = L; c.lineCap = 'round';
+    for (const e of [-1, 1]) {
+      c.beginPath(); on ? c.arc(e * 15, 1, 6.5, 3.5, 5.93) : c.arc(e * 15, -5, 6.5, 0.35, 2.8); c.stroke();
+      if (on) K.oval(c, e * 26, 10, 5, 4, '#ff9a78', 0);
+    }
+    c.beginPath(); if (on) { c.arc(0, 7, 8, 0.2, 2.94); c.closePath(); c.fillStyle = '#c4503f'; c.fill(); } else c.arc(0, 12, 3.4, 0, 7);
+      c.lineWidth = 3.6; c.stroke();
+    c.restore();
   };
 })();
