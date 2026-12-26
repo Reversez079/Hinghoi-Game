@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ต้นแบบจอคอมจำลอง</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/fonts.css">
+<link rel="stylesheet" href="../css/paper-ui.css">
+<link rel="stylesheet" href="pc.css">
+<style>
+button { font: inherit; color: inherit; border: 0; background: none; }
+svg { display: block; }
+body { margin: 0; background: #1d1340; }
+.stage { width: min(100vw, 177.78vh); margin: auto; }
+.in { cursor: default; touch-action: auto; font-family: 'Noto Sans Thai Looped', sans-serif; font-weight: 500; }
+.task .stars { margin: 0; } .task .stars canvas { width: 40px; height: 40px; }
+</style>
+</head>
+<body>
+<main class="stage"><div class="in" id="desk">
+  <div class="task"><span id="ask" aria-live="polite"></span><span class="stars" id="pStars"></span></div>
+  <div class="pc" id="pc"></div>
+</div></main>
+<script src="../js/art/paper-kit.js"></script>
+<script src="../js/art/paper-view.js"></script>
+<script src="../js/art/paper-duo.js"></script>
+<script src="../js/art/paper-props.js"></script>
+<script src="../js/art/paper-ui.js"></script>
+<script src="pc.js"></script>
+<script>new ResizeObserver((e) => desk.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(desk.parentNode);</script>
+</body>
+</html>

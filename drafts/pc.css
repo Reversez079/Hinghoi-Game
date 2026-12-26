@@ -1,0 +1,89 @@
+/* จอคอมจำลอง: ตำแหน่งและพฤติกรรมแบบ Windows 11 ไอคอนและภาพพื้นหลังวาดเอง */
+.task { position: absolute; left: 0; right: 0; top: 0; height: 84px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px;
+  background: var(--cream); border-bottom: 4px solid var(--ink); font-size: 32px; }
+.pc { position: absolute; left: 0; top: 84px; width: 1280px; height: 636px; overflow: hidden; cursor: default; color: #1b1b1f;
+  font: 24px/1.4 'Leelawadee UI', 'Segoe UI', 'Noto Sans Thai Looped', sans-serif;
+  background: #183a7a radial-gradient(circle at 24% 118%, #ffc46b 0 17%, #ff8f6b 17.2% 27%, #d9608f 27.2% 38%, #8a55c4 38.2% 50%, #4c56c0 50.2% 63%,
+    #2a4a9c 63.2% 78%, transparent 78.2%); }
+.pc button { cursor: default; background: none; padding: 0; }
+.pc button:focus-visible { outline: 3px solid #1b1b1f; outline-offset: -3px; }
+.pc svg { flex: none; }
+.dicon { position: absolute; width: 132px; padding: 8px 2px 6px; border-radius: 6px; text-align: center; color: #fff; text-shadow: 0 1px 3px #000,
+  0 0 2px #000; border: 1px solid transparent; }
+.dicon svg { width: 58px; margin: 0 auto 2px; }
+.dicon:hover { background: rgba(255, 255, 255, .14); }
+.dicon.sel { background: rgba(255, 255, 255, .26); border-color: rgba(255, 255, 255, .5); }
+.dicon input { width: 124px; font: inherit; text-align: center; border: 2px solid #0f6cbd; padding: 0; }
+
+.tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #e9eef8; border-top: 1px solid #c3cbdc; display: flex;
+  align-items: center; justify-content: center; gap: 6px; z-index: 900; }
+.tbar button { height: 54px; border-radius: 7px; }
+.tbar button:hover, .tbar .on { background: #fff; }
+.app { position: relative; width: 56px; display: grid; place-items: center; }
+.app svg { width: 36px; }
+.app.run::after { content: ''; position: absolute; bottom: 2px; width: 8px; height: 4px; border-radius: 3px; background: #7b8296; }
+.app.run.act::after { width: 22px; background: #0f6cbd; }
+.tbar .find { width: 190px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #cdd3e2; border-radius: 30px;
+  height: 46px; padding: 0 16px; color: #55596a; }
+.tbar .find svg { width: 24px; }
+.tray { position: absolute; right: 8px; display: flex; align-items: center; gap: 2px; }
+.tray button { padding: 0 12px; display: flex; align-items: center; gap: 12px; }
+.tray svg { width: 26px; }
+.tray .clock { display: block; text-align: right; font-size: 20px; line-height: 1.25; }
+
+.start { position: absolute; left: 330px; bottom: 76px; width: 620px; height: 536px; background: #f3f5fb; border: 1px solid #b9c0d2;
+  border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); z-index: 950;
+  padding: 24px 30px; display: flex; flex-direction: column; }
+.start[hidden], .ctx[hidden] { display: none; }
+.start .sfind { border: 1px solid #c3c8d6; border-bottom: 2px solid #0f6cbd; border-radius: 30px; background: #fff; padding: 7px 20px; color: #6b7080; }
+.start b { margin: 18px 6px 8px; }
+.pins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pins button { padding: 12px 0 8px; border-radius: 7px; }
+.pins button:hover { background: #fff; }
+.pins svg { width: 50px; margin: 0 auto 6px; }
+.start footer { margin: auto -30px -24px; padding: 0 34px; height: 74px; border-top: 1px solid #d5dae6; background: #e8ecf6;
+  border-radius: 0 0 12px 12px; display: flex; align-items: center; justify-content: space-between; }
+.start footer span { display: flex; align-items: center; gap: 12px; }
+.start footer svg { width: 34px; }
+
+.win { position: absolute; background: #fff; border: 1px solid #8f96a8; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); display: flex;
+  flex-direction: column; overflow: hidden; min-width: 0; }
+.win.max { border-radius: 0; border: 0; }
+.win.min { display: none; }
+.wtop { height: 52px; flex: none; background: #dfe6f3; display: flex; align-items: flex-end; touch-action: none; }
+.win:not(.act) .wtop { background: #f0f2f7; color: #7b8092; }
+.wtab { display: flex; align-items: center; gap: 10px; background: #fff; height: 44px; margin-left: 8px; padding: 0 20px 0 14px;
+  border-radius: 9px 9px 0 0; white-space: nowrap; }
+.wtab svg { width: 28px; }
+.wctl { margin-left: auto; align-self: stretch; display: flex; }
+.wctl button { width: 60px; display: grid; place-items: center; }
+.wctl button:hover { background: #cbd4e6; }
+.wctl .x:hover { background: #c42b1c; color: #fff; }
+.wctl svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.wmenu { display: flex; align-items: center; gap: 6px; height: 52px; flex: none; padding: 0 10px; border-bottom: 1px solid #dfe2ea; white-space: nowrap; }
+.wmenu span { padding: 5px 12px; border-radius: 6px; }
+.wmenu span:hover { background: #eceff6; }
+.wmenu .addr { flex: 1; background: #eff2f8; }
+.win textarea { flex: 1; border: 0; outline: 0; resize: none; padding: 12px 18px; font: 28px/1.6 'Leelawadee UI', 'Noto Sans Thai Looped', sans-serif;
+  color: #1b1b1f; background: #fff; user-select: text; -webkit-user-select: text; }
+.wfoot { flex: none; height: 44px; padding: 4px 18px; background: #f3f5fa; border-top: 1px solid #dfe2ea; color: #4d5262; display: flex;
+  justify-content: space-between; white-space: nowrap; }
+.wbody { flex: 1; display: flex; min-height: 0; }
+.wside { width: 190px; flex: none; border-right: 1px solid #dfe2ea; padding: 10px 8px; overflow: hidden; }
+.wside div { padding: 5px 10px; border-radius: 6px; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+.wside div:hover, .wside .on { background: #e4ebf7; }
+.wside svg { width: 28px; }
+.files { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 14px; overflow: hidden; }
+.files button { width: 142px; padding: 8px 2px; border-radius: 6px; }
+.files button:hover { background: #e9f1fb; }
+.files button.sel { background: #cde3f8; }
+.files svg { width: 62px; margin: 0 auto 4px; }
+.empty { margin: auto; text-align: center; color: #5b6072; padding: 20px; }
+
+.ctx { position: absolute; width: 330px; background: #f7f8fc; border: 1px solid #b9c0d2; border-radius: 10px; box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
+  padding: 6px; z-index: 960; }
+.ctx button { display: flex; width: 100%; gap: 14px; align-items: center; padding: 7px 14px; border-radius: 6px; text-align: left; }
+.ctx button:hover { background: #e3e9f5; }
+.ctx svg { width: 28px; }
+.ctx hr { border: 0; border-top: 1px solid #d5dae6; margin: 5px 0; }
+.snap { position: absolute; background: rgba(210, 228, 255, .5); border: 2px solid #fff; border-radius: 10px; z-index: 5; }

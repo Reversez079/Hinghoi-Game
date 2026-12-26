@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตรวจเครื่องห้องคอม</title>
+<style>
+body{margin:0;font:20px/1.6 "Leelawadee UI",Tahoma,"Noto Sans Thai",sans-serif;background:#1d2140;color:#f4f1e4}
+main{max-width:780px;margin:0 auto;padding:32px 24px}
+h1{font-size:30px;margin:0 0 4px}p{margin:.5em 0}
+#card{background:#2a2f58;border-radius:14px;padding:24px;margin:20px 0;min-height:190px}
+#n{color:#ffd966;font-size:17px}#t{font-size:26px;line-height:1.45;margin:.3em 0}#h{color:#c9cdea}
+#seen{min-height:1.6em;color:#ffd966}
+button{font:inherit;padding:8px 20px;border-radius:9px;border:0;background:#ffd966;color:#1d2140;cursor:pointer}
+button.q{background:transparent;color:#f4f1e4;border:1px solid #8088b8}
+button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #fff}
+textarea{width:100%;box-sizing:border-box;height:330px;font:16px/1.5 Consolas,monospace;background:#12152c;color:#f4f1e4;border:1px solid #8088b8;border-radius:9px;padding:12px}
+[hidden]{display:none}
+</style></head><body><main>
+<h1>ตรวจเครื่องห้องคอม</h1>
+<p>ทำตามทีละข้อบนเครื่องที่เด็กใช้ ใช้เวลาราว 3 นาที หน้านี้อ่านสเปกให้เอง ไม่มีข้อมูลส่งออกจากเครื่อง</p>
+<div id="card" aria-live="polite"><div id="n"></div><div id="t"></div><div id="h"></div><p id="seen"></p></div>
+<p id="btns"><button id="go">เริ่ม</button> <button id="skip" class="q" hidden>ทำไม่ได้ ข้ามข้อนี้</button></p>
+<div id="end" hidden><p>เสร็จแล้ว คัดลอกข้อความนี้ไปวางในแชทกับ Claude</p>
+<textarea id="out" readonly aria-label="ผลการตรวจ"></textarea><p><button id="copy">คัดลอก</button> <button id="again" class="q">ตรวจใหม่</button></p></div>
+</main><script>
+(function(){
+var $=function(i){return document.getElementById(i)},res=[],i=-1,lang=null,down={},max=0,maxKeys='',log=[],dbl=[],lastClick=0;
+var isTh=function(k){return /^[\u0E00-\u0E7F]$/.test(k)};
+var name=function(l){return l==='th'?'ไทย':l==='en'?'อังกฤษ':'ไม่ทราบ'};
+function put(k,v){res.push(k+': '+v)}
+function sw(title,how,key){return{t:title,h:'ทำครั้งเดียว แล้วกดปุ่ม D (ปุ่มที่มีตัว ก) 1 ครั้ง '+how,
+  key:function(e){if(e.code!=='KeyD')return;var now=isTh(e.key)?'th':'en',ok=now!==lang;
+    put(key,(ok?'เปลี่ยนภาษาได้':'ไม่เปลี่ยน')+' ('+name(lang)+' -> '+name(now)+') หน้าเว็บเห็น: '+(log.join(' ')||'ไม่เห็นปุ่มใด'));lang=now;next()},
+  skip:function(){put(key,'ข้าม หน้าเว็บเห็น: '+(log.join(' ')||'ไม่เห็นปุ่มใด'))}}}
+var steps=[
+ {t:'กดปุ่ม D (ปุ่มที่มีตัว ก) 1 ครั้ง',h:'เพื่อดูว่าตอนนี้แป้นเป็นภาษาอะไร',key:function(e){if(e.code!=='KeyD')return;
+   lang=isTh(e.key)?'th':'en';put('ภาษาตอนเริ่ม',name(lang)+' ("'+e.key+'")');next()}},
+ sw('กดปุ่มตัวหนอน ~ ใต้ปุ่ม Esc','','ปุ่มตัวหนอน'),
+ sw('กดปุ่ม Windows ค้างไว้ แล้วเคาะ Spacebar','ถ้ามีหน้าต่างภาษาขึ้น ปล่อยให้หายไปเอง','Windows+Spacebar'),
+ sw('กด Alt ซ้ายค้างไว้ แล้วกด Shift','','Alt ซ้าย+Shift'),
+ {t:'กด Caps Lock ให้ไฟติด แล้วกดปุ่ม D',h:'',key:function(e){if(e.code!=='KeyD')return;
+   put('Caps Lock เปิด',(e.getModifierState('CapsLock')?'อ่านสถานะได้':'อ่านสถานะไม่ได้')+' ตัวที่ได้ "'+e.key+'"');next()}},
+ {t:'กด Caps Lock ให้ไฟดับ แล้วกดปุ่ม D',h:'',key:function(e){if(e.code!=='KeyD')return;
+   put('Caps Lock ปิด',(e.getModifierState('CapsLock')?'ยังขึ้นว่าเปิด':'ถูกต้อง')+' ตัวที่ได้ "'+e.key+'"');next()}},
+ {t:'กดเลข 8 ที่แป้นตัวเลขด้านขวา',h:'ยังไม่ต้องกด Num Lock',key:function(e){if(e.code!=='Numpad8')return;
+   put('Numpad ครั้งแรก','ได้ "'+e.key+'" Num Lock '+(e.getModifierState('NumLock')?'เปิด':'ปิด'));next()}},
+ {t:'กด Num Lock 1 ครั้ง แล้วกดเลข 8 ที่เดิม',h:'',key:function(e){if(e.code!=='Numpad8')return;
+   put('Numpad หลังกด Num Lock','ได้ "'+e.key+'" Num Lock '+(e.getModifierState('NumLock')?'เปิด':'ปิด'));next()}},
+ {t:'สองคนช่วยกัน: กดค้าง F กับ J กับลูกศรขึ้น กับลูกศรขวา พร้อมกัน',h:'กดค้าง 2 วินาที แล้วปล่อยทุกปุ่ม',start:function(){max=0;down={}},
+   key:function(e){down[e.code]=1;var k=Object.keys(down);if(k.length>max){max=k.length;maxKeys=k.join(' ')}$('seen').textContent='เห็นพร้อมกัน '+max+' ปุ่ม'},
+   up:function(e){delete down[e.code];if(max>1&&!Object.keys(down).length){put('กดพร้อมกัน','เห็น '+max+' จาก 4 ปุ่ม ('+maxKeys+')');next()}}},
+ {t:'ดับเบิลคลิกในกรอบนี้ 3 ครั้ง',h:'ให้เด็กเป็นคนทำยิ่งดี',start:function(){dbl=[];lastClick=0},
+   click:function(e){var n=performance.now(),d=Math.round(n-lastClick);if(lastClick&&d<1500){dbl.push(d);lastClick=0}else lastClick=n;
+     $('seen').textContent='ได้ '+dbl.length+' จาก 3';if(dbl.length>=3){put('ช่วงห่างดับเบิลคลิก',dbl.join(', ')+' มิลลิวินาที');next()}}},
+ {t:'หมุนล้อเมาส์ลงในหน้านี้',h:'',wheel:function(e){put('ล้อเมาส์','ใช้ได้ ('+Math.round(e.deltaY)+')');next()}},
+ {t:'คลิกขวาในกรอบนี้',h:'',menu:function(){put('คลิกขวา','ใช้ได้');next()}}
+];
+function show(){var s=steps[i];log=[];$('n').textContent='ข้อ '+(i+1)+' จาก '+steps.length;$('t').textContent=s.t;$('h').textContent=s.h;$('seen').textContent='';if(s.start)s.start()}
+function next(){i++;if(i<steps.length)show();else finish()}
+function finish(){$('card').hidden=$('btns').hidden=true;$('end').hidden=false;
+  var store='ใช้ได้';try{localStorage.setItem('hh-t','1');localStorage.removeItem('hh-t')}catch(e){store='ใช้ไม่ได้'}
+  var v=window.speechSynthesis?speechSynthesis.getVoices().filter(function(x){return /^th/i.test(x.lang)}).length:0;
+  $('out').value=['ผลตรวจเครื่องห้องคอม','เบราว์เซอร์: '+navigator.userAgent,
+   'จอ: '+screen.width+'x'+screen.height+' หน้าต่าง '+innerWidth+'x'+innerHeight+' ขยาย '+devicePixelRatio,
+   'หน่วยความจำที่เบราว์เซอร์บอก: '+(navigator.deviceMemory?navigator.deviceMemory+' GB (ค่าโดยประมาณ)':'ไม่บอก'),'แกนประมวลผล: '+(navigator.hardwareConcurrency||'ไม่บอก'),'การ์ดจอ: '+gpu(),'ทดสอบวาด: '+draw.join(' | '),'ที่เก็บข้อมูลในเบราว์เซอร์: '+store,'เสียงอ่านภาษาไทยในเครื่อง: '+(v?'มี':'ไม่มี')].concat(res).join('\n')}
+function cur(){return i>=0&&i<steps.length?steps[i]:null}
+addEventListener('keydown',function(e){var s=cur();if(!s)return;if(e.code!=='F5'&&e.code!=='F12'&&e.code!=='Tab')e.preventDefault();
+  if(e.repeat)return;if(e.code!=='KeyD')log.push(e.code||e.key);if(s.key)s.key(e)},true);
+addEventListener('keyup',function(e){var s=cur();if(!s)return;e.preventDefault();if(s.up)s.up(e)},true);
+addEventListener('blur',function(){if(cur())log.push('[หลุดโฟกัส]');down={}});
+$('card').addEventListener('click',function(e){var s=cur();if(s&&s.click)s.click(e)});
+addEventListener('contextmenu',function(e){var s=cur();if(!s)return;e.preventDefault();if(s.menu)s.menu(e)});
+addEventListener('wheel',function(e){var s=cur();if(s&&s.wheel&&e.deltaY)s.wheel(e)},{passive:true});
+$('go').onclick=function(){this.hidden=true;this.blur();$('skip').hidden=false;next()};
+$('skip').onclick=function(){this.blur();var s=cur();if(s.skip)s.skip();else put(s.t,'ข้าม');next()};
+$('again').onclick=function(){location.reload()};
+$('copy').onclick=function(){var b=this,o=$('out');o.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(o.value);b.textContent='คัดลอกแล้ว'};
+/* ลองวาดแบบเดียวกับเกม 2 ขนาด เพื่อดูว่าเครื่องไหวแค่ไหน */
+var draw=[];
+function bench(n,done){var c=document.createElement('canvas'),g=c.getContext('2d'),s=document.createElement('canvas'),q=s.getContext('2d'),k=0,t0=0,last=0,bad=0,z;
+  c.width=1280;c.height=720;c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;opacity:.02;pointer-events:none';document.body.appendChild(c);
+  s.width=s.height=96;z=q.createRadialGradient(48,48,2,48,48,48);z.addColorStop(0,'#ffe9a0');z.addColorStop(1,'rgba(255,217,102,0)');q.fillStyle=z;q.fillRect(0,0,96,96);
+  requestAnimationFrame(function f(t){if(!t0)t0=last=t;if(t-last>40)bad++;last=t;g.fillStyle='#1d2140';g.fillRect(0,0,1280,720);
+    for(var i=0;i<n;i++)g.drawImage(s,(i*97+t/9)%1240,(i*53+Math.sin(t/400+i)*30+720)%680);k++;
+    if(t-t0<1500)requestAnimationFrame(f);else{c.remove();draw.push(n+' ชิ้น '+Math.round((k-1)/(t-t0)*1000)+' ภาพ/วินาที สะดุด '+bad+' ครั้ง');done()}})}
+function gpu(){try{var g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');return g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch(e){return 'ไม่ทราบ'}}
+$('go').disabled=true;setTimeout(function(){bench(60,function(){bench(300,function(){$('go').disabled=false;$('n').textContent='พร้อมแล้ว';$('t').textContent='กดปุ่มเริ่ม แล้วทำตามที่บอก'})})},300);
+$('n').textContent='รอสักครู่';$('t').textContent='กำลังวัดความเร็วเครื่อง';if(window.speechSynthesis)speechSynthesis.getVoices();
+})();
+</script></body></html>
