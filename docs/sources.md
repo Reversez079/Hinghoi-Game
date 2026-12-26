@@ -8,3 +8,9 @@
 - ปุ่มเปลี่ยนภาษาใน Windows 11: https://www.nongit.com/?p=14751
 - อ่านสถานะ Caps Lock/Num Lock: https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/getModifierState
 - ปุ่มที่เบราว์เซอร์หรือระบบรับไปก่อน: https://developer.chrome.com/docs/capabilities/web-apis/keyboard-lock
+
+## แนวภาพ (ดูเพื่อเก็บหลักการ ไม่ลอก)
+- Lost and Found Co.: ห้องผ่าครึ่งมุมเฉียง โทนไม้อุ่น เส้นบางสีน้ำตาล ของใช้เต็มห้อง หน้าตัวละครเรียบ พื้นหลังนอกห้องสีเดียว
+  https://store.steampowered.com/app/2101390/
+- Paper Mario TTYD: ตัวกระดาษขอบขาวเส้นหนา ฉากเหมือนกล่องละครมองตรง มีเวที ม่าน แสงส่อง และผู้ชม
+  https://www.mariowiki.com/Stage_(Paper_Mario:_The_Thousand-Year_Door)
