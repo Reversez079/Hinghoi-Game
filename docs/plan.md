@@ -1,5 +1,8 @@
 # แผนงาน
 
+ทำแยกแชทได้เพราะทุกด่านยึด docs/design/stage-kit.md และ docs/design/replay.md เดียวกัน 
+ลำดับ: S2 S2B S2C S3 S4 (ระบบกลาง) → S5 ลองกับเด็กจริง → S6-S12 และ S17 ด่านที่เหลือ → ของเสริม S18 S16 S13 S14 S19 → S15
+ไม่ควรข้าม S5 เพราะแก้ด่านเดียวถูกกว่าแก้เก้าด่าน ทำทีละแชท เพราะทุกงานแก้ `js/text.js` และ `js/config.js` ร่วมกัน
 หนึ่งงานต่อหนึ่งแชท เริ่มด้วย `/start-work รหัส` จบด้วย `/end-work`
 รุ่นที่แนะนำ: Opus สำหรับงานออกแบบและระบบใหม่ Sonnet สำหรับงานที่ทำตามแบบเดิม
 
@@ -14,20 +17,33 @@
 เสร็จเมื่อ: ผู้ใช้เลือกแบบแล้ว และจดลง docs/decisions.md
 รุ่น: Opus
 
-## S2 โครงเกมและด่าน 1 คนเดียว
-อ่าน: docs/code.md, docs/design/core.md, docs/stages/s1.md
-ทำ: config, text, input, hint, stage, map แบบย่อ และด่าน 1 ครบ 4 โซน
-เสร็จเมื่อ: เล่นด่าน 1 จบได้จากไฟล์เดียว และผ่านชุดทดสอบ
+## S2 โครงเกมและชุดทดสอบกลาง
+อ่าน: docs/code.md, docs/design/core.md, docs/design/stage-kit.md, docs/stages/s1.md เฉพาะ s1z3
+ทำ: config, text, input, hint, stage, map ย้ายของกลางจาก drafts/boards/kit.js เข้า js/ แผนที่มีที่ให้ 9 ด่านกับ 3 ที่พิเศษ ปุ่ม ? ในแถบบน (ยังไม่มีคำถาม) `build.py` และโซน s1z3 หนึ่งโซนไว้พิสูจน์ว่าโครงใช้ได้
+ชุดทดสอบ: `tools/test.js` ตามหัวข้อ "ทดสอบ" ใน docs/code.md
+เสร็จเมื่อ: เปิดไฟล์เดียวแล้วไปแผนที่ เล่น s1z3 จบ และบอตเล่นโซนนี้เองผ่าน
+รุ่น: Opus
+
+## S2B ด่าน 1 ครบ 4 โซน
+อ่าน: docs/design/stage-kit.md, docs/stages/s1.md, docs/code.md
+ทำ: s1z1 s1z2 และจอคอมจำลอง desktop.js กับ s1z4
+เสร็จเมื่อ: บอตเล่นด่าน 1 จบทั้งด่าน และวัดความเร็วผ่านงบ
+รุ่น: Opus (desktop.js ใช้ต่อทุกด่าน)
+
+## S2C ระบบเล่นซ้ำ
+อ่าน: docs/design/replay.md, docs/stages/s1.md, docs/code.md
+ทำ: `js/rounds.js` หน้าเลือกวิธีเล่น วิธี move pic memo dark ใน s1z1-s1z3 และชุดโจทย์ของ s1z4
+เสร็จเมื่อ: ทุกโซนในด่าน 1 เล่น 3 รอบติดกันแล้วโจทย์ไม่ซ้ำ และบอตผ่านทุกวิธี
 รุ่น: Opus
 
 ## S3 โหมดสองคน
 อ่าน: docs/design/players.md, docs/stages/s1.md
-ทำ: players.js เลือกโหมด สลับหน้าที่ เข้าออกกลางเกม ในด่าน 1
+ทำ: หน้า "วันนี้เล่นกี่คน" players.js เลือกโหมด สลับหน้าที่ เข้าออกกลางเกม ในด่าน 1
 เสร็จเมื่อ: บอตสองฝั่งเล่นจบ และออกกลางทางแล้วเล่นต่อคนเดียวได้
 รุ่น: Opus
 
 ## S4 เปลี่ยนภาษาและลานซ้อม
-อ่าน: docs/design/typing.md, docs/stages/s4.md
+อ่าน: docs/design/stage-kit.md, docs/design/typing.md, docs/stages/s4.md
 ทำ: ตรวจสาเหตุที่ผิดใน input.js โซน s4z2 และลานซ้อมแป้นไทย/อังกฤษ
 เสร็จเมื่อ: พิมพ์ผิดภาษาแล้วเกมบอกสาเหตุถูก และฝึกซ้ำได้คำใหม่ทุกรอบ
 รุ่น: Opus
@@ -39,33 +55,57 @@
 รุ่น: Sonnet
 
 ## S6 ด่าน 2
-อ่าน: docs/stages/s2.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s2.md, docs/code.md
+ทำเพิ่ม: วิธีเล่นกลาง order และ make ใน `js/rounds.js` (ด่านอื่นใช้ต่อ)
 รุ่น: Sonnet
 
 ## S7 ด่าน 3
-อ่าน: docs/stages/s3.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s3.md, docs/code.md
 รุ่น: Sonnet
 
 ## S8 ด่าน 4 โซนที่เหลือ
-อ่าน: docs/design/typing.md, docs/stages/s4.md
+อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/design/typing.md, docs/stages/s4.md
 ทำ: s4z1, s4z3, s4z4, s4z5 และเพิ่มในลานซ้อม
 รุ่น: Opus
 
 ## S9 ด่าน 5
-อ่าน: docs/stages/s5.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s5.md, docs/code.md
 รุ่น: Opus (ระบบหน้าต่างใช้ต่อในด่าน 6-8)
 
 ## S10 ด่าน 6
-อ่าน: docs/stages/s6.md, docs/code.md
+อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s6.md, docs/code.md
 รุ่น: Sonnet
 
-## S11 ด่าน 7
-อ่าน: docs/stages/s7.md, docs/code.md
+## S11 ด่าน 7 ท่าเรือเน็ต
+อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s7.md, docs/code.md
+รุ่น: Opus (เบราว์เซอร์จำลองใช้ต่อในด่าน 8 และหอดูดาว)
+
+## S17 ด่าน 8 อ่าวปลาหมึก
+อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s8.md, docs/code.md
 รุ่น: Sonnet
 
-## S12 ด่าน 8 และฉากจบ
-อ่าน: docs/stages/s8.md, docs/design/core.md
+## S12 ด่าน 9 และฉากจบ
+อ่าน: docs/design/stage-kit.md, docs/stages/s9.md, docs/design/core.md
 รุ่น: Opus
+
+## S18 ถามวับ
+เริ่มได้หลัง S4 (มีข้อ 21-24 ให้ใช้ก่อน) แล้วแต่ละด่านเติมข้อของตัวเอง
+อ่าน: docs/design/stage-kit.md, docs/design/ask.md, docs/code.md
+ทำ: หน้าเลือกคำถาม ช่องใส่เลข ลิงก์ `#q21` กลับมาที่เดิม และโปสเตอร์ A4
+เสร็จเมื่อ: กด ? จากกลางโซน ทำข้อ 21 แล้วกลับมาเล่นต่อที่เดิมได้
+รุ่น: Sonnet
+
+## S16 ไปรษณีย์หิ่งห้อย (เล่นรอเพื่อน)
+เริ่มได้เมื่อมีด่านเสร็จอย่างน้อย 3 ด่าน แนะนำหลัง S8 แล้วเพิ่มงานตามด่านที่เสร็จ
+อ่าน: docs/design/stage-kit.md, docs/stages/sp.md, docs/code.md
+ทำ: หน้าเลือกงาน ตัวเลือกงานตามฝีมือ เมืองของฉัน สมุดแสตมป์ และงานใหญ่บนจอจริง
+เสร็จเมื่อ: รับงานต่อกัน 15 งานไม่ซ้ำหน้าตา กดพอแค่นี้ได้ทุกหน้า และทักษะที่ผิดบ่อยออกบ่อยขึ้น
+รุ่น: Opus
+
+## S19 หอดูดาว (โหมดท้าทาย)
+ทำหลังด่าน 7 ทำทีละ 2-3 ดาวต่อแชทได้
+อ่าน: docs/design/stage-kit.md, docs/stages/sx.md, docs/code.md
+รุ่น: Sonnet
 
 ## S13 เสียง
 อ่าน: docs/design/screens.md
