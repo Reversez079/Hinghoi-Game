@@ -65,8 +65,10 @@
     const boxes = BOX.map((b) => ({ ...b, front: V.card({ X: b.X, z: b.z0, w: b.w + 50, h: b.full }, D[b.n]), side: V.side({ X: b.X + (b.in * b.w) / 2,
       z0: b.z0, z1: b.z1, h: b.h, len: 230 }, D[b.n + 'Side']) }));
     const all = [...cards, ...boxes.map((b) => Object.assign(b, { z: b.z0 }))].sort((a, b) => b.z - a.z); all.forEach((p) => { p.p = 0; p.v = 0; });
-    const lampArt = Art.PAPER_LAMPS.map((l) => [false, true].map((on) => bake(l.s * 3, l.s * 3, (d) => { d.scale(l.s / 48, l.s / 48); d.translate(72,
-      72); D.lamp(d, on); })));
+    const lampArt = Art.PAPER_LAMPS.map((l) => [0, 1, 2].map((k) => V.cutout(150, 150, 75, 75, (d) => D.lamp(d, k === 1, k === 2), l.s / 96)));
+    // ลำไฟสปอตไลต์จากเพดาน ส่องโคมดวงที่ต้องคลิก
+    const beam = bake(320, 560, (d) => { d.filter = 'blur(7px)'; d.fillStyle = D.grad(d, 0, 0, 0, 540, 'rgba(255,232,180,.72)',
+      'rgba(255,214,140,.24)'); V.poly([[142, 0], [178, 0], [268, 540], [52, 540]])(d); d.fill(); });
     const front = bake(W, H, (d) => { for (const s of [0, 1]) { d.save(); if (s) { d.translate(W, 0); d.scale(-1, 1);
       } d.shadowColor = 'rgba(6,0,30,.7)'; d.shadowBlur = 22; d.shadowOffsetX = s ? -8 : 8; d.drawImage(bake(118, 580, (q) => drape(q, 118, 562)), 50,
         66); d.restore(); } pit(d); frame(d); });
@@ -82,8 +84,11 @@
       }
     };
     const cx = (s) => (s.lite || s.still ? 0 : s.px * PAN);
-    const pos = (i, s) => { const l = Art.PAPER_LAMPS[i]; return { x: l.x - cx(s) / l.z, y: l.y, s: l.s }; };
-    const lamp = (c, i, on, k, s) => { const l = pos(i, s), r = l.s * 0.75 * k; c.drawImage(lampArt[i][on ? 1 : 0], l.x - r, l.y - r, r * 2, r * 2); };
+    const pos = (i, s) => { // ตำแหน่งบนจอหลังกล้องเลื่อน
+      const l = Art.PAPER_LAMPS[i]; return { x: l.x - cx(s) / l.z, y: l.y, s: l.s }; };
+    const lamp = (c, i, on, k, s, dim) => { const l = pos(i, s), w = (150 * l.s * k) / 96; V.paste(c,
+      lampArt[i][on ? 1 : i === s.next && s.spot && s.spot.a > 0.5 ? 2 : 0], l.x, l.y, w, w,
+      on ? 0 : 8, dim); };
     const top = (c, b, C, p) => { // หลังคา วาดเป็นแผ่นเอียงลึกเข้าไป
       const [xa, ya, xb, yb] = b.roof[0], q = (X, Y, z) => { const o = V.at(X, Y * p, z, C); return [o.x, o.y]; }, a = q(xa, ya, b.z0), d = q(xb, yb, b.z1);
       c.fillStyle = D.grad(c, a[0], a[1], d[0], d[1] - 1, b.col[0], b.col[1]); V.poly([a, q(xb, yb, b.z0), d, q(xa, ya, b.z1)])(c); c.fill();
@@ -92,9 +97,10 @@
     };
     const moving = () => all.some((p) => Math.abs(p.v) > 0.02 || (p.p > 0.01 && p.p < 0.985));
     return {
-      lamps: Art.PAPER_LAMPS, line: Q.INK, pos, lamp,
+      lamps: Art.PAPER_LAMPS, line: '#6b2f3c', pos, lamp, guide: Art.paperGuide,
       // เครื่องช้า: กล้องหยุดนิ่ง ฉากวาดใหม่เฉพาะตอนไฟเปลี่ยน
-      key: (s) => [s.power, s.day, s.open, moving() ? s.t : 0, Math.round(cx(s) * 3), s.lite || s.still ? 0 : Math.round(s.me.x / 24)].join(),
+      key: (s) => [s.power, s.day, s.open, moving() ? s.t : 0, Math.round(cx(s) * 3), s.next, s.spot && Math.round(s.spot.x), s.spot && Math.round(s.spot.y),
+        s.spot && s.spot.a.toFixed(2), s.lite || s.still ? 0 : Math.round(s.me.x / 24)].join(),
       base(c, s) {
         const C = cx(s), P = Art.PAPER_LAMPS, lit = (i) => s.power[i], up = all.filter((p) => { const goal = lit(p.l) > 0.05 ? 1 : 0;
           if (s.still || !s.dt) p.p = goal; else { p.v += ((goal - p.p) * 150 - p.v * 13) * s.dt; p.p += p.v * s.dt;
@@ -123,18 +129,23 @@
           spot(640 - C / 2, 285, 260, 175, 0.62); spot(640, 580, 330, 90, 0.45);
           P.forEach((l, i) => { const k = lit(i), q = V.at(l.X, 0, l.z, C); if (k < 0.01) return; spot(q.x, l.y, 260, 250, k); spot(q.x, q.y, 300, 110,
             k); up.forEach((p) => { if (p.l === i) spot(p.bx || p.front.bx, (p.by || p.front.by) - 80, 170, 170, k * 0.9); }); });
+          if (s.spot) { spot(s.spot.x, s.spot.y, 150, 150, s.spot.a); spot(s.spot.x, s.spot.f, 200, 62, 0.9 * s.spot.a); }
           if (s.day > 0) { m.globalAlpha = s.day; m.fillStyle = '#fff8ee'; m.fillRect(0, 0, W / 2, H / 2); } c.globalCompositeOperation = 'multiply';
             c.drawImage(mul, 0, 0, W, H);
         }
-        c.globalCompositeOperation = 'screen'; pane(c, C); c.globalAlpha = 0.9; c.drawImage(shaft, 430 - C / 1.8, 150); c.globalAlpha = 1;
+        c.globalCompositeOperation = 'screen'; pane(c, C); c.globalAlpha = 0.9; c.drawImage(shaft, 430 - C / 1.8, 150); if (s.spot && s.spot.a > 0.01) {
+          c.globalAlpha = s.spot.a; c.drawImage(beam, s.spot.x - 160, 60, 320, s.spot.f - 40); } c.globalAlpha = 1;
           c.globalCompositeOperation = 'source-over';
         P.forEach((l, i) => { // โคมวาดทับความมืด จึงเห็นชัดเสมอ
-          const q = pos(i, s), b = V.at(l.X, 0, l.z, C), k = lit(i), h = l.s * 1.9; if (l.pole) { c.fillStyle = '#fffdf4'; V.disc(b.x, b.y, 36, 11)(c);
-            c.fill(); Q.line(c, [[q.x, q.y + 40], [q.x, b.y - 3]], 17, '#fffdf4'); c.fillStyle = '#8a5430'; V.disc(b.x, b.y, 30, 7)(c); c.fill();
-              Q.line(c, [[q.x, q.y + 40], [q.x, b.y - 4]], 9, '#b5763f'); } else Q.line(c, [[q.x, 60], [q.x, q.y - 40]], 4, '#fffdf4');
+          const q = pos(i, s), b = V.at(l.X, 0, l.z, C), k = lit(i), h = l.s * 1.9; if (l.pole) {
+            const lx = c.createLinearGradient(q.x - 6, 0, q.x + 7, 0); lx.addColorStop(0, '#f0b878'); lx.addColorStop(0.45, '#b5703a');
+              lx.addColorStop(1, '#5d3228');
+            V.piece(c, V.disc(b.x, b.y, 36, 10), D.grad(c, 0, b.y - 10, 0, b.y + 10, '#d99a5c', '#7b4a34'), 7); c.fillStyle = lx; c.fillRect(q.x - 5,
+              q.y + 40, 10, b.y - q.y - 42);
+          } else Q.line(c, [[q.x, 60], [q.x, q.y - 40]], 3, '#d9a878');
           if (k > 0.01) { c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.8 * k; c.drawImage(halo, q.x - h, q.y - h, h * 2, h * 2);
             c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
-          lamp(c, i, k > 0.4, 1, s);
+          lamp(c, i, k > 0.4, 1, s, k > 0.4 || i === s.next ? 0 : 0.3);
         });
         if (s.open < 1) for (const e of [0, 1]) { c.save(); if (e) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(curtain, 50, 66,
           118 + 480 * (1 - s.open), 580); c.restore(); }

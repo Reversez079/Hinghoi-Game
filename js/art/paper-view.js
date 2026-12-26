@@ -26,6 +26,26 @@
     path(c); c.fillStyle = col; c.fill(); c.restore();
     c.save(); path(c); c.clip(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.3)'; c.translate(0, 1.2); path(c); c.stroke(); c.restore();
   };
+    // ชิ้นกระดาษลอยหน้าฉาก (ตัวละคร โคม ป้าย): สันกระดาษสีลัง ขอบตัดสีครีมบาง ๆ แล้วจึงเป็นชิ้นงาน
+  V.cutout = (w, h, ox, oy, fn, k) => {
+    const [art, a] = Q.canvas(w * k, h * k); a.scale(k, k); a.translate(ox, oy); fn(a); Q.texture(a, art.width, art.height); a.setTransform(1, 0, 0, 1, 0, 0);
+    light(a, 0, 0, art.width, art.height, 0.14, 0.2); const [img, c] = Q.canvas(w * k, h * k), rim = Q.tint(art, '#ffe9c4'), edge = Q.tint(art,
+      '#a8683c'), b = 1.3 * k;
+    for (let i = 4; i > 0; i--) c.drawImage(edge, i * 0.8 * k, i * 0.45 * k);
+    for (let i = 0; i < 12; i++) c.drawImage(rim, Math.cos(i * 0.5236) * b, Math.sin(i * 0.5236) * b);
+    c.drawImage(art, 0, 0); return { img, shade: soft(img, 5 * k), dim: Q.tint(img, '#3a2a78') };
+  };
+  // วางชิ้นงานกลาง x, y มีเงานุ่มห่าง d และหรี่ตามแสงในฉาก dim 0-1
+  V.paste = (c, s, x, y, w, h, d, dim) => {
+    const a = c.globalAlpha; let img = s.img;
+    if (d) { // เงากับชิ้นงานรวมเป็นภาพเดียว เก็บไว้ใช้ซ้ำ
+      if (!s.both) { const [v, e] = Q.canvas(img.width, img.height), k = img.width / w; e.globalAlpha = 0.42; e.drawImage(s.shade, d * 0.6 * k, d * k);
+        e.globalAlpha = 1; e.drawImage(img, 0, 0); s.both = v; }
+      img = s.both;
+    }
+    x = Math.round(x - w / 2) + w / 2; y = Math.round(y - h / 2) + h / 2; c.drawImage(img, x - w / 2, y - h / 2, w, h); if (dim) {
+      c.globalAlpha = a * dim; c.drawImage(s.dim, x - w / 2, y - h / 2, w, h); c.globalAlpha = a; }
+  };
   V.poly = (p) => (c) => { c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); };
   V.box2 = (x, y, w, h, r) => (c) => { c.beginPath(); c.roundRect(x, y, w, h, r || 0); };
   V.disc = (x, y, a, b) => (c) => { c.beginPath(); c.ellipse(x, y, a, b || a, 0, 0, 7); };

@@ -1,5 +1,5 @@
 (function () {
-  const Art = window.Art, G = Art.guide, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const Art = window.Art, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fit = new ResizeObserver((es) => es.forEach((e) => e.target.style.setProperty('--k', e.contentRect.width / 1280)));
   document.querySelectorAll('.stage').forEach((s) => fit.observe(s));
 
@@ -9,13 +9,8 @@
       put(c, who, mood, size, flap, wand, x, y) { const w = size * Art.COZY_PAD; c.drawImage(Art.cozyDuo(who, mood, size, flap, wand), x - w / 2,
         y - w / 2, w, w); } },
     paper: { pad: Art.PAPER_PAD, tip: Art.PAPER_TIP,
-      put(c, who, mood, size, flap, wand, x, y, turn) { // ความหนากระดาษ: แผ่นมืดซ้อนเหลื่อมไปทางขวา
-        const w = size * Art.PAPER_PAD, s = Art.paperDuo(who, mood, size, flap, wand);
-        if (!s.edge) s.edge = Art.paper.tint(s.img, '#b9a88e');
-        c.save(); c.translate(x, y); c.scale(turn === undefined ? 1 : turn, 1);
-        for (let i = 4; i > 0; i--) c.drawImage(s.edge, -w / 2 + i, -w / 2 + i * 0.4, w, w);
-        c.drawImage(s.img, -w / 2, -w / 2, w, w); c.restore();
-      } }
+      put(c, who, mood, size, flap, wand, x, y, dim, lift) { const w = size * Art.PAPER_PAD; Art.view.paste(c, Art.paperDuo(who, mood, size, flap,
+        wand), x, y, w, w, lift, dim); } }
   };
   document.querySelectorAll('canvas.duo').forEach((cv) => {
     const k = cv.dataset.kit, px = +cv.dataset.size, q = Math.min(2, Math.max(1, devicePixelRatio || 1)), side = Math.round(px * KIT[k].pad * q);
@@ -26,7 +21,7 @@
   // เกมย่อหนึ่งฉาก ใช้ร่วมกันสองแนว: ผืนล่างคือฉาก ผืนบนคือวิบ วับ และตัวชี้เป้า
   function play(id, kit, scene, size, words, extra) {
     const el = document.getElementById(id), [cb, ct] = [...el.querySelectorAll('canvas')].map((v) => v.getContext('2d')), cv = ct.canvas, K = KIT[kit],
-      N = scene.lamps.length;
+      N = scene.lamps.length, G = scene.guide || Art.guide;
     const s = { lit: Array(N).fill(false), power: Array(N).fill(0), tip: { ...extra.start }, day: 0, t: 0, dt: 0, px: 0, open: 1, cheer: 0, still: calm,
       me: { x: 640, y: 450 } };
     let mood = 'normal', end = 0, last = 0, seen = false, running = false, key = '', face = 1, turn = 1, miss = 0, idle = 0, burst = null, slow = 0,
@@ -58,7 +53,7 @@
       const go = (v, g, k) => { const n = v + (g - v) * Math.min(1, s.dt * k); return calm || Math.abs(g - n) < 0.01 ? g : n; };
       s.lit.forEach((on, i) => (s.power[i] = go(s.power[i], +on, 7))); s.day = go(s.day, +s.all, 2); s.cheer = go(s.cheer, +s.all, 3); turn = go(turn,
         face, 13); s.px = go(s.px, (s.tip.x - 640) / 640, 4);
-      s.me = { x: s.tip.x - K.tip.x * size, y: s.tip.y - K.tip.y * size }; if (extra.step) extra.step(s);
+      s.me = { x: s.tip.x - K.tip.x * size, y: s.tip.y - K.tip.y * size }; s.next = next(); if (extra.step) extra.step(s);
       if (now > end) mood = s.all ? 'happy' : s.t % 4 < 0.14 ? 'blink' : 'normal';
       const k = scene.key(s); if (k !== key) { key = k; scene.base(cb, s); }
       ct.clearRect(0, 0, 1280, 720); if (extra.under) extra.under(ct, s);
@@ -72,8 +67,10 @@
         G.bubble(ct, p.x, p.y, r, l.side, s.t, scene.line);
       }
       const flap = calm ? 0 : [0, 1, 2, 1][Math.floor(s.t * 13) % 4], tw = kit === 'paper' && Math.abs(turn) < 0.98 ? Math.max(0.12, Math.abs(turn)) : 1;
-      ct.save(); ct.translate(s.tip.x, 0); ct.scale(tw, 1); ct.translate(-s.tip.x, 0); K.put(ct, 'wib', mood, size, flap, true, s.me.x, s.me.y); ct.restore();
-      ct.beginPath(); ct.arc(s.tip.x, s.tip.y, 5, 0, 7); ct.fillStyle = '#fff'; ct.fill(); ct.lineWidth = 3; ct.strokeStyle = scene.line; ct.stroke();
+      ct.save(); ct.translate(s.tip.x, 0); ct.scale(tw, 1); ct.translate(-s.tip.x, 0); K.put(ct, 'wib', mood, size, flap, true, s.me.x, s.me.y, 0, 9);
+        ct.restore();
+      if (G.dot) G.dot(ct, s.tip.x, s.tip.y); else { ct.beginPath(); ct.arc(s.tip.x, s.tip.y, 5, 0, 7); ct.fillStyle = '#fff'; ct.fill();
+        ct.lineWidth = 3; ct.strokeStyle = scene.line; ct.stroke(); }
       if (!calm && seen && !document.hidden) requestAnimationFrame(frame); else running = false;
     }
     const wake = () => { if (!running && !calm && seen && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
@@ -98,19 +95,29 @@
     const show = Art.paperStage(), halo = document.createElement('canvas'), V = Art.view; let open = calm ? 1 : 0, shut = false;
     halo.width = halo.height = 128; { const d = halo.getContext('2d'), g = d.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0,
       'rgba(10,4,40,.6)'); g.addColorStop(1, 'rgba(10,4,40,0)'); d.fillStyle = g; d.fillRect(0, 0, 128, 128); }
-    show.icon = (c, on) => { c.scale(0.8, 0.8); Art.paperProps.lamp(c, on); };
-    play('show', 'paper', show, 92, ['ปลุกโคมให้ครบ', 'ฉากครบแล้ว ปรบมือ!'], {
+    show.icon = (c, on) => { c.scale(0.8, 0.8); c.translate(0, -3); Art.paperProps.lamp(c, on); };
+    play('show', 'paper', show, 112, ['ปลุกโคมให้ครบ', 'ฉากครบแล้ว ปรบมือ!'], {
       start: { x: 730, y: 490 },
       step: (s) => { if (s.restart) { s.restart = false; shut = !calm; } open = calm ? 1 : Math.max(0, Math.min(1, open + s.dt * (shut ? -2 : 0.9)));
-        if (open === 0) shut = false; s.open = 1 - Math.pow(1 - open, 3); },
+        if (open === 0) shut = false; s.open = 1 - Math.pow(1 - open, 3);
+        // สปอตไลต์กวาดไปหาโคมดวงถัดไป
+        const n = s.next, q = n >= 0 ? show.pos(n, s) : null, l = show.lamps[n], to = q && { x: q.x, y: q.y, f: V.Y + V.H / l.z },
+          k = calm ? 1 : Math.min(1, s.dt * 7); if (!s.spot) s.spot = { ...(to || { x: 640, y: 300, f: 560 }), a: 0 };
+        if (to) for (const e of ['x', 'y', 'f']) s.spot[e] += Math.abs(to[e] - s.spot[e]) < 0.6 ? to[e] - s.spot[e] : (to[e] - s.spot[e]) * k;
+        const want = to && s.open > 0.95 ? 1 : 0; s.spot.a += Math.abs(want - s.spot.a) < 0.02 ? want - s.spot.a : (want - s.spot.a) * k;
+      },
       under: (c, s) => {
         if (s.open < 0.9) return; const C = s.lite || calm ? 0 : s.px * 24, x = 640 - (60 + C) / 1.16,
-          hop = s.all && !calm ? Math.abs(Math.sin(s.t * 5)) * 16 : 0, y = V.Y + V.H / 1.16 - 51 - hop, m = s.all ? 'happy' : 'normal';
+          hop = s.all && !calm ? Math.abs(Math.sin(s.t * 5)) * 16 : 0, y = V.Y + V.H / 1.16 - 59 - hop,
+            dim = 0.24 * (1 - s.day) * (1 - Math.max(s.power[0], s.power[1])), m = s.all ? 'happy' : 'normal';
         const shade = (z, X, foot) => { const g = V.Y + V.H / z, a = Math.max(0.15, 1 - Math.max(0, g - foot) / 420); c.globalAlpha = a;
           c.drawImage(halo, X - 60 * a, g - 13 * a, 120 * a, 26 * a); c.globalAlpha = 1; };
         c.save(); c.beginPath(); c.rect(168, 430, 944, 196); c.clip(); c.translate(0, (V.Y + V.H / 1.16) * 2); c.scale(1, -1); c.globalAlpha = 0.34;
-          KIT.paper.put(c, 'wab', m, 92, 0, false, x, y); c.restore();
-        shade(1.16, x, y + 51); shade(1.08, Math.max(190, Math.min(1090, s.me.x)), s.me.y + 51); KIT.paper.put(c, 'wab', m, 92, 0, false, x, y);
+          KIT.paper.put(c, 'wab', m, 108, 0, false, x, y); c.restore();
+        shade(1.16, x, y + 59); shade(1.08, Math.max(190, Math.min(1090, s.me.x)), s.me.y + 61); KIT.paper.put(c, 'wab', m, 108, 0, false, x, y, dim, 5);
+        if (s.lite) return; c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.5 * (1 - s.day); c.drawImage(show.guide.spark,
+          s.me.x - 120, s.me.y - 100,
+          260, 260); c.restore(); // แสงตัววิบ
       } });
 
     // หน้าแรกของแต่ละแนว

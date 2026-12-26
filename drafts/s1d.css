@@ -74,24 +74,24 @@ svg { display: block; }
 .cozy .minor { left: 50px; top: 588px; }
 .cozy .minor button { padding: 7px 24px; background: #fbe3bd; }
 
-.paper .goal, .paper .again, .paper .modes button, .paper .minor button { background: #fffdf6; color: var(--ink);
-  border: 4px solid var(--ink); border-radius: 4px;
-  box-shadow: 0 0 0 5px #fffdf6, 9px 11px 0 3px rgba(20, 12, 38, .38); }
-.paper .again { background: #ffc928; }
-.paper .logo { position: absolute; left: 190px; top: 76px; width: 900px; text-align: center; background: #d5a469; border: 4.5px solid var(--ink);
-  box-shadow: 0 0 0 5px #fffdf6, 12px 14px 0 3px rgba(20, 12, 38, .36);
-  padding: 6px 0 12px; line-height: 1.35; color: #fffdf6; rotate: -1deg; }
-.paper .logo b { display: block; margin-bottom: 16px; font-size: 78px; color: #ffc928; -webkit-text-stroke: 14px var(--ink); paint-order: stroke fill; }
-.paper .logo span { font-size: 28px; color: var(--ink); }
-.paper .modes { left: 318px; top: 290px; gap: 44px; }
-.paper .modes button { width: 300px; height: 236px; font-size: 44px; padding: 0; line-height: 1.2; }
-.paper .modes button:first-child { rotate: 1.2deg; background: #ffe278; }
-.paper .modes button:last-child { rotate: -1.2deg; background: #8fd4ff; }
+/* ป้ายกระดาษซ้อนชั้น สีไม้ ทอง และครีมชุดเดียวกับฉาก */
+.paper .goal, .paper .again, .paper .modes button, .paper .minor button, .paper .logo { color: #6b2f3c; border: 6px solid #e39a3c; border-radius: 18px;
+  background: linear-gradient(#fffaf0, #ffe3b6);
+  box-shadow: inset 0 3px 5px rgba(120, 50, 40, .35), 0 -1px 0 1px #ffe2a0, 0 5px 0 1px #a8683c, 0 14px 20px rgba(20, 4, 44, .5); }
+.paper .goal { top: 6px; padding: 1px 20px 1px 28px; }
+.paper .again { background: linear-gradient(#ffb48c, #e8604a); color: #fff8e6; top: 8px; padding: 4px 0; }
+.paper .logo { position: absolute; left: 190px; top: 60px; width: 900px; text-align: center; padding: 4px 0 12px; line-height: 1.35;
+  background: linear-gradient(#f28a72, #c4505a); border-color: #ffcf7a; }
+.paper .logo b { display: block; margin-bottom: 14px; font-size: 78px; color: #fff0c4; -webkit-text-stroke: 12px #85293f; paint-order: stroke fill;
+  filter: drop-shadow(0 5px 3px rgba(60, 6, 40, .5)); }
+.paper .logo span { font-size: 28px; color: #fff3da; }
+.paper .modes { left: 318px; top: 286px; gap: 44px; }
+.paper .modes button { width: 300px; height: 240px; font-size: 44px; padding: 0; line-height: 1.2; }
 .paper .modes button:hover { translate: 0 -6px; }
 .paper .modes canvas { margin: -12px 0 -18px; }
 .paper .modes canvas + canvas { margin-left: -64px; }
-.paper .minor { left: 0; right: 0; top: 556px; justify-content: center; gap: 30px; }
-.paper .minor button { padding: 4px 26px; }
+.paper .minor { left: 0; right: 0; top: 548px; justify-content: center; gap: 30px; }
+.paper .minor button { padding: 2px 26px; }
 
 .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
 .notes p { margin: 0; }

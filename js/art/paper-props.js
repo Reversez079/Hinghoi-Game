@@ -96,19 +96,27 @@
   };
   D.roof = (c, w, L) => { c.fillStyle = '#2a2070'; c.fillRect(0, 0, w, L); const r = Q.rng(3); for (let i = 0; i < 70; i++) {
     c.fillStyle = `rgba(255,236,180,${0.3 + r() * 0.6})`; O(r() * w, r() * L, 2 + r() * 4)(c); c.fill(); } };
-  // โคมหิ่งห้อย: เป้าเดียวของฉาก ขอบขาวหนาแบบเดียวกับตัวละคร
-  D.lamp = (c, on) => {
-    const I = Q.INK, body = B(-40, -36, 80, 72, 20), cap = Y([[-24, -34], [24, -34], [15, -52], [-15, -52]]), foot = B(-28, 34, 56, 13, 4);
-    for (const [w, k] of on ? [[9, I]] : [[26, '#fffdf4'], [9, I]]) for (const p of [body, cap, foot]) { p(c); c.lineWidth = w; c.strokeStyle = k; c.stroke(); }
-    cap(c); c.fillStyle = on ? '#e2493b' : '#7f789c'; c.fill(); foot(c); c.fill(); body(c); c.fillStyle = on ? g(c, 0, -36, 0, 36, '#fffde0',
-      '#ffc02e') : g(c, 0, -36, 0, 36, '#ebe7f8', '#aaa1c8'); c.fill();
-    c.save(); body(c); c.clip(); c.fillStyle = on ? 'rgba(240,150,30,.35)' : 'rgba(60,40,110,.2)'; c.fillRect(20, -40, 24, 80);
-      c.fillStyle = 'rgba(255,255,255,.7)'; Y([[-40, -36], [-14, -36], [-40, -4]])(c); c.fill(); c.restore(); body(c); c.lineWidth = 4.5;
-        c.strokeStyle = I; c.stroke();
-    for (const e of [-1, 1]) { c.beginPath(); on ? c.ellipse(e * 14, -4, 4.6, 8.5, 0, 0, 7) : c.arc(e * 15, -6, 7, 0.35, 2.8); if (on) {
-      c.fillStyle = I; c.fill(); O(e * 14 - 1.4, -8, 1.8, 2.6)(c); c.fillStyle = '#fff'; c.fill(); O(e * 28, 8, 5.5, 4.5)(c); c.fillStyle = '#ff8a6b';
-        c.fill(); } else { c.lineWidth = 5; c.stroke(); } }
-    c.beginPath(); if (on) { c.arc(0, 9, 9, 0.15, 2.99); c.closePath(); c.fillStyle = '#d9493d'; c.fill(); } else c.arc(0, 13, 3.6, 0, 7);
-      c.lineWidth = 4; c.stroke();
+  // โคมหิ่งห้อย: โคมกระดาษพับ ฝาไม้ขอบทองแบบหน้าต่างในฉาก
+  D.lamp = (c, on, spot) => { // spot = ยังหลับ แต่ถูกสปอตไลต์ส่อง
+   
+    const P = V.piece, I = '#4a2f52', wood = (y, h) => g(c, 0, y, 0, y + h, on || spot ? '#ffdc8c' : '#c9a08c',
+      on ? '#c9782f' : spot ? '#b8704a' : '#80586e'); V.piece(c, B(-3,
+      40, 6, 20, 2), on ? '#e2553f' : '#7d5a80', 3);
+    P(c, O(0, 60, 6), on ? '#ffcf4a' : '#a58aa8', 3); if (on || spot) { c.save(); c.shadowColor = on ? '#ffb93e' : '#ffe9b8';
+      c.shadowBlur = on ? 26 : 34; O(0, 0, 43, 37)(c);
+      c.fillStyle = '#ffd05a'; c.fill(); c.restore(); }
+    P(c, O(0, 0, 43, 37), on ? g(c, 0, -37, 0, 37, '#fff7c4', '#ffd662', '#ff9f35') : g(c, 0, -37, 0, 37, ...(spot ? ['#fffdf2', '#ffe6cc',
+      '#d9a3a0'] : ['#f3dfe0', '#cdb0c6', '#94779f'])), 6);
+    c.save(); O(0, 0, 43, 37)(c); c.clip(); for (const [w, k] of [[43, 0.1], [31, 0.1], [17, 0.09]]) for (const s of [-1, 1]) {
+      c.fillStyle = on ? `rgba(214,96,20,${k * 1.5})` : `rgba(70,30,90,${k * 1.4})`; c.beginPath(); c.ellipse(0, 0, w, 40, 0, 0, 7); c.ellipse(s * -3,
+        0, w - 3, 40, 0, 0, 7); c.fill('evenodd'); }
+    c.fillStyle = 'rgba(255,255,255,.4)'; O(-17, -19, 13, 7)(c); c.fill(); c.restore();
+    P(c, B(-21, -45, 42, 12, 4), wood(-45, 12), 5); P(c, B(-12, -53, 24, 9, 3), wood(-53, 9), 3); P(c, B(-19, 32, 38, 11, 4), wood(32, 11), 4);
+      c.lineCap = 'round'; c.strokeStyle = I;
+    for (const e of [-1, 1]) { if (on) { O(e * 13, -4, 4.4, 7.6)(c); c.fillStyle = I; c.fill(); O(e * 13 - 1.3, -7, 1.7, 2.3)(c); c.fillStyle = '#fff';
+      c.fill(); O(e * 25, 7, 5.4, 4)(c); c.fillStyle = 'rgba(240,90,70,.6)'; c.fill(); } else { c.beginPath(); c.arc(e * 14, -6, 6.4, 0.35, 2.8);
+        c.lineWidth = 4; c.stroke(); } }
+    c.beginPath(); if (on) { c.arc(0, 7, 7.5, 0.1, 3.04); c.closePath(); c.fillStyle = '#c23b3f'; c.fill(); } else { c.arc(0, 11, 3, 0, 7);
+      c.lineWidth = 3; c.stroke(); }
   };
 })();
