@@ -1,0 +1,99 @@
+/* หน้าจอของโรงละครกระดาษ ทุกขนาดอ้างอิงจอ 1280x720 (ย่อขยายด้วย --k)
+   สี: อำพัน = ปุ่มหลักหนึ่งเดียวของหน้า, ครีม = ปุ่มรอง, เขียวม่าน = ออก/กลับ/พัก */
+@property --glow { syntax: '<number>'; inherits: true; initial-value: 0; }
+.stage { --plum: #6b2f3c; --cream: #fff3da; --kraft: #a8683c; --gold: #ffcf7a; position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  user-select: none; -webkit-user-select: none; background: #1d1340; }
+.in { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; transform: scale(var(--k, 1)); color: var(--plum);
+  cursor: none; touch-action: none;
+  font: 700 28px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; }
+.in *, .in *::before { box-sizing: border-box; }
+.in canvas { display: block; }
+.base, .top { position: absolute; left: 0; top: 0; }
+.top { pointer-events: none; }
+.scr { position: absolute; inset: 0; }
+.scr[hidden] { display: none; }
+
+/* กระดาษแข็งหนึ่งแผ่น: ขอบทอง หน้าไล่แสง สันหนาด้านล่าง เงาบนฉากหลัง */
+.card, .btn { border: 0; border-radius: 16px; color: var(--plum); background: var(--grain), linear-gradient(#fffaf0, #ffe2b4);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 5px rgba(168, 90, 50, .28), 0 0 0 3px var(--gold), 0 6px 0 3px var(--kraft), 0 18px 20px rgba(20, 4, 44, .5); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; padding: 6px 26px;
+  font: inherit; font-size: 30px; line-height: 1.3; white-space: nowrap; cursor: none;
+  transition: translate .12s, box-shadow .12s, filter .12s; }
+.btn.go { color: #5a1f2c; background: var(--grain), linear-gradient(#ffe07a, #ffb03a); }
+.btn.nav { color: #f4fffb; background: var(--grain), linear-gradient(#3fb3ae, #14686f); box-shadow: inset 0 2px 0 #8fe6dc, inset 0 -3px 5px rgba(4, 40,
+  60, .4), 0 0 0 3px var(--gold), 0 6px 0 3px var(--kraft), 0 14px 16px rgba(20, 4, 44, .5); }
+.btn:hover { translate: 0 -3px; filter: brightness(1.07); }
+.btn:active { translate: 0 6px; box-shadow: inset 0 3px 6px rgba(120, 50, 30, .45), 0 0 0 3px var(--gold), 0 0 0 3px var(--kraft), 0 4px 6px rgba(20,
+  4, 44, .5); }
+.btn:focus-visible { outline: 5px solid #7cf0e0; outline-offset: 8px; }
+.sq { width: 72px; height: 68px; padding: 0; }
+.tl { position: absolute; left: 24px; top: 14px; }
+.tr { position: absolute; right: 24px; top: 14px; }
+
+/* ป้ายแขวน: เชือกสองเส้นจากขอบบน ร่วงลงมาแล้วแกว่งเบา ๆ */
+.hang { position: absolute; width: max-content; left: 50%; translate: -50% 0; animation: drop .55s cubic-bezier(.2, 1.3, .4, 1) both;
+  transform-origin: 50% -200px; }
+.hang::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 100%; height: 400px; border: solid #d9a878; border-width: 0 4px; z-index: -1; }
+@keyframes drop { from { transform: translateY(-260px) rotate(-3deg); } }
+.goal { top: 14px; display: flex; align-items: center; gap: 14px; padding: 5px 24px 5px 30px; font-size: 31px; white-space: nowrap; pointer-events: none; }
+.lamps { display: flex; }
+.lamps canvas { width: 54px; height: 54px; margin: 0 -1px; }
+.rows { display: flex; flex-direction: column; gap: 22px; align-items: stretch; }
+.row { display: flex; gap: 26px; justify-content: center; }
+
+/* หน้าแรก: ตัวละครในสปอตไลต์คือปุ่ม */
+.title { position: absolute; left: 0; top: 0; margin: 0; }
+.title canvas { width: 1280px; height: 226px; }
+.en { position: absolute; left: 50%; top: 232px; translate: -50% 0; padding: 0 20px 1px; font-size: 24px; border-radius: 9px; }
+.pick { position: absolute; top: 300px; width: 372px; height: 318px; border: 0; background: none; font: inherit; color: inherit; cursor: none;
+  border-radius: 30px; }
+.pick .btn { position: absolute; left: 50%; bottom: 0; translate: -50% 0; font-size: 38px; min-width: 226px; min-height: 68px; pointer-events: none; }
+.pick:hover .btn { filter: brightness(1.08); translate: -50% -4px; }
+.pick:active .btn { translate: -50% 5px; box-shadow: inset 0 3px 6px rgba(120, 50, 30, .45), 0 0 0 3px var(--gold), 0 0 0 3px var(--kraft); }
+.pick:focus-visible { outline: 5px solid #7cf0e0; }
+.foot { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 30px; }
+.foot .btn { min-height: 58px; font-size: 27px; padding: 2px 24px 2px 18px; }
+
+/* โปสเตอร์เลือกด่าน */
+.wall { position: absolute; left: 80px; top: 116px; width: 1120px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 24px; }
+.poster { display: block; min-height: 0; padding: 9px 9px 4px; text-align: center; animation: pin .4s both; }
+.poster canvas { width: 100%; border-radius: 9px; box-shadow: inset 0 0 0 2px #a8683c; }
+.poster b { display: block; font-size: 27px; line-height: 1.55; }
+.poster i { position: absolute; left: 0; top: 0; min-width: 50px; padding: 0 12px; font-style: normal; font-size: 28px; color: #fff6e2;
+  background: linear-gradient(#ff936a, #cf4038); border-radius: 16px 0 14px 0; }
+.poster em { position: absolute; right: 9px; top: 125px; padding: 0 12px; font-style: normal; font-size: 24px; background: var(--cream);
+  border-radius: 10px 0 0 0; }
+.poster.go::after { content: 'เริ่มตรงนี้'; position: absolute; left: 50%; top: -24px; translate: -50% 0; padding: 0 16px; font-size: 24px;
+  color: #fff6e2; background: linear-gradient(#3fb3ae, #14686f); border-radius: 10px; box-shadow: 0 0 0 2px var(--gold); }
+@keyframes pin { from { transform: scale(.8) rotate(-4deg); opacity: 0; } }
+
+/* แผ่นพับรายการแสดง: ซ้ายภาพ ขวารายการโซน */
+.book { left: 50%; top: 104px; width: 1060px; height: 566px; display: grid; grid-template-columns: 440px 1fr; gap: 30px; padding: 28px 30px; }
+.book h2 { margin: 12px 0 0; font-size: 42px; line-height: 1.35; }
+.book p { margin: 0; font: 500 26px/1.5 'Noto Sans Thai Looped', sans-serif; }
+.book canvas.big { width: 440px; border-radius: 12px; }
+.zones { display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.zones .btn { justify-content: flex-start; font-size: 28px; min-height: 72px; padding: 4px 20px; }
+.zones .btn span { flex: none; width: 46px; height: 46px; line-height: 46px; text-align: center; border-radius: 50%; color: #fff6e2;
+  background: linear-gradient(#ff936a, #cf4038); }
+.zones.n5 { gap: 20px; } .zones.n5 .btn { min-height: 66px; }
+
+.panel { top: 150px; padding: 26px 44px 38px; text-align: center; }
+.panel h2 { margin: 0 0 14px; font-size: 44px; line-height: 1.4; }
+.panel p { margin: 0 0 18px; font-size: 30px; }
+.panel .rows .btn { min-width: 320px; }
+.stars { display: flex; justify-content: center; gap: 8px; margin: -6px 0 2px; }
+.stars canvas { width: 92px; height: 92px; animation: pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.stars canvas:nth-child(2) { animation-delay: .15s; } .stars canvas:nth-child(3) { animation-delay: .3s; }
+@keyframes pop { from { transform: scale(0) rotate(-60deg); } }
+
+/* ตั้งค่า: เลือกแบบปุ่มติดกัน */
+.set { display: grid; white-space: nowrap; grid-template-columns: auto auto; gap: 24px 34px; align-items: center; text-align: left; font-size: 29px; }
+.seg { display: flex; gap: 14px; }
+.seg .btn { min-height: 60px; font-size: 27px; padding: 2px 22px; min-width: 116px; }
+.seg .btn[aria-pressed='true'] { color: #5a1f2c; background: var(--grain), linear-gradient(#ffe07a, #ffb03a); translate: 0 4px;
+  box-shadow: inset 0 3px 6px rgba(120, 50, 30, .4), 0 0 0 3px var(--gold), 0 2px 0 3px var(--kraft); }
+
+.toast { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; padding: 8px 30px; font-size: 27px; pointer-events: none; animation: rise .3s both; }
+@keyframes rise { from { transform: translateY(90px); } }
+@media (prefers-reduced-motion: reduce) { .in *, .in *::before { animation: none !important; transition: none !important; } }

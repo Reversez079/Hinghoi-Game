@@ -11,7 +11,7 @@
     const btn = (d) => { d.beginPath(); d.moveTo(-1.5, -23); d.arcTo(-16, -23, -16, -7, 15); d.lineTo(-16, -2); d.lineTo(-1.5, -2); d.closePath(); };
     P(c, btn, down ? '#d9493d' : grad(c, 0, -23, 0, -2, '#ffa078', '#e8604a'), down ? 0 : 5); Q.line(c, [[1, -22], [1, -3]], 1.6,
       'rgba(110,60,110,.4)'); Q.line(c, [[-15, 0], [15, 0]], 1.6, 'rgba(110,60,110,.4)'); c.restore();
-    c.fillStyle = '#6b2f3c'; c.font = "700 31px Mali, 'Noto Sans Thai Looped', sans-serif"; c.textAlign = 'left'; c.fillText('คลิก', -12, 12);
+    c.fillStyle = '#6b2f3c'; c.font = "700 31px Kodchasan, 'Noto Sans Thai Looped', sans-serif"; c.textAlign = 'left'; c.fillText('คลิก', -12, 12);
   };
   G.bubble = (c, x, y, r, side, t) => {
     const down = t % 1 < 0.4, key = side + down, s = cache[key] || (cache[key] = V.cutout(250, 140, 125, 70, sign(side, down), 1));

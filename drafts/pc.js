@@ -53,7 +53,7 @@
   let step = 0;
   function show() {
     ask.textContent = step < TASK.length ? TASK[step][1] : 'ใช้คอมเป็นแล้ว! ลองเล่นเองต่อได้';
-    document.getElementById('pStars').innerHTML = TASK.map((_, i) => Art.star(i < step)).join('');
+    document.getElementById('pStars').replaceChildren(...TASK.map((_, i) => Art.paperUI.star(i < step, 40)));
   }
   const did = (what) => { if (TASK[step] && TASK[step][0] === what) { step++; show(); } };
 

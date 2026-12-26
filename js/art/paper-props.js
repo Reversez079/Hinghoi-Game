@@ -16,7 +16,9 @@
     V.piece(c, B(-38, -112, 76, 112, [38, 38, 0, 0]), '#fff0d0'); V.piece(c, B(-30, -104, 60, 104, [30, 30, 0, 0]), g(c, 0, -104, 0, 0, '#ffb53e',
       '#e27f2a'), 4); V.piece(c, O(16, -48, 5), '#fff3c4', 3);
     glass(c, -106, -132, 46, 50); glass(c, 60, -132, 46, 50);
-    V.piece(c, B(-40, -160, 80, 34, 6), '#fff8e6', 6); c.fillStyle = '#4a2f52'; c.font = '700 27px Mali'; c.textAlign = 'center'; c.fillText('CPU', 0, -133);
+    V.piece(c, B(-40, -160, 80, 34, 6), '#fff8e6', 6); c.fillStyle = '#4a2f52'; c.font = "700 27px Kodchasan, 'Noto Sans Thai Looped'";
+      c.textAlign = 'center'; c.fillText('CPU',
+      0, -133);
   };
   D.houseSide = (c, L, h) => { c.fillStyle = g(c, 0, 0, L, 0, '#23877f', '#13535f'); c.fillRect(0, -h, L, h); for (let i = 0; i < 5; i++) {
     c.fillStyle = 'rgba(6,50,60,.35)'; c.fillRect(0, -186 + i * 38, L, 5); } glass(c, 40, -132, 46, 50); glass(c, 136, -132, 46, 50); };

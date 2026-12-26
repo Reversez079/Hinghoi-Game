@@ -87,7 +87,7 @@
     const pos = (i, s) => { // ตำแหน่งบนจอหลังกล้องเลื่อน
       const l = Art.PAPER_LAMPS[i]; return { x: l.x - cx(s) / l.z, y: l.y, s: l.s }; };
     const lamp = (c, i, on, k, s, dim) => { const l = pos(i, s), w = (150 * l.s * k) / 96; V.paste(c,
-      lampArt[i][on ? 1 : i === s.next && s.spot && s.spot.a > 0.5 ? 2 : 0], l.x, l.y, w, w,
+      lampArt[i][on ? 1 : i === s.next && s.spots && s.spots[0].a > 0.5 ? 2 : 0], l.x, l.y, w, w,
       on ? 0 : 8, dim); };
     const top = (c, b, C, p) => { // หลังคา วาดเป็นแผ่นเอียงลึกเข้าไป
       const [xa, ya, xb, yb] = b.roof[0], q = (X, Y, z) => { const o = V.at(X, Y * p, z, C); return [o.x, o.y]; }, a = q(xa, ya, b.z0), d = q(xb, yb, b.z1);
@@ -99,11 +99,12 @@
     return {
       lamps: Art.PAPER_LAMPS, line: '#6b2f3c', pos, lamp, guide: Art.paperGuide,
       // เครื่องช้า: กล้องหยุดนิ่ง ฉากวาดใหม่เฉพาะตอนไฟเปลี่ยน
-      key: (s) => [s.power, s.day, s.open, moving() ? s.t : 0, Math.round(cx(s) * 3), s.next, s.spot && Math.round(s.spot.x), s.spot && Math.round(s.spot.y),
-        s.spot && s.spot.a.toFixed(2), s.lite || s.still ? 0 : Math.round(s.me.x / 24)].join(),
+      key: (s) => [s.power, s.day, s.open, moving() ? s.t : 0, Math.round(cx(s) * 3), s.next, s.bare, (s.spots || []).map((q) => [Math.round(q.x),
+        Math.round(q.y), q.a.toFixed(2)]), s.lite || s.still ? 0 : Math.round(s.me.x / 24)].join(),
       base(c, s) {
         const C = cx(s), P = Art.PAPER_LAMPS, lit = (i) => s.power[i], up = all.filter((p) => { const goal = lit(p.l) > 0.05 ? 1 : 0;
-          if (s.still || !s.dt) p.p = goal; else { p.v += ((goal - p.p) * 150 - p.v * 13) * s.dt; p.p += p.v * s.dt;
+          if (s.still || s.lite || !s.dt) { p.p = goal; p.v = 0; } else { const h = s.dt / 3; for (let k = 0; k < 3; k++) {
+            p.v += ((goal - p.p) * 150 - p.v * 13) * h; p.p += p.v * h; }
             if (Math.abs(goal - p.p) < 0.004 && Math.abs(p.v) < 0.05) { p.p = goal; p.v = 0; } } return p.p > 0.015; });
         c.drawImage(sky, 360 - C / 4, 130); V.stand(c, town, C, 1); V.lay(c, roof, C); V.stand(c, arch, C, 1); walls.forEach((w) => V.wall(c, w, C, 1));
           V.lay(c, floor, C);
@@ -129,14 +130,14 @@
           spot(640 - C / 2, 285, 260, 175, 0.62); spot(640, 580, 330, 90, 0.45);
           P.forEach((l, i) => { const k = lit(i), q = V.at(l.X, 0, l.z, C); if (k < 0.01) return; spot(q.x, l.y, 260, 250, k); spot(q.x, q.y, 300, 110,
             k); up.forEach((p) => { if (p.l === i) spot(p.bx || p.front.bx, (p.by || p.front.by) - 80, 170, 170, k * 0.9); }); });
-          if (s.spot) { spot(s.spot.x, s.spot.y, 150, 150, s.spot.a); spot(s.spot.x, s.spot.f, 200, 62, 0.9 * s.spot.a); }
+          (s.spots || []).forEach((q) => { const w = q.w || 1; spot(q.x, q.y, 150 * w, 150 * w, q.a); spot(q.x, q.f, 200 * w, 62 * w, 0.9 * q.a); });
           if (s.day > 0) { m.globalAlpha = s.day; m.fillStyle = '#fff8ee'; m.fillRect(0, 0, W / 2, H / 2); } c.globalCompositeOperation = 'multiply';
             c.drawImage(mul, 0, 0, W, H);
         }
-        c.globalCompositeOperation = 'screen'; pane(c, C); c.globalAlpha = 0.9; c.drawImage(shaft, 430 - C / 1.8, 150); if (s.spot && s.spot.a > 0.01) {
-          c.globalAlpha = s.spot.a; c.drawImage(beam, s.spot.x - 160, 60, 320, s.spot.f - 40); } c.globalAlpha = 1;
+        c.globalCompositeOperation = 'screen'; pane(c, C); c.globalAlpha = 0.9; c.drawImage(shaft, 430 - C / 1.8, 150); (s.spots || []).forEach((q) => {
+          const w = (q.w || 1) * 320; c.globalAlpha = q.a; c.drawImage(beam, q.x - w / 2, 60, w, q.f - 40); }); c.globalAlpha = 1;
           c.globalCompositeOperation = 'source-over';
-        P.forEach((l, i) => { // โคมวาดทับความมืด จึงเห็นชัดเสมอ
+        if (!s.bare) P.forEach((l, i) => { // โคมวาดทับความมืด จึงเห็นชัดเสมอ
           const q = pos(i, s), b = V.at(l.X, 0, l.z, C), k = lit(i), h = l.s * 1.9; if (l.pole) {
             const lx = c.createLinearGradient(q.x - 6, 0, q.x + 7, 0); lx.addColorStop(0, '#f0b878'); lx.addColorStop(0.45, '#b5703a');
               lx.addColorStop(1, '#5d3228');
