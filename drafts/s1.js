@@ -7,12 +7,15 @@
     b: ['แบบ ข แมลงนิทาน', 'เหมือนหิ่งห้อยจริงที่สุด มีหนวด ก้นใหญ่เรืองแสงเป็นปล้อง'],
     c: ['แบบ ค นักสำรวจ', 'มีแขนขาและของประจำตัว วิบใส่หมวกนักบินกับผ้าพันคอ วับใส่หูฟัง']
   };
-  const star = (on) => `<svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300 6.100 20.600l1.300-6.600L2.500 9.400l6.600-.8z"
-    fill="${on ? '#ffd24a' : 'rgba(255,255,255,.16)'}" stroke="${on ? '#fff3b0' : 'rgba(255,255,255,.45)'}" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
+  const star = (on) => `<svg viewBox="0 0 24 24"><path
+    d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300 6.100 20.600l1.300-6.600L2.500 9.400l6.600-.8z"
+    fill="${on ? '#ffd24a' : 'rgba(255,255,255,.16)'}" stroke="${on ? '#fff3b0' : 'rgba(255,255,255,.45)'}" stroke-width="1.300"
+      stroke-linejoin="round"/></svg>`;
   const MOUSE = `<svg viewBox="0 0 92 116"><path d="M46 20C46 4 62 10 64 1" fill="none" stroke="#cfc6f2" stroke-width="4" stroke-linecap="round"/>
     <rect x="12" y="18" width="68" height="94" rx="34" fill="#fff8e6" stroke="#2b1b4d" stroke-width="4"/>
     <path class="left" d="M44 20h2a34 34 0 0 0-32 34v10h30z" stroke="#2b1b4d" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M14 64h64M48 20v44" stroke="#2b1b4d" stroke-width="4"/><rect x="39" y="32" width="14" height="22" rx="7" fill="#8576b4" stroke="#2b1b4d" stroke-width="4"/></svg>`;
+    <path d="M14 64h64M48 20v44" stroke="#2b1b4d" stroke-width="4"/><rect x="39" y="32" width="14" height="22" rx="7" fill="#8576b4" stroke="#2b1b4d"
+      stroke-width="4"/></svg>`;
 
   // วาดหิ่งห้อยนิ่งลง canvas ขนาดเท่าที่แสดงจริง
   function paint(cv, st, who, mood, px, glow) {
@@ -116,19 +119,25 @@
 
   // จอคอมจำลอง
   const ICON = {
-    'เอกสาร': '<path d="M4 12a4 4 0 0 1 4-4h10l5 6h17a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#d98a2b"/><rect x="4" y="18" width="40" height="24" rx="4" fill="#ffc45c"/>',
-    'รูปภาพ': '<rect x="4" y="7" width="40" height="34" rx="4" fill="#fff"/><rect x="8" y="11" width="32" height="26" fill="#79c8ee"/><circle cx="31" cy="18" r="4" fill="#ffd24a"/>'
+    'เอกสาร': '<path d="M4 12a4 4 0 0 1 4-4h10l5 6h17a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#d98a2b"/>'
+      + '<rect x="4" y="18" width="40" height="24" rx="4" fill="#ffc45c"/>',
+    'รูปภาพ': '<rect x="4" y="7" width="40" height="34" rx="4" fill="#fff"/><rect x="8" y="11" width="32" height="26" fill="#79c8ee"/>'
+      + '<circle cx="31" cy="18" r="4" fill="#ffd24a"/>'
       + '<path d="M8 37l11-15 8 9 5-5 8 11z" fill="#3f9d6b"/>',
     'สมุดโน้ต': '<rect x="9" y="5" width="32" height="38" rx="4" fill="#5b74d6"/><rect x="14" y="5" width="27" height="38" rx="4" fill="#fff"/>'
       + '<path d="M20 15h15M20 23h15M20 31h9" stroke="#5b74d6" stroke-width="3" stroke-linecap="round"/>',
     'เพลง': '<rect x="4" y="4" width="40" height="40" rx="9" fill="#e85d83"/><path d="M19 33V14l15-3v19" fill="none" stroke="#fff" stroke-width="3.500"/>'
       + '<ellipse cx="15" cy="33" rx="5" ry="4" fill="#fff"/><ellipse cx="30" cy="30" rx="5" ry="4" fill="#fff"/>',
     'เครื่องคิดเลข': '<rect x="8" y="3" width="32" height="42" rx="5" fill="#46545e"/><rect x="13" y="8" width="22" height="9" rx="2" fill="#c8f0d0"/>'
-      + '<path d="M16 24h.01M24 24h.01M32 24h.01M16 31h.01M24 31h.01M32 31h.01M16 38h.01M24 38h.01M32 38h.01" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+      + '<path d="M16 24h.01M24 24h.01M32 24h.01M16 31h.01M24 31h.01M32 31h.01M16 38h.01M24 38h.01M32 38h.01"'
+        + ' stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
     'วาดรูป': '<path d="M24 5C12 5 4 13 4 24s9 19 18 19c5 0 5-4 3-7s0-6 5-6h6c5 0 8-3 8-8C44 12 35 5 24 5z" fill="#f1dcc0" stroke="#a87b4f" stroke-width="2"/>'
-      + '<circle cx="15" cy="17" r="4" fill="#e8596a"/><circle cx="26" cy="12" r="4" fill="#ffc45c"/><circle cx="36" cy="19" r="4" fill="#4aa3df"/><circle cx="12" cy="28" r="4" fill="#3f9d6b"/>',
-    'อินเทอร์เน็ต': '<circle cx="24" cy="24" r="20" fill="#3f8fd8"/><path d="M4 24h40M24 4c-14 12-14 28 0 40M24 4c14 12 14 28 0 40M8 13h32M8 35h32" fill="none" stroke="#fff" stroke-width="2.500"/>',
-    'ถังขยะ': '<path d="M10 14h28l-3 27a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#8fa3ad"/><path d="M19 21l1 16M29 21l-1 16M24 21v16" stroke="#fff" stroke-width="2.500"/>'
+      + '<circle cx="15" cy="17" r="4" fill="#e8596a"/><circle cx="26" cy="12" r="4" fill="#ffc45c"/><circle cx="36" cy="19" r="4" fill="#4aa3df"/>'
+        + '<circle cx="12" cy="28" r="4" fill="#3f9d6b"/>',
+    'อินเทอร์เน็ต': '<circle cx="24" cy="24" r="20" fill="#3f8fd8"/>'
+      + '<path d="M4 24h40M24 4c-14 12-14 28 0 40M24 4c14 12 14 28 0 40M8 13h32M8 35h32" fill="none" stroke="#fff" stroke-width="2.500"/>',
+    'ถังขยะ': '<path d="M10 14h28l-3 27a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#8fa3ad"/>'
+      + '<path d="M19 21l1 16M29 21l-1 16M24 21v16" stroke="#fff" stroke-width="2.500"/>'
       + '<rect x="7" y="9" width="34" height="6" rx="3" fill="#5f747f"/><rect x="18" y="4" width="12" height="7" rx="3" fill="#5f747f"/>'
   };
   const names = Object.keys(ICON), svg = (n) => `<svg viewBox="0 0 48 48">${ICON[n]}</svg>`;

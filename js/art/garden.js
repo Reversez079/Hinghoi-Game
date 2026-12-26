@@ -128,7 +128,8 @@
       oval(c, 870, 104, 46, 46, '#fff3cf'); oval(c, 858, 94, 9, 8, '#f2ddb0'); oval(c, 884, 116, 13, 10, '#f2ddb0'); oval(c, 860, 122, 6, 5, '#f2ddb0');
     }
     for (const [x, y, s] of [[180, 96, 1], [610, 76, 0.8], [420, 150, 0.6]]) {
-      for (const [dx, dy, q] of [[-46, 6, 22], [-14, -6, 32], [24, 0, 28], [52, 8, 18]]) oval(c, x + dx * s, y + dy * s, q * 1.4 * s, q * 0.62 * s, 'rgba(255,226,240,.42)');
+      for (const [dx, dy, q] of [[-46, 6, 22], [-14, -6, 32], [24, 0, 28],
+        [52, 8, 18]]) oval(c, x + dx * s, y + dy * s, q * 1.4 * s, q * 0.62 * s, 'rgba(255,226,240,.42)');
     }
     town(c, false);
     hill(c, [306, 276, 300, 268, 292, 280, 300], '#4b8f8a');
@@ -145,7 +146,8 @@
     // บ่อน้ำ
     oval(c, 946, 582, 132, 46, '#4c9a78'); oval(c, 946, 578, 122, 39, '#5aa9d8'); oval(c, 936, 570, 98, 26, '#7cc6ea');
     line(c, [880, 566, 918, 562, 950, 566], 3, '#d6f4ff'); line(c, [948, 588, 980, 584, 1010, 588], 3, '#d6f4ff');
-    for (const [x, y] of [[882, 590], [1012, 568]]) { oval(c, x, y, 23, 9, '#4aa56a'); oval(c, x + 5, y - 6, 8, 6, '#ffb3d1'); oval(c, x + 5, y - 8, 4, 4, '#fff0b8'); }
+    for (const [x, y] of [[882, 590], [1012, 568]]) { oval(c, x, y, 23, 9, '#4aa56a'); oval(c, x + 5, y - 6, 8, 6, '#ffb3d1');
+      oval(c, x + 5, y - 8, 4, 4, '#fff0b8'); }
     // รั้ว
     for (let x = 12; x < 190; x += 34) { box(c, x, 428, 14, 62, [7, 7, 2, 2], '#f3e3d3'); }
     box(c, 0, 444, 196, 8, 4, '#dcc4b8'); box(c, 0, 468, 196, 8, 4, '#dcc4b8');
@@ -181,7 +183,8 @@
     c.fillStyle = g; c.fill(); c.stroke();
     line(c, [-19, -36, -26, 2, -19, 40], 4, on ? '#e98a2c' : '#554785'); line(c, [19, -36, 26, 2, 19, 40], 4, on ? '#e98a2c' : '#554785');
     for (const y of [-54, 38]) { c.beginPath(); c.roundRect(-34, y, 68, 18, 7); c.fillStyle = on ? '#d2553f' : '#4b3b78'; c.fill(); c.stroke(); }
-    if (on) { c.beginPath(); c.moveTo(0, -18); c.bezierCurveTo(20, 6, 13, 24, 0, 24); c.bezierCurveTo(-13, 24, -20, 6, 0, -18); c.fillStyle = '#fff'; c.fill(); }
+    if (on) { c.beginPath(); c.moveTo(0, -18); c.bezierCurveTo(20, 6, 13, 24, 0, 24); c.bezierCurveTo(-13, 24, -20, 6, 0, -18); c.fillStyle = '#fff';
+      c.fill(); }
     return cv;
   }
   function flower(color, open) {
@@ -206,7 +209,8 @@
     const colors = ['#ff7fa8', '#ffffff', '#ffa04d', '#b98cff', '#7fd0ff'];
     const heads = colors.map((k) => [flower(k, false), flower(k, true)]);
     const spots = [[196, 620], [232, 580], [292, 640], [340, 560], [60, 520], [400, 640], [520, 560], [560, 600], [480, 520], [656, 560], [820, 500],
-      [860, 520], [780, 470], [1060, 520], [1090, 480], [1030, 462], [990, 650], [376, 500], [500, 440], [700, 410], [760, 400], [1230, 660], [1160, 668], [850, 660]];
+      [860, 520], [780, 470], [1060, 520], [1090, 480], [1030, 462], [990, 650], [376, 500], [500, 440], [700, 410], [760, 400], [1230, 660],
+        [1160, 668], [850, 660]];
     const flowers = spots.map(([x, y], i) => {
       let best = 0;
       Art.LANTERNS.forEach((l, k) => { if (Math.hypot(l.x - x, l.y - y) < Math.hypot(Art.LANTERNS[best].x - x, Art.LANTERNS[best].y - y)) best = k; });
@@ -229,7 +233,8 @@
       if (day > 0) { c.globalAlpha = day; c.drawImage(lights, 0, 0); c.globalAlpha = 1; }
       if (!plain) Art.LANTERNS.forEach((l, i) => {
         const w = l.s * 1.6, h = l.s * 2, p = power[i];
-        if (p > 0) { const q = l.s * (3 + Math.sin(t * 2 + i) * 0.12) * p; c.globalAlpha = 0.6; c.drawImage(warm, l.x - q, l.y - q, q * 2, q * 2); c.globalAlpha = 1; }
+        if (p > 0) { const q = l.s * (3 + Math.sin(t * 2 + i) * 0.12) * p; c.globalAlpha = 0.6; c.drawImage(warm, l.x - q, l.y - q, q * 2, q * 2);
+          c.globalAlpha = 1; }
         c.drawImage(p > 0 ? on : off, l.x - w / 2, l.y - h * 0.52, w, h);
       });
     };
