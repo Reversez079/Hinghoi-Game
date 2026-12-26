@@ -2,9 +2,6 @@
 (function () {
   const Art = window.Art, Q = Art.paper, V = Art.view, D = Art.paperProps, g = D.grad, P = V.piece, B = V.box2, O = V.disc, Y = V.poly, I = '#4a2f52';
     Art.sets = Art.sets || {};
-  D.hills = (c, k) => { const K = k || ['#3a5a9a', '#2c4684']; for (const [x, w, h, j] of [[-520, 420, 210, 1], [80, 520, 250, 0], [560, 380, 190, 1],
-    [-220, 400, 160, 0]]) P(c, (d) => { d.beginPath(); d.moveTo(x - w, 10); d.quadraticCurveTo(x - w * 0.4, -h, x, -h); d.quadraticCurveTo(x + w * 0.4,
-      -h, x + w, 10); d.closePath(); }, g(c, 0, -h, 0, 0, K[j], K[1]), 10); };
   D.hedge = (c) => { for (let i = 0; i < 15; i++) P(c, O(-770 + i * 110, -30 - (i % 3) * 14, 84, 66), g(c, 0, -110, 0, 10,
     i % 2 ? '#3f9a62' : '#348a5c', '#1c5a4a'), 9); for (let i = 0; i < 26; i++) { O(-760 + i * 61, -40 - ((i * 37) % 50), 7)(c);
       c.fillStyle = ['#ff9fb8', '#ffe07a', '#d8c4ff'][i % 3]; c.fill(); } };

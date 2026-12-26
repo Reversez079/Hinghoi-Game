@@ -20,4 +20,13 @@
   D.carDraw = (c) => { P(c, B(-44, -8, 88, 30, 9), '#ff7a5a', 4); P(c, B(-24, -32, 46, 28, [12, 12, 0, 0]), '#7cc8ff', 3); for (const x of [-24,
     24]) P(c, O(x, 22, 12), I, 3); }; D.starDraw = (c) => { const p = []; for (let i = 0; i < 10; i++) { const q = i % 2 ? 20 : 42;
       p.push([Math.sin(i * 0.628) * q, -Math.cos(i * 0.628) * q]); } P(c, Y(p), '#ffcf4a', 4); };
+  // เนินและเมืองกลางวัน ใช้เป็นฉากหลังได้หลายด่าน
+  D.hills = (c, k) => { const K = k || ['#3a5a9a', '#2c4684']; for (const [x, w, h, j] of [[-520, 420, 210, 1], [80, 520, 250, 0], [560, 380, 190, 1],
+    [-220, 400, 160, 0]]) P(c, (d) => { d.beginPath(); d.moveTo(x - w, 10); d.quadraticCurveTo(x - w * 0.4, -h, x, -h); d.quadraticCurveTo(x + w * 0.4,
+      -h, x + w, 10); d.closePath(); }, g(c, 0, -h, 0, 0, K[j], K[1]), 10); };
+  D.dayTown = (c) => { const r = Q.rng(9), K = ['#ffb48c', '#8fd8c8', '#ffd98a', '#c8b0f0', '#9fd0f8']; for (const [n, y0] of [[0, 60], [1, 0]]) {
+    let x = -780 + n * 40; while (x < 760) { const w = 84 + r() * 60, h = 110 + r() * 150 + y0; P(c, B(x, -h, w, h + 8, r() > 0.5 ? [30, 30, 0, 0] : 5),
+      K[Math.floor(r() * 5)], 9); if (r() > 0.45) P(c, Y([[x - 8, -h], [x + w / 2, -h - 44], [x + w + 8, -h]]), '#e8604a', 5); for (let y = 26 - h;
+        y < -24; y += 36) for (let q = x + 14; q < x + w - 22; q += 30) { c.fillStyle = r() > 0.3 ? '#fff6d0' : '#fffdf4'; B(q, y, 16, 20, 3)(c);
+          c.fill(); } x += w + 5; } } };
 })();
