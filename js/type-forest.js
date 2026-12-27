@@ -61,8 +61,7 @@
       c.setLineDash([10, 10]); c.beginPath(); for (let i = 0; i < 5; i++) c.lineTo(x - 100 - i * 14, leafY(l, l.x - 100 - i * 14) - g * 90); c.stroke();
       c.translate(x, y); c.scale(k, k); U.put(c, 'leaf' + l.tint, 250, 150, 0, 0, 1, (d) => V.piece(d, (e) => { e.beginPath(); e.moveTo(-92, 0);
         e.quadraticCurveTo(0, -84, 98, 0); e.quadraticCurveTo(0, 84, -92, 0); e.closePath(); }, TINT[l.tint], 9));
-      const px = l.raw.length > 6 ? 34 : 42, w = U.width(c, l.raw, px), n = l === now ? (g ? 99 : st.w.i) : 0; U.text(c, l.raw, -w / 2, 14, px, n
-        ? 'rgba(107,47,60,.45)' : U.PLUM, 'left'); if (n) U.text(c, [...l.raw].slice(0, n).join(''), -w / 2, 14, px, '#2f8a3e', 'left'); c.restore(); })); },
+      Ty.ink(c, l.raw, l === now ? (g ? 99 : st.w.i) : 0, 0, 14, l.raw.length > 6 ? 34 : 42); c.restore(); })); },
     cast: (c, st, hop) => { Scene.actor(c, 'wab', st.mood, 104, 250, 1.72, hop(1)); worm(c, st, 1030, 2.0, hop(0)); },
     // สองคน: คนเมาส์คลิกจับใบไม้ให้หยุด
     mate: { event: (st, kind, e) => { if (kind !== 'down' || e.button !== 'left') return null;

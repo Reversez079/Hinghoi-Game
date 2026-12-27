@@ -302,6 +302,7 @@ const SUITES = {
   acts: () => require('./test-acts.js')({ open, onPage, until, clean, need, DO }),
   drag: () => require('./test-drag.js')({ open, onPage, until, clean, need, DO }),
   forest: () => require('./test-forest.js')({ open, onPage, until, good, clean, need, DO }), // ทำพลาดในด่าน 4
+  replay4: () => require('./test-replay4.js')({ open, onPage, until, good, clean, need, DO }), // วิธีเล่นซ้ำด่าน 4
   more: () => require('./test-more.js')({ open, onPage, until, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
@@ -367,7 +368,7 @@ const SUITES = {
   async link() {
     const p = await open(), all = await p.evaluate(() => window.Game.text.stages.flatMap((s) => [['#' + s.id, 'book', s.id], ...s.z.map((_, i) => [`#${s.id}z${i
       + 1}`, window.Game.stage.zone(s.id, i + 1) ? 'play' : 'book', s.id])])); all.push(['#s1z3-2p', 'play', 's1'], ['#s1z3-memo-2p-40', 'play', 's1'], ['#q21',
-      'ask'], ['#map', 'map'], ['#q21', 'ask'], ['#sl-shift', 'yard'], ['#sl-say-en', 'play', 'sl'],
+      'ask'], ['#map', 'map'], ['#q21', 'ask'], ['#sl-shift', 'yard'], ['#sl-say-en', 'play', 'sl'], ['#sl-num', 'play', 'sl'],
         ['#sl-shift-th-2p', 'play', 'sl']); await p.evaluate(() => { window.Game.config.speed = 12; });
     for (const [hash, page, sid] of all) { await p.evaluate((h) => { location.hash = h; }, hash); await onPage(p, page);
       if (page === 'play') need(await p.evaluate(() => window.Game.stage.now.sid) === sid, hash);
@@ -410,14 +411,15 @@ const SUITES = {
           window.Game.players.set(0); window.Game.app.go('play:s1:3'); }); await onPage(p, 'who'); await check('who'); await press(p, 'mode:2:s1:3');
         await onPage(p, 'play'); await p.evaluate(() => { window.Game.save.data.duo.turn = true; window.Game.stage.now.rest = true; });
         await onPage(p, 'swap'); await p.keyboard.press('Space'); await check('swap'); await press(p, 'pause'); await check('pause สองคน');
-        for (const h of ['#sl', '#sl-shift', '#sl-say', '#sl-shift-en', '#sl-say-th', '#sl-mix']) { await p.evaluate((x) => { location.hash = x; }, h);
+        for (const h of ['#sl', '#sl-shift', '#sl-say', '#sl-shift-en', '#sl-say-th', '#sl-num', '#sl-mix']) { await p.evaluate((x) => { location.hash = x;
+          }, h);
           await onPage(p, /sl(-shift|-say)?$/.test(h) ? 'yard' : 'play');
           if (h === '#sl-shift') need(await p.locator('.langs .kind').count() === 2, 'ต้องเลือกได้สองภาษา');
           await check(h); }
         await p.evaluate(() => { window.Game.save.data.yard.mix = { acc: 100, cpm: 120 }; window.Game.save.data.yard.weak = { 'ั': 3, 'ผ': 3, w: 2 }; });
         await good(p); await p.evaluate(() => window.Game.stage.now.finish()); await onPage(p, 'yardDone'); await check('ลานซ้อมจบ');
         clean(p); await p.context().close(); return; }
-      for (const z of ['#s1z1', '#s4z2', '#s4z2-memo', '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play');
+      for (const z of ['#s1z1', '#s4z2', '#s4z2-memo', '#s4z4-memo', '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play');
         await check(z); }
       await p.locator('#desk .app').first().click(); await check('เมนูเริ่ม');
       await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play'); await check('play'); await press(p, 'pause'); await check('pause');
@@ -432,7 +434,8 @@ const SUITES = {
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
     for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark', 's1z3-2p', 's1z1-move-2p',
-      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 's4z1', 's4z1-move', 's4z3-2p', 's4z4-2p', 's4z5', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p',
+      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 's4z1', 's4z1-move', 's4z3-2p', 's4z4-2p', 's4z5', 's4z1-pic', 's4z3-dark-2p', 's4z4-order', 's4z5-pic',
+        's4z5-make', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p',
         's2z2-dark',
       's2z2-dark-2p', 's2z1-make', 's2z1-order', 's2z3-make-2p',
       's3z1', 's3z2', 's3z3', 's3z4', 's3z1-2p', 's3z2-2p', 's3z3-2p',

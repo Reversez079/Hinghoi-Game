@@ -37,7 +37,7 @@
       bot: (st) => { const b = st.bits.find((o) => !o.done && o.t === st.w.ch[st.got]); return b ? [{ do: 'click', x: b.x, y: b.y }] : null; } } };
 
   // ---- ถ้ำ: รหัสและโจทย์บวกขึ้นบนจอตู้ พิมพ์ครบสามครั้งตู้เปิด ไฟ Num ดับ ถ้ำก็มืด
-  const SX = 509, SK = 0.96, SY = Scene.floor(1.3), part = (st) => st.k % st.per, solved = (st) => part(st) + (st.phase !== 'play'), GEM = [['#ffc8f0',
+  const SX = 509, SK = 0.96, SY = Scene.floor(1.3), part = (st) => st.k % st.per, solved = (st) => part(st) + /clear|end|over/.test(st.phase), GEM = [['#ffc8f0',
     '#c05ab0'],
     ['#fff0a0', '#f0a030'], ['#d2ffb8', '#5ab07a']];
   const show = (c, st) => { // จอตู้: รหัสเขียวตามที่กด หรือโจทย์บวกกับคำตอบ
@@ -63,7 +63,7 @@
       U.put(c, 'safe', 360, 360, SX, SY - 135 * SK, SK, (d) => { d.translate(0, 135);
       D.safe(d); });
     for (let i = 0; i < st.per; i++) { V.disc(SX - 26 + i * 26, 400, 8)(c); c.fillStyle = i < solved(st) ? '#6fe06a' : '#4a5684'; c.fill(); } },
-    cast: (c, st, hop) => { const u = st.phase === 'play' || solved(st) < st.per ? 0 : Math.min(1, (st.t - st.solved) / 0.7);
+    cast: (c, st, hop) => { const u = solved(st) < st.per ? 0 : Math.min(1, (st.t - st.solved) / 0.7);
       if (u) { c.save(); c.translate(SX, SY - 40 - u * 190); c.scale(0.5 + u * 0.5, 0.5 + u * 0.5);
         U.put(c, 'gem' + (st.n % 3), 160, 190, 0, 0, 1, (d) => { d.translate(0, 70);
         D.crystal(GEM[st.n % 3])(d); }); c.restore(); }

@@ -64,16 +64,21 @@
   // ---- ลานซ้อม: พิมพ์หนึ่งคำ โคมสว่างหนึ่งดวง สองคนผลัดกันคนละคำ
   const pair = (st) => P.two() && !st.limit0;
   // สองคนบนเวที คนที่ถึงตา (0 1) ตัวใหญ่กว่า y = ความสูงของป้ายชื่อ
-  const both = (c, st, hop, two, y) => { ['wib', 'wab'].forEach((w, i) => Scene.actor(c, w, i === two ? st.mood : 'normal', i === two ? 116 : 90,
-    i ? 1000 : 280, 1.75, hop(i))); if (st.phase === 'end' || st.phase === 'over') return;
+  const both = (c, st, hop, two, y, at = [280, 1000]) => { ['wib', 'wab'].forEach((w, i) => Scene.actor(c, w, i === two ? st.mood : 'normal',
+    i === two ? 116 : 90,
+    at[i], 1.75, hop(i))); if (st.phase === 'end' || st.phase === 'over') return;
     ['#ffd86a', '#9adcf4'].forEach((k, i) => { const s = (i === two ? T.type.turn : '') + T.duo.man(i + 1); if (i !== two) c.globalAlpha = 0.6;
-      U.put(c, 'yt' + s, 240, 80, i ? 1000 : 280, y, 1, (d) => { const w = U.width(d, s, 27) + 34; V.piece(d, V.box2(-w / 2, -25, w, 50, 14), k, 6);
+      U.put(c, 'yt' + s, 240, 80, at[i], y, 1, (d) => { const w = U.width(d, s, 27) + 34; V.piece(d, V.box2(-w / 2, -25, w, 50, 14), k, 6);
         U.text(d, s, 0, 10, 27); }); c.globalAlpha = 1; }); };
   K.yard = { tiles: [GX, 338, 116, 620], card: [492, 160], icon: (c, on) => D.lamp(c, on),
     stamp: (st) => (st.limit0 ? Math.floor((st.limit0 - st.limit) / 6) : ''),
     over: (c, st) => { const on = st.limit0 ? Math.min(10, Math.floor((st.limit0 - st.limit) / 6)) : st.k + (st.phase !== 'play'); // เช็กฝีมือ: ดวงละ 6 วินาที
       D.lampRow(c, on, 10, pair(st) ? (i) => i % 2 : null); },
     cast: (c, st, hop) => { if (!pair(st)) { wab(c, st, hop, 380); worm(c, st, 930, hop); return; } both(c, st, hop, st.k % 2, 234); } };
+
+  // แป้นตัวเลขอยู่ทางขวา โคมและตัวละครจึงชิดซ้าย
+  K.yardNum = { ...K.yard, tiles: [492, 288, 108, 480], dark: (st) => (Game.typing.dim(st) ? 0.8 : 0.5), low: null,
+    cast: (c, st, hop) => { if (pair(st)) both(c, st, hop, st.k % 2, 508, [270, 700]); else { wab(c, st, hop, 300); worm(c, st, 660, hop); } } };
 
   // ประโยค: แถบบนโชว์ทั้งประโยค แผ่นใหญ่โชว์คำที่กำลังพิมพ์ จบหนึ่งประโยคโคมสว่าง 2 ดวง สองคนผลัดกันคนละประโยค
   const line = (st) => st.lines.findIndex((l) => st.k < l.to);
