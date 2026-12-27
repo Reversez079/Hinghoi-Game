@@ -42,6 +42,8 @@
     vol: S('<path d="M6 18h8l11-10v32L14 30H6z"/><path d="M32 17c4 4 4 10 0 14M38 11c7 7 7 19 0 26" fill="none"'
       + ' stroke="#1b1b1f" stroke-width="3.5" stroke-linecap="round"/>')
   };
+  // เบราว์เซอร์สองตัวหน้าตาเดียวกัน สีตรงกับใบเรือในด่าน 7 ไม่ใช่โลโก้จริง
+  Art.deskIcons.chrome = Art.deskIcons.web.replace('#1fa58c', '#2f8a5c'); Art.deskIcons.edge = Art.deskIcons.web.replace('#1fa58c', '#2f78b8');
   // รูปผลไม้ ใช้ในด่าน 3  photo-ชื่อ เปิดด้วยโปรแกรมดูรูป
   const FRUIT = { orange: '<circle cx="24" cy="25" r="10" fill="#ff9a2e"/><path d="M24 15q3-4 8-3-2 5-8 3z" fill="#3fae6a"/>',
     mango: '<path d="M15 29c-2-8 6-15 14-13 6 2 7 9 2 14-5 6-14 6-16-1z" fill="#ffc52e"/><path d="M30 16q1-4 5-4-1 5-5 4z" fill="#3fae6a"/>',

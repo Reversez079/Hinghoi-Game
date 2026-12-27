@@ -52,7 +52,7 @@
   // ไอคอนบนจอ เรียงลงมาจากซ้ายบน คอลัมน์ละ 4  คลิกหนึ่งทีเลือก สองทีเปิด
   Desk.icon = (art, name, slot, id) => {
     const b = add(pc, 'button', 'dicon', I[art] + name); b.style.left = 12 + Math.floor(slot / 4) * 142 + 'px'; b.style.top = 10 + (slot % 4) * 138 + 'px';
-    const run = /note|photo|song/.test(art) ? kind(art) : 'explorer'; if (opt.drag) carry(b); return Desk.pick(b, art, id || art, pc,
+    const run = /note|photo|song|^(web|chrome|edge)$/.test(art) ? kind(art) : 'explorer'; if (opt.drag) carry(b); return Desk.pick(b, art, id || art, pc,
       () => Desk.run(run, name));
   };
   const kind = (art) => art.split('-')[0]; // photo-orange เปิดด้วยโปรแกรมดูรูป

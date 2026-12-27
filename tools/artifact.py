@@ -5,7 +5,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TITLE = "<title>หิ่งห้อยปลุกเมืองคอม</title>"
-META = ('<meta name="claude:search" content="เกมสอนเด็กประถมใช้คอมพิวเตอร์ครั้งแรก ฝึกเมาส์ แป้นพิมพ์ หน้าต่าง และการบันทึกไฟล์ '
+META = ('<meta name="claude:search" content="เกมสอนเด็กประถมใช้คอมพิวเตอร์ครั้งแรก ฝึกเมาส์ แป้นพิมพ์ หน้าต่าง การบันทึกไฟล์ และเว็บไซต์ '
         "เลือกด่าน โซน และแบบฝึกได้เอง เล่นคนเดียวหรือสองคนกับหิ่งห้อย ภาพแนวโรงละครกระดาษ "
         'A paper-theatre typing and mouse tutor game for kids, in Thai.">')
 
