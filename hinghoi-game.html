@@ -364,7 +364,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     still: { slack: 14, settle: 0.12 }, // ท่าหยุดนิ่ง: มือสั่นได้กี่พิกเซล และต้องนิ่งกี่วินาทีจึงเริ่มนับ
     // โซนพิมพ์: พักหลังจบคำ (ประตู) และระหว่างคำ, ให้ดูคำกี่วินาที, ช้ากว่ากี่วินาทีถือว่าหาปุ่มไม่เจอ, คำที่ใช้แต่ละระดับ
     // ลานซ้อม: round คำต่อรอบ easy ใช้กี่คำแรกจนกว่าจะแม่น fastAt แม่นกี่ % จึงโชว์ความเร็ว
-    typing: { clear: 1.5, between: 0.7, show: 3, slow: 4, pool: 16, round: 10, easy: 32, fastAt: 90 },
+    // keyTurn = ชี้ปุ่มเปลี่ยนภาษาแบบเดิมกี่คำแล้วสลับเป็นอีกแบบ (คู่ 2 คำ ได้ฝึกทั้งไปไทยและไปอังกฤษ) coach = กี่คำแรกที่ชี้ให้ก่อนเด็กพิมพ์ผิด
+    typing: { keyTurn: 2, coach: 4, clear: 1.5, between: 0.7, show: 3, slow: 4, pool: 16, round: 10, easy: 32, fastAt: 90 },
     signHits: 2, // ทำถูกกี่ครั้งแล้วป้ายคำสั่งหายไป
     hitSlack: 10, // เผื่อขอบเป้าให้กี่พิกเซล
     area: { x0: 200, x1: 1080, y0: 150, y1: 585 }, // ที่วางเป้าได้
@@ -420,7 +421,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     done: 'ปลุกครบแล้ว!', can: 'ทำเป็นแล้ว: ', replay: 'เล่นอีกครั้ง', next: 'โซนถัดไป', toMap: 'กลับแผนที่', stars: 'ได้ดาว',
     setTitle: 'ตั้งค่า (สำหรับครู)', leftBtn: 'ปุ่มซ้าย',
     settings: [['คำสั่งในเกม', 'read', ['ภาพนำ', 'อ่านเอง']], ['เสียง', 'sound', ['ปิด', 'เปิด']],
-      ['ปุ่มเปลี่ยนภาษา', 'lang', ['ตัวหนอน', 'Win + Space']], ['สีบอกนิ้ว', 'fingers', ['ปิด', 'เปิด']]],
+      ['ปุ่มเปลี่ยนภาษา', 'lang', ['ทั้งสองแบบ', 'Win + Space']], ['สีบอกนิ้ว', 'fingers', ['ปิด', 'เปิด']]],
     specials: [{ id: 'sp', n: 'ไปรษณีย์', d: 'เล่นรอเพื่อน' }, { id: 'sx', n: 'หอดูดาว', d: 'ท้าทาย' }, { id: 'sq', n: 'ถามวับ', d: 'สงสัยตรงไหน' }],
     // n = ชื่อเต็ม s = ชื่อสั้นบนแผนที่ k = ทักษะ line = เรื่องเปิดด่าน z = ชื่อโซน
     stages: [
@@ -3338,8 +3339,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       return [{ do: 'char', code: at.code, key: st.w.ch[st.w.i] }]; };
     enter(st.n * per); st.goal = o.goal(st); return st;
   };
-  // วิธีเปลี่ยนภาษาที่จะชี้ให้ดู: สองประตูแรกตัวหนอน สองประตูต่อมา Windows + Spacebar
-  Ty.way = (st) => (!Ty.grave() || (st.coach && st.n > 1 && st.n < 4) ? 'win' : 'grave');
+  // วิธีเปลี่ยนภาษาที่จะชี้ให้ดู สลับกันทุกโซน: 2 คำตัวหนอน 2 คำ Windows + Spacebar เด็กจะใช้แบบไหนก็ผ่าน เพราะเกมรู้แค่ภาษาที่ได้
+  Ty.way = (st) => (!Ty.grave() || Math.floor(st.k / C.typing.keyTurn) % 2 ? 'win' : 'grave');
 })();
 </script>
 <script>
@@ -3369,7 +3370,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         1, (d) => { V.piece(d, V.disc(0, 0, 46), HOT[l], 8); U.text(d, SIGN[l], 0, 18, 52); }); c.globalAlpha = 1; }),
     bot: (st) => [{ do: 'click', x: BELL.find(([l]) => l === st.w.lang)[1], y: BY }] };
   const icon = (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; c.translate(0, 50); c.scale(0.3, 0.3); D.gate(c); c.restore(); };
-  K.main = { tiles: [GX, 172, 68, 440], card: [800, 124], over: gate, mate: bell, icon, cast: (c, st, hop) => { wab(c, st, hop, 452); worm(c, st, 842, hop);
+  K.main = { tiles: [GX, 172, 68, 440], card: [800, 211], over: gate, mate: bell, icon, cast: (c, st, hop) => { wab(c, st, hop, 452); worm(c, st, 842, hop);
     } };
   K.memo = { ...K.main, show: C.typing.show, cast: (c, st, hop) => { wab(c, st, hop, 452); worm(c, st, 330, hop); } };
 
@@ -3408,7 +3409,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
   // ---- ลานซ้อม: พิมพ์หนึ่งคำ โคมสว่างหนึ่งดวง สองคนผลัดกันคนละคำ
   const pair = (st) => P.two() && !st.limit0;
-  K.yard = { tiles: [GX, 318, 116, 620], card: [800, 178], icon: (c, on) => D.lamp(c, on),
+  K.yard = { tiles: [GX, 338, 116, 620], card: [492, 168], icon: (c, on) => D.lamp(c, on),
     stamp: (st) => (st.limit0 ? Math.floor((st.limit0 - st.limit) / 6) : ''),
     over: (c, st) => { const on = st.limit0 ? Math.min(10, Math.floor((st.limit0 - st.limit) / 6)) : st.k + (st.phase !== 'play'); // เช็กฝีมือ: ดวงละ 6 วินาที
       D.lampRow(c, on, 10, pair(st) ? (i) => i % 2 : null); },
@@ -3426,7 +3427,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       [th, en] = ['th', 'en'].map((l) => (old && R.last(key + '@' + l)) || R.deal(key + '@' + l, window3(T.words[l], lv), n)), flip = th[0].length % 2;
     const words = Array.from({ length: all }, (_, i) => ((i + flip) % 2 ? th : en)[Math.floor(i / 2)]), word = T.play[id];
     return Game.typing.run({ id, sid, z, def: base, way, first, key, words, skin: K[way], per: way === 'order' ? 3 : 1, can: word.can, mix: true,
-      coach: way === 'main' && first ? 4 : 0, bare: way === 'main' && lv === 2, goal: (st) => (way === 'order' ? word.order : way === 'memo' ?
+      coach: way === 'main' && first ? C.typing.coach : 0, bare: way === 'main' && lv === 2, goal: (st) => (way === 'order' ? word.order : way === 'memo' ?
         (st.phase === 'play'
         ? word.memo : T.watch) : st.locked() ? word.which : word.goal(SIGN[st.w.lang], st.w.w)) });
   };
@@ -3448,7 +3449,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   Pr.start = (kind) => {
     const check = kind === 'check', words = Pr.words(kind);
     return (Game.stage.now = Game.typing.run({ id: 'sl' + kind, sid: 'sl', z: 0, yard: kind, def: { ways: { main: {} } }, way: 'main', first: false, words,
-      skin: Game.typing.skins.yard, per: 1, pause: C.typing.between, fingers: !check, bare: check, mix: kind === 'mix', tally: false, can: Y.can,
+      skin: Game.typing.skins.yard, per: 1, pause: C.typing.between, fingers: !check, bare: check, mix: kind === 'mix',
+      coach: kind === 'mix' ? C.typing.coach : 0, tally: false, can: Y.can,
       limit: check ? 60 : 0, limit0: check ? 60 : 0, goal: (st) => T.type.word(st.w.w), after: done }));
   };
   function done(st) {

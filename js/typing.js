@@ -135,6 +135,6 @@
       return [{ do: 'char', code: at.code, key: st.w.ch[st.w.i] }]; };
     enter(st.n * per); st.goal = o.goal(st); return st;
   };
-  // วิธีเปลี่ยนภาษาที่จะชี้ให้ดู: สองประตูแรกตัวหนอน สองประตูต่อมา Windows + Spacebar
-  Ty.way = (st) => (!Ty.grave() || (st.coach && st.n > 1 && st.n < 4) ? 'win' : 'grave');
+  // วิธีเปลี่ยนภาษาที่จะชี้ให้ดู สลับกันทุกโซน: 2 คำตัวหนอน 2 คำ Windows + Spacebar เด็กจะใช้แบบไหนก็ผ่าน เพราะเกมรู้แค่ภาษาที่ได้
+  Ty.way = (st) => (!Ty.grave() || Math.floor(st.k / C.typing.keyTurn) % 2 ? 'win' : 'grave');
 })();

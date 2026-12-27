@@ -13,7 +13,8 @@
   Pr.start = (kind) => {
     const check = kind === 'check', words = Pr.words(kind);
     return (Game.stage.now = Game.typing.run({ id: 'sl' + kind, sid: 'sl', z: 0, yard: kind, def: { ways: { main: {} } }, way: 'main', first: false, words,
-      skin: Game.typing.skins.yard, per: 1, pause: C.typing.between, fingers: !check, bare: check, mix: kind === 'mix', tally: false, can: Y.can,
+      skin: Game.typing.skins.yard, per: 1, pause: C.typing.between, fingers: !check, bare: check, mix: kind === 'mix',
+      coach: kind === 'mix' ? C.typing.coach : 0, tally: false, can: Y.can,
       limit: check ? 60 : 0, limit0: check ? 60 : 0, goal: (st) => T.type.word(st.w.w), after: done }));
   };
   function done(st) {
