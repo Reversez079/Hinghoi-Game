@@ -9,17 +9,18 @@
     spots: [], // สปอตไลต์ { x, y, f: พื้นที่ไฟตก, w: กว้าง, a: 0-1 }
     glows: [], // แสงรอบของที่ตื่นแล้ว { x, y, r, a }
     grow: 0, // ของที่ at ไม่เกินค่านี้เด้งตั้งขึ้น
+    still: null, // still(c) ของที่ปกติขยับบน canvas บน วาดนิ่งที่นี่แทนตอนมีการ์ดเปิดอยู่ ไม่อย่างนั้นจะทับการ์ด
     over: null, stamp: '' // over(c) วาดเป้าทับความมืด stamp เปลี่ยน = วาดใหม่
   });
   let set = null, props = [], curtain = null, last = '', id = '';
   const shadow = () => S.shade || (S.shade = Art.stageParts.glow(10, 4, 40, 0.55));
 
-  // props: [{ art: ชื่อใน paperProps, x, z, k: ขนาด, at: เด้งขึ้นเมื่อ grow ถึงเท่าไร }]
+  // props: [{ art: ชื่อใน paperProps, x, z, k: ขนาด, h: สูง (340), at: เด้งขึ้นเมื่อ grow ถึงเท่าไร }]
   S.load = (name, list, key) => {
     const want = name + (key || ''); last = ''; S.spots = []; S.glows = []; S.over = null; S.grow = 0;
     if (want !== id) {
       if (name !== S.name) { set = null; set = Art.set(Art.sets[name]); } id = want; S.name = name;
-      props = (list || []).map((p) => { const k = p.k || 1; return { at: p.at || 0, z: p.z, card: V.card({ X: p.x, z: p.z, w: 340 * k, h: 340 * k,
+      props = (list || []).map((p) => { const k = p.k || 1; return { at: p.at || 0, z: p.z, card: V.card({ X: p.x, z: p.z, w: 340 * k, h: (p.h || 340) * k,
         d: 0.05, edge: '#a8764a' }, (d) => { d.scale(k, k); Art.paperProps[p.art](d); }) }; }).sort((a, b) => b.z - a.z);
     }
     props.forEach((p) => { p.p = 0; p.v = 0; });
@@ -63,7 +64,7 @@
     if (!set) return; const moving = pop(dt), C = S.lite ? 0 : S.C,
       spots = S.spots.map((s) => [Math.round(s.x), Math.round(s.y), Math.round(s.f), s.a.toFixed(2)]),
       base = [id, Math.round(C * 3), S.dark.toFixed(2), S.grow >= 1, props.map((p) => p.p.toFixed(2)), spots, S.glows.map((g) => [Math.round(g.x),
-        Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, S.open.toFixed(3), S.lite, S.stamp].join('|');
+        Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, S.open.toFixed(3), S.lite, S.stamp, !!S.still].join('|');
     if (key === last && !moving) return; last = key; S.paints = (S.paints || 0) + 1;
     if (S.open > 0) {
       if (S.lite) { // โหมดเบา: เก็บฉากเป็นภาพสองชั้น แสงเปลี่ยนไม่ต้องวาดของในฉากใหม่ เป้าขยับก็วาดใหม่แค่เป้า
@@ -71,7 +72,7 @@
         if (kept !== base) { kept = base; const now = id + props.map((p) => p.p); if (held !== now) { held = now; world(plain[1], 0); }
           store[1].drawImage(plain[0], 0, 0); lights(store[1]); } strip(c, store[0], 50, 60, 1180, 604);
       } else { world(c, C); lights(c); }
-      if (S.over) S.over(c);
+      if (S.over) S.over(c); if (S.still) S.still(c);
     }
     if (S.open < 1) { if (!curtain) { curtain = Q.canvas(330, 580); Art.stageParts.drape(curtain[1], 330, 560); }
       for (const e of [0, 1]) { c.save(); if (e) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(curtain[0], 50, 66, 118 + 480 * (1 - S.open), 580);

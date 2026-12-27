@@ -3,7 +3,8 @@
 //   trial ฉากแรกคือช่วงลองเอง, strict ต้องทำตามลำดับ, secret ห้ามเฉลยเป้าถัดไปจนกว่าเด็กจะติด, tally ไม่ใส่ตัวนับ = false,
 //   clear พักหลังจบฉากกี่วินาที, begin() เริ่มฉาก, tick(dt), roam ไม่ส่องสปอตไลต์ (เป้าบินได้ หรือมีแสงของวิธีเอง), flap(t) บีบความกว้าง 0-1, under(c,
 //   top) วาดใต้เป้า, above(c, top, paint) วาดทุกเฟรมบน canvas บน, air เป้าที่ยังไม่ทำวาดใน above, over(c, top) วาดทับเป้า, low() แผ่นล่างของจอ, look()
-//   กดดูอีกครั้ง }
+//   กดดูอีกครั้ง, take(เป้า) รับเป้าเองแทนการนับว่าทำเสร็จ (จบด้วย st.finish()), free เลือกอะไรก็ถูก, bot() }
+// order กับ make อยู่ใน js/rounds-order.js
 (function () {
   const Game = window.Game, Art = window.Art, Q = Art.paper, V = Art.view, B = Art.board, C = Game.config, T = Game.text, Scene = Game.scene, Save = Game.save,
     R = (Game.rounds = { ways: {}, SETS: Array.from({ length: 12 }, (_, i) => i) });
@@ -132,27 +133,30 @@
   R.ways.dark = (st, def, own) => {
     const cfg = { ...C.ways.dark, ...C.zones[st.id].dark }, K = 0.5, X = 168, Y = 66, [veil, m] = Q.canvas(944 * K, 566 * K), [hole, h] = Q.canvas(128, 128),
       g = h.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.6, 0.96], [0.82, 0.5], [1, 0]].forEach(([s, a]) => g.addColorStop(s, `rgba(0,0,0,${a})`));
-    h.fillStyle = g; h.fillRect(0, 0, 128, 128); let r = cfg.near, night = 1;
+    h.fillStyle = g; h.fillRect(0, 0, 128, 128); let r = cfg.near, night = 1, lamp = null;
+    // own.beam(st) => { x, y, r } แสงไม่ได้ตามตัวชี้ (ลิฟต์) own.holes = [[x, y, รัศมี]] ที่ต้องเห็นตลอด own.above(c, st) วาดเหนือความมืด
     return {
       count: cfg.lens.length, secret: true, roam: true, hold: () => cfg.hold,
       make: (n, rnd) => { const tip = Game.input.tip; return { list: own.layout(Array(10).fill(cfg.size[R.level(st.id)]), [], rnd, n, st.set)
-        .filter((t) => Math.hypot(t.x - tip.x, t.y - tip.y) > 170).slice(0, cfg.lens[n]) }; },
+        .filter((t) => own.beam || Math.hypot(t.x - tip.x, t.y - tip.y) > 170).slice(0, cfg.lens[n]) }; },
       tick: (dt) => {
         const play = st.phase === 'play', far = cfg.light[R.level(st.id)], calm = play && st.calm > C.still.settle, 
-          p = st.torch || Game.input.tip; // สองคนใช้ไฟฉาย
-        r = st.torch ? st.torch.r * 1.12
+          p = (lamp = st.torch || (own.beam && own.beam(st))) || Game.input.tip; // สองคนใช้ไฟฉาย
+        r = lamp ? lamp.r * 1.12
           : calm ? Math.min(far, r + dt * cfg.grow) : Math.max(cfg.near, r - dt * cfg.grow * 3); night = Math.max(0, Math.min(1,
           night + (play ? dt * 3 : -dt * 1.6)));
-        st.targets.forEach((t) => { if (Math.hypot(t.x - p.x, t.y - p.y) < r * 0.75) t.seen = 1; });
+        st.targets.forEach((t) => { if (Math.hypot(t.x - p.x, t.y - p.y) < r * (own.beam ? 0.86 : 0.75)) t.seen = 1; });
       },
       above: (c, top) => {
-        if (!night) return; const p = st.torch || Game.input.tip, cut = (x, y, q) => m.drawImage(hole, (x - X - q) * K, (y - Y - q) * K, q * 2 * K, q * 2 * K);
+        if (!night || st.phase === 'over') return; const p = lamp || Game.input.tip, cut = (x, y, q) => m.drawImage(hole, (x - X - q) * K, (y - Y - q) * K,
+          q * 2 * K, q * 2 * K);
         m.globalCompositeOperation = 'copy'; m.fillStyle = 'rgba(12,7,40,.95)'; m.fillRect(0, 0, veil.width, veil.height);
           m.globalCompositeOperation = 'destination-out';
-        cut(p.x, p.y, r); st.targets.forEach((t) => { if (!t.done && !t.seen) return; m.globalAlpha = t.done ? 1 : 0.45; cut(t.x, top(t), t.s * 1.25); });
+        cut(p.x, p.y, r); (own.holes || []).forEach((q) => cut(...q)); st.targets.forEach((t) => { if (!t.done && !t.seen) return;
+          m.globalAlpha = t.done ? 1 : 0.45; cut(t.x, top(t), t.s * 1.25); });
         m.globalAlpha = 1; m.drawImage(Scene.front(), X, Y, 944, 60, 0, 0, veil.width, 60 * K); // กันสาดอยู่หน้าความมืด
-        c.globalAlpha = night; c.drawImage(veil, X, Y, 944, 566); c.globalAlpha = 1;
-        if (Scene.lite || st.torch || st.phase !== 'play' || r <= cfg.near + 4) return;
+        c.globalAlpha = night; c.drawImage(veil, X, Y, 944, 566); c.globalAlpha = 1; if (own.above) own.above(c, st);
+        if (Scene.lite || lamp || st.phase !== 'play' || r <= cfg.near + 4) return;
         c.save(); c.beginPath(); c.rect(X, Y, 944, 562); c.clip(); c.lineWidth = 4; [1, 0.84, 0.68].forEach((k, i) => { c.strokeStyle = `rgba(255,226,140,${0.12
           + i * 0.12})`; c.beginPath(); c.arc(p.x, p.y, r * k, 0, 7); c.stroke(); }); c.restore();
       }
