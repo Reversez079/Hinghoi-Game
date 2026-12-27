@@ -6,19 +6,21 @@
     Duo = Game.players;
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
-  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false;
+  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
+    shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', ways: 'sqmap', who: 'sqmap' }, playing = () => !!Stage.now && ['play', 'pause', 'done',
-    'ask', 'swap'].includes(App.page);
-  function show(name, a) { App.page = name; arg = a; hover = 0; if (name !== 'ask' && name !== 'pause') back = [];
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', ways: 'sqmap', who: 'sqmap', yard: 'sl' }, playing = () => !!Stage.now && ['play',
+    'pause', 'done',
+    'ask', 'swap', 'yardDone'].includes(App.page);
+  function show(name, a) { App.page = name; arg = a; hover = 0; shown = performance.now(); if (name !== 'ask' && name !== 'pause') back = [];
     S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
     if (name === 'play') S.count(ui, Stage.now);
     if (name === 'swap') Duo.show(ui); }
   // เปลี่ยนฉากหลังม่านปิดเสมอ หน้าที่ใช้ฉากเดียวกันสลับได้ทันที
   function open(name, a) {
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
-    behind(() => { leave(); Scene.load(key); Scene.dark = key === 'home' ? 0.8 : 0.35; show(name, a); });
+    behind(() => { leave(); Scene.load(key); if (name === 'yard') Scene.over = Game.practice.decor; Scene.dark = key === 'home' ? 0.8 : 0.35; show(name, a); });
   }
   const leave = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; };
   function behind(fn) { ui.innerHTML = ''; App.page = 'moving'; want = 0; after = fn; }
@@ -29,6 +31,7 @@
     behind(() => { leave(); Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
       Scene.over = st.over; show('play'); });
   }
+  App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
   App.done = (st) => { Duo.done(st); show('done', st); };
 
   const GO = {
@@ -37,7 +40,10 @@
     play: (sid, z, way) => { if (!Duo.count() && Stage.zone(sid, z)) { open('who', { sid, z, way }); return; }
       const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
       if (!way && def && S.many(def) && (d.stars[id] || []).length && !d.at[id]) open('ways', { id, sid, z: +z, def }); else play(sid, +z, false, way); },
-    again: () => play(Stage.now.sid, Stage.now.z, true, Stage.now.way), look: () => Stage.now.look(),
+    // ลานซ้อม ไม่ใส่ชนิด = หน้าเลือก
+    yard: (kind) => { if (!kind) { open('yard'); return; } behind(() => { leave(); Scene.load('sl', [], 'play'); Scene.dark = 0.5;
+      const st = Game.practice.start(kind); Scene.over = st.over; show('play'); }); },
+    again: () => (Stage.now.yard ? GO.yard(Stage.now.yard) : play(Stage.now.sid, Stage.now.z, true, Stage.now.way)), look: () => Stage.now.look(),
     next: (sid, z) => { const n = Game.map.next(sid, +z); if (n) GO.play(...n); else open('book', sid); },
     // back = หน้าที่ซ้อนอยู่ข้างล่างหน้าพักและหน้าถามวับ
     pause: () => { if (App.page !== 'play') back.push([App.page, arg]); show('pause', Stage.now.sid); },
@@ -56,7 +62,8 @@
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; } if (l.to === 'play' || l.mode === 2) Duo.set(l.mode);
-    if (l.to === 'play') play(l.sid, l.z, false, l.way); else if (l.to === 'book') open('book', l.sid); else open('map');
+    if (l.to === 'yard') { if (l.mode === 2) Duo.set(2); GO.yard(l.kind); return; } if (l.to === 'play') play(l.sid, l.z, false, l.way);
+      else if (l.to === 'book') open('book', l.sid); else open('map');
     if (l.to === 'ask') then(GO.ask);
   }
 
@@ -90,13 +97,15 @@
       } // own = ใช้ตัวชี้ของเครื่อง
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
     if (live && App.page === 'play' && Scene.open > 0.95) { Duo.tick(dt);
-      if (st.rest) { st.rest = false; if (Duo.due(st)) show('swap'); } } // ถึงจุดพัก
-    if (live && (App.page === 'play' || App.page === 'done')) { st.update(dt); if (st.fresh && App.page === 'play') { st.fresh = false; S.count(ui, st); } }
+      if (st.rest) { st.rest = false; if (!st.yard && Duo.due(st)) show('swap'); } } // ถึงจุดพัก
+    if (live && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
+      App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
     Scene.draw(cb, dt); if (live && st.above) st.above(ct); 
-    const cards = App.page === 'swap' || (App.page === 'done' && S.many(st.def)); // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+    const cards = App.page === 'swap' || (App.page === 'done' && S.many(st.def)) || App.page === 'yardDone'; // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
     if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, App.page === 'ask');
-    if (!own && (In.touched || playing())) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
+    if (!own && (In.touched || playing()) && !(live && App.page === 'play' && st.quiet && st.quiet()) && !(App.page === 'yardDone' &&
+      In.moved < shown)) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
     App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
   }

@@ -39,6 +39,9 @@ const DO = {
   free: async (p) => { for (const k of p.held || []) await p.keyboard.up(k); p.held = []; },
   hold: async (p, s) => { p.held = [...p.held || [], s.key]; await p.keyboard.down(s.key); },
   tap: async (p, s) => { await p.keyboard.down(s.key); await p.waitForTimeout(s.ms); await p.keyboard.up(s.key); },
+  // ตัวอักษรไทยหรืออังกฤษ ส่ง event เอง เพราะ Playwright เปลี่ยนภาษาไม่ได้
+  char: async (p, s) => p.evaluate(({ code, key }) => ['keydown', 'keyup'].forEach((n) => document.body.dispatchEvent(new KeyboardEvent(n, { code, key,
+    bubbles: true }))), s),
   key: async (p, s) => p.keyboard.press(s.key), type: async (p, s) => p.keyboard.type(s.text, { delay: 20 })
 };
 // บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
@@ -120,7 +123,8 @@ async function dealCheck() {
     const place = (list) => list.forEach((t, i) => { const at = `${id} ${w} ${t.x},${Math.round(t.y)}`; if (t.x < 190 || t.x > 1090 || t.y < 120 || t.y > 600)
       out.push('เป้าออกนอกเวที ' + at); if (w === 'memo' && !def.ways.memo.low && t.y + t.s / 2 > 516) out.push('เป้าอยู่ใต้แผ่นล่าง ' + at);
     list.slice(0, i).forEach((o) => { if (Math.hypot(o.x - t.x, o.y - t.y) < (o.s + t.s) * 0.5) out.push('เป้าทับกัน ' + at); }); });
-    const start = (fresh) => { const st = G.stage.start(s, +z.slice(1), fresh, w), sig = st.desk ? JSON.stringify([st.targets.map((t) => t.at)])
+    const start = (fresh) => { const st = G.stage.start(s, +z.slice(1), fresh, w), sig = st.type ? st.sig() : st.desk ?
+      JSON.stringify([st.targets.map((t) => t.at)])
       : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n, G.rounds.rng(id, w === 'pic' ? 0 : st.set, n)); place(m.list);
         return w === 'pic' ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y]), m.order]); });
       if (st.close) st.close(); return [].concat(sig); };
@@ -185,8 +189,54 @@ async function whyCheck() {
         if (I.lang !== lang) out.push(`กด ${code} ได้ ${key} ภาษาต้องเป็น ${lang} ได้ ${I.lang}`); });
     return out; }); need(!bad.length, bad.join('\n')); clean(p);
 }
+// โซนพิมพ์และลานซ้อม: ผิดภาษาแล้วบอกถูก คำไม่หาย คำใหม่ทุกรอบ ผลัดกันสองคน และเช็กฝีมือหมดเวลาเอง
+const typed = (p) => p.evaluate(() => { const s = window.Game.stage.now; return { i: s.w.i, w: s.w.w, k: s.k, why: s.w.why, hot: s.hot(), off: s.wrongLang(),
+  right: s.right, total: s.total, miss: window.Game.hint.state().miss }; });
+const good = async (p) => { await until(p, () => window.Game.stage.now.bot());
+  for (const a of await p.evaluate(() => window.Game.stage.now.bot())) await DO[a.do](p, a); };
+const other = async (p) => { await until(p, () => window.Game.stage.now.bot()); await DO.char(p,
+  await p.evaluate(() => { const b = window.Game.stage.now.bot()[0],
+  k = window.Game.input.layout[b.code]; return { code: b.code, key: k[0] === b.key ? k[2] : k[0] }; })); };
+async function typeLang() { // ปุ่มถูกแต่คนละภาษา
+  const p = await open({ hash: '#sl-th', speed: 2 }); await onPage(p, 'play'); await good(p); const a = await typed(p); need(a.i === 1, 'พิมพ์ถูกต้องนับ');
+  await other(p); let b = await typed(p); need(b.i === 1 && b.why === 'lang' && b.off && b.hot.join() === '`',
+    'ผิดภาษาต้องชี้ปุ่มตัวหนอน ' + JSON.stringify(b));
+  await DO.char(p, { code: 'Backquote', key: 'Process' }); b = await typed(p); need(b.miss === 1 && b.hot[0] !== '`', 'กดตัวหนอนแล้วต้องชี้ปุ่มตัวอักษร');
+  await good(p); b = await typed(p); need(b.right === 2 && !b.off, 'ผิดภาษาไม่ควรหักความแม่น ' + JSON.stringify(b));
+  await other(p); await DO.char(p, { code: 'Backquote', key: '`' }); await other(p); b = await typed(p); // เครื่องที่ปุ่มตัวหนอนเปลี่ยนภาษาไม่ได้
+  need(b.hot.join() === 'Win,Space', 'ตัวหนอนใช้ไม่ได้ต้องชี้ Win + Space ' + b.hot); await good(p); clean(p); await p.context().close();
+}
+async function typeYard() { // จบรอบได้ผล รอบใหม่ได้คำใหม่ ปุ่มที่ผิดขึ้นในผล
+  const p = await open({ hash: '#sl-en', speed: 6 }), seen = [], words = () => p.evaluate(() => window.Game.stage.now.words); for (let r = 0; r < 3; r++) {
+    await onPage(p, 'play'); const w = await words(); need(w.length === 10 && !w.some((x) => seen.includes(x)), 'คำต้องไม่ซ้ำ ' + w); seen.push(...w);
+    if (!r) { await until(p, () => window.Game.stage.now.bot()); for (let i = 0; i < 2; i++) await DO.char(p, { code: 'KeyQ', key: 'q' }); }
+    for (let i = 0; i < 90 && await p.evaluate(() => window.Game.app.page) === 'play';
+      i++) { if (await p.evaluate(() => !!window.Game.stage.now.bot())) await good(p);
+      else await p.waitForTimeout(30); } await onPage(p, 'yardDone'); const s = await p.evaluate(() => window.Game.stage.now.score);
+    need(r ? s.acc === 100 && s.was : s.acc < 100 && !s.was && s.weak.length === 1, 'ผลผิด ' + JSON.stringify(s)); if (r < 2) await press(p, 'yard:en'); }
+  await press(p, 'yard'); await onPage(p, 'yard'); await press(p, 'mode:2'); need(await p.evaluate(() => window.Game.players.two()), 'เปลี่ยนเป็นสองคนต้องได้');
+  await press(p, 'yard:check'); await onPage(p, 'play'); await good(p); await onPage(p, 'yardDone', 20000); clean(p); await p.context().close();
+}
+async function typeDuo() { // คนเมาส์ยังไม่เลือกภาษา พิมพ์ไม่ได้ เลือกผิดไม่เปิด
+  const p = await open({ hash: '#s4z2-2p', speed: 2 }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot());
+  const ch = await p.evaluate(() => { const s = window.Game.stage.now; return { code: window.Game.input.find(s.w.ch[0]).code, key: s.w.ch[0],
+    th: s.w.lang === 'th' }; });
+  await DO.char(p, ch); need((await typed(p)).i === 0, 'ต้องรอคนเมาส์เลือกภาษา'); await DO.click(p, { x: ch.th ? 938 : 262, y: 268 });
+  need(await p.evaluate(() => window.Game.stage.now.locked()), 'เลือกผิดภาษาต้องยังไม่เปิด'); await DO.click(p, { x: ch.th ? 262 : 938, y: 268 });
+    await DO.char(p, ch);
+  need((await typed(p)).i === 1, 'เลือกถูกแล้วต้องพิมพ์ได้'); clean(p); await p.context().close();
+}
+async function typeWords() { // ทุกคำในรายการกดได้โดยไม่ใช้ Shift ไม่ซ้ำกัน และ 16 คำแรกอยู่แถวเหย้า
+  const p = await open(), bad = await p.evaluate(() => { const W = window.Game.text.words, I = window.Game.input, out = []; Object.entries(W).forEach(([l,
+    a]) => {
+    if (new Set(a).size !== a.length) out.push(l + ' มีคำซ้ำ'); a.forEach((w, i) => [...w].forEach((ch) => { const f = I.find(ch); if (!f ||
+      f.shift) out.push(w + ' กดไม่ได้ ' + ch);
+      else if (l !== 'check' && i < 16 && !/^(Key[ASDFGHJKL]|Semicolon|Quote)$/.test(f.code)) out.push(w + ' ไม่อยู่แถวเหย้า ' + ch); })); }); return out; });
+  need(!bad.length, bad.join('\n')); clean(p); await p.context().close();
+}
 const SUITES = {
   why: whyCheck,
+  type: async () => { await Promise.all([typeLang(), typeYard(), typeDuo(), typeWords()]); },
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
@@ -293,8 +343,13 @@ const SUITES = {
           window.Game.players.set(0); window.Game.app.go('play:s1:3'); }); await onPage(p, 'who'); await check('who'); await press(p, 'mode:2:s1:3');
         await onPage(p, 'play'); await p.evaluate(() => { window.Game.save.data.duo.turn = true; window.Game.stage.now.rest = true; });
         await onPage(p, 'swap'); await p.keyboard.press('Space'); await check('swap'); await press(p, 'pause'); await check('pause สองคน');
+        for (const h of ['#sl', '#sl-mix']) { await p.evaluate((x) => { location.hash = x; }, h); await onPage(p, h === '#sl' ? 'yard' : 'play');
+          await check(h); }
+        await p.evaluate(() => { window.Game.save.data.yard.mix = { acc: 100, cpm: 120 }; window.Game.save.data.yard.weak = { 'ั': 3, 'ผ': 3, w: 2 }; });
+        await good(p); await p.evaluate(() => window.Game.stage.now.finish()); await onPage(p, 'yardDone'); await check('ลานซ้อมจบ');
         clean(p); await p.context().close(); return; }
-      for (const z of ['#s1z1', '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play'); await check(z); }
+      for (const z of ['#s1z1', '#s4z2', '#s4z2-memo', '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play');
+        await check(z); }
       await p.locator('#desk .app').first().click(); await check('เมนูเริ่ม');
       await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play'); await check('play'); await press(p, 'pause'); await check('pause');
       await press(p, 'resume'); await p.evaluate(() => { window.Game.config.speed = 6; }); await bot(p); await check('done');
@@ -308,7 +363,7 @@ const SUITES = {
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
     for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark', 's1z3-2p', 's1z1-move-2p',
-      's1z2-dark-2p']) await slowZone(id);
+      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 'sl-th']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {

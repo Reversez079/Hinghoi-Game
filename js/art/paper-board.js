@@ -55,17 +55,24 @@
     if (!en) { text(c, th, x + (w - 5) / 2, y + h * 0.62, th.length > 1 ? 21 : 26, PLUM); return; } const comb = /[ัิีึืุู้่]/.test(th);
       const T = lang === 'en' ? [en.toUpperCase(), 27, comb ? '◌' + th : th, 17] : [comb ? '◌' + th : th, 28, en.toUpperCase(), 17]; text(c, T[0],
       x + (w - 5) * 0.62, y + h * 0.68, T[1], PLUM); text(c, T[2], x + 11, y + h * 0.4, T[3], 'rgba(107,47,60,.55)'); };
-  function keyboard(c, o) {
-    o = o || {}; const hot = o.hot || [], x0 = 640 - (15 * KW) / 2, y0 = o.y || 462, st = (n) => (hot.includes(n)
-      ? 'hot' : o.on && o.on.includes(n) ? 'on' : o.dim ? 'off' : ''), special = [[0, 13, 2, '⌫'], [1, 0, 1.5, 'Tab'], [1, 13.5, 1.5, '\\'], [2, 0, 1.75,
+  const SPECIAL = [[0, 13, 2, '⌫'], [1, 0, 1.5, 'Tab'], [1, 13.5, 1.5, '\\'], [2, 0, 1.75,
       'Caps'], [2, 12.75, 2.25, 'Enter'], [3, 0, 2.25, 'Shift'], [3, 12.25, 2.75, 'Shift'], [4, 0, 1.5, 'Ctrl'], [4, 1.5, 1.25, 'Win'], [4, 2.75, 1.25,
       'Alt'], [4, 4, 6, ' '], [4, 10, 1.25, 'Alt'], [4, 11.25, 1.25, 'Fn'], [4, 12.5, 2.5, 'Ctrl']];
+  // ปุ่มอยู่ตรงไหน [x, y, กว้าง, สูง, ไทย, อังกฤษ] และใช้นิ้วไหน [ข้าง -1 ซ้าย 1 ขวา, นิ้ว 0 ก้อย ถึง 3 ชี้]  ชื่อ = ตัวอังกฤษบนปุ่ม หรือ Space Caps Win
+  const X0 = 640 - (15 * KW) / 2, Y0 = 462, col = (n) => { for (let j = 0; j < 4; j++) { const i = [...EN[j][0]].indexOf(n); if (i >= 0) return [j, i];
+    } return null; };
+  U.keyBox = (n) => { const p = col(n); if (p) return [X0 + (EN[p[0]][1] + p[1]) * KW, Y0 + p[0] * KH, KW, KH, [...TH[p[0]]][p[1]], n];
+    const s = SPECIAL.find((e) => e[3] === (n === 'Space' ? ' ' : n)); return s ? [X0 + s[1] * KW, Y0 + s[0] * KH, s[2] * KW, KH, s[3], null] : null; };
+  U.finger = (n) => { const p = col(n); if (!p) return null; const i = p[0] ? p[1] : p[1] - 1;
+    return [i < 5 ? -1 : 1, i < 4 ? Math.max(0, i) : i < 6 ? 3 : Math.max(0, 9 - i)]; };
+  function keyboard(c, o) {
+    o = o || {}; const hot = o.hot || [], x0 = 640 - (15 * KW) / 2, y0 = o.y || 462, st = (n) => (hot.includes(n)
+      ? 'hot' : o.on && o.on.includes(n) ? 'on' : o.dim ? 'off' : ''), special = SPECIAL;
     P(c, B(x0 - 16, y0 - 14, 15 * KW + 27, KH * 5 + 24, 18), g(c, 0, y0, 0, 720, '#5b4390', '#33235e'), 12);
     EN.forEach(([row, dx], j) => [...row].forEach((k, i) => U.key(c, x0 + (dx + i) * KW, y0 + j * KH, KW, KH, [...TH[j]][i], k, st(k), o.lang)));
       special.forEach(([j, i, w, t]) => U.key(c, x0 + i * KW, y0 + j * KH, w * KW, KH, t, null, st(t === ' ' ? 'Space' : t)));
-    // แถบสีบอกนิ้ว 4 สี ซ้ายขวาเหมือนกัน
-    if (o.fingers) EN.forEach(([row, dx], j) => [...row].forEach((k, i) => { const n = j ? i : i - 1, f = n < 4 ? Math.max(0, n) : n < 6 ? 3 : Math.max(0,
-      9 - n); c.fillStyle = Art.paperProps.FINGER[n === 4 ? 3 : f]; B(x0 + (dx + i) * KW + 8, y0 + j * KH + KH - 15, KW - 21, 5, 2)(c); c.fill(); }));
+    if (o.fingers) EN.forEach(([row]) => [...row].forEach((k) => { const [x, y] = U.keyBox(k); c.fillStyle = Art.paperProps.FINGER[U.finger(k)[1]];
+      B(x + 8, y + KH - 15, KW - 21, 5, 2)(c); c.fill(); })); // แถบสีบอกนิ้ว
     if (o.caps) { O(x0 + 1.45 * KW, y0 + 2 * KH + 11, 5.5)(c); c.fillStyle = '#3fdc6a'; c.fill(); }
   }
   function numpad(c, o) {

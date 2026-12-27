@@ -14,10 +14,13 @@
   R.rng = (key, set, n) => { let s = 7; for (const k of key) s = (s * 31 + k.charCodeAt(0)) % 99991; const r = Q.rng(s * 97 + set * 7919 + (n || 0) * 613 + 1);
     r(); r(); r(); return r; };
   // แจก n ชิ้นจาก pool ไม่เอาที่ออกไปใน 3 รอบล่าสุด  เลขชุดที่หาร 4 เหลือเศษเท่ากันวางของคล้ายกัน จึงไม่ออกติดกัน
-  R.deal = (key, pool, n) => {
-    const past = (Save.data.past[key] || []).slice(-C.rounds.keep), used = past.flat(), last = past.length ? past[past.length - 1][0] : null;
+  // o: keep ไม่ซ้ำกี่รอบ  first(ชิ้น) คะแนนที่ควรออกก่อน ได้ไม่เกิน upTo ชิ้น
+  R.deal = (key, pool, n, o) => {
+    const past = (Save.data.past[key] || []).slice(-((o && o.keep) || C.rounds.keep)), used = past.flat(), last = past.length ? past[past.length - 1][0] : null;
     let free = pool.filter((p) => !used.includes(p)); if (pool === R.SETS && last !== null) free = free.filter((p) => p % 4 !== last % 4);
-    const got = R.shuffle(free, Math.random).slice(0, n || 1); Save.data.past[key] = [...past, got].slice(-C.rounds.keep); Save.write(); return got;
+    free = R.shuffle(free, Math.random); if (o && o.first) { const top = free.filter((p) => o.first(p) > 0).sort((a, b) => o.first(b) - o.first(a))
+      .slice(0, o.upTo); free = [...top, ...free.filter((p) => !top.includes(p))]; }
+    const got = free.slice(0, n || 1); Save.data.past[key] = [...past, got].slice(-C.rounds.keep); Save.write(); return got;
   };
   R.last = (key) => { const p = Save.data.past[key]; return p && p[p.length - 1]; };
 

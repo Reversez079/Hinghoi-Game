@@ -5,6 +5,7 @@
     button: '', // ปุ่มเมาส์ที่กดค้างอยู่: left right middle
     keys: new Set(), // ปุ่มที่กดค้างอยู่ (code)
     caps: null, num: null, lang: null, // null = ยังไม่รู้ จนกว่าจะกดปุ่มแรก
+    moved: -1e9, // เมาส์ขยับครั้งล่าสุด (มิลลิวินาที)
     shake: -9, // เวลาที่เขย่าเมาส์หาตัวชี้ครั้งล่าสุด
     on: {} // app.js ใส่ move down up key ไว้ที่นี่
   });
@@ -44,7 +45,7 @@
   }
   I.init = (box) => {
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
-      shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; };
+      shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; I.moved = performance.now(); };
     // เป้าอยู่บนฉาก ถ้าชี้ปุ่ม HTML อยู่ ให้ปุ่มทำงานแทน
     const info = (e) => ({ x: I.tip.x, y: I.tip.y, button: BUTTON[e.button] || '', el: e.target.closest ? e.target.closest('button') : null });
     box.addEventListener('pointermove', (e) => { at(e); call('move', info(e)); });
@@ -59,8 +60,8 @@
     window.addEventListener('keydown', (e) => {
       state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
-      if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^Alt/.test(e.code))) e.preventDefault();
-      call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps });
+      if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
+      call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
     });
     window.addEventListener('keyup', (e) => { state(e); I.keys.delete(e.code); });
   };

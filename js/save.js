@@ -1,11 +1,11 @@
 // จำดาวและจุดที่เล่นค้างไว้เฉพาะในคาบ ถ้าเบราว์เซอร์ไม่ให้เก็บ เกมยังเล่นได้ตามปกติ
 (function () {
-  const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน duo = ดู players.js
-    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, opt: { read: 0, sound: 0 } });
+  const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน yard = ผลในลานซ้อม duo = ดู players.js
+    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, yard: {}, opt: { read: 0, sound: 0, lang: 0, fingers: 1 } });
   const S = (Game.save = { data: blank() });
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;
-    if (d && d.at && d.stars && d.opt && age >= 0 && age < Game.config.saveHours * 36e5) S.data = { ...blank(), ...d };
+    if (d && d.at && d.stars && d.opt && age >= 0 && age < Game.config.saveHours * 36e5) S.data = { ...blank(), ...d, opt: { ...blank().opt, ...d.opt } };
   } catch (e) { /* ไม่มีที่เก็บ ใช้ค่าในหน่วยความจำ */ }
   S.write = () => { S.data.t = Date.now(); try { window.localStorage.setItem(KEY, JSON.stringify(S.data)); } catch (e) { /* ข้าม */ } };
   // จุดที่เล่นค้างในโซน (เลขฉาก) null = ลบ

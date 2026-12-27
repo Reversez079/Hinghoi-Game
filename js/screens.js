@@ -13,7 +13,7 @@
   H.home = () => `<h1 class="title" aria-label="${T.name}"></h1><div class="card en" lang="en">${T.en}</div>
     <button class="pick" data-go="map:1" data-who="1" style="left:178px"><span class="btn go">${T.one}</span></button>
     <button class="pick" data-go="map:2" data-who="2" style="left:730px"><span class="btn go">${T.two}</span></button>
-    <div class="foot">${btn('soon', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
+    <div class="foot">${btn('yard', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
     ? btn('fresh', T.fresh, 'again') : ''}</div>`;
   H.play = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
     <div class="card low" hidden></div>`;
@@ -22,7 +22,8 @@
     <span class="pic" role="img"></span><span class="got"></span>
     ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
-    'again')}${btn('book:' + id, T.zones, 'map')}${Game.players.two()
+    'again')}${id === 'sl' ? btn('yard', T.yard.other, 'keys')
+    : btn('book:' + id, T.zones, 'map')}${Game.players.two()
     ? btn('mode:1', T.alone) : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
   H.ask = () => `<div class="hang card panel"><h2>${T.askTitle}</h2><p>${T.askBody}</p><p>${T.askTip}</p><div class="row">${btn('resume', T.askBack,
     'play', 'go')}</div></div>`;
@@ -60,7 +61,8 @@
   // แผ่นล่างของจอ: จำลำดับมีเลขกับปุ่มดูอีกครั้ง ต่อเป็นภาพเฉลยชื่อรูป
   function low(e, o) {
     e.hidden = !o; if (!o) return; e.classList.toggle('big', !!o.big);
-    e.classList.toggle('up', o.at === 'up'); if (e.children.length !== (o.dots ? o.dots.length + 2 : 1)) e.innerHTML = `<span></span>
+    e.classList.toggle('up', o.at === 'up'); e.classList.toggle('side', o.at === 'side'); if (e.children.length !== (o.dots ?
+      o.dots.length + 2 : 1)) e.innerHTML = `<span></span>
       ${(o.dots || []).map((_, i) => `<i>${i + 1}</i>`).join('')}${o.look ? btn('look', o.look, 'again') : ''}`, icons(e);
     e.firstChild.textContent = o.say; (o.dots || []).forEach((d, i) => { const l = e.querySelectorAll('i')[i].classList; l.toggle('on', !!d);
       l.toggle('blue', !!o.blue && o.blue(i)); });
