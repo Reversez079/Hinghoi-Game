@@ -2,16 +2,19 @@
 (function () {
   const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
     Desk = Game.desktop,
-    G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', mode: 1, ready: false });
+    G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
+    Duo = Game.players;
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
-  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = null, asleep = false;
+  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', ways: 'sqmap' }, playing = () => !!Stage.now && ['play', 'pause', 'done',
-    'ask'].includes(App.page);
-  function show(name, a) { App.page = name; arg = a; hover = 0; if (name !== 'ask') back = null; S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
-    if (name === 'play') S.count(ui, Stage.now); }
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', ways: 'sqmap', who: 'sqmap' }, playing = () => !!Stage.now && ['play', 'pause', 'done',
+    'ask', 'swap'].includes(App.page);
+  function show(name, a) { App.page = name; arg = a; hover = 0; if (name !== 'ask' && name !== 'pause') back = [];
+    S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
+    if (name === 'play') S.count(ui, Stage.now);
+    if (name === 'swap') Duo.show(ui); }
   // เปลี่ยนฉากหลังม่านปิดเสมอ หน้าที่ใช้ฉากเดียวกันสลับได้ทันที
   function open(name, a) {
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
@@ -26,17 +29,24 @@
     behind(() => { leave(); Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
       Scene.over = st.over; show('play'); });
   }
-  App.done = (st) => { show('done', st); };
+  App.done = (st) => { Duo.done(st); show('done', st); };
 
   const GO = {
-    home: () => open('home'), map: (m) => { if (m) App.mode = +m; open('map'); }, book: (sid) => open('book', sid), set: () => open('set'),
+    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, book: (sid) => open('book', sid), set: () => open('set'),
     // เข้าโซนที่เคยเล่นจบแล้วโดยไม่ได้บอกวิธี ให้เลือกวิธีก่อน ที่เล่นค้างไว้เล่นต่อเลย
-    play: (sid, z, way) => { const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
+    play: (sid, z, way) => { if (!Duo.count() && Stage.zone(sid, z)) { open('who', { sid, z, way }); return; }
+      const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
       if (!way && def && S.many(def) && (d.stars[id] || []).length && !d.at[id]) open('ways', { id, sid, z: +z, def }); else play(sid, +z, false, way); },
     again: () => play(Stage.now.sid, Stage.now.z, true, Stage.now.way), look: () => Stage.now.look(),
     next: (sid, z) => { const n = Game.map.next(sid, +z); if (n) GO.play(...n); else open('book', sid); },
-    pause: () => show('pause', Stage.now.sid), resume: () => { if (back) { const [n, a] = back; back = null; show(n, a); } else show('play'); },
-    ask: () => { back = [App.page, arg]; show('ask'); }, soon: () => S.say(ui, T.soon), two: () => S.say(ui, T.soonTwo),
+    // back = หน้าที่ซ้อนอยู่ข้างล่างหน้าพักและหน้าถามวับ
+    pause: () => { if (App.page !== 'play') back.push([App.page, arg]); show('pause', Stage.now.sid); },
+    resume: () => { const b = back.pop(); if (b) show(...b); else show('play'); }, ask: () => { back.push([App.page, arg]); show('ask'); },
+    // เปลี่ยนจำนวนคนได้ทุกเมื่อ ด่านไม่เริ่มใหม่  มาจากหน้าเลือกกี่คน = เข้าโซนที่เลือกไว้
+    mode: (n, sid, z, way) => { Duo.set(+n); if (sid) { GO.play(sid, z, way); return; } if (App.page === 'pause') { back = []; show('play'); }
+      else show(App.page, arg); if (!Stage.now || !Stage.now.desk) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
+    turn: () => { Duo.turn(); show(App.page, arg); }, 
+    ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
     fresh: () => { Game.save.clear(); show('home'); S.say(ui, T.cleared); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); const b = ui.querySelector('.tr');
       if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
@@ -45,7 +55,7 @@
   };
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
-    const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; } App.mode = l.mode || 1;
+    const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; } if (l.to === 'play' || l.mode === 2) Duo.set(l.mode);
     if (l.to === 'play') play(l.sid, l.z, false, l.way); else if (l.to === 'book') open('book', l.sid); else open('map');
     if (l.to === 'ask') then(GO.ask);
   }
@@ -79,9 +89,12 @@
     const own = real && App.page === 'play' && Desk.zoom > 0.5; if (own !== App.own) { App.own = own; game.classList.toggle('real', own);
       } // own = ใช้ตัวชี้ของเครื่อง
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
+    if (live && App.page === 'play' && Scene.open > 0.95) { Duo.tick(dt);
+      if (st.rest) { st.rest = false; if (Duo.due(st)) show('swap'); } } // ถึงจุดพัก
     if (live && (App.page === 'play' || App.page === 'done')) { st.update(dt); if (st.fresh && App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
-    Scene.draw(cb, dt); if (live && st.above) st.above(ct); const cards = App.page === 'done' && S.many(st.def); // หน้าเลือกวิธีมีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+    Scene.draw(cb, dt); if (live && st.above) st.above(ct); 
+    const cards = App.page === 'swap' || (App.page === 'done' && S.many(st.def)); // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
     if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, App.page === 'ask');
     if (!own && (In.touched || playing())) pointer(App.page === 'play' ? C.wib.play : C.wib.menu, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
@@ -93,8 +106,9 @@
   const send = (kind) => (e) => { if (App.page === 'play' && Stage.now && Scene.open > 0.95) Stage.now.event(kind, e); };
   In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
-  key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play') GO.pause(); else if (App.page === 'pause' || App.page === 'ask') GO.resume(); }
-  else send('key')(e); } };
+  key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play' || App.page === 'swap') GO.pause();
+    else if (App.page === 'pause' || App.page === 'ask') GO.resume(); }
+  else if (App.page === 'swap') { if (e.code === 'Space' && !e.repeat) GO.ready('keys'); } else send('key')(e); } };
   // ปุ่มทั้งหมดกดผ่านที่นี่ ปุ่มที่คลิกแล้วไม่ค้างโฟกัส เพื่อให้ Space ใช้ในเกมได้
   ui.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b || App.page === 'moving') return; b.blur(); App.go(b.dataset.go); };
 

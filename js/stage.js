@@ -39,9 +39,11 @@
         return Math.hypot(a.x + (b.x - a.x) * u - t.x, a.y + (b.y - a.y) * u - t.y) < st.reach(t); });
     } },
     still: { how: 'still', seek: true, tick: (st, dt) => { // หยุดนิ่งบนเป้า มือสั่นนิดหน่อยได้ ขยับออกแล้ววงแหวนค้างไว้
+      if (st.turn()) { st.busy = false; return []; } // ตาของคนแป้น
       const p = In.tip, a = st.was; if (!a || Math.hypot(a.x - p.x, a.y - p.y) > C.still.slack) { st.was = p; st.calm = 0; st.told = null; } else st.calm += dt;
       const t = st.near(p.x, p.y); if (t && !t.done && !st.ok(t)) { st.busy = false; if (st.calm > 0.45 && st.told !== t) { st.told = t; st.miss(t); }
         return []; } st.busy = !!t && !t.done && st.calm > C.still.settle; if (!st.busy) return [];
+      if (!st.free(t)) { st.busy = false; return []; }
       st.next = st.targets.indexOf(t); Hint.busy(); const was = Math.floor(t.fill * 4);
       // วงแหวนอยู่ canvas บน ฉากวาดใหม่เมื่อไข่ร้าวเพิ่ม
       t.fill = Math.min(1, t.fill + dt / st.plan.hold(st.n)); if (Math.floor(t.fill * 4) !== was) st.live = true;
@@ -61,6 +63,11 @@
     const st = { id, sid, z, def: base, way, first, deal, set: deal[0], order: [], n: 0, t: 0, wait: 0, phase: 'play', hits: 0, mood: 'normal',
       until: 0, targets: [], bursts: [], how: act.how, goal: (way !== 'main' && word[way]) || word.goal, can: word.can },
       plan = (st.plan = R.ways[way](st, def, base.ways[way])), last = plan.count - 1; st.n = Math.min(Game.save.data.at[key] || 0, last); st.look = plan.look;
+    // สองคน: งานของคนแป้น สลับ 1 หรือ 2 คนได้ตลอด จึงถามใหม่ทุกครั้ง
+    const job = Game.duo.make(st, Game.duo.BY[way] || def.duo), duo = () => (Game.players.two() ? job : null);
+    st.turn = () => { const d = duo(); return !!(d && d.turn && d.turn()); };
+    // เพื่อนช่วยอยู่ไหม ถ้ายัง ปุ่มเด้งเตือน ไม่นับว่าคนเมาส์พลาด
+    st.free = (t) => { const d = duo(); if (!d || d.ok(t)) return true; d.nag(); Hint.busy(); return false; };
     // ภาพเป้าทุกสถานะ วาดเก็บไว้ตั้งแต่ม่านยังปิด วาดระหว่างเล่นเครื่องช้าจะกระตุก
     const bake = (k, kind, part) => { const key = k + kind + part; return cut[key] || (cut[key] = V.cutout(260, 260, 130, 130, (c) => def.look(c, k, kind,
       part),
@@ -78,7 +85,8 @@
     st.near = (x, y) => st.targets.filter((t) => t.show > 0.6 && Math.hypot(t.x - x, t.y - y) < reach(t)).sort((a, b) => Math.hypot(a.x - x,
       a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null;
     const scene = (n) => { // เริ่มฉากที่ n ของโซน
-      st.n = n; st.phase = 'play'; st.wait = 0; const made = plan.make(n, R.rng(key, R.SETS.includes(st.set) ? st.set : 0, n));
+      st.n = n; st.phase = 'play'; st.wait = 0; st.rest = true; // rest = จุดพัก สลับที่ได้
+      const made = plan.make(n, R.rng(key, R.SETS.includes(st.set) ? st.set : 0, n));
         st.targets = made.list.map((t, i) => ({
         ...t, kind: def.kinds ? (i + n + (st.set % 4 || 0)) % def.kinds : 0, big: 1, show: 0, fill: 0, delay: 0.12 * i, power: 0, jump: 0, up: 0 }));
           st.late = 0; st.busy = false; st.order = made.order || st.targets.map((_, i) => i);
@@ -86,23 +94,26 @@
       if (n === 0 && plan.trial) { const t = st.targets[0], y = def.firstY || 330; Object.assign(t, { y, x: act.seek ? [640, 880,
         460].find((x) => Math.hypot(x - In.tip.x,
         y - In.tip.y) > t.s / 2 + 80) : 640 }); }
-      st.next = left(); st.fresh = true; if (plan.begin) plan.begin(); else st.intro();
+      st.next = left(); st.fresh = true; if (job && job.begin) job.begin(); if (plan.begin) plan.begin(); else st.intro();
     };
     // เด็กเริ่มลงมือได้แล้ว สาธิตก่อนถ้าไม่เป็นการเฉลย
     st.intro = () => { Hint.reset(plan.secret ? 3 : 1); if (plan.secret ? st.n === 0 && !(Game.save.data.stars[id] || []).includes(way) : st.n === 0
       || !Game.save.data.opt.read) Hint.show(); };
     // เป้าถัดไปบอกให้เห็นได้ไหม วิธีจำลำดับบอกเมื่อเด็กติด
     const open = () => { const h = Hint.state(); return !plan.secret || h.trail || h.demo || st.busy; };
-    const hit = (t) => {
+    const hit = (st.hit = (t) => {
+      if (job && job.hit) job.hit();
       t.done = true; t.jump = 1; st.hits++; st.fresh = true; st.mood = 'happy'; st.until = st.t + 0.8; st.bursts.push({ t, at: st.t }); Hint.hit();
         st.late = 0; st.busy = false; R.mark(id, true, first);
       st.next = left(); if (st.next >= 0) return; const end = st.n === last; st.targets.forEach((o) => { if (!o.done) { o.done = true; o.jump = 1; } });
         st.phase = end ? 'end' : 'clear';
         st.wait = end ? plan.end || C.wait.end : plan.clear || C.wait.clear;
       if (end) { st.goal = T.can + st.can; Game.save.star(id, way); Game.save.at(key, 0); } else Game.save.at(key, st.n + 1);
-    };
+    });
     st.event = (kind, e) => {
+      if (kind === 'key') { const d = duo(); if (d && d.key && !e.repeat && st.phase === 'play') d.key(e.code); return; }
       if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; const r = act[kind](e, st); if (!r) return;
+      if (st.turn()) { job.nag(); return; } if (r !== 'miss' && st.ok(r) && !st.free(r)) { r.shake = 0.5; return; }
       if (r !== 'miss' && st.ok(r)) hit(r); else st.miss(r !== 'miss' && r);
     };
     st.miss = (at) => { // at = เป้าที่ทำผิดลำดับ
@@ -112,8 +123,10 @@
     };
     st.update = (dt) => {
       st.t += dt; if (st.t > st.until) st.mood = st.phase === 'end' ? 'happy' : st.t % 4 < 0.14 ? 'blink' : 'normal';
-      if (st.phase === 'play') { Hint.update(dt); if (act.tick && In.touched && Scene.open > 0.95) act.tick(st, dt).filter(st.ok).forEach(hit);
+      if (st.phase === 'play') { Hint.update(dt); if (act.tick && In.touched && Scene.open > 0.95) act.tick(st, dt).filter(st.ok).filter(st.free).forEach(hit);
         if (act.seek && st.phase === 'play') seek(); }
+      const pal = duo(); st.hush = !!(pal && pal.on && pal.on()); st.torch = null; if (!pal && st.lean) { st.lean = 0; st.live = true; }
+      if (pal) { if (pal.tick) pal.tick(dt); pal.fly(dt); }
       if (plan.tick) plan.tick(dt);
       let live = st.live ? 1 : 0; st.live = false;
       st.targets.forEach((t) => { t.delay -= dt; const s = t.show, g = t.delay > 0 ? 0 : 1; t.show = Scene.lite ? g : Math.min(1, s + g * dt * 3.2);
@@ -129,7 +142,7 @@
       Scene.grow = (st.n + part) / all; const want = fin ? 0 : 0.8 - 0.4 * (st.n / all), d = want - Scene.dark; Scene.dark = Scene.lite ||
         Math.abs(d) < 0.01 ? want : Scene.dark + d * Math.min(1, dt * 2.5);
       Scene.glows = st.targets.filter((t) => t.power && !(Scene.lite && t.up)).map((t) => ({ x: t.x, y: top(t), r: 330 * t.s / 100 + 60, a: t.power }));
-      light(dt); if (live) st.tick = st.t; Scene.stamp = [st.n, st.tick, st.next, st.busy, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
+      light(dt); if (live) st.tick = st.t; Scene.stamp = [!!pal, st.n, st.tick, st.next, st.busy, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
     };
     function seek() { // ยังไม่เจอเป้านานเท่าไร คำใบ้ยิ่งชัด
       const t = st.targets[st.next], late = Hint.state().late; if (!t || late <= st.late) return; st.late = late;
@@ -146,8 +159,9 @@
       s.a = Math.abs(a - s.a) < 0.03 ? a : s.a + (a - s.a) * k;
     }
     const paint = (c, t, i, k, art) => { const e = t.show < 1 ? 1 - Math.pow(1 - t.show, 3) * 1.4 : 1, w = (260 * size(t) * k * Math.max(0, e)) / 100;
-      const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w > 1) V.paste(c, art, t.x + wob, top(t), w * (plan.flap ? plan.flap(t) : 1), w,
-        t.done ? 0 : 8); };
+      const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w <= 1) return;
+      c.save(); c.translate(t.x + wob, top(t)); if (st.lean && !t.done) c.rotate(st.lean); // เอนตามลม
+      V.paste(c, art, 0, 0, w * (plan.flap ? plan.flap(t) : 1), w, t.done ? 0 : 8); c.restore(); };
     const ring = (c, t) => { const r = size(t) * 0.86; c.lineWidth = size(t) * 0.11; c.strokeStyle = 'rgba(255,255,255,.28)'; c.beginPath();
       c.arc(t.x, t.y, r, 0, 7); c.stroke(); c.strokeStyle = '#ffcf4a'; c.beginPath(); c.arc(t.x, t.y, r, -1.571, -1.571 + t.fill * 6.283); c.stroke(); };
     // เป้าทั้งหมด วาดบนฉากหลังความมืด
@@ -160,13 +174,14 @@
     st.draw = (c, still) => { // canvas บน: ตัวละคร เป้าที่กะพริบ และคำใบ้
       const t = st.targets[st.next], fin = st.phase === 'end' || st.phase === 'over',
         hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
-      if (def.cast) def.cast(c, Scene, { fin, clear: st.phase === 'clear', show: st.phase === 'show', way, hop, t: st.t });
-      if (still) return; // มีแผ่นป้ายบังอยู่ วาดแค่ตัวละคร
+      if (def.cast) def.cast(c, Scene, { fin, clear: st.phase === 'clear', show: st.phase === 'show', way, hop, t: st.t, duo: !!duo() });
+      const d = duo(), on = d && st.phase === 'play' && !still; if (on && d.back) d.back(c);
+      if (d) d.actor(c, { fin, clear: st.phase === 'clear', hop }); if (still) return; // มีแผ่นป้ายบังอยู่ วาดแค่ตัวละคร
       if (st.phase === 'play' && t && t.show >= 1 && open()) {
         const h = Hint.state(), k = 1.04 + Math.sin(st.t * (h.blink ? 9 : 5)) * (h.blink ? 0.1 : 0.04), r = size(t) * 0.5; c.save();
         if (plan.roam) { Scene.gap(c); } // เป้าที่บินได้ต้องหายไปหลังม่าน
         if (!t.shake) paint(c, t, st.next, st.busy ? 1.02 : k, look(t, st.next)); c.restore(); if (act.how === 'still') ring(c, t);
-          if (!st.busy) Hint.draw(c, { p: t, r: act.how === 'still' ? r * 1.85 : r,
+          if (!st.busy && !st.turn()) Hint.draw(c, { p: t, r: act.how === 'still' ? r * 1.85 : r,
             tip: Game.input.tip, how: st.how, word: def.word || word.word, sign: plan.secret ? st.n === 0 : st.n === 0 || st.hits < C.signHits + 1,
             t: st.t });
       }
@@ -174,10 +189,11 @@
         return true; });
       if (st.phase === 'end') for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1;
         G.burst(c, 230 + ((i * 397) % 820), 190 + ((i * 131) % 150), 20, a); }
-      if (st.phase !== 'over') Hint.mouse(c, st.how);
+      if (on && d.front) d.front(c); if (d && st.phase !== 'over') d.bar(c); if (st.phase !== 'over') Hint.mouse(c, st.how);
     };
     // บอตถามว่าต้องทำอะไรต่อ ด่านกำหนดเองได้ด้วย def.bot
-    st.bot = () => { const t = st.phase === 'play' && st.targets[st.next]; if (!t || t.show < 1) return null; return def.bot ? def.bot(st, t)
+    st.bot = () => { const t = st.phase === 'play' && st.targets[st.next]; if (!t || t.show < 1) return null;
+      const d = duo(), b = d && d.bot(t); if (b) return b; return def.bot ? def.bot(st, t)
       : [{ do: def.act, x: t.x, y: t.y }]; };
     // ไอคอนตัวนับในป้ายบนสุด [หลับ, ตื่น]
     st.icons = [false, true].map((on) => { const [v, c] = Art.paper.canvas(108, 108); c.translate(54, 51); c.scale(0.8, 0.8); def.icon(c, on); return v; });

@@ -31,7 +31,10 @@
   R.keys = (def) => Object.keys(def.ways);
 
   // เลขในวงกลมทอง
-  R.num = (c, n, x, y) => B.put(c, 'num' + n, 60, 60, x, y, 1, (d) => { V.piece(d, V.disc(0, 0, 21), '#ffcf4a', 4); B.text(d, String(n), 0, 10, 27); });
+  // เลขสีฟ้า = ของคนแป้น (สองคนผลัดกันคนละลำดับ) i = ลำดับที่ เริ่มจาก 0
+  R.blue = (i) => Game.players.two() && i % 2 === 1;
+  R.num = (c, n, x, y) => B.put(c, 'num' + n + R.blue(n - 1), 60, 60, x, y, 1, (d) => {
+    V.piece(d, V.disc(0, 0, 21), R.blue(n - 1) ? '#7fd0f4' : '#ffcf4a', 4); B.text(d, String(n), 0, 10, 27); });
   R.warm = (n) => { const [, c] = Q.canvas(60, 60); for (let i = 1; i <= n; i++) R.num(c, i, 30, 30); }; // วาดเก็บไว้ก่อนม่านเปิด
 
   // เรื่องหลัก: เล่นซ้ำข้ามช่วงลองเอง ขนาดเป้าตามระดับ
@@ -56,7 +59,8 @@
         if (++i < st.order.length) { at(i).flash = true; at(i).jump = 1; wait = cfg.flash; } else { st.phase = 'play'; st.intro(); }
       },
       over: (c, top) => st.order.forEach((k, j) => { const t = st.targets[k], s = t.s * 0.5; if (t.done || t.flash) R.num(c, j + 1, t.x - s, top(t) - s); }),
-      low: () => ({ say: st.phase === 'show' ? T.watch : T.turn, look: T.look, off: st.phase !== 'play', at: own.low,
+      low: () => ({ blue: R.blue, say: st.phase === 'show' ? T.watch : !Game.players.two() ? T.turn : st.turn() ? T.duo.keysTurn : T.duo.mouseTurn,
+        look: T.look, off: st.phase !== 'play', at: own.low,
         // at 'up' = แผ่นอยู่บน  วงกลม: 0 ยังไม่ถึง 1 ถึงแล้ว
         dots: st.order.map((k, j) => +(st.phase === 'show' ? j <= i : st.targets[k].done)) })
     };
@@ -78,7 +82,8 @@
         const all = st.targets, got = all.filter((t) => t.done).map((t) => [t.x, top(t)]), next = all[st.next], full = got.length === all.length;
         c.save(); c.lineCap = c.lineJoin = 'round'; if (got.length > 1) { line(c, got); if (full) { c.closePath(); c.fillStyle = 'rgba(255,205,96,.34)';
           c.fill(); }
-          c.strokeStyle = 'rgba(255,190,70,.35)'; c.lineWidth = 17; c.stroke(); c.strokeStyle = '#ffd86a'; c.lineWidth = 7; c.stroke(); }
+          c.strokeStyle = 'rgba(255,190,70,.35)'; c.lineWidth = 17; c.stroke(); c.strokeStyle = '#ffd86a'; c.lineWidth = 7; c.stroke();
+          if (Game.players.two()) { c.strokeStyle = '#7fd0f4'; got.forEach((p, i) => { if (R.blue(i)) { line(c, [got[i - 1], p]); c.stroke(); } }); } }
         if (got.length && next) { c.setLineDash([12, 14]); line(c, [got[got.length - 1], [next.x, top(next)]]); c.strokeStyle = 'rgba(255,240,200,.6)';
           c.lineWidth = 5; c.stroke(); c.setLineDash([]); }
         if (full) { c.translate(X, Y + top(all[0]) - all[0].y); c.strokeStyle = '#ffe9a8'; c.fillStyle = '#ffe9a8'; c.lineWidth = 6;
@@ -107,7 +112,7 @@
       },
       tick: (dt) => {
         if (st.phase !== 'play') return; ease += (1 / (1 + Game.hint.state().late * 0.6) - ease) * Math.min(1, dt * 2);
-        const step = cfg.speed[R.level(st.id)] * (1 + st.n * 0.08) * ease * way * dt;
+        const step = st.hush ? 0 : cfg.speed[R.level(st.id)] * (1 + st.n * 0.08) * ease * way * dt;
         st.targets.forEach((t) => { if (t.done) return; t.x += step; if (t.x > L + W) t.x -= W; if (t.x < L) t.x += W; t.y = sway(t, t.x); });
         // ชี้เป้าที่เห็นอยู่บนเวทีเสมอ
         const now = st.targets[st.next]; if (now && !seen(now)) { const i = st.targets.findIndex((t) => !t.done && seen(t)); if (i >= 0) st.next = i; }
@@ -129,18 +134,21 @@
       make: (n, rnd) => { const tip = Game.input.tip; return { list: own.layout(Array(10).fill(cfg.size[R.level(st.id)]), [], rnd, n, st.set)
         .filter((t) => Math.hypot(t.x - tip.x, t.y - tip.y) > 170).slice(0, cfg.lens[n]) }; },
       tick: (dt) => {
-        const play = st.phase === 'play', far = cfg.light[R.level(st.id)], calm = play && st.calm > C.still.settle, p = Game.input.tip;
-        r = calm ? Math.min(far, r + dt * cfg.grow) : Math.max(cfg.near, r - dt * cfg.grow * 3); night = Math.max(0, Math.min(1,
+        const play = st.phase === 'play', far = cfg.light[R.level(st.id)], calm = play && st.calm > C.still.settle, 
+          p = st.torch || Game.input.tip; // สองคนใช้ไฟฉาย
+        r = st.torch ? st.torch.r * 1.12
+          : calm ? Math.min(far, r + dt * cfg.grow) : Math.max(cfg.near, r - dt * cfg.grow * 3); night = Math.max(0, Math.min(1,
           night + (play ? dt * 3 : -dt * 1.6)));
         st.targets.forEach((t) => { if (Math.hypot(t.x - p.x, t.y - p.y) < r * 0.75) t.seen = 1; });
       },
       above: (c, top) => {
-        if (!night) return; const p = Game.input.tip, cut = (x, y, q) => m.drawImage(hole, (x - X - q) * K, (y - Y - q) * K, q * 2 * K, q * 2 * K);
+        if (!night) return; const p = st.torch || Game.input.tip, cut = (x, y, q) => m.drawImage(hole, (x - X - q) * K, (y - Y - q) * K, q * 2 * K, q * 2 * K);
         m.globalCompositeOperation = 'copy'; m.fillStyle = 'rgba(12,7,40,.95)'; m.fillRect(0, 0, veil.width, veil.height);
           m.globalCompositeOperation = 'destination-out';
         cut(p.x, p.y, r); st.targets.forEach((t) => { if (!t.done && !t.seen) return; m.globalAlpha = t.done ? 1 : 0.45; cut(t.x, top(t), t.s * 1.25); });
         m.globalAlpha = 1; m.drawImage(Scene.front(), X, Y, 944, 60, 0, 0, veil.width, 60 * K); // กันสาดอยู่หน้าความมืด
-        c.globalAlpha = night; c.drawImage(veil, X, Y, 944, 566); c.globalAlpha = 1; if (Scene.lite || st.phase !== 'play' || r <= cfg.near + 4) return;
+        c.globalAlpha = night; c.drawImage(veil, X, Y, 944, 566); c.globalAlpha = 1;
+        if (Scene.lite || st.torch || st.phase !== 'play' || r <= cfg.near + 4) return;
         c.save(); c.beginPath(); c.rect(X, Y, 944, 562); c.clip(); c.lineWidth = 4; [1, 0.84, 0.68].forEach((k, i) => { c.strokeStyle = `rgba(255,226,140,${0.12
           + i * 0.12})`; c.beginPath(); c.arc(p.x, p.y, r * k, 0, 7); c.stroke(); }); c.restore();
       }

@@ -1,6 +1,6 @@
 // หน้าจอที่เป็น HTML ทับบนฉาก ปุ่มเป็น <button> จริง ใช้ Tab และ Enter ได้ data-go บอกว่าไปไหน (อ่านใน app.js)
 (function () {
-  const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {} }), H = S.html;
+  const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {}, pics: {} }), H = S.html;
   const icon = (n, px, col) => `<span data-icon="${n}" data-px="${px}"${col ? ` data-c="${col}"` : ''}></span>`;
   S.btn = (go, label, ic, cls) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38) : ''}${label}</button>`;
   S.sq = (go, ic, label, cls) => `<button class="btn nav sq ${cls}" data-go="${go}" aria-label="${label}" title="${label}">${ic === '?'
@@ -12,16 +12,18 @@
 
   H.home = () => `<h1 class="title" aria-label="${T.name}"></h1><div class="card en" lang="en">${T.en}</div>
     <button class="pick" data-go="map:1" data-who="1" style="left:178px"><span class="btn go">${T.one}</span></button>
-    <button class="pick" data-go="two" data-who="2" style="left:730px"><span class="btn go">${T.two}</span></button>
+    <button class="pick" data-go="map:2" data-who="2" style="left:730px"><span class="btn go">${T.two}</span></button>
     <div class="foot">${btn('soon', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
     ? btn('fresh', T.fresh, 'again') : ''}</div>`;
   H.play = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
     <div class="card low" hidden></div>`;
   // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
-  H.desk = () => `<div class="task"><span class="say" aria-live="polite"></span><span class="pic" role="img"></span><span class="got"></span>
+  H.desk = () => `<div class="task"><span class="role" hidden></span><span class="say" aria-live="polite"></span>
+    <span class="pic" role="img"></span><span class="got"></span>
     ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
-    'again')}${btn('book:' + id, T.zones, 'map')}</div></div>`;
+    'again')}${btn('book:' + id, T.zones, 'map')}${Game.players.two()
+    ? btn('mode:1', T.alone) : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
   H.ask = () => `<div class="hang card panel"><h2>${T.askTitle}</h2><p>${T.askBody}</p><p>${T.askTip}</p><div class="row">${btn('resume', T.askBack,
     'play', 'go')}</div></div>`;
   // เลือกวิธีเล่นรอบต่อไป หลังจบโซน หรือเข้าโซนที่เคยเล่นจบแล้ว วิธีที่ยังไม่ได้เล่นใบแรกเป็นสีอำพัน
@@ -30,15 +32,16 @@
       ${got.length}/${keys.length}"></span></div><div class="ways n${keys.length}">${keys.map((w) => `<button class="btn way${w === next ? ' go' : ''}"
       data-go="play:${sid}:${z}:${w}"><span class="pic" data-way="${w}"></span><b>${w === 'main' ? T.play[id].n : T.ways[w]}</b><em${got.includes(w)
       ? ' class="on"' : ''}><i data-star="${+got.includes(w)}"></i>${got.includes(w) ? T.got : T.tryIt}</em></button>`).join('')}</div>
-      <div class="ways last"><button class="btn" data-go="two"><span data-duo></span>${T.two}</button>${btn('map', T.toMap)}${btn(`next:${sid}:${z}`, T.next,
+      <div class="ways last">${Game.players.two() ? btn('mode:1', T.one)
+      : btn('mode:2', `<span data-duo></span>${T.two}`)}${btn('map', T.toMap)}${btn(`next:${sid}:${z}`, T.next,
         '',
-      'nav')}</div>`; };
+      'nav')}</div>${Game.players.strip()}`; };
   // มีวิธีให้เลือกหลายวิธีไหม
   S.many = (def) => Object.keys(def.ways).length > 1;
   H.done = (st) => (S.many(st.def) ? H.ways(st) : one(st));
   const one = (st) => `${S.sound()}<div class="hang card panel end"><div class="stars" role="img" aria-label="${T.stars}"></div><h2>${T.done}</h2>
     <p>${T.can}${st.can}</p><div class="row">${btn('again', T.replay, 'again')}${btn('map', T.toMap, 'map')}${btn(`next:${st.sid}:${st.z}`, T.next, 'play',
-      'go')}</div></div>`;
+      'go')}</div></div>${Game.players.strip()}`;
   H.set = () => `${S.sq('home', 'home', T.home, 'tl')}<div class="hang card panel"><h2>${T.setTitle}</h2><div class="set">${T.settings.map(([t, k,
     v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
     aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div></div>`;
@@ -59,7 +62,8 @@
     e.hidden = !o; if (!o) return; e.classList.toggle('big', !!o.big);
     e.classList.toggle('up', o.at === 'up'); if (e.children.length !== (o.dots ? o.dots.length + 2 : 1)) e.innerHTML = `<span></span>
       ${(o.dots || []).map((_, i) => `<i>${i + 1}</i>`).join('')}${o.look ? btn('look', o.look, 'again') : ''}`, icons(e);
-    e.firstChild.textContent = o.say; (o.dots || []).forEach((d, i) => e.querySelectorAll('i')[i].classList.toggle('on', !!d));
+    e.firstChild.textContent = o.say; (o.dots || []).forEach((d, i) => { const l = e.querySelectorAll('i')[i].classList; l.toggle('on', !!d);
+      l.toggle('blue', !!o.blue && o.blue(i)); });
     if (o.look) e.lastElementChild.disabled = o.off;
   }
   const icons = (box) => box.querySelectorAll('[data-icon]').forEach((e) => { const px = +e.dataset.px, v = U.icon(e.dataset.icon, px, e.dataset.c);
@@ -80,6 +84,8 @@
     all('[data-way]', (e) => { const k = 'w' + arg.id + e.dataset.way; e.append(copy(posters[k] || (posters[k] = wayArt(e.dataset.way, arg)))); });
     all('[data-duo]', (e) => { const [v, c] = Art.paper.canvas(200, 132); ['wib', 'wab'].forEach((w, i) => { const s = 110 * Art.PAPER_PAD;
       c.drawImage(Art.paperDuo(w, 'happy', 110, 0, false).img, 56 + i * 88 - s / 2, 66 - s / 2, s, s); }); e.append(v); });
+    all('[data-pic]', (e) => { const k = 'p' + e.dataset.pic, v = copy(posters[k] || (posters[k] = S.pics[e.dataset.pic]()));
+      v.style.cssText = posters[k].style.cssText; e.append(v); });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });
     all('[data-art]', (e) => { const [k, s, y] = e.dataset.art.split(':'), key = 'a' + k; if (!posters[key]) { const [v, c] = Art.paper.canvas(200, 200);
       c.translate(100, 100 + +y); c.scale(+s, +s); (k === 'sx' ? Art.paperProps.topicStar(1) : Art.paperProps.envelope)(c); posters[key] = v; }
