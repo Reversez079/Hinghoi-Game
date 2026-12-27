@@ -16,6 +16,9 @@
       + '<path d="M14 23h20M14 30h20M14 37h12" stroke="#6f87b5" stroke-width="2.6" stroke-linecap="round"/>'),
     web: S('<circle cx="24" cy="24" r="19" fill="#1fa58c"/><path d="M5 24h38M24 5c-13 11-13 27 0 38M24 5c13 11 13 27 0 38" fill="none"'
       + ' stroke="#fff" stroke-width="2.6"/>'),
+    sign: S('<path d="M12 24v20M36 24v20" stroke="#8a5430" stroke-width="4"/><rect x="3" y="6" width="42" height="29" rx="4" fill="#b8763f"/>'
+      + '<rect x="7" y="10" width="34" height="21" rx="2" fill="#fffdf4"/><path d="M11 17h15M11 24h10" stroke="#e8596a" stroke-width="3.4"'
+      + ' stroke-linecap="round"/><circle cx="33" cy="21" r="5" fill="#ffc23e"/>'),
     paint: S('<path d="M24 5C12 5 4 13 4 24s9 19 18 19c5 0 5-4 3-7s0-6 5-6h6c5 0 8-3 8-8C44 12 35 5 24 5z" fill="#f3dfc6" stroke="#a87b4f" stroke-width="2"/>'
       + '<circle cx="15" cy="17" r="4" fill="#e8596a"/><circle cx="26" cy="12" r="4" fill="#ffb52e"/><circle cx="36" cy="19" r="4" fill="#2b8de0"/>'),
     calc: S('<rect x="8" y="4" width="32" height="40" rx="5" fill="#3f4a5c"/><rect x="13" y="9" width="22" height="9" rx="2" fill="#cfe6ff"/>'

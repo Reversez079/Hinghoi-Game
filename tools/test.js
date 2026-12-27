@@ -59,7 +59,7 @@ const DO = {
 // บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
 async function bot(p, ms = 90000, stop) {
   const end = Date.now() + ms; let n = 0; while (Date.now() < end) {
-    const s = await p.evaluate(() => (['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
+    const s = await p.evaluate(() => (window.Game.app.page === 'sum' ? 'done' : ['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
       : window.Game.app.page === 'play' && window.Game.stage.now.bot()));
     if (s === 'done' || s === 'swap') await DO.free(p); if (s === 'done') return n;
     if (s === 'swap') { if (p.hold) return n; await p.keyboard.press('Space'); await press(p, 'ready:mouse'); continue; } // สองคนยืนยันสลับที่
@@ -145,7 +145,7 @@ async function dealCheck() {
       out.push('เป้าออกนอกเวที ' + at); if (w === 'memo' && !def.ways.memo.low && t.y + t.s / 2 > 516) out.push('เป้าอยู่ใต้แผ่นล่าง ' + at);
     list.slice(0, i).forEach((o) => { if (Math.hypot(o.x - t.x, o.y - t.y) < (o.s + t.s) * 0.5) out.push('เป้าทับกัน ' + at); }); });
     const start = (fresh) => { const st = G.stage.start(s, +z.slice(1), fresh, w), sig = st.type ? st.sig() : st.desk ?
-      JSON.stringify([st.targets.map((t) => t.at)])
+      JSON.stringify([st.targets.map((t) => t.sig || t.at)])
       : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n, G.rounds.rng(id, st.deal.length > 1 ? 0 : st.set, n)); place(m.list);
         if (m.kit && m.kit.rule === 'guess') return null; // ถามจากกล่องที่เด็กทำเอง โจทย์ไม่ได้มาจากเลขชุด
         return st.deal.length > 1 ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y, t.need, t.ask]), m.order]); });
@@ -193,7 +193,9 @@ async function slowZone(id) {
   await p.evaluate((h) => { location.hash = '#' + h; }, id); await onPage(p, 'play', 40000);
   const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(), stop = Date.now() + 7000;
     // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 7 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
-    await bot(p, 110000, () => id !== 's1z3' && Date.now() > stop); const b = await now(),
+    // s9z4 คลิกเพื่อนครบแล้วอยู่ดูต่อให้ครบ 7 วินาทีเท่ากัน ไม่ไปใบสรุปก่อน
+    await bot(p, 110000, async (n) => { if (id === 's9z4' && n > 2) await p.waitForTimeout(Math.max(1, stop + 1 - Date.now()));
+      return id !== 's1z3' && Date.now() > stop; }); const b = await now(),
     fps = Math.round((b[0] - a[0]) / (b[1] - a[1])); if (args.includes('--log')) console.log(`  ${id} ความลื่น ${fps} ภาพต่อวินาที`);
   clean(p); await p.context().close(); need(fps >= 30, `${id} ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); // ปิดหน้าก่อน ไม่งั้นแย่งเครื่องโซนถัดไป
 }
@@ -382,9 +384,10 @@ const SUITES = {
   async link() {
     const p = await open(), all = await p.evaluate(() => window.Game.text.stages.flatMap((s) => [['#' + s.id, 'book', s.id], ...s.z.map((_, i) => [`#${s.id}z${i
       + 1}`, window.Game.stage.zone(s.id, i + 1) ? 'play' : 'book', s.id])])); all.push(['#s1z3-2p', 'play', 's1'], ['#s1z3-memo-2p-40', 'play', 's1'], ['#q21',
-      'ask'], ['#map', 'map'], ['#q21', 'ask'], ['#sl-shift', 'yard'], ['#sl-say-en', 'play', 'sl'], ['#sl-num', 'play', 'sl'],
+      'ask'], ['#map', 'map'], ['#sum', 'sum'], ['#q21', 'ask'], ['#sl-shift', 'yard'], ['#sl-say-en', 'play', 'sl'], ['#sl-num', 'play', 'sl'],
         ['#sl-shift-th-2p', 'play', 'sl']); await p.evaluate(() => { window.Game.config.speed = 12; });
-    for (const [hash, page, sid] of all) { await p.evaluate((h) => { location.hash = h; }, hash); await onPage(p, page);
+    for (const [hash, page, sid] of all) { await p.evaluate((h) => { location.hash = h; }, hash);
+      await onPage(p, page).catch(() => need(false, 'ลิงก์ ' + hash + ' ไม่เปิด')); // บอกว่าลิงก์ไหน
       if (page === 'play') need(await p.evaluate(() => window.Game.stage.now.sid) === sid, hash);
       if (page === 'book') need((await p.locator('.book h2').textContent()).startsWith((/z(\d)/.exec(hash) || [0, 1])[1] + '.')
         && await p.locator('.rail [data-go^="zone:' + sid + ':"]').count(), hash + ' เปิดผิดด่าน'); }
@@ -439,8 +442,12 @@ const SUITES = {
           await check(h); }
         await p.evaluate(() => { window.Game.save.data.yard.mix = { acc: 100, cpm: 120 }; window.Game.save.data.yard.weak = { 'ั': 3, 'ผ': 3, w: 2 }; });
         await good(p); await p.evaluate(() => window.Game.stage.now.finish()); await onPage(p, 'yardDone'); await check('ลานซ้อมจบ');
+        await p.evaluate(() => { const g = window.Game, d = g.save.data; g.players.set(2); d.typed = { all: 200, right: 190, time: 90 };
+          d.duo.had = ['1m', '2k'];
+          location.hash = '#sum'; }); await onPage(p, 'sum'); await check('ใบสรุป');
         clean(p); await p.context().close(); return; }
-      for (const z of ['#s1z1', '#s4z2', '#s4z2-memo', '#s4z4-memo', '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play');
+      for (const z of ['#s1z1', '#s4z2', '#s4z2-memo', '#s4z4-memo', '#s9z1-menu', '#s9z2', '#s9z3-2p', '#s9z4',
+        '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play');
         await check(z); }
       await p.locator('#desk .app').first().click(); await check('เมนูเริ่ม');
       await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play'); await check('play'); await press(p, 'pause'); await check('pause');
@@ -450,6 +457,7 @@ const SUITES = {
       for (const z of ['#s1z4-2p', '#s1z3-memo-2p']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play'); await check(z);
         await p.evaluate(() => window.Game.app.done(window.Game.stage.now)); await check(z + ' จบ'); } clean(p); }));
   },
+  sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
@@ -466,10 +474,11 @@ const SUITES = {
           's5z2-pic-2p', 's5z3-pic-2p', 's5z4-move-2p',
           's6z1', 's6z2', 's6z3', 's6z4', 's6z5', 's6z6', 's6z1-2p', 's6z2-2p', 's6z3-2p', 's6z4-2p', 's6z5-2p',
           's6z1-order', 's6z1-make', 's6z2-move', 's6z2-memo', 's6z3-order', 's6z3-memo', 's6z4-dark', 's6z4-dark-2p', 's6z4-make', 's6z5-pic',
-          's6z5-make', 's7z1', 's7z2', 's7z3', 's7z4', 's7z5', 's7z1-order', 's7z1-dark', 's7z1-dark-2p', 's7z2-order', 's7z2-pic', 's7z2-pic-2p', 's7z3-order', 's7z3-memo',
+          's6z5-make', 's7z1', 's7z2', 's7z3', 's7z4', 's7z5', 's7z1-order', 's7z1-dark', 's7z1-dark-2p', 's7z2-order', 's7z2-pic', 's7z2-pic-2p',
+            's7z3-order', 's7z3-memo',
           's7z4-order', 's7z4-make', 's7z4-make-2p', 's7z1-2p', 's7z2-2p', 's7z3-2p',
             's7z4-2p', 's8z1', 's8z2', 's8z3', 's8z4', 's8z1-order', 's8z1-memo', 's8z2-order', 's8z2-memo', 's8z3-order', 's8z3-make', 's8z3-make-2p',
-              's8z1-2p', 's8z2-2p', 's8z3-2p']) await slowZone(id).catch((e) => late.push(e.message));
+              's8z1-2p', 's8z2-2p', 's8z3-2p', 's9z1', 's9z1-menu', 's9z2', 's9z3', 's9z4']) await slowZone(id).catch((e) => late.push(e.message));
     need(!late.length, late.join('\n'));
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ

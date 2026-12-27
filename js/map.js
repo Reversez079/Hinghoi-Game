@@ -20,13 +20,16 @@
     const tab = (name, k) => { const on = Game.stage.zone(sid, k + 1); return `<button class="btn${k + 1 === z ? ' go' : ''}${on ? '' : ' later'}"
       data-go="zone:${sid}:${k + 1}" aria-pressed="${k + 1 === z}"><span class="no">${k + 1}</span><span class="name">${name}<span class="got">${on
       ? Object.keys(on.ways).map((w) => star(`${sid}z${k + 1}`, w)).join('') : `<em>${T.soonTag}</em>`}</span></span></button>`; };
-    const real = def && def.desk, card = (w, k) => `<button class="btn go way${st && st.z === z && st.way === w ? ' new' : ''}" data-go="play:${sid}:${z}:${w}">
-      <span class="pic" data-way="${id}:${w}"></span><small>${real ? P.real : P.no(k + 1)}</small><b>${real ? s.z[z - 1] : w === 'main' ? P.main
+    const real = def && def.desk, named = def && def.names, // names = ชื่อการ์ดของแต่ละแบบ (ด่าน 9)
+      card = (w, k) => `<button class="btn go way${st && st.z === z && st.way === w ? ' new' : ''}" data-go="play:${sid}:${z}:${w}">
+      <span class="pic" data-way="${id}:${w}"></span><small>${real
+        && !named ? P.real : P.no(k + 1)}</small><b>${named ? named[w] : real ? s.z[z - 1] : w === 'main' ? P.main
       : T.ways[w]}</b>${star(id, w)}</button>`;
     const seat = (n, t) => `<button class="btn${two === (n === 2) ? ' go' : ''}" data-go="mode:${n}" aria-pressed="${two === (n === 2)}" aria-label="${t}"
       ><span data-duo="${n}"></span><span class="t">${t}</span></button>`, strip = st ? Game.players.strip() : '';
     return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${st ? T.can + st.can : `${i + 1}. ${s.n}`}</div>
-      <div class="rail n${s.z.length}">${s.z.map(tab).join('')}</div><div class="card book"><h2>${z}. ${s.z[z - 1]}</h2>${def
+      <div class="rail n${s.z.length}">${s.z.map(tab).join('')}</div><div class="card book"><h2>${z}. ${s.z[z - 1]}${named
+      ? `: ${T.sign.which[z - 1]}` : ''}</h2>${def
       ? `<div class="trio n${Object.keys(def.ways).length}">${Object.keys(def.ways).map(card).join('')}</div>`
       : `<span data-poster="${POSTER[i]}"></span><p>${T.soon}</p>`}</div>${strip}<div class="crew${strip ? ' mini' : ''}">${seat(1, T.one)}${seat(2,
         T.two)}</div>`;
@@ -34,7 +37,7 @@
   H.done = H.book;
   // อ่านลิงก์ คืน null ถ้าไม่ใช่ลิงก์ของเกม
   M.link = (hash) => {
-    if (hash === '#map') return { to: 'map' }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };
+    if (hash === '#map' || hash === '#sum') return { to: hash.slice(1) }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };
     const y = /^#sl(?:-(th|en|mix|num|check|(?:shift|say)(?:-(?:th|en))?))?(-2p)?$/.exec(hash); if (y) return { to: 'yard', kind: y[1], mode: y[2] ? 2 : 1 };
     const m = /^#(s[1-9])(?:z(\d))?((?:-\w+)*)$/.exec(hash); if (!m) return null; const s = T.stages.find((e) => e.id === m[1]), z = +m[2] || 0,
       opt = m[3].split('-').filter(Boolean), out = { to: z && z <= s.z.length ? 'play' : 'book', sid: s.id, z, mode: opt.includes('2p') ? 2 : 1 };
