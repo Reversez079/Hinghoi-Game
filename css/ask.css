@@ -1,0 +1,76 @@
+/* ถามวับ: เลือกคำถาม คำตอบ โปสเตอร์ A4 ปุ่ม ? ที่สั่น และของที่ติดบนจอจำลองในรอบลอง */
+.asking #desk { visibility: hidden; } .asking #desk * { visibility: inherit; }
+.acats { position: absolute; left: 180px; top: 110px; display: grid; gap: 14px; }
+.acats .btn { width: 216px; min-height: 0; height: 70px; padding: 0 10px 0 12px; justify-content: flex-start; font-size: 27px; }
+.acats .on { width: 232px; background: var(--grain), linear-gradient(#ffe07a, #ffb03a); }
+.acats i { flex: none; width: 42px; height: 42px; line-height: 42px; font-style: normal; font-size: 28px; border-radius: 50%; text-align: center; }
+.alist { position: absolute; left: 420px; top: 110px; width: 440px; height: 494px; padding: 12px 10px; display: grid; gap: 6px;
+  grid-auto-rows: minmax(0, 73px); }
+.alist button { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 0 12px; border: 0; border-radius: 12px; background: none; font: inherit;
+  font-size: 28px; color: inherit; cursor: none; white-space: nowrap; }
+.alist .near { background: #ffd27a; } .alist button:hover { background: #fff; box-shadow: 0 0 0 3px #ffb93e; }
+.alist button:focus-visible, .akeys button:focus-visible { outline: 5px solid #1f8f88; outline-offset: -3px; }
+.alist i { width: 66px; height: 46px; line-height: 46px; font-style: normal; font-size: 31px; border-radius: 13px; text-align: center; background: #ffb93e;
+  box-shadow: 0 3px 4px rgba(70, 20, 50, .3); }
+.anum { position: absolute; left: 882px; top: 110px; width: 210px; height: 494px; padding: 10px 14px; text-align: center;
+  background: var(--grain), linear-gradient(#ffe07a, #ffb03a); }
+.anum b { font-size: 30px; line-height: 1.4; } .anum .btn { width: 182px; margin-top: 13px; }
+.abox { display: flex; justify-content: center; gap: 10px; margin: 6px 0 12px; } .abox i { width: 76px; height: 80px; line-height: 80px; font-style: normal;
+  font-size: 56px; color: #c9502c; border-radius: 12px; background: #fff; box-shadow: inset 0 3px 5px rgba(120, 50, 30, .35); }
+.akeys { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px 7px; }
+.akeys button { height: 54px; border: 0; border-radius: 10px; font: inherit; font-size: 28px; color: inherit; cursor: none;
+  background: linear-gradient(#fff, #e4d5e2); box-shadow: 0 4px 0 #7c6488; }
+.akeys button:hover { filter: brightness(1.05); background: #fff6d0; } .akeys button:active { translate: 0 3px; box-shadow: 0 1px 0 #7c6488; }
+.akeys .del { grid-column: span 2; }
+.aposter { position: absolute; left: 420px; top: 632px; width: 440px; }
+
+/* คำตอบหนึ่งข้อ */
+.ano { margin-left: -16px; padding: 0 16px; border-radius: 12px; background: #ffb93e; }
+.apic { position: absolute; left: 214px; top: 108px; width: 300px; height: 230px; }
+.asay { position: absolute; left: 544px; top: 108px; width: 522px; height: 230px; padding: 0 30px; display: flex; flex-direction: column;
+  justify-content: center; gap: 14px; }
+.asay p { margin: 0; font-size: 32px; line-height: 1.5; white-space: nowrap; } .asay p:first-child { color: #a8483c; }
+.amain { position: absolute; left: 544px; top: 366px; width: 522px; height: 96px; font-size: 33px; animation: pin .4s both; }
+.amore { position: absolute; left: 544px; top: 490px; width: 522px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.amore.n1 { grid-template-columns: 1fr; } .amore .btn { height: 92px; padding: 0 8px; font-size: 30px; }
+
+/* โปสเตอร์ ขนาดเป็น em ทั้งหมด */
+.askpaper { position: absolute; left: 176px; top: 104px; width: 928px; height: 508px; padding: .5em .7em; box-sizing: border-box; background: #fffdf6;
+  color: var(--plum); font-size: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .3em .7em;
+  box-shadow: 0 12px 20px rgba(20, 4, 44, .5); }
+.askpaper h2 { display: none; } .askpaper h3 { margin: 0 0 .1em; padding: 0 .5em; font-size: 1.08em; line-height: 1.42; border-radius: .35em; }
+.askpaper div { font: 600 1em/1.42 'Noto Sans Thai Looped', sans-serif; white-space: nowrap; } .askpaper b { display: inline-block; width: 1.7em; padding-left: .3em;
+  color: #c9502c; }
+.aprint { position: absolute; left: 440px; top: 630px; width: 400px; }
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  html, body, .stage:has(.askpaper), .stage:has(.askpaper) .in, .stage:has(.askpaper) #ui, .stage:has(.askpaper) .scr {
+    position: static; width: auto; height: auto; margin: 0; aspect-ratio: auto; transform: none; background: #fff; overflow: visible; }
+  .in:has(.askpaper) > :not(#ui), .scr:has(.askpaper) > :not(.askpaper) { display: none !important; }
+  .in .askpaper { position: fixed; left: 0; top: 0; width: 297mm; height: 209mm; padding: 9mm 10mm; font-size: 7.2mm; gap: 5mm 6mm; box-shadow: none;
+    grid-template-rows: auto; align-content: stretch; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .in .askpaper h2 { display: block; grid-column: 1 / -1; margin: 0; font-size: 1.5em; line-height: 1.3; text-align: center; }
+  .in .askpaper h3 { margin-bottom: .3em; } .in .askpaper div { line-height: 1.62; }
+}
+
+/* ปุ่ม ? ขึ้นเลขข้อที่ช่วยได้ สั่นสามครั้งแล้วนิ่ง */
+.btn.tip { background: var(--grain), linear-gradient(#ffe07a, #ffb03a); animation: askshake .5s 3; } .btn.tip .q { font-size: 38px; color: #a02c2c; }
+@keyframes askshake { 20%, 60% { rotate: -9deg; } 40%, 80% { rotate: 9deg; } }
+
+/* จอจำลองในรอบลอง: ป้ายสามทาง จุดเหลือง ช่องค้นหา และเมนูปิดเครื่อง */
+.askways { position: absolute; inset: 0; pointer-events: none; font: 700 28px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; color: #6b2f3c; }
+.askways svg { position: absolute; inset: 0; width: 1280px; height: 636px; fill: none; } .askways path { stroke: #ffe07a; stroke-width: 7;
+  stroke-dasharray: 14 11; opacity: .45; } .askways path.on { opacity: 1; }
+.askways p { position: absolute; margin: 0; display: flex; align-items: center; gap: 14px; padding: 14px 22px 14px 16px; border-radius: 16px;
+  background: linear-gradient(#fffaf0, #ffe2b4); box-shadow: 0 6px 12px rgba(10, 10, 40, .4); white-space: nowrap; }
+.askways p.on { background: linear-gradient(#ffe07a, #ffb03a); opacity: 1; } .askways i { width: 44px; height: 44px; line-height: 44px; border-radius: 50%;
+  text-align: center; font-style: normal; background: #ffcf4a; box-shadow: 0 0 0 3px #fff; }
+.askdot { position: absolute; left: 1010px; top: 476px; width: 52px; height: 52px; z-index: 850; border-radius: 50%; background: #ffd23f; 
+  border: 6px solid #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .4); pointer-events: none; }
+input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none; } .pins button[hidden] { display: none; }
+.pbtn { width: 58px; height: 54px; display: grid; place-items: center; border-radius: 8px; } .pbtn:hover { background: #fff; }
+.pmenu { position: absolute; right: 20px; bottom: 82px; width: 220px; padding: 8px; border-radius: 10px; background: #fff; border: 1px solid #b9c0d2;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .3); } .pmenu[hidden] { display: none; }
+.pmenu button { display: block; width: 100%; padding: 10px 16px; text-align: left; border-radius: 7px; } .pmenu button:hover { background: #e9f1fb; }
+.askoff { position: absolute; inset: 0; z-index: 990; display: grid; place-items: center; background: #05060c; color: #fff; font-size: 34px;
+  animation: askoff .6s both; } @keyframes askoff { from { opacity: 0; } }

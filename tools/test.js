@@ -59,7 +59,7 @@ const DO = {
 // บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
 async function bot(p, ms = 90000, stop) {
   const end = Date.now() + ms; let n = 0; while (Date.now() < end) {
-    const s = await p.evaluate(() => (window.Game.app.page === 'sum' ? 'done' : ['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
+    const s = await p.evaluate(() => (['sum', 'answer'].includes(window.Game.app.page) ? 'done' : ['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
       : window.Game.app.page === 'play' && window.Game.stage.now.bot()));
     if (s === 'done' || s === 'swap') await DO.free(p); if (s === 'done') return n;
     if (s === 'swap') { if (p.hold) return n; await p.keyboard.press('Space'); await press(p, 'ready:mouse'); continue; } // สองคนยืนยันสลับที่
@@ -328,7 +328,7 @@ const SUITES = {
     const at = () => p.evaluate(() => { const s = window.Game.stage.now; return [s.id, s.n, s.hits].join(); }), was = await at();
     await p.keyboard.press('Escape'); await onPage(p, 'pause', 5000).catch(() => 0); need(await p.locator('[data-go=resume]').count(), 'Esc ต้องพักเกม');
       await shot();
-    await p.keyboard.press('Escape'); await onPage(p, 'play'); await press(p, 'ask'); await shot(); await press(p, 'resume');
+    await p.keyboard.press('Escape'); await onPage(p, 'play'); await press(p, 'ask'); await shot(); await press(p, 'unask');
       need(await at() === was, 'พักแล้วกลับมาไม่เหมือนเดิม');
     const n = await p.evaluate(() => window.Game.stage.now.n); await press(p, 'pause'); await press(p, 'book:s1'); await onPage(p, 'book');
     await p.reload(); await p.waitForSelector('html[data-ready]'); await p.evaluate(() => { window.Game.config.speed = 4; location.hash = '#s1z3'; });
@@ -350,7 +350,7 @@ const SUITES = {
     p.hold = true; await bot(p); await onPage(p, 'swap'); await shot(); const n = await st('n'); await p.keyboard.press('Space'); 
     need(await p.locator('.both .ok').count() === 1 && await who() === 1,
       'คนเดียวกดแล้วต้องรออีกคน'); await shot(); await p.keyboard.press('Escape'); await onPage(p, 'pause', 5000).catch(() => 0); await press(p, 'resume');
-    await press(p, 'ask'); await press(p, 'resume'); need(await p.locator('.both .ok').count() === 1, 'พักแล้วต้องกลับมาหน้าสลับ');
+    await press(p, 'ask'); await press(p, 'unask'); need(await p.locator('.both .ok').count() === 1, 'พักแล้วต้องกลับมาหน้าสลับ');
     await press(p, 'ready:mouse'); await onPage(p, 'play'); need(await who() === 2 && await st('n') === n, 'ยืนยันครบแล้วต้องสลับและเล่นต่อที่เดิม');
     await late(); await bot(p); await onPage(p, 'swap'); await press(p, 'pause'); await press(p, 'mode:1');
     await onPage(p, 'play'); need(await st('n') > n, 'เพื่อนไปแล้วต้องเล่นต่อที่เดิม'); await bot(p);
@@ -384,10 +384,11 @@ const SUITES = {
   async link() {
     const p = await open(), all = await p.evaluate(() => window.Game.text.stages.flatMap((s) => [['#' + s.id, 'book', s.id], ...s.z.map((_, i) => [`#${s.id}z${i
       + 1}`, window.Game.stage.zone(s.id, i + 1) ? 'play' : 'book', s.id])])); all.push(['#s1z3-2p', 'play', 's1'], ['#s1z3-memo-2p-40', 'play', 's1'], ['#q21',
-      'ask'], ['#map', 'map'], ['#sum', 'sum'], ['#q21', 'ask'], ['#sl-shift', 'yard'], ['#sl-say-en', 'play', 'sl'], ['#sl-num', 'play', 'sl'],
+      'answer'], ['#map', 'map'], ['#sum', 'sum'], ['#q21', 'answer'], ['#sl-shift', 'yard'], ['#sl-say-en', 'play', 'sl'], ['#sl-num', 'play', 'sl'],
         ['#sl-shift-th-2p', 'play', 'sl']); await p.evaluate(() => { window.Game.config.speed = 12; });
     for (const [hash, page, sid] of all) { await p.evaluate((h) => { location.hash = h; }, hash);
       await onPage(p, page).catch(() => need(false, 'ลิงก์ ' + hash + ' ไม่เปิด')); // บอกว่าลิงก์ไหน
+      if (hash === '#q21') { need(await p.locator('.ano').textContent() === '21', 'ลิงก์ #q21 ต้องเปิดข้อ 21'); continue; }
       if (page === 'play') need(await p.evaluate(() => window.Game.stage.now.sid) === sid, hash);
       if (page === 'book') need((await p.locator('.book h2').textContent()).startsWith((/z(\d)/.exec(hash) || [0, 1])[1] + '.')
         && await p.locator('.rail [data-go^="zone:' + sid + ':"]').count(), hash + ' เปิดผิดด่าน'); }
@@ -427,7 +428,10 @@ const SUITES = {
         need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
       await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
         await onPage(p, 'map');
-      await check('map'); for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); const n = await p.locator('.rail .btn').count();
+      await check('map'); await press(p, 'ask'); for (let i = 1; i < 7; i++) { await press(p, 'askcat:' + i); await check('ถามวับหมวด ' + i); }
+      for (const no of await p.evaluate(() => window.Game.text.asks.map((a) => a[0]))) { await p.evaluate((n) => window.Game.app.go('ask:' + n), no);
+        await check('ถามวับข้อ ' + no); } await press(p, 'asklist'); await press(p, 'poster'); await check('โปสเตอร์'); await press(p, 'asklist');
+      await press(p, 'unask'); await onPage(p, 'map'); for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); const n = await p.locator('.rail .btn').count();
         for (let z = 1; z <= n; z++) { await press(p, `zone:${id}:${z}`); await check(id + 'z' + z); } await press(p, 'map');
         await onPage(p, 'map'); }
         await press(p, 'home'); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await p.evaluate(() => {
@@ -457,6 +461,10 @@ const SUITES = {
       for (const z of ['#s1z4-2p', '#s1z3-memo-2p']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play'); await check(z);
         await p.evaluate(() => window.Game.app.done(window.Game.stage.now)); await check(z + ' จบ'); } clean(p); }));
   },
+  // ถามวับ: หน้าต่าง ๆ, กลับที่เดิม และลองทุกข้อแบ่งสามชุด หนึ่งและสองคน
+  ...Object.fromEntries([['ask', ''], ['ask-back', 'back'], ['ask-0', 0], ['ask-1', 1], ['ask-2', 2],
+    ['ask-2p0', '2p0'], ['ask-2p1', '2p1'], ['ask-2p2', '2p2']].map(([k, part]) => [k,
+    () => require('./test-ask.js')(part, { open, onPage, until, press, clean, need, DO, bot })])),
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {

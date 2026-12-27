@@ -6,7 +6,7 @@
 //   drop ลากไอคอนไปปล่อย (id = ของที่ลาก to = แฟ้มที่ปล่อยใส่ หรือ null) ต้องใส่ตัวเลือก drag: true, select ลากคลุมข้อความในบันทึก (e.text)
 (function () {
   const Game = window.Game, Art = window.Art, T = Game.text.desk, I = Art.deskIcons, S = Art.deskSvg, W = 1280, H = 636, FLOOR = 572; // FLOOR = ขอบบนของแถบงาน
-  const Desk = (Game.desktop = { on: null, zoom: 0, want: 0, apps: {}, live: false }), layer = document.getElementById('desk');
+  const Desk = (Game.desktop = { on: null, zoom: 0, want: 0, apps: {}, live: false }), root = document.getElementById('desk'); let layer = root;
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
   const add = (p, tag, cls, html) => p.appendChild(el(tag, cls, html)), tell = (what, art, more) => Desk.on && Desk.on({ do: what, art: art || null, ...more });
   const svg = (d) => S(d, '20 20'), title = (k) => (k === 'note' ? T.noteApp : T.name[k]);
@@ -30,6 +30,14 @@
       Desk.icon(it.art, it.name || T.name[it.art], it.slot === undefined ? i : it.slot, it.id); });
     pc.append(start, ctx, bar); pc.addEventListener('pointerdown', outside); pc.addEventListener('contextmenu', right);
   };
+  // ถามวับ: พักจอเดิมไว้ทั้งจอ (หน้าต่าง ข้อความ ไฟล์) แล้วใช้จอใหม่ในรอบลอง release คืนจอเดิม
+  let kept = null; const PLAIN = ['files', 'notes', 'docs', 'pics'];
+  Desk.hold = () => { kept = { layer, mon, pc, bar, tray, start, ctx, startBtn, opt, wins, apps, top, count, rise, timer, zoom: Desk.zoom, on: Desk.on,
+    ink: Desk.ink }; PLAIN.forEach((k) => { kept[k] = Desk[k]; Desk[k] = JSON.parse(JSON.stringify(Desk[k])); });
+  layer.id = ''; layer.style.display = 'none'; timer = 0; layer = el('div'); layer.id = 'desk'; kept.layer.after(layer); Desk.close(); };
+  Desk.release = () => { if (!kept) return; const k = kept; kept = null; Desk.close(); layer.remove(); PLAIN.forEach((n) => { Desk[n] = k[n]; });
+    ({ layer, mon, pc, bar, tray, start, ctx, startBtn, opt, wins, apps, top, count, rise, timer } = k); layer.id = 'desk'; layer.style.display = '';
+    Object.assign(Desk, { zoom: k.zoom, on: k.on, ink: k.ink, pc, opt, live: true }); pose = ''; };
   Desk.close = () => { clearInterval(timer); layer.textContent = ''; mon = pc = Desk.pc = Desk.on = null; Desk.live = false; wins = {}; apps = {}; top = 10;
     count = 0; };
   function clock(b) {
@@ -108,13 +116,27 @@
   }
   // เมนูเริ่ม และเมนูคลิกขวา
   function menus() {
-    start = el('div', 'start', `<div class="sfind">${T.findLong}</div><b>${T.pinned}</b><div class="pins"></div><footer><span>${I.user}${T.user}</span>
+    const seek = opt.seek; // seek = ช่องค้นหาในเมนูเริ่มพิมพ์ได้จริง (รอบลองข้อ 31)
+    start = el('div', 'start', `${seek ? `<input class="sfind" data-id="seek" placeholder="${T.findLong}" spellcheck="false" autocomplete="off">`
+      : `<div class="sfind">${T.findLong}</div>`}<b>${T.pinned}</b><div class="pins"></div><footer><span>${I.user}${T.user}</span>
       <span>${I.power}</span></footer>`); start.hidden = true;
     ['explorer', 'web', 'note', 'paint', 'calc', 'photo', 'song', 'gear'].forEach((k) => { add(start.querySelector('.pins'), 'button', '', I[k]
-      + title(k)).onclick = () => { toggle(false); Desk.run(k); }; });
+      + title(k)).onclick = () => { toggle(false); Desk.run(k); }; }); if (seek) search(); if (opt.power) power();
     ctx = el('div', 'ctx'); ctx.hidden = true;
   }
-  function toggle(on) { start.hidden = !on; startBtn.classList.toggle('on', on); if (on) { ctx.hidden = true; tell('start'); } }
+  // พิมพ์ชื่อโปรแกรม เหลือเฉพาะที่ตรง กด Enter เปิดตัวแรก
+  function search() { const n = start.querySelector('input'), all = [...start.querySelectorAll('.pins button')], KEYS = ['explorer', 'web', 'note', 'paint',
+    'calc', 'photo', 'song', 'gear'], near = () => { const q = n.value.trim().toLowerCase(); all.forEach((b, i) => { const k = KEYS[i];
+      b.hidden = !!q && ![k, title(k), T.name[k]].some((s) => s.toLowerCase().includes(q)); }); return q && all.find((b) => !b.hidden); };
+  n.oninput = near; n.onkeydown = (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const b = near(); if (b) b.click(); }; }
+  // ปุ่มปิดเครื่อง opt.power = [[id, ข้อความ]] แจ้งด่านทาง { do: 'power', id }
+  function power() { const s = start.querySelector('footer span:last-child'), b = el('button', 'pbtn', I.power), m = add(start, 'div', 'pmenu');
+    m.hidden = true; b.dataset.id = 'power'; b.setAttribute('aria-label', T.power); s.replaceWith(b); b.onclick = () => { m.hidden = !m.hidden; };
+    opt.power.forEach(([id, t]) => { const x = add(m, 'button', '', t); x.dataset.id = 'p:' + id; x.onclick = () => { m.hidden = true; toggle(false);
+      tell('power', 'start', { id }); }; }); }
+  function toggle(on) { start.hidden = !on; const n = start.querySelector('input'), m = start.querySelector('.pmenu'); if (m) m.hidden = true;
+    if (n && on) { n.value = ''; n.oninput(); requestAnimationFrame(() => n.isConnected && n.focus({ preventScroll: true })); }
+    startBtn.classList.toggle('on', on); if (on) { ctx.hidden = true; tell('start'); } }
   function outside(e) {
     if (!e.target.closest('.ctx')) ctx.hidden = true; if (!e.target.closest('.start, .tbar')) toggle(false);
     if (e.target === pc && e.button === 0) { Desk.front(null); unpick(pc); tell('click'); }
@@ -137,6 +159,7 @@
     Object.keys(apps).forEach((n) => { apps[n].classList.toggle('run', !!wins[n]); apps[n].classList.toggle('act', n === k && !!wins[n]); });
   };
   const hide = (k) => { wins[k].classList.add('min'); Desk.front(null); tell('min', k); };
+  Desk.hide = hide;
   const place = (w, x, y, a, b) => { w.box = [x, y, a, b]; Object.assign(w.style, { left: x + 'px', top: y + 'px', width: a + 'px', height: b + 'px' }); };
   function shut(k) { wins[k].remove(); delete wins[k]; if (!(opt.pins || []).includes(k)) { apps[k].remove(); delete apps[k]; } Desk.front(null); }
   // เปิดโปรแกรม k หน้าตาข้างในมาจาก Desk.apps[k](หน้าต่าง, arg) ด่านเพิ่มเองได้ คืน element ของหน้าต่าง
@@ -152,7 +175,8 @@
       const [mi, ma, x] = w.querySelectorAll('.wctl button'),
       head = w.querySelector('.wtop');
     const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
-    mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { if (w.ask && w.ask()) return; shut(k); tell('close', k); };
+    mi.onclick = () => hide(k); ma.onclick = full; ma.dataset.id = 'max:' + k; x.dataset.id = 'x:' + k;
+      x.onclick = () => { if (w.ask && w.ask()) return; shut(k); tell('close', k); };
       // w.ask() คืน true = โปรแกรมขอถามก่อน (ยังไม่บันทึก) w.done() = ปิดจริง
       w.done = () => { shut(k); tell('close', k); };
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
@@ -178,7 +202,8 @@
 
   // ดึงขอบขวา ขอบล่าง หรือมุม เพื่อปรับขนาด
   function stretch(w, k) {
-    ['e', 's', 'se'].forEach((d) => { const h = add(w, 'i', 'rim ' + d); let from = null; h.onpointerdown = (e) => { if (e.button) return;
+    ['e', 's', 'se'].forEach((d) => { const h = add(w, 'i', 'rim ' + d); h.dataset.id = d + ':' + k; let from = null;
+      h.onpointerdown = (e) => { if (e.button) return;
       h.setPointerCapture(e.pointerId); from = [...spot(e), ...w.box]; };
     h.onpointermove = (e) => { if (!from) return; const [x, y] = spot(e), [a, b, l, t, wide, high] = from;
       place(w, l, t, /e/.test(d) ? Math.max(360, Math.min(W - l,

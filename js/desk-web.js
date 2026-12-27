@@ -36,7 +36,7 @@
   const id = (w, n) => w.dataset.app + ':' + n;
   // คลิกช่องที่อยู่ครั้งแรกแล้วคลุมทั้งช่อง พิมพ์ทับได้เลย เหมือนเบราว์เซอร์จริง
   function field(w, n, name) { n.dataset.id = id(w, name); n.spellcheck = false; n.autocomplete = 'off'; n.maxLength = 60; let fresh = false;
-    n.onfocus = () => { n.select(); fresh = true; }; n.onpointerup = (e) => { if (fresh) e.preventDefault(); fresh = false; };
+    n.onfocus = () => { n.select(); fresh = true; if (Desk.opt.focus) tell('focus', w, { id: name }); }; n.onpointerup = (e) => { if (fresh) e.preventDefault(); fresh = false; };
     n.onmouseup = n.onpointerup; n.oninput = () => { fresh = false; tell('type', w, { text: n.value }); }; }
   function show(w, s) {
     w.at = s; const p = w.page; p.textContent = ''; p.scrollTop = 0; p.className = 'wpage ' + s.kind; w.box2 = null; PAGE[s.kind](w, p, s);
