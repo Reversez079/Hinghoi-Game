@@ -258,6 +258,14 @@ async function typeDuo() { // คนเมาส์ยังไม่เลื�
     await DO.char(p, ch);
   need((await typed(p)).i === 1, 'เลือกถูกแล้วต้องพิมพ์ได้'); clean(p); await p.context().close();
 }
+async function typeThai() { // สระบนล่างและวรรณยุกต์อยู่แผ่นเดียวกับพยัญชนะ ทุกคำในรายการ แต่ยังพิมพ์ทีละปุ่ม
+  const p = await open(), bad = await p.evaluate(() => { const Ty = window.Game.typing, W = window.Game.text.words, out = [], cut = (w) => { const ch = [...w];
+    return Ty.group(ch).map((g) => ch.slice(g.at, g.at + g.n).join('')).join(' '); };
+    Object.entries({ 'ว่าว': 'ว่ า ว', 'น้ำ': 'น้ำ', 'ผีเสื้อ': 'ผี เ สื้ อ', 'ต้นไม้': 'ต้ น ไ ม้', 'กล้วย': 'ก ล้ ว ย', 'เก้า': 'เ ก้ า', cat: 'c a t' })
+      .forEach(([w, a]) => { if (cut(w) !== a) out.push(`${w} แบ่งเป็น ${cut(w)} ควรเป็น ${a}`); });
+    [...W.th, ...W.check].forEach((w) => { if (/(^| )[\u0E31\u0E33-\u0E3A\u0E47-\u0E4E]/.test(cut(w))) out.push(w + ' มีสระหรือวรรณยุกต์ลอย'); });
+    return out; }); need(!bad.length, bad.join('\n')); clean(p); await p.context().close();
+}
 async function typeWords() { // ทุกคำในรายการกดได้โดยไม่ใช้ Shift ไม่ซ้ำกัน และ 16 คำแรกอยู่แถวเหย้า
   const p = await open(), bad = await p.evaluate(() => { const W = window.Game.text.words, I = window.Game.input, out = []; Object.entries(W).forEach(([l,
     a]) => {
@@ -268,7 +276,7 @@ async function typeWords() { // ทุกคำในรายการกดไ
 }
 const SUITES = {
   why: whyCheck,
-  type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeWords()]); },
+  type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeThai(), typeWords()]); },
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };

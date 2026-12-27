@@ -38,7 +38,7 @@
       <div class="card"><span>${P.two() && !st.limit0 ? Y.team : Y.acc}</span><strong>${s.acc}%</strong><span>${w ? Y.was(w.acc) : Y.firstTime}</span>${fast
     ? `<em>${Y.speed(s.cpm)}</em>` : ''}</div><div class="card"><span>${s.weak.length ? Y.weak : Y.none}</span><div class="caps">${s.weak.length ?
       s.weak.map((ch) =>
-    `<kbd>${/[ัิีึืุู้่]/.test(ch) ? '◌' : ''}${ch}</kbd>`).join('') : '<i data-star="1"></i>'}</div><span>${s.weak.length ? Y.more : Y.keep}</span></div></div>
+    `<kbd>${window.Art.lone(ch)}</kbd>`).join('') : '<i data-star="1"></i>'}</div><span>${s.weak.length ? Y.more : Y.keep}</span></div></div>
       <div class="ways last three"><button class="btn go" data-go="yard:${st.yard}">${Y.again}</button>
       <button class="btn" data-go="yard">${Y.other}</button><button
       class="btn nav" data-go="home">${T.home}</button></div>`; };

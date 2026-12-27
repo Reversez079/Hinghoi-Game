@@ -25,7 +25,15 @@
 
   // ---- ภาพ
   const box = (n) => U.keyBox(n), sharp = 1.25;
-  Ty.tile = (c, ch, st, x, y, s) => U.put(c, 'tile' + ch + st, 150, 160, x, y, s / 100 / sharp, (d) => { d.scale(sharp, sharp); D.tile(ch, st)(d); });
+  // แบ่งคำเป็นแผ่นตามที่ตาเห็น: ว่าว = ว่ า ว เด็กยังพิมพ์ทีละปุ่ม ว ่ า ว
+  Ty.group = (ch) => ch.reduce((a, k, i) => { if (i && Art.joins(k)) a[a.length - 1].n++; else a.push({ at: i, n: 1 }); return a; }, []);
+  // ชั้นสีของแผ่นที่มีหลายปุ่ม i = พิมพ์ในแผ่นนี้ไปแล้วกี่ปุ่ม วาดชิ้นเต็มก่อนแล้วทับด้วยชิ้นที่สั้นลง น้ำ: วรรณยุกต์อยู่บนสุดแม้พิมพ์ก่อน ำ
+  const INK = ['#2f8a3e', '#c2361f', '#c9a07c'];
+  Ty.layers = (ch, i) => { const ink = (k) => (k === i && !k ? U.PLUM : INK[k < i ? 0 : k === i ? 1 : 2]), last = ch.length - 1;
+    if (last === 2 && ch[2] === 'ำ') return [[ch.join(''), ink(1)], [ch[0] + ch[2], ink(2)], [ch[0], ink(0)]];
+    return ch.map((_, k) => [ch.slice(0, last - k + 1).join(''), ink(last - k)]); };
+  Ty.tile = (c, ch, st, x, y, s, fit) => U.put(c, ['tile', ch, st, fit].join(), 150, 160, x, y, s / 100 / sharp,
+    (d) => { d.scale(sharp, sharp); D.tile(ch, st, fit)(d); });
   Ty.cap = (c, n, st, lang, dy) => { const [x, y, w, h, th, en] = box(n); U.put(c, ['cap', n, st, en && lang].join(), w + 16, h + 16, x + w / 2, y + h / 2 + dy,
     1, (d) => U.key(d, -w / 2, -h / 2, w, h, th, en, st, lang)); };
   // o: { hot: [ชื่อปุ่ม], lang, dim, fingers, t, slide: 0-1 }
@@ -100,9 +108,8 @@
       Scene.grow = fin ? 1 : st.k / words.length; Scene.glows = [{ x: 640, y: 300, r: 480, a: 1 }];
       Scene.stamp = [st.k, st.phase, st.picked, P.two(), skin.stamp ? skin.stamp(st) : ''].join(); };
     st.over = (c) => skin.over(c, st);
-    const spots = () => { const [x, y, big, wide] = skin.tiles, n = st.w.ch.length, s = Math.min(big, wide / (n * 1.12)); return st.w.ch.map((ch,
-      i) => ({ ch, s, y,
-      x: x + (i - (n - 1) / 2) * s * 1.12 })); };
+    const spots = () => { const [x, y, big, wide] = skin.tiles, g = Ty.group(st.w.ch), n = g.length, s = Math.min(big, wide / (n * 1.12));
+      return g.map((p, i) => ({ ...p, ch: st.w.ch.slice(p.at, p.at + p.n), s, y, x: x + (i - (n - 1) / 2) * s * 1.12 })); };
     const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; const at = In.find(w.ch[w.i]), keys = [name(at.code)];
       if (asking()) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (w.why === 'caps' && In.caps) return ['Caps'];
       if (at.shift) keys.push('Shift'); return help() || w.tried || wrongLang() || In.guess ? keys : []; };
@@ -114,14 +121,14 @@
       else if (w.why === 'caps' && In.caps) say('Caps', T.type.caps); else if (w.why === 'shift') say('Shift', In.find(ch).shift ?
         T.type.shift : T.type.noShift);
       else if (h && (w.tried || wrongLang() || Hint.state().trail || (o.first && st.k === 0)))
-        say(h, (w.tried || wrongLang() ? T.type.then : T.type.press) + (/[ัิีึืุู้่]/.test(ch) ?
-        '◌' : '') + ch); };
+        say(h, (w.tried || wrongLang() ? T.type.then : T.type.press) + Art.lone(ch)); };
     st.draw = (c, still) => {
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       skin.cast(c, st, hop); if (still) return; const w = st.w, hide = skin.show && st.phase === 'play', bare = Hint.state().demo;
-      if (!fin) spots().forEach((p, i) => { const on = i < w.i, now = i === w.i && st.phase === 'play' && !locked(); Ty.tile(c, hide && !on && !(now &&
-        bare) ? '' : p.ch,
-        on ? 'done' : now ? 'now' : 'wait', p.x, p.y - (now && !Scene.lite ? Math.abs(Math.sin(st.t * 4)) * 5 : 0), p.s); });
+      if (!fin) spots().forEach((p) => { const i = w.i - p.at, on = i >= p.n, now = i >= 0 && !on && st.phase === 'play' && !locked();
+        const ch = hide && !on ? p.ch.slice(0, Math.max(0, i + (now && bare ? 1 : 0))) : p.ch; // วิธีที่ต้องจำ เห็นแค่ที่พิมพ์แล้ว
+        Ty.tile(c, now && p.n > 1 ? Ty.layers(ch, i) : ch.join(''), on ? 'done' : now ? 'now' : 'wait', p.x,
+          p.y - (now && !Scene.lite ? Math.abs(Math.sin(st.t * 4)) * 5 : 0), p.s, Art.fit(w.w)); });
       if (w.bad && w.bad.t < 1.3 && !fin) { const p = spots()[0], u = Math.max(0, (w.bad.t - 0.7) / 0.6), s = Math.min(70, p.s) * (1 - u);
         // ตัวผิดหดหายไป แบ็กกิน
         if (s > 2) Ty.tile(c, w.bad.ch, 'bad', p.x - p.s * 0.5 - 54 + Math.sin(w.bad.t * 40) * 5 * (1 - Math.min(1, w.bad.t * 2)), p.y + 10, s); }
