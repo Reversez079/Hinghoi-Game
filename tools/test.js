@@ -195,7 +195,7 @@ async function slowZone(id) {
     // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 7 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
     await bot(p, 110000, () => id !== 's1z3' && Date.now() > stop); const b = await now(),
     fps = Math.round((b[0] - a[0]) / (b[1] - a[1])); if (args.includes('--log')) console.log(`  ${id} ความลื่น ${fps} ภาพต่อวินาที`);
-  need(fps >= 30, `${id} ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); clean(p); await p.context().close();
+  clean(p); await p.context().close(); need(fps >= 30, `${id} ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); // ปิดหน้าก่อน ไม่งั้นแย่งเครื่องโซนถัดไป
 }
 const target = (p) => p.evaluate(() => { const t = window.Game.stage.now.targets[0]; return { x: t.x, y: t.y }; });
 
@@ -446,6 +446,7 @@ const SUITES = {
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
+    const late = []; // วัดให้ครบทุกโซนก่อน แล้วรายงานโซนที่ช้าพร้อมกัน
     for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark', 's1z3-2p', 's1z1-move-2p',
       's1z2-dark-2p', 's4z2', 's4z2-order-2p', 's4z1', 's4z1-move', 's4z3-2p', 's4z4-2p', 's4z5', 's4z1-pic', 's4z3-dark-2p', 's4z4-order', 's4z5-pic',
         's4z5-make', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p',
@@ -458,7 +459,8 @@ const SUITES = {
           's5z2-pic-2p', 's5z3-pic-2p', 's5z4-move-2p',
           's6z1', 's6z2', 's6z3', 's6z4', 's6z5', 's6z6', 's6z1-2p', 's6z2-2p', 's6z3-2p', 's6z4-2p', 's6z5-2p',
           's6z1-order', 's6z1-make', 's6z2-move', 's6z2-memo', 's6z3-order', 's6z3-memo', 's6z4-dark', 's6z4-dark-2p', 's6z4-make', 's6z5-pic',
-          's6z5-make']) await slowZone(id);
+          's6z5-make']) await slowZone(id).catch((e) => late.push(e.message));
+    need(!late.length, late.join('\n'));
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {

@@ -7043,7 +7043,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   for (let i = 0; i < n; i++) { const { list, kit } = lay(i, Game.rounds.rng(key, st.set, i), st), r = S.rules[kit.rule]; if (r.warm) r.warm(c, kit, list,
     st); }
   // still ของกติกา = ของนิ่งชิ้นใหญ่ วาดรวมกับฉากหลังครั้งเดียว ไม่ต้องวาดทุกเฟรม
-  return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (r && r.still) r.still(c, st); }, make: (i, rnd) => lay(i,
+  return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (!r || !r.still) return; c.save(); c.translate(0,
+    -slide(st));
+    r.still(c, st); c.restore(); }, make: (i, rnd) => lay(i,
     rnd, st), clear: own.clear, tally: own.tally === false ? false : def.each
     ? () => Array.from({ length: n }, (_, i) => ({ done: i < st.n + (st.targets.every((t) => t.done) ? 1 : 0) })) : undefined }; };
 
@@ -7130,7 +7132,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     move: (e, st) => (rule(st).move ? rule(st).move(st, e) : null), up: (e, st) => (rule(st).up ? rule(st).up(st, e) : null),
     key: (e, st) => { Hint.touch(); return rule(st).key ? rule(st).key(st, e) : null; },
     tick: (st, dt) => { if (st.held && In.button !== 'left' && rule(st).up) rule(st).up(st, null); if (st.held) Hint.busy();
-      return (rule(st).tick && rule(st).tick(st, dt)) || []; },
+      const r = rule(st), s = r.sig ? r.sig(st).join() : '';
+      if (st.sig !== s) { st.sig = s; st.live = true; } return (r.tick && r.tick(st, dt)) || []; }, // sig เปลี่ยน = วาดของนิ่งใหม่
     point: (st) => { const f = lit(st); return f && f.how !== 'key' && !st.held ? f : null; },
     above: (c, st) => { c.save(); c.translate(0, -slide(st)); c.globalAlpha = Math.max(0, st.targets[0].show); rule(st).draw(c, st); c.globalAlpha = 1;
       c.restore();
@@ -7215,8 +7218,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     up: (st) => { st.held = null; return null; },
     key: (st, e) => { if (e.repeat && e.code !== 'Backspace') return null; if (/Enter$/.test(e.code)) return save(st); if (!has(st)) return null;
       return free(st) ? typed(st, e) : S.typing(st, e); },
-    draw: (c, st) => { const done = st.phase !== 'play', kept = saved(st), name = spell(st);
-      S.paste(c, 'easel', 340, 320, (d) => { d.translate(0, 150); D.easel(d); }, X, Y + 11, 1.12); if (st.pic) S.pic(c, st.pic, X, Y, 140);
+    still: (c) => S.paste(c, 'easel', 340, 320, (d) => { d.translate(0, 150); D.easel(d); }, X, Y + 11, 1.12),
+    draw: (c, st) => { const done = st.phase !== 'play', kept = saved(st), name = spell(st); if (st.pic) S.pic(c, st.pic, X, Y, 140);
       if (st.pen.length) { c.save(); c.translate(X, Y); lines(st.pen)(c); c.restore(); }
       INK.forEach((col, i) => { const [x, y] = ink(i); S.paste(c, 'ink' + i + (st.ink === i), 64, 64, (d) => { P(d, V.disc(0, 0, st.ink === i ? 20 : 15), col,
         6); },
@@ -7538,16 +7541,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     key: (st, e) => { if (e.repeat) return null; if (!shown(st)) { if (e.code === 'Space') { st.open = true; Hint.hit(); } return null;
       } if (!full(st.kit)) return null;
       if (/Enter$/.test(e.code)) return typed(st) ? st.targets[0] : S.field(st, T.more, NAME); return S.typing(st, e, NAME); },
-    draw: (c, st) => { const k = st.kit, name = k.pair.join(''), play = st.phase === 'play', all = full(k);
-      S.slip(c, 'bill' + (shown(st) ? name : ''), 194, 142, 212, 226, T.bill, (d) => { if (!shown(st)) { U.text(d, '?', 106, 140, 80, RED); return; }
+    sig: (st) => [shown(st), full(st.kit)],
+    still: (c, st) => { const k = st.kit, name = k.pair.join(''); S.slip(c, 'bill' + (shown(st) ? name : ''), 194, 142, 212, 226, T.bill,
+      (d) => { if (!shown(st)) { U.text(d, '?', 106, 140, 80, RED); return; }
         k.pair.forEach((w, i) => S.pic(d, w, 60 + i * 92, 82, 78)); U.text(d, T.name, 106, 158, 25, RED); const s = Math.min(1, 184 / U.width(d, name, 40));
         d.translate(106, 200); d.scale(s, 1); U.text(d, name, 0, 0, 40); });
       S.paste(c, 'sheet', 380, 290, (d) => { P(d, V.box2(-176, -130, 352, 260, 14), '#a8683c', 7); P(d, V.box2(-163, -117, 326, 234, 5), '#fff', 2); },
-        ...PAPER, 1);
-      k.pair.forEach((w, i) => { if (k.got.includes(w)) { S.pic(c, w, SLOT[i], PAPER[1], 140 * pop(st, w === k.got[k.got.length - 1] && k.at)); return; }
+        ...PAPER, 1); if (!full(k)) S.card(c, 'tray', 782, 126, 246, 330, 'cream'); },
+    draw: (c, st) => { const k = st.kit, name = k.pair.join(''), play = st.phase === 'play', all = full(k); k.pair.forEach((w,
+      i) => { if (k.got.includes(w)) { S.pic(c, w, SLOT[i], PAPER[1], 140 * pop(st, w === k.got[k.got.length - 1] && k.at)); return; }
         if (!play) return; c.save(); c.setLineDash([10, 9]); c.lineWidth = 4; c.strokeStyle = '#d8b8a0'; V.box2(SLOT[i] - 66, PAPER[1] - 70, 132, 140, 14)(c);
         c.stroke(); c.restore(); });
-      if (!all) { S.card(c, 'tray', 782, 126, 246, 330, 'cream'); k.tray.forEach((w, i) => { if (w !== st.held && !k.got.includes(w)) S.pic(c, w, ...TRAY[i],
+      if (!all) { k.tray.forEach((w, i) => { if (w !== st.held && !k.got.includes(w)) S.pic(c, w, ...TRAY[i],
         84);
         }); } else { S.nameBox(c, st, NAME, st.w.ch.slice(0, st.w.i).join(''), st.w.w, play && !typed(st));
         S.button(c, st, SAVE[0], SAVE[1], typed(st) && play); if (!play) S.box(c, name, null, 'glow', 700, 480, 0.94); }
@@ -7669,7 +7674,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       return null; },
     up: (st, e) => { const w = st.held; st.held = null; if (!w || !e || !S.near(st.hand, MATE[0], MATE[1], 270, 260)) return null; if (w === st.kit.want)
       return st.targets[0]; S.note(st, MATE[0] - 40, MATE[1] - 100, T.notMine(w)); return 'miss'; },
-    draw: (c, st) => { const k = st.kit, given = st.phase !== 'play'; k.folds.forEach((f, i) => S.folder(c, f, 262, FY[i], 0.8, { on: st.open === i }));
+    sig: (st) => [st.open, shown(st), st.held, st.phase], draw: () => {},
+    still: (c, st) => { const k = st.kit, given = st.phase !== 'play'; k.folds.forEach((f, i) => S.folder(c, f, 262, FY[i], 0.8, { on: st.open === i }));
       S.card(c, 'shelf', 384, 142, 404, 398, 'cream'); inside(st).forEach((b, i) => { if (b !== st.held && !(given && b === k.want)) S.box(c, b, null, 'open',
         ...BX[i],
         0.94); });

@@ -18,7 +18,9 @@
   for (let i = 0; i < n; i++) { const { list, kit } = lay(i, Game.rounds.rng(key, st.set, i), st), r = S.rules[kit.rule]; if (r.warm) r.warm(c, kit, list,
     st); }
   // still ของกติกา = ของนิ่งชิ้นใหญ่ วาดรวมกับฉากหลังครั้งเดียว ไม่ต้องวาดทุกเฟรม
-  return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (r && r.still) r.still(c, st); }, make: (i, rnd) => lay(i,
+  return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (!r || !r.still) return; c.save(); c.translate(0,
+    -slide(st));
+    r.still(c, st); c.restore(); }, make: (i, rnd) => lay(i,
     rnd, st), clear: own.clear, tally: own.tally === false ? false : def.each
     ? () => Array.from({ length: n }, (_, i) => ({ done: i < st.n + (st.targets.every((t) => t.done) ? 1 : 0) })) : undefined }; };
 
@@ -105,7 +107,8 @@
     move: (e, st) => (rule(st).move ? rule(st).move(st, e) : null), up: (e, st) => (rule(st).up ? rule(st).up(st, e) : null),
     key: (e, st) => { Hint.touch(); return rule(st).key ? rule(st).key(st, e) : null; },
     tick: (st, dt) => { if (st.held && In.button !== 'left' && rule(st).up) rule(st).up(st, null); if (st.held) Hint.busy();
-      return (rule(st).tick && rule(st).tick(st, dt)) || []; },
+      const r = rule(st), s = r.sig ? r.sig(st).join() : '';
+      if (st.sig !== s) { st.sig = s; st.live = true; } return (r.tick && r.tick(st, dt)) || []; }, // sig เปลี่ยน = วาดของนิ่งใหม่
     point: (st) => { const f = lit(st); return f && f.how !== 'key' && !st.held ? f : null; },
     above: (c, st) => { c.save(); c.translate(0, -slide(st)); c.globalAlpha = Math.max(0, st.targets[0].show); rule(st).draw(c, st); c.globalAlpha = 1;
       c.restore();

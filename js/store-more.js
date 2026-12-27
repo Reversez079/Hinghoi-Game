@@ -37,16 +37,18 @@
     key: (st, e) => { if (e.repeat) return null; if (!shown(st)) { if (e.code === 'Space') { st.open = true; Hint.hit(); } return null;
       } if (!full(st.kit)) return null;
       if (/Enter$/.test(e.code)) return typed(st) ? st.targets[0] : S.field(st, T.more, NAME); return S.typing(st, e, NAME); },
-    draw: (c, st) => { const k = st.kit, name = k.pair.join(''), play = st.phase === 'play', all = full(k);
-      S.slip(c, 'bill' + (shown(st) ? name : ''), 194, 142, 212, 226, T.bill, (d) => { if (!shown(st)) { U.text(d, '?', 106, 140, 80, RED); return; }
+    sig: (st) => [shown(st), full(st.kit)],
+    still: (c, st) => { const k = st.kit, name = k.pair.join(''); S.slip(c, 'bill' + (shown(st) ? name : ''), 194, 142, 212, 226, T.bill,
+      (d) => { if (!shown(st)) { U.text(d, '?', 106, 140, 80, RED); return; }
         k.pair.forEach((w, i) => S.pic(d, w, 60 + i * 92, 82, 78)); U.text(d, T.name, 106, 158, 25, RED); const s = Math.min(1, 184 / U.width(d, name, 40));
         d.translate(106, 200); d.scale(s, 1); U.text(d, name, 0, 0, 40); });
       S.paste(c, 'sheet', 380, 290, (d) => { P(d, V.box2(-176, -130, 352, 260, 14), '#a8683c', 7); P(d, V.box2(-163, -117, 326, 234, 5), '#fff', 2); },
-        ...PAPER, 1);
-      k.pair.forEach((w, i) => { if (k.got.includes(w)) { S.pic(c, w, SLOT[i], PAPER[1], 140 * pop(st, w === k.got[k.got.length - 1] && k.at)); return; }
+        ...PAPER, 1); if (!full(k)) S.card(c, 'tray', 782, 126, 246, 330, 'cream'); },
+    draw: (c, st) => { const k = st.kit, name = k.pair.join(''), play = st.phase === 'play', all = full(k); k.pair.forEach((w,
+      i) => { if (k.got.includes(w)) { S.pic(c, w, SLOT[i], PAPER[1], 140 * pop(st, w === k.got[k.got.length - 1] && k.at)); return; }
         if (!play) return; c.save(); c.setLineDash([10, 9]); c.lineWidth = 4; c.strokeStyle = '#d8b8a0'; V.box2(SLOT[i] - 66, PAPER[1] - 70, 132, 140, 14)(c);
         c.stroke(); c.restore(); });
-      if (!all) { S.card(c, 'tray', 782, 126, 246, 330, 'cream'); k.tray.forEach((w, i) => { if (w !== st.held && !k.got.includes(w)) S.pic(c, w, ...TRAY[i],
+      if (!all) { k.tray.forEach((w, i) => { if (w !== st.held && !k.got.includes(w)) S.pic(c, w, ...TRAY[i],
         84);
         }); } else { S.nameBox(c, st, NAME, st.w.ch.slice(0, st.w.i).join(''), st.w.w, play && !typed(st));
         S.button(c, st, SAVE[0], SAVE[1], typed(st) && play); if (!play) S.box(c, name, null, 'glow', 700, 480, 0.94); }
@@ -168,7 +170,8 @@
       return null; },
     up: (st, e) => { const w = st.held; st.held = null; if (!w || !e || !S.near(st.hand, MATE[0], MATE[1], 270, 260)) return null; if (w === st.kit.want)
       return st.targets[0]; S.note(st, MATE[0] - 40, MATE[1] - 100, T.notMine(w)); return 'miss'; },
-    draw: (c, st) => { const k = st.kit, given = st.phase !== 'play'; k.folds.forEach((f, i) => S.folder(c, f, 262, FY[i], 0.8, { on: st.open === i }));
+    sig: (st) => [st.open, shown(st), st.held, st.phase], draw: () => {},
+    still: (c, st) => { const k = st.kit, given = st.phase !== 'play'; k.folds.forEach((f, i) => S.folder(c, f, 262, FY[i], 0.8, { on: st.open === i }));
       S.card(c, 'shelf', 384, 142, 404, 398, 'cream'); inside(st).forEach((b, i) => { if (b !== st.held && !(given && b === k.want)) S.box(c, b, null, 'open',
         ...BX[i],
         0.94); });

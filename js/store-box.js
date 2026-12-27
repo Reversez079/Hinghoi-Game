@@ -59,8 +59,8 @@
     up: (st) => { st.held = null; return null; },
     key: (st, e) => { if (e.repeat && e.code !== 'Backspace') return null; if (/Enter$/.test(e.code)) return save(st); if (!has(st)) return null;
       return free(st) ? typed(st, e) : S.typing(st, e); },
-    draw: (c, st) => { const done = st.phase !== 'play', kept = saved(st), name = spell(st);
-      S.paste(c, 'easel', 340, 320, (d) => { d.translate(0, 150); D.easel(d); }, X, Y + 11, 1.12); if (st.pic) S.pic(c, st.pic, X, Y, 140);
+    still: (c) => S.paste(c, 'easel', 340, 320, (d) => { d.translate(0, 150); D.easel(d); }, X, Y + 11, 1.12),
+    draw: (c, st) => { const done = st.phase !== 'play', kept = saved(st), name = spell(st); if (st.pic) S.pic(c, st.pic, X, Y, 140);
       if (st.pen.length) { c.save(); c.translate(X, Y); lines(st.pen)(c); c.restore(); }
       INK.forEach((col, i) => { const [x, y] = ink(i); S.paste(c, 'ink' + i + (st.ink === i), 64, 64, (d) => { P(d, V.disc(0, 0, st.ink === i ? 20 : 15), col,
         6); },
