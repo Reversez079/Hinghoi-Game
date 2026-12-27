@@ -15,6 +15,21 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
     const at = await p.evaluate(() => { const s = window.Game.stage.now, L = window.Game.stage.acts.liftAt, d = s.targets[s.next].f - s.lift.to;
       const q = d > 0 ? L.up : L.down; return d ? { x: q[0], y: q[1] } : null; }); if (at) await DO.click(p, at); await p.waitForTimeout(1500); }
     need((await now(p)).hits >= 1, 'กดลูกศรแทนล้อต้องส่งช่างได้'); clean(p); await p.context().close(); };
+  // ช่างกำลังเดินเข้าลิฟต์ หมุนล้อทันทีลิฟต์ต้องรอ แล้วไปตามที่หมุนเอง  ครบทุกคนลิฟต์ขึ้นยอดตึก ฉากต่อไปเริ่มจากชั้นเดิม
+  const board = async () => { const p = await open({ speed: 1 }); await p.evaluate(() => { window.Game.save.at('s2z2', 1); window.location.hash = '#s2z2'; });
+    await onPage(p, 'play'); await until(p, () => window.Game.scene.open > 0.97 && window.Game.stage.now.targets.every((t) => t.show === 1));
+    const st = () => p.evaluate(() => { const s = window.Game.stage.now, v = s.lift; return { y: v.y, to: v.to, hits: s.hits, n: s.n, phase: s.phase }; });
+    const go = async (n) => { for (let i = 0; i < 9 && (await st()).hits < n; i++) { for (const a of await p.evaluate(() => window.Game.stage.now.bot()) || [])
+      await DO[a.do](p, a); await until(p, (k) => window.Game.stage.now.hits >= k, n, 1100).catch(() => 0); } };
+    await go(1); let a = await st(); await p.mouse.wheel(0, a.y > 1 ? 100 : -100); await p.waitForTimeout(250); let b = await st();
+    need(b.y === a.y && b.to !== a.to, 'ช่างยังเดินอยู่ ลิฟต์ต้องจอดรอ ' + JSON.stringify([a, b])); await until(p, (y) => window.Game.stage.now.lift.y !== y,
+      a.y)
+      .catch(() => need(false, 'ช่างเข้าลิฟต์แล้วลิฟต์ต้องไปต่อ')); await go(3); a = await st(); need(a.hits === 3, 'ต้องรับครบ 3 คน ' + JSON.stringify(a));
+    await until(p, () => window.Game.stage.now.lift.y === 2 && window.Game.stage.now.phase === 'clear').catch(() => need(false, 'ครบแล้วลิฟต์ต้องขึ้นยอดตึก'));
+    const back = await p.evaluate(() => window.Game.stage.now.lift.back); await until(p, () => window.Game.stage.now.n === 2, 0, 9000); b = await st();
+    const f = await p.evaluate(() => window.Game.stage.now.targets[0].f); need(b.to === (f === back ? (back > 1 ? 0 : 2) : back),
+      'ฉากต่อไปต้องเริ่มจากชั้นเดิม '
+      + JSON.stringify([back, f, b])); clean(p); await p.context().close(); };
   // คลิกซ้ายนับว่าใช้ปุ่มผิด เลือกเครื่องมือผิดเมนูยังเปิดอยู่ เลือกถูกจึงผ่าน และเมนูของเบราว์เซอร์ต้องไม่ขึ้น
   const tool = async () => { const p = await start('#s2z3'), t = await now(p); await p.evaluate(() => window.addEventListener('contextmenu',
     (e) => { window.leak = !e.defaultPrevented; })); await DO.click(p, t); let s = await now(p); need(!s.menu && s.miss === 1, 'คลิกซ้ายต้องไม่เปิดเมนู ');
@@ -58,5 +73,5 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   await p.locator('#desk .wctl button').first().click(); await p.waitForTimeout(300); need((await n()).startsWith('0|0|1'), 'ย่อไว้ต้องยังไม่จบ');
   for (let i = 0; i < 2; i++) await DO.click(p, await g(p, () => window.Game.desktop.at(window.Game.desktop.last())));
   await until(p, () => window.Game.stage.now.n === 1).catch(() => need(false, 'ปิดแล้วต้องไปข้อถัดไป')); clean(p); await p.context().close(); };
-  await Promise.all([knock(), lift(), tool(), order(), row(), paint(), neat()]);
+  await Promise.all([knock(), lift(), board(), tool(), order(), row(), paint(), neat()]);
 };

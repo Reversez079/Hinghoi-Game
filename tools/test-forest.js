@@ -46,7 +46,10 @@ module.exports = async ({ open, onPage, until, good, clean, need, DO }) => {
         await DO.click(p, await bit(false));
     let s = await p.see(); need(s.locked && s.miss === 1, 'หอ: เก็บผิดตัวต้องไม่ติด ' + JSON.stringify(s)); await DO.click(p, await bit(true));
       await p.hit(...first); s = await p.see();
-    need(s.i === 1 && s.locked && /เก็บ/.test(s.goal), 'หอ: เก็บหนึ่งตัวพิมพ์ได้หนึ่งตัว ' + JSON.stringify(s)); await end(p); };
+    need(s.i === 1 && s.locked && /เก็บ/.test(s.goal), 'หอ: เก็บหนึ่งตัวพิมพ์ได้หนึ่งตัว ' + JSON.stringify(s));
+      // หน้าต่างต้องเป็นตัวที่กำลังจะพิมพ์ ไม่ใช่ A a ตลอด
+    need(await p.evaluate(() => { const w = window.Game.stage.now; return window.Game.typing.skins.tower.stamp(w).split(',').includes(w.w.ch[w.w.i]); }),
+      'หอ: หน้าต่างต้องเปลี่ยนตามตัวที่จะพิมพ์'); await end(p); };
   // ถ้ำ: รอบแรกให้กด Num ก่อน ไฟดับแล้วมืด เลขแถวบนไม่นับ โจทย์บวกไม่เฉลยจนกว่าจะติด
   const cave = async () => { const p = await start('#s4z4'); let s = await p.see(); need(s.hot === 'Num', 'ถ้ำ: เริ่มด้วยปุ่ม Num');
     await p.hit('NumLock', 'NumLock', false); s = await p.see();

@@ -217,7 +217,8 @@
       const [x, y] = skin.card, up = Scene.lite ? 0 : Math.max(0, 1 - (st.t - (st.pop || -9)) * 4) * 14; // ป้ายเด้งเมื่อกดเปลี่ยนภาษา
       if (off) Ty.card(c, x, y - up, In.lang); else if (st.phase === 'play' && !locked() && In.guess) Ty.okCard(c, x, y - up, In.lang, true);
       else if (!fin && st.t < (st.sure || 0)) Ty.okCard(c, x, y, In.lang, false);
-      else if (!fin && o.shifty && w.caps) Ty.note(c, x, y, T.type.allCaps); else if (!fin && o.shifty && w.lang === 'th' && held()) Ty.note(c, x, y,
+      else if (!fin && o.shifty && w.caps) Ty.note(c, x, y,
+        In.caps ? T.type.capsHeld : T.type.allCaps); else if (!fin && o.shifty && w.lang === 'th' && held()) Ty.note(c, x, y,
         T.type.held);
       if (st.slide === 1) signs(c);
       if (m && !fin && P.two()) { const who = P.who(); Game.duo.tag(c, 104, who.keys, T.keys, '#9adcf4');

@@ -63,7 +63,7 @@
     over: (c, st) => { const lit = /clear|end|over/.test(st.phase); if (lit) Scene.halo(c, TX, 330, 220, 0.6);
       U.put(c, 'tower' + (lit ? 'Lit' : 'Dim'), 300, 500, TX, FY - 224 * TK, TK, (d) => { d.translate(0, 224); D.capsTower(d); if (lit) return;
         d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(16,9,48,.84)'; d.fillRect(-150, -474, 300, 500); }); bulb(c, st); },
-    cast: (c, st, hop) => { Scene.actor(c, 'wab', st.mood, 104, 420, 1.75, hop(1)); K.worm(c, st, 1040, 1.95, hop(0)); }, blank: null,
+    cast: (c, st, hop) => { Scene.actor(c, 'wab', st.mood, 104, 420, 1.75, hop(1)); K.worm(c, st, 1040, 1.95, hop(0)); }, blank: null, front: null,
     mate: { ...K.cave.mate, draw: (c, st) => { K.cave.mate.draw(c, st); if (st.locked()) bulb(c, st); } } };
   const HIDE = [[280, 330], [440, 350], [830, 200], [960, 260], [860, 370], [1000, 380]];
 

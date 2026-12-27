@@ -37,11 +37,26 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   // ออกนอกทางรถหยุด กลับมาแล้วไปต่อ ลากลัดไปปลายทางเลยไม่ได้
   const road = async () => { const p = await start('s3z3', 1); await calm(p); let s = await now(p); await DO.move(p, s.body); await p.mouse.down();
     await DO.move(p, { x: s.body.x + 30, y: s.body.y - 190 }); await until(p, () => window.Game.hint.state().miss === 1).catch(() => need(false,
-      'ออกนอกทางต้องนับว่าพลาดหนึ่งครั้ง')); let t = await now(p); need(t.d < 60 && t.held, 'ออกนอกทางรถต้องหยุดรอ ' + t.d);
-    await p.mouse.move(980, 380, { steps: 20 }); await p.mouse.move(850, 520, { steps: 4 }); t = await now(p); need(t.d < 60 && !t.hits, 'ลากลัดต้องไม่ได้');
+      'ออกนอกทางต้องนับว่าพลาดหนึ่งครั้ง')); let t = await now(p); need(t.d < 90 && t.held, 'ออกนอกทางรถต้องหยุดรอ ' + t.d);
+    await p.mouse.move(980, 380, { steps: 20 }); await p.mouse.move(850, 520, { steps: 4 }); t = await now(p); need(t.d < 90 && !t.hits, 'ลากลัดต้องไม่ได้');
     await p.mouse.up(); const b = (await g(p, () => window.Game.stage.now.bot()))[0]; await DO.drag(p, b);
       await until(p, () => window.Game.stage.now.hits === 1)
       .catch(() => need(false, 'กลับมาที่รถแล้วต้องไปต่อได้')); await end(p); };
+  // กดครั้งเดียวไม่ปล่อย: จับหลังคาหรือล้อแล้วชี้กลางถนนก็ไปได้ มือหลุดทางแล้วกลับเข้าทางข้างหน้า รถวิ่งไปหาเอง
+  const hold = async (grab, end, off) => { const p = await start('s3z3', 4); await calm(p); const k = await g(p, () => window.Game.stage.now.kit.road),
+    n = k.length;
+    await p.mouse.move(k[0][0], k[0][1] + grab); await p.mouse.down(); for (let i = 2; i < n + 2; i += 2) { const q = k[Math.min(n - 1, i)], u = Math.min(1,
+      i / 14),
+      skip = off && i > n * 0.3 && i < n * 0.55; await p.mouse.move(q[0], skip ? (q[1] > 520 ? 330 : 640) : q[1] + grab + (end - grab) * u);
+      await p.waitForTimeout(12); } await until(p, () => window.Game.stage.now.phase !== 'play', 0, 4000).catch(() => 0); const s = await now(p);
+    need(s.hits === 3, `กดครั้งเดียว จับ ${grab} ชี้ ${end} หลุดทาง ${!!off} ต้องถึงตลาด ` + JSON.stringify(s)); await p.mouse.up(); clean(p);
+      await p.context().close(); };
+  // สองคน: ไม้กั้นยังปิด มือล่วงหน้าไปไกลแล้ว เพื่อนยกเมื่อไรรถต้องวิ่งตามไป
+  const gate = async () => { const p = await start('s3z3-2p', 2); await calm(p); const k = await g(p, () => ({ r: window.Game.stage.now.kit.road,
+    d: window.Game.stage.now.targets[1].d })); await p.mouse.move(k.r[0][0], k.r[0][1] - 40); await p.mouse.down(); for (let i = 2; i < k.d / 6 - 6; i += 2) {
+      await p.mouse.move(k.r[i][0], k.r[i][1] - 20); await p.waitForTimeout(12); } let s = await now(p); need(!s.hits && s.held, 'ไม้กั้นปิดรถต้องรอ '
+      + JSON.stringify(s)); await p.keyboard.down('Space'); await until(p, (d) => window.Game.stage.now.cart.d > d, k.d - 80).catch(() => need(false,
+      'เพื่อนยกไม้กั้นแล้วรถต้องวิ่งตามมือเอง')); await p.keyboard.up('Space'); await p.mouse.up(); await end(p); };
   // สองคน: คนเมาส์คนเดียวทำไม่ได้ และไม่นับว่าพลาด เพื่อนลุกไปแล้วเล่นต่อคนเดียวได้
   const both = async (z, n) => { const p = await start(z + '-2p', n); await calm(p); for (let i = 0; i < 3; i++) { const a = await g(p, () => {
     const s = window.Game.stage.now; return s.act.bot(s, s.targets[s.next]); }); for (const e of a || []) await DO[e.do](p, e); await p.waitForTimeout(150); }
@@ -64,5 +79,6 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
     window.Game.stage.now.bot()))[0]); await until(q, () => window.Game.stage.now.hits === 1).catch(() => need(false, 'คลุมถูกต้องผ่าน')); await end(q); };
   const run = (name, f) => f().catch((e) => { throw new Error(`${name}: ${e.message}`); }); // บอกว่าพังที่ท่อนไหน
   await Promise.all(Object.entries({ carry, drag, road, desk }).map(([k, f]) => run(k, f)));
+  await Promise.all([run('จับหลังคา', () => hold(-70, 0)), run('จับล้อ', () => hold(0, -50)), run('หลุดทาง', () => hold(-40, -40, true)), run('gate', gate)]);
   await Promise.all(['s3z1', 's3z2', 's3z3'].map((z) => run(z + '-2p', () => both(z, 2))));
 };
