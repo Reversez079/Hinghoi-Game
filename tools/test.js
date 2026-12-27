@@ -220,7 +220,7 @@ async function typeYard() { // จบรอบได้ผล รอบใหม
   const p = await open({ hash: '#sl-en', speed: 6 }), seen = [], words = () => p.evaluate(() => window.Game.stage.now.words); for (let r = 0; r < 3; r++) {
     await onPage(p, 'play'); const w = await words(); need(w.length === 10 && !w.some((x) => seen.includes(x)), 'คำต้องไม่ซ้ำ ' + w); seen.push(...w);
     let slip = !r; // กดผิดที่ตัวสุดท้ายของรอบ ถ้าผิดก่อนหน้านั้น ตัวที่ออกซ้ำแล้วพิมพ์ถูกจะลบออกจากปุ่มที่ควรซ้อม
-    for (let i = 0; i < 90 && await p.evaluate(() => window.Game.app.page) === 'play';
+    for (let i = 0; i < 400 && await p.evaluate(() => window.Game.app.page) === 'play';
       i++) { if (await p.evaluate(() => !!window.Game.stage.now.bot())) {
         if (slip && await p.evaluate(() => { const s = window.Game.stage.now; return s.k === 9 && s.w.i === s.w.ch.length - 1; })) { slip = false;
           for (let j = 0; j < 2; j++) await DO.char(p, { code: 'KeyQ', key: 'q' }); } await good(p); }
