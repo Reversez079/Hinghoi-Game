@@ -438,6 +438,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         // lens = เป็ดข้ามกี่ที่ cross = ข้ามกี่วินาที  make: fruits = ผลไม้ข้างทางกี่ผลในแต่ละฉาก
         move: { lens: [1, 2, 2, 3], wide: [76, 70, 64, 58], cross: [2.2, 2.8, 3.4] }, make: { fruits: [2, 3, 4], wide: 62, clear: 2.6, end: 3 } },
       s3z4: { tasks: 5, next: 1.1 }, // ลากรูป 3 ข้อ ลากคลุมข้อความ 2 ข้อ
+      s4z1: { words: { main: 5, move: 9 } }, // กี่ต้น และกี่ใบไม้ (ฉากละ 3 ใบ)
+      s4z3: { words: { main: 5 } },
+      s4z4: { words: { main: 9 }, find: 0.35 }, // ตู้ละ 3 รหัส  find = ส่องไฟค้างบนโจทย์กี่วินาที
+      s4z5: { words: { main: 5 } }, // แล้วต่อด้วยหนึ่งประโยค
       s4z2: { words: { main: 6, order: 6, memo: 5 } }, // กี่คำต่อรอบ
       s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
       // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขใน scenes คือขนาดเป้า
@@ -520,6 +524,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       s3z3: { n: 'ไปตลาด', move: 'ระวังเป็ดข้ามทาง', make: 'วาดทางไปตลาดเอง', goal: 'พารถไปตลาด', word: (t, st) => (st.held
         ? 'กลับมาที่รถ' : 'กดค้าง ลากไป'), can: 'ลากไปตามทาง' },
       s3z4: { goal: 'ลากรูปเข้าแฟ้ม', can: 'ลากไฟล์ และลากคลุมข้อความ' },
+      s4z1: { n: 'ปลูกต้นไม้', move: 'พิมพ์คำไหนก่อนก็ได้', hold: 'คลิกจับใบไม้ให้หยุด', pick: 'เลือกคำที่จะปลูก', can: 'พิมพ์ แล้วกด Enter' },
+      s4z3: { n: 'หอ Caps Lock', can: 'พิมพ์ตัวใหญ่ตัวเล็ก', pick: (w) => `เก็บตัวอักษร ${w}`,
+        goal: (w) => `พิมพ์ ${w} ${/^[A-Z]+$/.test(w) ? 'ใหญ่ทั้งคำ' : /^[A-Z]/.test(w) ? 'ตัวแรกใหญ่' : 'ตัวเล็ก'}` },
+      s4z4: { n: 'ไขตู้สมบัติ', goal: 'กดรหัสตามจอ', sum: 'บวกแล้วกดคำตอบ', find: 'ส่องไฟหาโจทย์', can: 'กดเลขที่ Numpad' },
+      s4z5: { n: 'ปูสะพาน', place: 'ลากแผ่นมาเรียง', can: 'พิมพ์สระและวรรณยุกต์' },
       s4z2: { n: 'เปิดประตู', order: 'ส่งจดหมายให้ครบ', memo: 'เมื่อกี้คำว่าอะไร', which: 'คำนี้ภาษาอะไร', can: 'เปลี่ยนภาษาแป้น',
         goal: (sign, w) => `ประตูขอ ${sign} พิมพ์ ${w}` },
       s1z4: { goal: 'คลิกรูปนี้', can: 'คลิกรูปบนจอคอม' }
@@ -534,7 +543,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       tree: 'ต้นไม้', octo: 'ปลาหมึก', car: 'รถยนต์' },
     parade: 'ขบวนของฉัน', redo: 'เริ่มใหม่', finish: 'เสร็จแล้ว',
     // โซนพิมพ์และป้ายบอกสาเหตุที่พิมพ์ผิด
-    type: { now: 'ตอนนี้แป้นเป็น', swapped: 'กดเปลี่ยนภาษาแล้ว', to: 'เปลี่ยนเป็น', go: 'พิมพ์ต่อได้เลย',
+    // eat ถึง first ใช้ในด่าน 4: ลบตัวผิด ส่งคำ กระโดด เปิดไฟ Num เลขแถวบน และตัวที่ต้องมาก่อน
+    type: { eat: 'กด ⌫ เรียกแบ็กมากิน', send: 'กด Enter ส่งคำ', enter: 'กด Enter', hop: 'เคาะ Space กระโดด', num: 'กด Num ดูไฟ', row: 'กดปุ่มนี้แทน',
+      first: (ch) => `กด ${ch} ก่อน`, now: 'ตอนนี้แป้นเป็น', swapped: 'กดเปลี่ยนภาษาแล้ว', to: 'เปลี่ยนเป็น', go: 'พิมพ์ต่อได้เลย',
       grave: 'กดปุ่มนี้ 1 ที', win: 'กด Win ค้าง แล้วเคาะ Space', caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
       hold: 'กด Shift ค้าง แล้วกด ', capsOn: 'กด 1 ที ให้ไฟติด', space: 'เคาะ Space เว้นวรรค', held: ['กด Shift อยู่', 'แป้นเป็นตัวบน'],
       allCaps: ['ตัวใหญ่ทั้งคำ', 'ใช้ Caps Lock'], noShift: 'ปล่อย Shift ก่อน', then: 'แล้วพิมพ์ ', press: 'กดปุ่ม ', slip: 'ใบสั่ง', turn: 'ตา', word:
@@ -548,6 +559,14 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       speed: (n) => `นาทีละ ${n} ตัว`, weak: 'ปุ่มที่ควรซ้อมอีก', none: 'แม่นทุกปุ่มเลย', more: 'รอบหน้าจะเจอบ่อยขึ้น', keep: 'ลองเรื่องอื่นได้เลย',
         again: 'ซ้อมอีกรอบ',
       other: 'ฝึกอย่างอื่น' },
+    // คำในด่าน 4 ตรวจแล้วทุกคำ ห้ามต้องกด Shift  four = ใช้แค่ ก ด า ว  home = อยู่แถวเหย้าทั้งคำ
+    forest: { four: ['กา', 'ดาว', 'กาว', 'วาด', 'กวาด'], home: ['ฟ้า', 'ห้า', 'หาด', 'หาง', 'เสา', 'เงา', 'สาว', 'ว่าว', 'เก้า', 'ก้าง', 'กว้าง', 'เหงา',
+      'ดวงดาว',
+      'วาง', 'ก้าว', 'ว่าง', 'ห่าง', 'เห่า', 'ฟาง', 'เก่า', 'กาง', 'ด่าง'] },
+    // plain = มีแต่พยัญชนะกับสระที่เขียนบรรทัดเดียวกัน tone = มีวรรณยุกต์ vowel = มีสระบนหรือล่าง
+    bridge: { plain: ['ตา', 'นา', 'นก', 'มด', 'กบ', 'รถ', 'นม', 'ปลา', 'แมว', 'หมา', 'ขนม', 'หนอน'],
+      tone: ['ไก่', 'ไข่', 'บ้าน', 'ช้าง', 'ข้าว', 'ม้า', 'แม่', 'พ่อ', 'กล้วย', 'ไม้', 'ป่า', 'แก้ว', 'ห้อง', 'ร้อน', 'อ้วน', 'น้อง'],
+      vowel: ['ลิง', 'วัว', 'เรือ', 'ดิน', 'หิน', 'มือ', 'ฟัน', 'ผัก', 'ถัง', 'ลุง', 'ถุง', 'ยุง', 'กุ้ง', 'เสือ', 'ดินสอ', 'ผีเสื้อ', 'สิบ', 'มะลิ'] },
     // คำที่ใช้ฝึกพิมพ์ ตรวจแล้วทุกคำ เรียงง่ายไปยาก 16 คำแรกใช้แค่แป้นเหย้า ทุกตัวต้องกดได้โดยไม่ใช้ Shift  check = ชุดมาตรฐานของเช็กฝีมือ ห้ามเปลี่ยนลำดับ
     words: {
       th: ['กา', 'ฟ้า', 'ห้า', 'ดาว', 'กาว', 'หาด', 'หาง', 'เสา', 'เงา', 'สาว', 'ว่าว', 'เก้า', 'ก้าง', 'กว้าง', 'เหงา', 'ดวงดาว', 'ตา', 'นา', 'นก', 'มด', 'กบ',
@@ -715,7 +734,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // ต้องกดปุ่มไหน { code, shift }
   I.find = (want) => { const from = thai(want) ? 2 : 0; for (const code in L) for (const n of [0, 1]) if (L[code][from + n] === want) return { code,
     shift: !!n };
-    return want === ' ' ? { code: 'Space', shift: false } : null; };
+    return want === ' ' ? { code: 'Space', shift: false } : want === '\n' ? { code: 'Enter', shift: false } : null; };
   // ผิดเพราะอะไร: '' ถูกแล้ว  lang แป้นเป็นอีกภาษา  caps Caps Lock ค้าง  shift กด Shift ไม่ตรง  num Num Lock ปิด  key ผิดปุ่ม
   // ปุ่มผิดบอกเรื่องปุ่มก่อน เด็กกดถูกปุ่มแล้วจึงบอกเรื่องภาษา
   I.why = (e, want) => {
@@ -728,6 +747,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
     const now = e.type === 'keydown' && e.code !== 'Backquote' && !(e.ctrlKey || e.altKey || e.metaKey) && side(e.code, e.key);
     if (now) { I.lang = now; I.guess = false; }
+    if (e.type === 'keydown' && /^Numpad\d$/.test(e.code)) I.num = /^\d$/.test(e.key); // ตัวที่ได้จริงเชื่อได้กว่าสถานะที่เบราว์เซอร์บอก
   }
   // Windows ไม่บอกหน้าเว็บว่าเปลี่ยนภาษาแล้ว และบางเครื่องส่งมาแค่บางปุ่ม จึงจับทุกทางที่เห็นได้ แล้วตอบเด็กทันทีด้วยค่าที่เดา
   let win = null; // กำลังกดปุ่ม Windows ค้าง { done เปลี่ยนแล้ว other กดปุ่มอื่นด้วย }
@@ -1595,6 +1615,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       3, '2'], [2, 3, '3'], [2, 4, '.']].forEach(([i, j, t]) => U.key(c, x0 + i * k, y0 + j * k, k, k, t, null, st(t))); U.key(c, x0 + 3 * k, y0 + k, k,
       2 * k, '+', null, st('+')); U.key(c, x0 + 3 * k, y0 + 3 * k, k, 2 * k, 'Ent', null, st('Ent')); U.key(c, x0, y0 + 4 * k, 2 * k, k, '0', null, st('0'));
   }
+  // ปุ่ม Numpad อยู่ตรงไหน [x, y, กว้าง, สูง] เมื่อมุมซ้ายบนอยู่ที่ x0, y0
+  const PAD = { Num: [0, 0], '7': [0, 1], '8': [1, 1], '9': [2, 1], '4': [0, 2], '5': [1, 2], '6': [2, 2], '1': [0, 3], '2': [1, 3], '3': [2, 3],
+    '0': [0, 4, 2, 1], Ent: [3, 3, 1, 2] };
+  U.padBox = (n, x0, y0) => { const p = PAD[n]; return p && [x0 + p[0] * 66, y0 + p[1] * 66, (p[2] || 1) * 66, (p[3] || 1) * 66]; };
   Object.assign(U, { sign, arrow, keyboard, numpad });
   // ภาพสำเร็จสำหรับเกมจริง วาดเงาเบลอครั้งเดียวแล้วใช้ซ้ำ
   let baked = {};
@@ -2009,7 +2033,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       3); const list = typeof t === 'string' ? [[Art.lone(t), PL]] : t, full = list.length ? list[0][0] : '';
     const [px, y] = fit || Art.fit(full); c.font = `700 ${px}px ${FONT}`;
     c.textAlign = 'left'; const x = -c.measureText(full).width / 2; list.forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, x, y); });
-    if (t === ' ') Q.line(c, [[-24, 2], [-24, 20], [24, 20], [24, 2]], 7, st === 'now' ? '#c2361f' : PL); }; // เว้นวรรค
+    if (t === ' ') Q.line(c, [[-24, 2], [-24, 20], [24, 20], [24, 2]], 7, st === 'now' ? '#c2361f' : PL); // เว้นวรรค
+    if (t === '\n') { Q.line(c, [[24, -26], [24, 4], [-22, 4]], 9, PL); Q.line(c, [[-6, -14], [-24, 4], [-6, 22]], 9, PL); } }; // Enter
   D.stump = (c) => { P(c, Y([[-54, 0], [-42, -50], [42, -50], [54, 0]]), g(c, -54, 0, 54, 0, '#b8763f', '#7d4a2c'), 6); P(c, O(0, -50, 43, 13),
     '#f0c890', 4); c.lineWidth = 3; c.strokeStyle = '#c98a50'; O(0, -50, 25, 7)(c); c.stroke(); };
   // ประตูสองภาษา ซ้ายกลางวัน ก ขวากลางคืน A
@@ -2031,6 +2056,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         5), '#ffcf4a', 4); c.restore(); } P(c, O(0, -100, 16), '#e8952a', 3); };
   D.crystal = (k) => (c) => { for (const [x, h, w] of [[-30, 70, 18], [26, 90, 22], [0, 130, 26]]) P(c, Y([[x - w, 0], [x - w * 0.8, -h * 0.7], [x, -h],
     [x + w * 0.8, -h * 0.7], [x + w, 0]]), g(c, x - w, 0, x + w, 0, ...(k || ['#b8f0ff', '#5aa0e0'])), 6); };
+  D.gemBlue = D.crystal(); D.gemPink = D.crystal(['#ffc8f0', '#c05ab0']); D.gemGreen = D.crystal(['#d2ffb8', '#5ab07a']);
   D.post = (c) => { P(c, B(-14, -150, 28, 150, 4), '#a8683c', 6); P(c, O(0, -154, 20), '#ffcf4a', 5); };
 })();
 </script>
@@ -2541,12 +2567,13 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   R.rng = (key, set, n) => { let s = 7; for (const k of key) s = (s * 31 + k.charCodeAt(0)) % 99991; const r = Q.rng(s * 97 + set * 7919 + (n || 0) * 613 + 1);
     r(); r(); r(); return r; };
   // แจก n ชิ้นจาก pool ไม่เอาที่ออกไปใน 3 รอบล่าสุด  เลขชุดที่หาร 4 เหลือเศษเท่ากันวางของคล้ายกัน จึงไม่ออกติดกัน
-  // o: keep ไม่ซ้ำกี่รอบ  first(ชิ้น) คะแนนที่ควรออกก่อน ได้ไม่เกิน upTo ชิ้น
+  // o: ok(ชิ้นที่ได้) ชุดนี้ใช้ได้ไหม ไม่ได้ก็สุ่มใหม่  keep ไม่ซ้ำกี่รอบ  first(ชิ้น) คะแนนที่ควรออกก่อน ได้ไม่เกิน upTo ชิ้น
   R.deal = (key, pool, n, o) => {
     const past = (Save.data.past[key] || []).slice(-((o && o.keep) || C.rounds.keep)), used = past.flat(), last = past.length ? past[past.length - 1][0] : null;
     let free = pool.filter((p) => !used.includes(p)); if (pool === R.SETS && last !== null) free = free.filter((p) => p % 4 !== last % 4);
     free = R.shuffle(free, Math.random); if (o && o.first) { const top = free.filter((p) => o.first(p) > 0).sort((a, b) => o.first(b) - o.first(a))
       .slice(0, o.upTo); free = [...top, ...free.filter((p) => !top.includes(p))]; }
+    for (let i = 0; i < 200 && o && o.ok && !o.ok(free.slice(0, n || 1)); i++) free = R.shuffle(free, Math.random);
     const got = free.slice(0, n || 1); Save.data.past[key] = [...past, got].slice(-Math.max(C.rounds.keep, (o && o.keep) || 0)); Save.write();
     return got;
   };
@@ -4484,16 +4511,6 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 })();
 </script>
 <script>
-// ด่าน 4 ป่าตัวอักษร: มี z2 ประตูสองภาษา โซนพิมพ์ใช้ type: true เครื่องพิมพ์อยู่ js/typing.js หน้าตาอยู่ js/type-skins.js
-(function () {
-  const Game = window.Game, D = window.Art.paperProps, trees = [{ art: 'tree', x: -560, z: 1.7, k: 1.2 }, { art: 'tree', x: 560, z: 1.7, k: 1.2 }];
-  Game.stage.add('s4', { set: 's4', zones: {
-    z2: { type: true, ways: { main: {}, order: {}, memo: {} }, props: trees,
-      look: (c) => { c.save(); c.translate(0, 62); c.scale(0.4, 0.4); D.gate(c); c.restore(); } }
-  } });
-})();
-</script>
-<script>
 // หน้าจอที่เป็น HTML ทับบนฉาก ปุ่มเป็น <button> จริง ใช้ Tab และ Enter ได้ data-go บอกว่าไปไหน (อ่านใน app.js)
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {}, pics: {} }), H = S.html;
@@ -4704,28 +4721,43 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 // เครื่องพิมพ์กลาง ใช้ทั้งด่าน 4 และลานซ้อม: พิมพ์ทีละตัว บอกสาเหตุที่ผิด วาดแผ่นตัวอักษร แป้นพิมพ์ มือ และป้ายเปลี่ยนภาษา
 // Typing.run(o) คืนโซนหน้าตาเดียวกับ Stage.start  o: { id sid z def way first key, words: ['กา'], per: กี่คำต่อฉาก, skin, goal(st), can }
 // skin (js/type-skins.js): { tiles: [x กลาง, y, ขนาดใหญ่สุด, กว้างสุด], card: [x, y] ป้ายภาษา, over(c, st) ของบนเวที, cast(c, st, hop) ตัวละคร, front(c, st),
-//   show วินาทีที่ให้ดูคำก่อนซ่อน, mate งานคนเมาส์ตอนสองคน { event(st, kind, e) => 'ok' 'miss' null, draw(c, st), bot(st) }, stamp(st), done(st), over2 }
+//   show วินาทีที่ให้ดูคำก่อนซ่อน, stamp(st), prep(st) เริ่มคำใหม่, tick(st, dt), dark(st) ความมืด, glow(st) แสงฉาก, burst(st) จุดประกาย, mouth ปากแบ็ก
+//   blank(st, แผ่น) แผ่นที่ยังว่าง, hide(st) ไม่วาดแผ่นตอนนี้, tiles ไม่ใส่ = ด่านวาดคำเอง
+//   mate งานคนเมาส์ตอนสองคน { event(st, kind, e) => 'ok' ครบแล้ว 'step' ถูกหนึ่งขั้น 'miss' null, tick(st, dt) => 'ok', draw(c, st), bot(st),
+//     open(st) => พิมพ์ได้ถึงตัวที่เท่าไร (ไม่ใส่ = ต้องครบก่อนจึงพิมพ์ได้) } }
+// คำเขียนได้สามแบบ: 'ดาว'  'ดาว\n ' จบด้วย Enter แล้วเคาะ Space  '3+4=|7\n' โจทย์|คำตอบ
+// o เพิ่มได้: eat ตัวผิดค้างจนกด Backspace, any พิมพ์คำไหนในฉากก่อนก็ได้, pad ใช้ Numpad, hide(st) ไม่ชี้ปุ่มจนกว่าจะติด, steps(st) ตัวนับเอง, seq บอกตัวที่ต้องมาก่อน
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, G = Art.paperGuide, C = Game.config, T = Game.text, In = Game.input,
     Hint = Game.hint, Scene = Game.scene, Save = Game.save, R = Game.rounds, Ty = (Game.typing = { skins: {} }), P = Game.players;
   const NAME = { Space: 'Space', CapsLock: 'Caps', ShiftLeft: 'Shift', ShiftRight: 'ShiftR', Enter: 'Enter', Backspace: '⌫', Tab: 'Tab', MetaLeft: 'Win' };
-  const name = (code) => (In.layout[code] ? In.layout[code][0] : NAME[code]);
+  const keyName = (code) => (In.layout[code] ? In.layout[code][0] : NAME[code]);
   Ty.lang = (w) => (/[\u0E01-\u0E5B]/.test(w) ? 'th' : 'en');
   let grave = true; // ปุ่มตัวหนอนเปลี่ยนภาษาในเครื่องนี้ได้ไหม รู้เมื่อกดแล้วได้ตัวอักษรและภาษายังไม่เปลี่ยน
   Ty.grave = (v) => { if (v !== undefined) grave = v; return grave && !Save.data.opt.lang; }; In.canGrave = () => Ty.grave();
 
   // ---- กดหนึ่งปุ่ม คืน 'hit' ถูก 'word' ครบคำ สาเหตุที่ผิด หรือ null ไม่เกี่ยว
-  Ty.word = (w) => ({ w, ch: [...w], i: 0, lang: Ty.lang(w), why: '', tried: false, typed: false, bad: null, dirty: false,
-    caps: /^[A-Z]{2,}$/.test(w) }); // caps = ใหญ่ทั้งคำ ควรใช้ Caps Lock
+  Ty.word = (raw, pad) => { const [ask, w] = raw.includes('|') ? raw.split('|') : ['', raw]; return { w: w.split('\n')[0], ask, pad, ch: [...w], i: 0,
+    lang: Ty.lang(w), why: '', tried: false, typed: false, bad: null, stuck: false, rows: 0, dirty: false,
+    caps: /^[A-Z]{2,}$/.test(w) }; }; // caps = ใหญ่ทั้งคำ ควรใช้ Caps Lock
+  Ty.tail = (k) => k.ch[k.i] === '\n' || (k.i > 0 && k.ch[k.i - 1] === '\n'); // พิมพ์คำครบแล้ว เหลือ Enter หรือ Space
+  const next = (k) => { k.why = ''; k.tried = k.typed = false; k.bad = null; k.i++; return k.i === k.ch.length ? 'word' : 'hit'; };
   Ty.press = (k, e) => {
-    if (e.repeat) return null; if (e.code === 'Backquote') { k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
+    if (e.repeat) return null; const one = [...e.key].length === 1, want = k.ch[k.i];
+    if (k.stuck) { if (e.code !== 'Backspace') return one ? 'stuck' : null; k.stuck = false; k.why = ''; k.bad.t = 0.7; return 'eat'; }
+    if (Ty.tail(k)) { if (want === '\n' ? /Enter$/.test(e.code) : e.code === 'Space') return next(k); if (!one || e.mod) return null; k.why = 'tail';
+      return 'tail'; }
+    if (k.pad) { const why = Ty.padWhy(e, want); if (!why) return why === '' ? next(k) : null; k.why = why; k.bad = { ch: one ? e.key : '', t: 0 };
+      if (why !== 'row') k.rows = 0; else if (++k.rows > 3) return next(k); // เครื่องที่ไม่มี Numpad ยังไปต่อได้
+      return why; }
+    if (e.code === 'Backquote') { k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
     if (e.mod || [...e.key].length !== 1 || (e.code === 'Space' && k.ch[k.i] !== ' ')) return null; let why = In.why(e, k.ch[k.i]);
     if (k.caps && why === 'caps') why = 'shift'; // ไฟ Caps ติดถูกแล้ว แต่กด Shift ซ้ำ
-    if (!why) { k.why = ''; k.tried = k.typed = false; k.bad = null; k.i++; return k.i === k.ch.length ? 'word' : 'hit'; }
+    if (!why) return next(k);
     if (why === 'lang' && k.typed && k.tried) grave = false; k.tried = k.typed = false; k.why = why; k.bad = { ch: e.key, t: 0 }; return why;
   };
   // ปุ่มที่ช้าหรือผิดบ่อยในคาบนี้ ใช้เลือกคำในลานซ้อม
-  Ty.weak = (ch, bad) => { if (/[ .?]/.test(ch)) return; const w = Save.data.yard.weak || (Save.data.yard.weak = {}), n = (w[ch] || 0) + (bad ? 1 : -0.5);
+  Ty.weak = (ch, bad) => { if (/[ .?\n\d]/.test(ch)) return; const w = Save.data.yard.weak || (Save.data.yard.weak = {}), n = (w[ch] || 0) + (bad ? 1 : -0.5);
     if (n > 0) w[ch] = Math.min(6, n);
     else delete w[ch]; };
 
@@ -4755,7 +4787,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       240,
       640 + s * 528, 580, 1, (d) => { d.scale(1.15, 1.15); D.hand(s, use)(d); }); }); }
     o.hot.forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
-    In.keys.forEach((code) => { const n = name(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
+    In.keys.forEach((code) => { const n = keyName(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
     if (In.caps) { const [x, y, w] = box('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + w - 16, y + 11, 5.5, 0, 7); c.fill(); } c.restore();
   };
   const short = { th: 'ไทย', en: 'ENG' };
@@ -4779,13 +4811,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const { words, skin, per } = o, count = Math.ceil(words.length / per), st = { ...o, type: true, look: null, how: '', t: 0, wait: 0, hits: 0, phase: 'play',
       mood: 'normal', bursts: [], targets: [], fresh: true, rest: true, n: 0, k: 0, slide: 0, nag: -9, right: 0, total: 0, time: 0, gap: 0, solved: 0 };
     st.n = Math.min((o.key && Save.data.at[o.key]) || 0, count - 1);
-    const mate = () => (skin.mate && P.two() ? skin.mate : null), locked = (st.locked = () => !!mate() && !st.picked && st.phase === 'play');
-    const enter = (k) => { st.k = k; st.n = Math.floor(k / per); st.w = Ty.word(words[k]); st.picked = false; st.solved = 0; st.gap = 0; st.drag = null;
-      st.rest = k % per === 0; st.phase = skin.show ? 'show' : 'play'; st.wait = skin.show || 0; st.fresh = true; Hint.reset(); };
+    const mate = () => (skin.mate && P.two() ? skin.mate : null), find = o.pad ? Ty.padFind : In.find,
+      name = o.pad ? Ty.padName : keyName, busy = () => !!mate() && !st.picked && st.phase === 'play', // คนเมาส์ยังมีงาน
+      locked = (st.locked = () => busy() && !(skin.mate.open && st.w.i < skin.mate.open(st)));
+    const enter = (k) => { st.k = k; st.n = Math.floor(k / per); st.w = Ty.word(words[k], o.pad); st.picked = false; st.solved = 0; st.gap = 0; st.drag = null;
+      st.rest = k % per === 0; st.phase = skin.show ? 'show' : 'play'; st.wait = skin.show || 0; st.fresh = true; Hint.reset(); if (skin.prep) skin.prep(st); };
+    // เปลี่ยนคำที่กำลังจะพิมพ์เป็นอีกคำในฉากเดียวกัน
+    st.choose = (w) => { const j = words.indexOf(w); [words[st.k], words[j]] = [words[j], words[st.k]]; st.w = Ty.word(w); };
     if (skin.show) st.look = () => { if (st.phase === 'play') { st.phase = 'show'; st.wait = skin.show; st.fresh = true; } };
     // คำใบ้: ปุ่มต่อไปสว่างเสมอ ยกเว้นวิธีที่ต้องจำ และเด็กที่คล่องแล้ว
-    const help = () => { const h = Hint.state(); return !(skin.show || o.bare) || h.trail || h.miss > 0; };
-    const wrongLang = () => !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
+    const help = () => { const h = Hint.state(); if (o.hide && o.hide(st)) return h.trail;
+      return !(skin.show || o.bare) || h.trail || h.miss > 0; };
+    const wrongLang = () => !o.pad && !st.w.stuck && !Ty.tail(st.w) && !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
     // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ
     const asking = () => wrongLang() && !st.w.tried && (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0];
     st.wrongLang = wrongLang;
@@ -4796,50 +4833,66 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const finish = (st.finish = () => { st.phase = 'end'; st.wait = C.wait.end; st.fresh = true; if (o.key) { Save.star(o.id, o.way); Save.at(o.key, 0); }
       st.goalText = T.can + o.can; });
     // ประโยค: จบคำแล้วไปคำถัดไปทันที ไม่พัก เด็กที่พิมพ์เร็วจึงไม่เสียตัวอักษร
-    const solve = () => { st.hits++; if (o.flow && o.flow(st.k)) { enter(st.k + 1); return; } st.solved = st.t; st.bursts.push({ x: skin.tiles[0], y:
-      skin.tiles[1], at: st.t }); st.mood = 'happy';
+    const solve = () => { st.hits++; const at = skin.burst ? skin.burst(st) : skin.tiles; if (o.flow && o.flow(st.k)) { enter(st.k + 1); return;
+      } st.solved = st.t; st.bursts.push({ x: at[0], y: at[1], at: st.t }); st.mood = 'happy';
       if (o.key) R.mark(o.id, true, o.first); if (st.k === words.length - 1) { finish(); return; } const edge = (st.k + 1) % per === 0;
       st.phase = 'clear'; st.wait = edge ? o.pause || C.typing.clear : C.typing.between; st.fresh = true; if (o.key && edge) Save.at(o.key, st.n + 1); };
-    const press = (e) => { const w = st.w, ch = w.ch[w.i], r = Ty.press(w, e); if (r === null) return; st.going = true;
+    const press = (e) => { if (o.any && !st.w.i && !st.picked) { const j = words.slice(st.k, (st.n + 1) * per).find((v) => !In.why(e, v[0]));
+        if (j) st.choose(j); }
+      const w = st.w, ch = w.ch[w.i], r = Ty.press(w, e); if (r === null) return; st.going = true;
+      if (r === 'stuck') { st.nag = st.t; w.bad.t = 0; return; } if (r === 'eat') { st.ate = st.t; Hint.hit(); st.mood = 'happy'; st.until = st.t + 0.5;
+        return; }
+      if (o.eat && (r === 'key' || r === 'shift')) w.stuck = true;
       st.ask = 0; if (r === 'hit' || r === 'word') { if (st.need) { st.sure = st.t + C.typing.sure; st.need = false; }
         st.total++; if (!w.dirty) st.right++; Ty.weak(ch, w.dirty || st.gap > C.typing.slow); w.dirty = false; st.gap = 0;
         Hint.hit(); st.mood = 'happy'; st.until = st.t + 0.5; if (r === 'word') solve(); return; }
-      if (r !== 'lang' || o.mix) w.dirty = true; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; if (o.key && r === 'key') R.mark(o.id, false,
+      if (!/^(tail|num|row)$/.test(r) && (r !== 'lang' || o.mix)) w.dirty = true; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8;
+        if (o.key && r === 'key') R.mark(o.id, false,
         o.first); };
     st.event = (kind, e) => {
       if (st.phase !== 'play') return; if (kind === 'swap') { st.w.tried = !In.lang || In.lang === st.w.lang; st.ask = 0; st.pop = st.t; return; }
-      if (kind === 'key') { if (!locked()) press(e); else if (!e.repeat && [...e.key].length === 1) st.nag = st.t; return; }
-      if (!locked() || (e.el && kind === 'down')) return; const r = mate().event(st, kind, e); if (!r) return; if (r === 'ok') { st.picked = true;
-        Hint.reset(); }
+      if (kind === 'key' && e.code === 'NumLock') st.numSeen = true; if (kind === 'key') { if (!locked()) press(e);
+        else if (!e.repeat && [...e.key].length === 1) st.nag = st.t; return; }
+      if (!busy() || (e.el && kind === 'down')) return; const r = skin.mate.event(st, kind, e); if (!r) return;
+      if (r !== 'miss') { if (r === 'ok') st.picked = true; Hint.reset(); st.mood = 'happy'; st.until = st.t + 0.5; }
       else { st.shake = 0.5; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; } };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; if (st.t > (st.until || 0)) st.mood = fin ? 'happy' : st.t % 4 < 0.14 ?
         'blink' : 'normal';
       if (Scene.open > 0.95) { if (st.phase === 'play') { Hint.update(dt); st.gap += dt; st.need = In.guess || (!!In.lang && In.lang !== st.w.lang);
         st.ask = wrongLang() && !st.w.tried && !locked() ? (st.ask || 0) + dt : 0; if (st.going && st.gap < 10) st.time += dt; }
+        if (skin.tick) skin.tick(st, dt); if (busy() && skin.mate.tick && skin.mate.tick(st, dt) === 'ok') { st.picked = true; Hint.reset(); }
         if (o.limit && st.going && !fin) { st.limit -= dt; if (st.limit <= 0) finish(); } }
-      st.shake = Math.max(0, (st.shake || 0) - dt); if (st.w.bad) st.w.bad.t += dt;
+      st.shake = Math.max(0, (st.shake || 0) - dt); if (st.w.bad) st.w.bad.t = Math.min(st.w.stuck ? 0.6 : 9, st.w.bad.t + dt);
       const up = fin ? 0 : 1; st.slide = Scene.lite ? up : Math.max(0, Math.min(1, st.slide + (up ? dt * 3 : -dt * 3)));
       if (st.wait && Scene.open > 0.95) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) {
         if (st.phase === 'show') { st.phase = 'play'; st.fresh = true; } else if (st.phase === 'clear') enter(st.k + 1);
         else if (st.phase === 'end') { st.phase = 'over'; if (o.after) o.after(st); else Game.app.done(st); } } }
-      st.goal = st.goalText || o.goal(st); const want = fin ? 0 : 0.5, d = want - Scene.dark;
+      const say = st.goalText || o.goal(st); if (say !== st.goal) { st.goal = say; st.fresh = true;
+        } const want = fin ? 0 : skin.dark ? skin.dark(st) : 0.5, d = want - Scene.dark;
       Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? want : Scene.dark + d * Math.min(1, dt * 2.5);
-      Scene.grow = fin ? 1 : st.k / words.length; Scene.glows = [{ x: 640, y: 300, r: 480, a: 1 }];
+      Scene.grow = fin ? 1 : st.k / words.length; Scene.glows = [(skin.glow && skin.glow(st)) || { x: 640, y: 300, r: 480, a: 1 }];
       Scene.stamp = [st.k, st.phase, st.picked, P.two(), skin.stamp ? skin.stamp(st) : ''].join(); };
-    st.over = (c) => skin.over(c, st);
-    const spots = () => { const [x, y, big, wide] = skin.tiles, g = Ty.group(st.w.ch), n = g.length, s = Math.min(big, wide / (n * 1.12));
+    st.over = (c) => { if (skin.over) skin.over(c, st); };
+    const spots = () => { const [x, y, big, wide] = skin.tiles, g = Ty.group(st.w.ch).filter((p) => st.w.ch[p.at - 1] !== '\n'), n = g.length,
+      s = Math.min(big, wide / (n * 1.12));
       return g.map((p, i) => ({ ...p, ch: st.w.ch.slice(p.at, p.at + p.n), s, y, x: x + (i - (n - 1) / 2) * s * 1.12 })); };
-    const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; const at = In.find(w.ch[w.i]), keys = [name(at.code)];
+    const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; if (w.stuck) return ['⌫']; if (o.pad && Ty.dim(st)) return ['Num'];
+      const at = find(w.ch[w.i]), keys = [name(at.code)]; if (Ty.tail(w)) return keys;
       if (asking()) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (caps()) return ['Caps'];
       // Shift ข้างตรงข้ามกับมือที่กดตัวอักษร
       if (at.shift && !(w.caps && In.caps)) keys.push(U.finger(keys[0])[0] < 0 ? 'ShiftR' : 'Shift'); return help() || w.tried || wrongLang() || In.guess ?
         keys : []; };
     st.hot = hot;
-    const signs = (c) => { const w = st.w, say = (n, t) => { const [x, y, wide] = box(n); U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6,
+    const signs = (c) => { const w = st.w, say = (n, t) => { if (o.pad) { Ty.padSign(c, n, t); return; } const [x, y, wide] = box(n);
+      U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6,
       'up', t, 'key'); };
       if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
-      if (asking()) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
+      if (w.stuck) say(h, T.type.eat); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
+      else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : o.pad ? T.type.enter : T.type.send); }
+      else if (w.why === 'row' && h) say(h, T.type.row);
+      else if (o.seq && w.why === 'key' && w.ch.slice(w.i + 1).includes(w.bad.ch)) say(h, T.type.first(Art.lone(ch)));
+      else if (asking()) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
       else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
       else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
         T.type.noShift); }
@@ -4850,16 +4903,21 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     st.draw = (c, still) => {
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       skin.cast(c, st, hop); if (still) return; const w = st.w, hide = skin.show && st.phase === 'play', bare = Hint.state().demo;
-      if (!fin) spots().forEach((p) => { const i = w.i - p.at, on = i >= p.n, now = i >= 0 && !on && st.phase === 'play' && !locked();
-        const ch = hide && !on ? p.ch.slice(0, Math.max(0, i + (now && bare ? 1 : 0))) : p.ch; // วิธีที่ต้องจำ เห็นแค่ที่พิมพ์แล้ว
+      const row = !fin && skin.tiles && !(skin.hide && skin.hide(st)); if (row) spots().forEach((p) => { const i = w.i - p.at, on = i >= p.n,
+        now = i >= 0 && !on && st.phase === 'play' && !locked();
+        const ch = hide && !on ? p.ch.slice(0, Math.max(0, i + (now && bare ? 1 : 0))) : skin.blank && skin.blank(st, p) ? [] : p.ch;
+          // วิธีที่ต้องจำ เห็นแค่ที่พิมพ์แล้ว
         Ty.tile(c, now && p.n > 1 ? Ty.layers(ch, i) : ch.join(''), on ? 'done' : now ? 'now' : 'wait', p.x,
           p.y - (now && !Scene.lite ? Math.abs(Math.sin(st.t * 4)) * 5 : 0), p.s, Art.fit(w.w)); });
-      if (w.bad && w.bad.t < 1.3 && !fin) { const p = spots()[0], u = Math.max(0, (w.bad.t - 0.7) / 0.6), s = Math.min(70, p.s) * (1 - u);
+      if (row && w.bad && w.bad.t < 1.3) { const p = spots()[0], m = !w.stuck && o.eat && skin.mouth, u = Math.max(0, (w.bad.t - 0.7) / 0.6), s = Math.min(70,
+        p.s) * (1 - u);
         // ตัวผิดหดหายไป แบ็กกิน
-        if (s > 2) Ty.tile(c, w.bad.ch, 'bad', p.x - p.s * 0.5 - 54 + Math.sin(w.bad.t * 40) * 5 * (1 - Math.min(1, w.bad.t * 2)), p.y + 10, s); }
+        const x = p.x - p.s * 0.5 - 54, y = p.y + 10; if (s > 2) Ty.tile(c, w.bad.ch, 'bad', x + (m ? (m[0] - x) * u : 0) + Math.sin(w.bad.t * 40) * 5
+          * (1 - Math.min(1, w.bad.t * 2)), y + (m ? (m[1] - y) * u - Math.sin(u * 3.14) * 90 : 0), s); }
       if (skin.front) skin.front(c, st); const m = mate(); if (m && !fin) m.draw(c, st);
       const off = st.phase === 'play' && !locked() && wrongLang(), keys = hot();
-      Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang, dim: off && asking(), shift: st.phase === 'play' && In.find(w.ch[w.i]).shift, fingers:
+      if (o.pad) Ty.pad(c, { hot: keys, off: In.num === false, t: st.t, slide: st.slide }); else Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang,
+        dim: off && asking(), shift: st.phase === 'play' && In.find(w.ch[w.i]).shift, fingers:
         o.fingers && Save.data.opt.fingers, t: st.t,
         slide: st.slide });
       const [x, y] = skin.card, up = Scene.lite ? 0 : Math.max(0, 1 - (st.t - (st.pop || -9)) * 4) * 14; // ป้ายเด้งเมื่อกดเปลี่ยนภาษา
@@ -4874,15 +4932,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         190 + ((i * 131) % 150), 20, a); }
     };
     // ไม่ได้ใช้เมาส์อยู่ ซ่อนวิบไม่ให้บังคำ
-    st.quiet = () => !locked() && performance.now() - In.moved > 1500;
-    st.tally = () => (o.tally === false || st.phase === 'end' ? [] : words.slice(st.n * per, (st.n + 1) * per).length > 1 ? words.slice(st.n * per,
+    st.mating = busy;
+    st.quiet = () => !busy() && performance.now() - In.moved > 1500;
+    st.tally = () => (o.tally === false || st.phase === 'end' ? [] : o.steps ? o.steps(st) : words.slice(st.n * per,
+      (st.n + 1) * per).length > 1 ? words.slice(st.n * per,
       (st.n + 1) * per)
       .map((_, i) => ({ done: st.n * per + i < st.k + (st.phase === 'clear') })) : words.map((_, i) => ({ done: i < st.k + (st.phase === 'clear') })));
     st.plan = { count, low: () => (skin.show && st.phase !== 'end' ? { say: '', look: T.look, off: st.phase !== 'play', at: 'side' } : null) };
     st.icons = [false, true].map((on) => { const [v, c] = Art.paper.canvas(108, 108); c.translate(54, 51); c.scale(0.8, 0.8); skin.icon(c, on); return v; });
-    st.sig = () => words;
-    st.bot = () => { if (st.phase !== 'play' || Scene.open < 0.96) return null; if (locked()) return mate().bot(st); const at = In.find(st.w.ch[st.w.i]);
-      return [{ do: 'char', code: at.code, key: st.w.ch[st.w.i] }]; };
+    st.sig = o.sig || (() => words);
+    st.bot = () => { if (st.phase !== 'play' || Scene.open < 0.96) return null; if (locked()) return skin.mate.bot(st); const ch = st.w.ch[st.w.i];
+      if (st.w.stuck) return [{ do: 'key', key: 'Backspace' }]; if (o.pad && Ty.dim(st)) return [{ do: 'char', code: 'NumLock', key: 'NumLock', num: true }];
+      return [{ do: 'char', code: find(ch).code, key: ch === '\n' ? 'Enter' : ch, num: true }]; };
     enter(st.n * per); st.goal = o.goal(st); return st;
   };
   // วิธีเปลี่ยนภาษาที่จะชี้ให้ดู สลับกันทุกโซน: 2 คำตัวหนอน 2 คำ Windows + Spacebar เด็กจะใช้แบบไหนก็ผ่าน เพราะเกมรู้แค่ภาษาที่ได้
@@ -4982,6 +5043,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // ---- เปิดโซนในด่าน: แจกคำไทยกับอังกฤษสลับกัน ไม่ซ้ำ 3 รอบ ยากตามระดับ
   const window3 = (list, lv) => { const n = C.typing.pool, k = Math.round(((list.length - n) * lv) / 2); return list.slice(k, k + n); };
   Game.stage.type = (id, sid, z, base, def, way, first, key) => {
+    const own = base.ways[way].run, old0 = Game.save.data.at[key], word0 = T.play[id]; if (own) { // โซนที่แจกคำเอง (js/stages/s4.js)
+      const deal = (tag, pool, n, o) => (old0 && Game.rounds.last(key + '@' + tag)) || Game.rounds.deal(key + '@' + tag, pool, n, o);
+      return Game.typing.run({ id, sid, z, def: base, way, first, key, can: word0.can, coach: 0, bare: false,
+        ...own({ id, way, first, key, lv: Game.rounds.level(id), n: C.zones[id].words[way], deal }) }); }
     const R = Game.rounds, all = C.zones[id].words[way], n = Math.ceil(all / 2), lv = R.level(id), old = Game.save.data.at[key],
       [th, en] = ['th', 'en'].map((l) => (old && R.last(key + '@' + l)) || R.deal(key + '@' + l, window3(T.words[l], lv), n)), flip = th[0].length % 2;
     const words = Array.from({ length: all }, (_, i) => ((i + flip) % 2 ? th : en)[Math.floor(i / 2)]), word = T.play[id];
@@ -4990,6 +5055,285 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         (st.phase === 'play'
         ? word.memo : T.watch) : st.locked() ? word.which : word.goal(SIGN[st.w.lang], st.w.w)) });
   };
+})();
+</script>
+<script>
+// แป้นตัวเลข (Numpad) ของเครื่องพิมพ์กลาง: ปุ่มไหน ผิดเพราะอะไร และภาพแป้น ใช้ในถ้ำตัวเลข (s4z4)
+(function () {
+  const Game = window.Game, Art = window.Art, U = Art.board, G = Game.input, Scene = Game.scene, Ty = Game.typing, X = 826, Y = 236;
+  Ty.padFind = (ch) => ({ code: ch === '\n' ? 'NumpadEnter' : 'Numpad' + ch, shift: false });
+  Ty.padName = (code) => (code === 'NumpadEnter' ? 'Ent' : code === 'NumLock' ? 'Num' : (/^Numpad(\d)$/.exec(code) || [])[1]);
+  // '' ถูก  num ไฟ Num ดับ  row กดเลขแถวบนแทน Numpad  key ผิดปุ่ม  null ไม่เกี่ยว
+  Ty.padWhy = (e, want) => {
+    if (/^Numpad\d$/.test(e.code)) return e.key === want ? '' : /^\d$/.test(e.key) ? 'key' : 'num'; if (e.mod) return null;
+    return e.code === 'Digit' + want ? 'row' : [...e.key].length === 1 ? 'key' : null;
+  };
+  // ต้องกด Num ก่อนไหม: ไฟดับอยู่ หรือรอบแรกที่ให้ลองกดดูไฟ
+  Ty.dim = (st) => G.num === false || (st.first && !st.k && !st.w.i && !st.numSeen);
+  const at = (n) => { const b = U.padBox(n, X, Y); return b && [b[0] + b[2] / 2, b[1] + b[3] / 2, b[2], b[3]]; };
+  const cap = (c, n, st, dy) => { const [x, y, w, h] = at(n); U.put(c, ['pad', n, st].join(), w + 16, h + 16, x, y + dy, 1, (d) => U.key(d, -w / 2, -h / 2, w,
+    h,
+    n, null, st)); };
+  Ty.pad = (c, o) => {
+    c.save(); c.translate(Math.round((1 - o.slide) * 460), 0);
+    U.put(c, 'numpad' + !!o.off, 320, 420, 960, 390, 1, (d) => { d.translate(-960, -390); U.numpad(d, { x: X, y: Y, off: o.off }); });
+    o.hot.forEach((n) => cap(c, n, 'hot', Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5));
+    G.keys.forEach((code) => { const n = Ty.padName(code); if (n) cap(c, n, o.hot.includes(n) ? 'hot' : 'on', 4); }); c.restore();
+  };
+  Ty.padSign = (c, n, t) => { const p = at(n); if (p) U.putSign(c, p[0] - p[2] / 2 - 2, p[1], 'left', t, 'key'); };
+})();
+</script>
+<script>
+// หน้าตาโซนพิมพ์ของด่าน 4 กลางป่า: ปลูกต้นไม้ (grow) คำลอยมา (drift) และสะพานคำไทย (bridge)  ช่องทั้งหมดอยู่หัวไฟล์ js/typing.js
+(function () {
+  const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, Q = Art.paper, T = Game.text, C = Game.config,
+    Scene = Game.scene,
+    Ty = Game.typing, K = Ty.skins, P = Game.players, R = Game.rounds, Hint = Game.hint, ease = (u) => { u = Math.max(0, Math.min(1, u));
+      return u * u * (3 - 2 * u); };
+  const inside = (c, fn) => { c.save(); Scene.gap(c); fn(); c.restore(); }, over = (st) => st.phase === 'end' || st.phase === 'over';
+  const worm = (K.worm = (c, st, x, z, hop) => { const b = st.w.bad, eat = b && !st.w.stuck && b.t < 1.6 && !Scene.lite;
+    Scene.friend(c, 'worm', 'awake', 142, x, z, hop || (eat ? Math.abs(Math.sin(b.t * 9)) * 12 : 0)); });
+  const bob = (st) => (Scene.lite ? 0 : Math.abs(Math.sin(st.t * (st.t - st.nag < 0.8 ? 12 : 4))) * (st.t - st.nag < 0.8 ? 12 : 5));
+  const shaken = (st, on) => (on && st.shake ? Math.sin(st.shake * 50) * 9 : 0);
+
+  // ---- ปลูกต้นไม้: พิมพ์แล้วต้นโต Enter ส่งคำ Space กระโดดข้ามตอไม้ ฉากเลื่อนไปต้นถัดไป
+  const STEP = 300, pick3 = [[372, 226], [640, 200], [908, 226]];
+  const seed = (c, w, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); U.put(c, 'seed' + w, 300, 190, 0, 0, 1, (d) => {
+    V.piece(d, (e) => { e.beginPath(); e.moveTo(-112, 6); e.quadraticCurveTo(0, -104, 112, 6); e.quadraticCurveTo(0, 96, -112, 6); e.closePath();
+      }, '#ffe07a', 9);
+    U.text(d, w, 0, 18, w.length > 6 ? 40 : 48); }); c.restore(); };
+  K.grow = { tiles: [640, 204, 96, 620], card: [800, 118], mouth: [1012, 408], burst: () => [500, 330],
+    icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.4; c.translate(0, 48); c.scale(0.42, 0.42); D.tree(c); c.restore(); },
+    prep: (st) => { const pool = T.forest.home.filter((w) => !st.words.some((v) => v.startsWith(w + '\n'))), rnd = R.rng(st.key + 'seed', st.k);
+      st.seeds = R.shuffle([st.w.w, ...R.shuffle(pool, rnd).slice(0, 2)], rnd); },
+    hide: (st) => st.locked() || (Ty.tail(st.w) && st.w.ch[st.w.i] === ' '),
+    cast: (c, st, hop) => {
+      const u = st.phase === 'play' ? 0 : st.t - st.solved, jump = over(st) ? ease(u / 0.6) : ease(u / 0.55), pan = over(st) ? 0 : ease((u - 0.6) / 0.7),
+        at = (j) => (j - st.k - pan) * STEP, now = st.phase === 'play' ? Math.min(1, st.w.i / st.w.w.length) : 1,
+          lerp = st.size === undefined || st.sized !== st.k ? 0
+          : st.size; st.sized = st.k; st.size = Scene.lite ? now : lerp + (now - lerp) * 0.16;
+      inside(c, () => { for (let j = st.k - 2; j <= st.k + 2; j++) { if (j < 0 || j > st.words.length) continue; const x = at(j), end = j === st.words.length;
+        if (!end) { const s = j < st.k ? 1 : j === st.k ? st.size : 0, k = 0.2 + s * 0.48; if (s > 0.9) Scene.halo(c, 500 + x, 330, 150, 0.5);
+          U.put(c, 'tree', 200, 300, 500 + x, Scene.floor(2) - 112 * k, k, (d) => { d.translate(0, 112); D.tree(d); });
+          U.put(c, 'stump', 140, 100, 624 + x, Scene.floor(1.75) - 24, 0.7, (d) => { d.translate(0, 34); D.stump(d); }); } } });
+      const x = 366 + STEP * (jump - pan), up = Math.sin(jump * 3.14) * 96; Scene.actor(c, 'wab', st.mood, 104, x, 1.75, up || hop(1));
+        worm(c, st, 1030, 2.0, hop(0));
+    },
+    // สองคน: คนเมาส์เลือกเมล็ดคำ
+    mate: { event: (st, kind, e) => { if (kind !== 'down' || e.button !== 'left') return null; const i = pick3.findIndex(([x, y]) => Math.abs(e.x - x) < 112
+      && Math.abs(e.y - y) < 60); if (i < 0) return null; const w = st.seeds[i]; st.words[st.k] = w + '\n '; st.w = Ty.word(st.words[st.k]); return 'ok'; },
+    draw: (c, st) => { if (st.locked()) st.seeds.forEach((w, i) => seed(c, w, pick3[i][0], pick3[i][1] - (Hint.state().trail || st.t - st.nag < 0.8
+      ? bob(st) : bob({ t: st.t + i * 0.4, nag: -9 })), 0.92)); },
+    bot: () => [{ do: 'click', x: pick3[1][0], y: pick3[1][1] }] } };
+
+  // ---- ของขยับ: ใบไม้พาคำลอยมา พิมพ์คำไหนก่อนก็ได้ ใบที่เริ่มพิมพ์แล้วหยุดรอ
+  const TINT = ['#ffb0a0', '#ffe07a', '#a8e4b8', '#b8d0ff'], LANE = [168, 250, 332], X0 = 80, WIDE = 1120, seen = (l) => l.x > 270 && l.x < 1010;
+  const leafY = (l, x) => LANE[l.lane] + Math.sin(x / 80 + l.beat) * 10, leafOf = (st) => st.leaves.find((l) => l.raw === st.words[st.k]);
+  K.drift = { card: [800, 118], burst: (st) => { const l = leafOf(st); return [l.x, leafY(l, l.x)]; },
+    icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.4; V.piece(c, (e) => { e.beginPath(); e.moveTo(-48, 0); e.quadraticCurveTo(0, -56, 50, 0);
+      e.quadraticCurveTo(0, 56, -48, 0); e.closePath(); }, '#7fd07a', 5); Q.line(c, [[-40, 0], [36, 0]], 4, '#3f8f4c'); c.restore(); },
+    prep: (st) => { if (st.leaves && st.leafN === st.n) return; st.leafN = st.n; const list = st.words.slice(st.n * st.per, (st.n + 1) * st.per),
+      rnd = R.rng(st.key + 'leaf', st.n), lane = R.shuffle([0, 1, 2], rnd); st.leaves = list.map((raw, i) => ({ raw, lane: lane[i % 3], tint: (i + st.n) % 4,
+        x: 330 + (i * WIDE) / list.length, beat: rnd() * 6 })); },
+    tick: (st, dt) => { const v = C.ways.move.speed[R.level(st.id)] / (1 + Hint.state().late * 0.6), now = leafOf(st), play = st.phase === 'play';
+      st.leaves.forEach((l) => { if (l.gone) { l.gone += dt; return; } if (l === now && !play && !st.locked()) { l.gone = 0.01; return; }
+        if (l === now && (st.w.i || st.w.why || st.picked)) return; l.x += v * dt; if (l.x > X0 + WIDE) l.x -= WIDE; });
+      if (!play || st.w.i || st.picked || !now || seen(now)) return; // ใบที่ชี้อยู่ลอยพ้นไปแล้ว ชี้ใบที่เห็น
+      const l = st.leaves.filter((o) => !o.gone && seen(o)).sort((a, b) => a.x - b.x)[0]; if (l) st.choose(l.raw); },
+    front: (c, st) => { if (over(st)) return; const now = leafOf(st); inside(c, () => st.leaves.forEach((l) => { const g = l.gone || 0; if (g > 0.8) return;
+      const on = l === now && !st.locked(), x = l.x + shaken(st, st.hitLeaf === l), y = leafY(l, l.x) - g * 90, k = on ? 1.08 : 1; c.save();
+        c.globalAlpha = 1 - g / 0.8;
+      if (on) { Scene.halo(c, x, y, 130, 0.55 * (1 - g / 0.8)); c.globalAlpha = 1 - g / 0.8; } c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 5;
+      c.setLineDash([10, 10]); c.beginPath(); for (let i = 0; i < 5; i++) c.lineTo(x - 100 - i * 14, leafY(l, l.x - 100 - i * 14) - g * 90); c.stroke();
+      c.translate(x, y); c.scale(k, k); U.put(c, 'leaf' + l.tint, 250, 150, 0, 0, 1, (d) => V.piece(d, (e) => { e.beginPath(); e.moveTo(-92, 0);
+        e.quadraticCurveTo(0, -84, 98, 0); e.quadraticCurveTo(0, 84, -92, 0); e.closePath(); }, TINT[l.tint], 9));
+      const px = l.raw.length > 6 ? 34 : 42, w = U.width(c, l.raw, px), n = l === now ? (g ? 99 : st.w.i) : 0; U.text(c, l.raw, -w / 2, 14, px, n
+        ? 'rgba(107,47,60,.45)' : U.PLUM, 'left'); if (n) U.text(c, [...l.raw].slice(0, n).join(''), -w / 2, 14, px, '#2f8a3e', 'left'); c.restore(); })); },
+    cast: (c, st, hop) => { Scene.actor(c, 'wab', st.mood, 104, 250, 1.72, hop(1)); worm(c, st, 1030, 2.0, hop(0)); },
+    // สองคน: คนเมาส์คลิกจับใบไม้ให้หยุด
+    mate: { event: (st, kind, e) => { if (kind !== 'down' || e.button !== 'left') return null;
+      const l = st.leaves.find((o) => !o.gone && Math.abs(e.x - o.x) < 104
+      && Math.abs(e.y - leafY(o, o.x)) < 52); if (!l) return null; st.choose(l.raw); return 'ok'; }, draw: () => 0,
+    bot: (st) => { const l = st.leaves.filter((o) => !o.gone && seen(o))[0]; return l ? [{ do: 'click', x: l.x + 14, y: leafY(l, l.x) }] : null; } } };
+
+  // ---- สะพานคำไทย: พิมพ์ครบหนึ่งคำ แผ่นสะพานเต็ม วับเดินข้าม สลับฝั่งทุกคำ
+  const BY = 372, SLOT = { x0: 380, x1: 900, y0: 290, y1: 440 }, say = (st) => st.k >= st.main, bits = (st) => st.bits || [];
+  const card = (c, st) => { // การ์ดบอกว่าพิมพ์ไปถึงไหน เห็นสระและวรรณยุกต์ในที่จริง
+    const all = say(st) ? st.words.slice(st.main).join('') : st.w.w, past = say(st) ? st.words.slice(st.main, st.k).join('') : '', px = say(st) ? 46 : 62,
+      w = U.width(c, all, px), W = Math.max(210, Math.round(w) + 70), got = past + (st.phase === 'play' ? st.w.ch.slice(0, st.w.i).join('') : st.w.w),
+      x = say(st) ? 640 : 330, y = say(st) ? 170 : 176; U.put(c, 'word' + W, W + 60, 170, x, y, 1, (d) => U.card(d, -W / 2, -52, W, 104, 'cream'));
+    U.text(c, all, x - w / 2, y + 22, px, 'rgba(107,47,60,.3)', 'left'); U.text(c, got, x - w / 2, y + 22, px, '#2f8a3e', 'left'); };
+  K.bridge = { tiles: [640, BY, 84, 470], card: [800, 118], glow: () => ({ x: 640, y: 330, r: 560, a: 1 }),
+    icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; Q.curve(c, [-46, 6, 0, 26, 46, 6], 7, '#f0c890'); c.translate(0, -2); c.scale(0.62, 0.62);
+      D.tile('', on ? 'done' : 'wait')(c); c.restore(); },
+    over: (c) => { const g = c.createLinearGradient(0, 430, 0, 628); g.addColorStop(0, '#4f9cd4'); g.addColorStop(1, '#2a5a9c'); c.save(); Scene.gap(c);
+      c.fillStyle = g;
+      V.poly([[440, 432], [840, 432], [1010, 628], [270, 628]])(c); c.fill(); // แม่น้ำไหลมาหน้าเวที
+      [[470, 500, 120], [690, 530, 150], [420, 575, 170], [720, 600, 130]].forEach(([x, y, w]) => Q.curve(c, [x, y, x + w / 2, y - 12, x + w, y], 5,
+        'rgba(255,255,255,.35)'));
+      c.restore();
+      for (const y of [BY - 26, BY + 44]) Q.curve(c, [388, y, 640, y + 26, 892, y], 7, '#f0c890'); },
+    prep: (st) => { const ch = st.w.ch, g = Ty.group(ch).map((p) => ({ n: p.n, t: ch.slice(p.at, p.at + p.n).join('') })), rnd = R.rng(st.key + 'bit', st.k);
+      st.got = 0;
+      let o = g.map((_, i) => i); for (let i = 0; i < 9 && o.length > 1 && o.every((v, k) => v === k); i++) o = R.shuffle(o, rnd); // ต้องไม่เรียงมาให้แล้ว
+      st.bits = g.map((b, i) => ({ ...b, x: 640 + (o[i] - (g.length - 1) / 2) * 84, y: 272 })); },
+    blank: (st, p) => st.locked && P.two() && !st.picked && p.at >= st.w.i && p.at >= K.bridge.mate.open(st),
+    front: (c, st) => { if (!over(st)) card(c, st); },
+    cast: (c, st, hop) => { const u = st.phase === 'play' ? 0 : ease((st.t - st.solved) / 1.1), a = st.k % 2 ? 952 : 312, b = 1264 - a, walk = u > 0 && u < 1;
+      worm(c, st, 1050, 1.95, hop(0)); if (over(st) || (st.phase === 'clear' && !(say(st) && st.k < st.words.length - 1))) Scene.actor(c, 'wab', 'happy', 104,
+        a + (b - a) * u, walk ? 2.15 : 1.75, walk && !Scene.lite ? Math.abs(Math.sin(u * 15)) * 26 : hop(1));
+          else Scene.actor(c, 'wab', st.mood, 104, a, 1.75, hop(1)); },
+    // สองคน: คนเมาส์ลากแผ่นมาวางบนสะพานตามลำดับ วางแล้วคนแป้นจึงพิมพ์แผ่นนั้นได้
+    mate: { open: (st) => { let n = 0; bits(st).forEach((b, i) => { if (n < st.w.i && i >= st.got) st.got = i + 1; n += b.n; });
+      return bits(st).slice(0, st.got).reduce((s, b) => s + b.n, 0); },
+    event: (st, kind, e) => { K.bridge.mate.open(st); if (st.got >= st.bits.length) return 'ok'; const near = () => st.bits.findIndex((b, i) => i >= st.got
+      && Math.abs(e.x - b.x) < 46 && Math.abs(e.y - b.y) < 48); if (kind === 'down') { const i = e.button === 'left' ? near() : -1;
+        st.drag = i < 0 ? null : { i, x: e.x, y: e.y };
+      return null; } if (!st.drag) return null; if (kind === 'move') { Object.assign(st.drag, { x: e.x, y: e.y }); return null;
+        } if (kind !== 'up') return null;
+    const { i } = st.drag, b = st.bits[i]; st.drag = null; st.hitBit = i; if (e.x < SLOT.x0 || e.x > SLOT.x1 || e.y < SLOT.y0 || e.y > SLOT.y1) return null;
+    if (b.t !== st.bits[st.got].t) return 'miss'; if (i !== st.got) [b.x, st.bits[st.got].x] = [st.bits[st.got].x, b.x]; st.got++;
+      return st.got === st.bits.length ? 'ok' : 'step'; },
+    draw: (c, st) => { if (st.phase !== 'play' || st.picked) return; const trail = Hint.state().trail, next = st.bits[st.got]; if (next && trail && !st.drag)
+      Art.paperGuide.trail(c, next, { x: 640, y: BY }, 40, st.t); st.bits.forEach((b, i) => { if (i < st.got) return;
+        const d = st.drag && st.drag.i === i ? st.drag : null;
+      Ty.tile(c, b.t, d || (trail && i === st.got) ? 'now' : 'wait', (d ? d.x : b.x) + shaken(st, st.hitBit === i),
+        (d ? d.y : b.y) - (d ? 0 : bob(st) * (i === st.got && trail
+        ? 1.6 : 0.6)), d ? 78 : 68, Art.fit(st.w.w)); }); },
+    bot: (st) => { const b = st.bits[st.got]; return b ? [{ do: 'drag', x: b.x, y: b.y, to: [[640, BY]] }] : null; } } };
+})();
+</script>
+<script>
+// หน้าตาโซนพิมพ์ของด่าน 4: หอ Caps Lock (tower) และถ้ำตัวเลข (cave)  ช่องทั้งหมดอยู่หัวไฟล์ js/typing.js
+(function () {
+  const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, Q = Art.paper, C = Game.config, Scene = Game.scene,
+    In = Game.input,
+    Ty = Game.typing, K = Ty.skins, R = Game.rounds, Hint = Game.hint, over = (st) => st.phase === 'end' || st.phase === 'over', wab = (c, st, x, z, h) =>
+      Scene.actor(c, 'wab', st.mood, 104, x, z, h);
+  const held = () => In.keys.has('ShiftLeft') || In.keys.has('ShiftRight');
+
+  // ---- หอ: ไฟยอดหอติดเมื่อ Caps Lock ติดจริง หน้าต่างที่สว่างคือตัวที่จะได้ถ้ากดตอนนี้
+  const TX = 640, TK = 0.674, FY = Scene.floor(1.75), upper = () => !!In.caps !== held(), spots = [[238, 268], [330, 212], [424, 268], [238, 366], [516, 206],
+    [330, 324], [424, 366], [516, 308]];
+  const swapCase = (ch) => (ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase());
+  K.tower = { tiles: [906, 306, 82, 372], card: [776, 122], glow: () => ({ x: 640, y: 250, r: 480, a: 1 }), stamp: () => [!!In.caps, held()].join(),
+    icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; c.translate(0, 50); c.scale(0.22, 0.22); D.capsTower(c); c.restore(); },
+    over: (c, st) => { const on = !!In.caps, up = upper(); if (on || over(st)) Scene.halo(c, TX, FY - 398 * TK, 120, 0.95);
+      U.put(c, ['tower', on || over(st), over(st) ? 2 : up].join(), 300, 500, TX, FY - 224 * TK, TK, (d) => { d.translate(0, 224); D.capsTower(d);
+        if (!on && !over(st)) {
+        V.disc(0, -398, 20)(d); d.fillStyle = '#5a4a70'; d.fill(); }
+      if (!over(st)) { d.fillStyle = 'rgba(40,18,70,.62)'; V.box2(-62, up ? -186 : -320, 124, 98, 8)(d); d.fill(); } }); },
+    cast: (c, st, hop) => { wab(c, st, 540, 1.75, hop(1)); K.worm(c, st, 1040, 1.95, hop(0)); },
+    // ตัวหนังสือปลิวอยู่ มีตัวหลอกเป็นตัวใหญ่กับเล็กของตัวเดียวกัน
+    prep: (st) => { const ch = st.w.ch, rnd = R.rng(st.key + 'bit', st.k), at = R.shuffle(spots, rnd),
+      fake = R.shuffle([...new Set(ch.map(swapCase))].filter((f) =>
+      !ch.includes(f)), rnd).slice(0, Math.min(2, 8 - ch.length)); st.got = 0; st.bits = [...ch, ...fake].map((t, i) => ({ t, x: at[i][0], y: at[i][1],
+        beat: i })); },
+    blank: (st, p) => Game.players.two() && !st.picked && p.at >= Math.max(st.got, st.w.i),
+    // สองคน: คนเมาส์คลิกเก็บตัวอักษรตามลำดับ เก็บถึงไหนคนแป้นพิมพ์ได้ถึงนั่น
+    mate: { open: (st) => { for (let i = st.got; i < st.w.i; i++) st.bits[i].done = true; return (st.got = Math.max(st.got, st.w.i)); },
+      event: (st, kind, e) => { if (kind !== 'down' || e.button !== 'left') return null; const n = K.tower.mate.open(st), b = st.bits.find((o) => !o.done
+        && Math.hypot(e.x - o.x, e.y - o.y) < 46); if (n >= st.w.ch.length) return 'ok'; if (!b) return null; st.hitBit = b;
+          if (b.t !== st.w.ch[n]) return 'miss';
+      b.done = true; st.got++; return st.got === st.w.ch.length ? 'ok' : 'step'; },
+      draw: (c, st) => { if (st.phase !== 'play' || st.picked) return; const want = st.w.ch[st.got], trail = Hint.state().trail;
+        st.bits.forEach((b) => { if (b.done) return;
+        const tell = trail && b.t === want; Ty.tile(c, b.t, tell ? 'now' : 'wait', b.x + (st.hitBit === b && st.shake ? Math.sin(st.shake * 50) * 9 : 0),
+          b.y + (Scene.lite ? 0 : Math.sin(st.t * (tell ? 7 : 2) + b.beat) * 6), 66); }); },
+      bot: (st) => { const b = st.bits.find((o) => !o.done && o.t === st.w.ch[st.got]); return b ? [{ do: 'click', x: b.x, y: b.y }] : null; } } };
+
+  // ---- ถ้ำ: รหัสและโจทย์บวกขึ้นบนจอตู้ พิมพ์ครบสามครั้งตู้เปิด ไฟ Num ดับ ถ้ำก็มืด
+  const SX = 509, SK = 0.96, SY = Scene.floor(1.3), part = (st) => st.k % st.per, solved = (st) => part(st) + (st.phase !== 'play'), GEM = [['#ffc8f0',
+    '#c05ab0'],
+    ['#fff0a0', '#f0a030'], ['#d2ffb8', '#5ab07a']];
+  const show = (c, st) => { // จอตู้: รหัสเขียวตามที่กด หรือโจทย์บวกกับคำตอบ
+    if (st.locked()) { U.text(c, '? ? ?', SX, 366, 40, '#7cf0e0'); return; } const w = st.w, sum = w.ask.endsWith('='),
+      full = sum ? w.ask : [...w.ask].join(' '),
+      typed = st.phase === 'play' ? w.ch.slice(0, w.i).filter((x) => x !== '\n') : [...w.w], tail = sum ? typed.join('') || '?' : '', W = U.width(c,
+        full + tail, 42),
+      bad = w.bad && w.bad.ch && w.bad.t < 1.1; let x = SX - W / 2; U.text(c, full, x, 366, 42, '#ffe9a0', 'left');
+    if (!sum) U.text(c, typed.join(' '), x, 366, 42, '#8af06a', 'left'); else { x += U.width(c, full, 42);
+      U.text(c, tail, x, 366, 42, typed.length ? '#8af06a' : '#7cf0e0', 'left'); }
+    if (bad) U.text(c, w.bad.ch, SX + 62 + Math.sin(w.bad.t * 40) * 4, 366, 34, '#ff9a80'); };
+  const WALL = [[250, 190], [420, 176], [610, 190], [742, 300], [250, 340], [730, 180]]; let hole = null; // แผ่นความมืดเจาะรูตรงกลาง ใหญ่กว่าจอสองเท่า
+  const dark = (c, x, y, r) => { if (!hole) { const [v, m] = Q.canvas(1300, 800), g = m.createRadialGradient(650, 400, 0, 650, 400, 60);
+    [[0, 0], [0.6, 0.05], [0.85, 0.6], [1, 0.88]].forEach(([s, a]) => g.addColorStop(s, `rgba(12,7,40,${a})`)); m.fillStyle = g; m.fillRect(0, 0, 1300, 800);
+      hole = v; }
+  const k = r / 60; c.save(); Scene.gap(c); c.beginPath(); c.rect(168, 84, 944, 544); c.clip(); c.drawImage(hole, x - 650 * k, y - 400 * k, 1300 * k,
+    800 * k); c.drawImage(Scene.front(), 168, 84, 944, 42, 168, 84, 944, 42); c.restore(); };
+  K.cave = { card: [0, 0], glow: (st) => ({ x: SX, y: 380, r: 620, a: Ty.dim(st) ? 0.12 : 1 }), burst: () => [SX, 380],
+    dark: (st) => (In.num === false || Ty.dim(st) ? 0.96 : 0.35),
+    stamp: (st) => [Ty.dim(st), part(st)].join(),
+    icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; c.translate(0, 50); c.scale(0.34, 0.34); D.safe(c); c.restore(); },
+    over: (c, st) => { const open = solved(st) === st.per; if (open) Scene.halo(c, SX, 400, 260, 0.9);
+      U.put(c, 'safe', 360, 360, SX, SY - 135 * SK, SK, (d) => { d.translate(0, 135);
+      D.safe(d); });
+    for (let i = 0; i < st.per; i++) { V.disc(SX - 26 + i * 26, 400, 8)(c); c.fillStyle = i < solved(st) ? '#6fe06a' : '#4a5684'; c.fill(); } },
+    cast: (c, st, hop) => { const u = st.phase === 'play' || solved(st) < st.per ? 0 : Math.min(1, (st.t - st.solved) / 0.7);
+      if (u) { c.save(); c.translate(SX, SY - 40 - u * 190); c.scale(0.5 + u * 0.5, 0.5 + u * 0.5);
+        U.put(c, 'gem' + (st.n % 3), 160, 190, 0, 0, 1, (d) => { d.translate(0, 70);
+        D.crystal(GEM[st.n % 3])(d); }); c.restore(); }
+      wab(c, st, 262, 1.15, hop(1)); Scene.friend(c, 'worm', 'awake', 170, 700, 1.12, hop(0)); },
+    front: (c, st) => { if (!over(st)) show(c, st); },
+    prep: (st) => { st.plate = WALL[Math.floor(R.rng(st.key + 'wall', st.k)() * WALL.length)]; st.lit = 0; },
+    // สองคน: โจทย์ซ่อนบนผนัง คนเมาส์เลื่อนไฟไปหา ส่องค้างครู่เดียวโจทย์ลอยเข้าตู้
+    mate: { event: () => null, tick: (st, dt) => { const [x, y] = st.plate, on = Math.hypot(In.tip.x - x, In.tip.y - y) < 78; st.lit = on ? st.lit + dt : 0;
+      return st.lit > C.zones.s4z4.find ? 'ok' : null; },
+    draw: (c, st) => { if (!st.locked()) return; const [x, y] = st.plate, h = Hint.state(); U.put(c, 'plate' + st.w.ask, 260, 140, x, y, 1, (d) => { U.card(d,
+      -72, -38, 144, 76,
+      'cream', 14); U.text(d, st.w.ask, 0, 14, 38); }); dark(c, In.tip.x, In.tip.y, 96); if (h.trail) Art.paperGuide.trail(c, In.tip, { x, y }, 40, st.t); },
+    bot: (st) => [{ do: 'still', x: st.plate[0], y: st.plate[1], ms: 200 }] } };
+})();
+</script>
+<script>
+// ด่าน 4 ป่าตัวอักษร: โซนพิมพ์ใช้ type: true เครื่องพิมพ์อยู่ js/typing.js หน้าตาอยู่ js/type-skins.js (z2) js/type-forest.js (z1 z5) js/type-tower.js (z3 z4)
+// run(o) ในแต่ละวิธีคืนช่องของ Typing.run  o: { id way first key lv ระดับ, n = config.words ของวิธีนี้, deal(ชื่อกอง, กอง, กี่ชิ้น, ช่องของ Rounds.deal) }
+(function () {
+  const Game = window.Game, D = window.Art.paperProps, T = Game.text, K = Game.typing.skins, F = T.forest, two = (k) => [{ art: 'tree', x: -560, z: 1.7, k },
+    { art: 'tree', x: 560, z: 1.7, k }], trees = two(1.2), sorted = (a) => a.slice().sort((x, y) => x.length - y.length),
+    small = (fn, y, s) => (c) => { c.save(); c.translate(0, y); c.scale(s, s); fn(c); c.restore(); };
+  // ใบไม้ในฉากเดียวกันต้องขึ้นต้นไม่ซ้ำกัน เกมจึงรู้ว่าเด็กเลือกใบไหนตั้งแต่ตัวแรก
+  const apart = (list, per) => { const left = list.slice(), out = []; while (left.length) { const row = []; for (let i = 0; i < per; i++) { const count = (w) =>
+    left.filter((v) => v[0] === w[0]).length, j = left.filter((w) => !row.some((v) => v[0] === w[0])).sort((a, b) => count(b) - count(a))[0];
+      if (!j) return null;
+  row.push(j); left.splice(left.indexOf(j), 1); } out.push(...row); } return out; };
+  const sums = (from, to) => { const out = []; for (let a = 1; a < 10; a++) for (let b = 1; b < 10;
+    b++) if (a + b >= from && a + b <= to) out.push(`${a}+${b}=|${a + b}\n`);
+    return out; };
+  // รหัสตัวเลขไม่มีตัวซ้ำติดกัน และไม่มี 0 นำหน้า
+  const codes = (n) => { const out = []; for (let i = 10 ** (n - 1); i < 10 ** n && out.length < 60; i += n > 2 ? 37 * 10 ** (n - 3) : 7) { const s = String(i);
+    if (!/(.)\1/.test(s)) out.push(`${s}|${s}\n`); } return out; };
+
+  Game.stage.add('s4', { set: 's4', zones: {
+    z1: { type: true, props: two(1), look: small(D.tree, 66, 0.52), ways: {
+      main: { run: (o) => ({ skin: K.grow, per: 1, eat: true, bare: o.lv === 2, words: [...o.deal('4', F.four, 1), ...sorted(o.deal('home', F.home, o.n - 1))]
+        .map((w) => w + '\n '), goal: (st) => (st.locked() ? T.play.s4z1.pick : T.type.word(st.w.w)) }) },
+      move: { card: (c) => { c.save(); c.scale(1.5, 1.5); K.drift.icon(c, true); c.restore(); }, run: (o) => ({ skin: K.drift, per: 3, any: true,
+        bare: o.lv === 2,
+        words: apart(o.deal('leaf', T.words.th, o.n, { ok: (l) => apart(l, 3) }), 3), goal: (st) => (st.locked() ? T.play.s4z1.hold : T.play.s4z1.move) }) }
+    } },
+    z2: { type: true, ways: { main: {}, order: {}, memo: {} }, props: trees, look: small(D.gate, 62, 0.4) },
+    z3: { type: true, props: trees, look: small(D.capsTower, 68, 0.3), ways: { main: { run: (o) => { const S = T.shift, a = sorted(o.deal('title', S.title, 2)),
+      b = sorted(o.deal('caps', S.caps, 2)); return { skin: K.tower, per: 1, shifty: true, teach: o.first ? o.n : 0, words: [...a, ...b, ...o.deal('small',
+        T.words.en.slice(0, 32), 1)],
+        goal: (st) => (st.mating() ? T.play.s4z3.pick(st.w.w) : T.play.s4z3.goal(st.w.w)) }; } } } },
+    z4: { type: true, set: 's4cave', props: [{ art: 'gemBlue', x: -520, z: 1.6, k: 1.3 }, { art: 'gemPink', x: 100, z: 1.95, k: 1.2 }, { art: 'gemGreen',
+      x: -300, z: 1.9, k: 1 }],
+      look: small(D.safe, 62, 0.42), ways: { main: { run: (o) => ({ skin: K.cave, pad: true, per: 3, coach: 0, words: [...o.deal('3', codes(3), 2),
+        ...o.deal('4', codes(4), 1),
+        ...o.deal('easy', sums(2, 6), 3), ...o.deal('hard', sums(7, 10), 3)], hide: (st) => st.w.ask.endsWith('=') || !o.first,
+      steps: (st) => [0, 1, 2].map((i) => ({ done: (i + 1) * 3 <= st.k + (st.phase === 'clear') })),
+      goal: (st) => (st.locked() ? T.play.s4z4.find : st.w.ask.endsWith('=') ? T.play.s4z4.sum : T.play.s4z4.goal) }) } } },
+    z5: { type: true, props: [...two(1.1), { art: 'post', x: -440, z: 1.75, k: 1.1 }, { art: 'post', x: 440, z: 1.75, k: 1.1 }], look: (c) => K.bridge.icon(c,
+      true),
+      ways: { main: { run: (o) => { const B = T.bridge, say = Game.lines.th[0].filter((s) => s.length < 15), main = o.n, words = [...o.deal('plain', B.plain,
+        1),
+        ...sorted(o.deal('tone', B.tone, 2)), ...sorted(o.deal('vowel', B.vowel, main - 3)), ...o.deal('say', say, 1)[0].split('|')];
+          return { sig: () => [...words.slice(0, main), words.slice(main).join('|')], skin: K.bridge, per: 1, seq: true, main, words,
+        flow: (k) => k >= main && k < words.length - 1, steps: (st) => Array.from({ length: main + 1 }, (_, i) => ({ done: i < Math.min(main,
+          st.k + (st.phase === 'clear')) })),
+        goal: (st) => (st.mating() ? T.play.s4z5.place : st.k >= main ? T.yard.line : T.type.word(st.w.w)) }; } } } }
+  } });
 })();
 </script>
 <script>
@@ -5101,7 +5445,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { open('book', sid); then(() => S.say(ui, T.soon)); return; }
     behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
-      Scene.load(Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
+      Scene.load(def.set || Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
       Scene.over = st.over; show('play'); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
@@ -5177,7 +5521,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
     const card = live && st.above && /^(pause|ask|swap|done)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card) st.above(ct);
-    const cards = App.page === 'swap' || (App.page === 'done' && S.many(st.def)) || App.page === 'yardDone'; // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+    const cards = App.page === 'swap' || (App.page === 'done' && (st.type || S.many(st.def))) || App.page === 'yardDone'; // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
     if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, App.page === 'ask');
     if (!own && (In.touched || playing()) && !(live && App.page === 'play' && st.quiet && st.quiet()) && !(App.page === 'yardDone' &&
       In.moved < shown)) pointer(App.page !== 'play' ? C.wib.menu : live && st.menu ? C.wib.tiny : C.wib.play, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',

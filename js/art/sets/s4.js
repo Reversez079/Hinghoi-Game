@@ -22,7 +22,8 @@
       3); const list = typeof t === 'string' ? [[Art.lone(t), PL]] : t, full = list.length ? list[0][0] : '';
     const [px, y] = fit || Art.fit(full); c.font = `700 ${px}px ${FONT}`;
     c.textAlign = 'left'; const x = -c.measureText(full).width / 2; list.forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, x, y); });
-    if (t === ' ') Q.line(c, [[-24, 2], [-24, 20], [24, 20], [24, 2]], 7, st === 'now' ? '#c2361f' : PL); }; // เว้นวรรค
+    if (t === ' ') Q.line(c, [[-24, 2], [-24, 20], [24, 20], [24, 2]], 7, st === 'now' ? '#c2361f' : PL); // เว้นวรรค
+    if (t === '\n') { Q.line(c, [[24, -26], [24, 4], [-22, 4]], 9, PL); Q.line(c, [[-6, -14], [-24, 4], [-6, 22]], 9, PL); } }; // Enter
   D.stump = (c) => { P(c, Y([[-54, 0], [-42, -50], [42, -50], [54, 0]]), g(c, -54, 0, 54, 0, '#b8763f', '#7d4a2c'), 6); P(c, O(0, -50, 43, 13),
     '#f0c890', 4); c.lineWidth = 3; c.strokeStyle = '#c98a50'; O(0, -50, 25, 7)(c); c.stroke(); };
   // ประตูสองภาษา ซ้ายกลางวัน ก ขวากลางคืน A
@@ -44,5 +45,6 @@
         5), '#ffcf4a', 4); c.restore(); } P(c, O(0, -100, 16), '#e8952a', 3); };
   D.crystal = (k) => (c) => { for (const [x, h, w] of [[-30, 70, 18], [26, 90, 22], [0, 130, 26]]) P(c, Y([[x - w, 0], [x - w * 0.8, -h * 0.7], [x, -h],
     [x + w * 0.8, -h * 0.7], [x + w, 0]]), g(c, x - w, 0, x + w, 0, ...(k || ['#b8f0ff', '#5aa0e0'])), 6); };
+  D.gemBlue = D.crystal(); D.gemPink = D.crystal(['#ffc8f0', '#c05ab0']); D.gemGreen = D.crystal(['#d2ffb8', '#5ab07a']);
   D.post = (c) => { P(c, B(-14, -150, 28, 150, 4), '#a8683c', 6); P(c, O(0, -154, 20), '#ffcf4a', 5); };
 })();

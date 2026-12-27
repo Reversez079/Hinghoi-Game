@@ -32,7 +32,7 @@
   // ต้องกดปุ่มไหน { code, shift }
   I.find = (want) => { const from = thai(want) ? 2 : 0; for (const code in L) for (const n of [0, 1]) if (L[code][from + n] === want) return { code,
     shift: !!n };
-    return want === ' ' ? { code: 'Space', shift: false } : null; };
+    return want === ' ' ? { code: 'Space', shift: false } : want === '\n' ? { code: 'Enter', shift: false } : null; };
   // ผิดเพราะอะไร: '' ถูกแล้ว  lang แป้นเป็นอีกภาษา  caps Caps Lock ค้าง  shift กด Shift ไม่ตรง  num Num Lock ปิด  key ผิดปุ่ม
   // ปุ่มผิดบอกเรื่องปุ่มก่อน เด็กกดถูกปุ่มแล้วจึงบอกเรื่องภาษา
   I.why = (e, want) => {
@@ -45,6 +45,7 @@
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
     const now = e.type === 'keydown' && e.code !== 'Backquote' && !(e.ctrlKey || e.altKey || e.metaKey) && side(e.code, e.key);
     if (now) { I.lang = now; I.guess = false; }
+    if (e.type === 'keydown' && /^Numpad\d$/.test(e.code)) I.num = /^\d$/.test(e.key); // ตัวที่ได้จริงเชื่อได้กว่าสถานะที่เบราว์เซอร์บอก
   }
   // Windows ไม่บอกหน้าเว็บว่าเปลี่ยนภาษาแล้ว และบางเครื่องส่งมาแค่บางปุ่ม จึงจับทุกทางที่เห็นได้ แล้วตอบเด็กทันทีด้วยค่าที่เดา
   let win = null; // กำลังกดปุ่ม Windows ค้าง { done เปลี่ยนแล้ว other กดปุ่มอื่นด้วย }

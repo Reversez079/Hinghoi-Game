@@ -90,6 +90,10 @@
   // ---- เปิดโซนในด่าน: แจกคำไทยกับอังกฤษสลับกัน ไม่ซ้ำ 3 รอบ ยากตามระดับ
   const window3 = (list, lv) => { const n = C.typing.pool, k = Math.round(((list.length - n) * lv) / 2); return list.slice(k, k + n); };
   Game.stage.type = (id, sid, z, base, def, way, first, key) => {
+    const own = base.ways[way].run, old0 = Game.save.data.at[key], word0 = T.play[id]; if (own) { // โซนที่แจกคำเอง (js/stages/s4.js)
+      const deal = (tag, pool, n, o) => (old0 && Game.rounds.last(key + '@' + tag)) || Game.rounds.deal(key + '@' + tag, pool, n, o);
+      return Game.typing.run({ id, sid, z, def: base, way, first, key, can: word0.can, coach: 0, bare: false,
+        ...own({ id, way, first, key, lv: Game.rounds.level(id), n: C.zones[id].words[way], deal }) }); }
     const R = Game.rounds, all = C.zones[id].words[way], n = Math.ceil(all / 2), lv = R.level(id), old = Game.save.data.at[key],
       [th, en] = ['th', 'en'].map((l) => (old && R.last(key + '@' + l)) || R.deal(key + '@' + l, window3(T.words[l], lv), n)), flip = th[0].length % 2;
     const words = Array.from({ length: all }, (_, i) => ((i + flip) % 2 ? th : en)[Math.floor(i / 2)]), word = T.play[id];

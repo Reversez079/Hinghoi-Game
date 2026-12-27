@@ -52,8 +52,8 @@ const DO = {
   hold: async (p, s) => { p.held = [...p.held || [], s.key]; await p.keyboard.down(s.key); },
   tap: async (p, s) => { await p.keyboard.down(s.key); await p.waitForTimeout(s.ms); await p.keyboard.up(s.key); },
   // ตัวอักษรไทยหรืออังกฤษ ส่ง event เอง เพราะ Playwright เปลี่ยนภาษาไม่ได้
-  char: async (p, s) => p.evaluate(({ code, key }) => ['keydown', 'keyup'].forEach((n) => document.body.dispatchEvent(new KeyboardEvent(n, { code, key,
-    bubbles: true }))), s),
+  char: async (p, s) => p.evaluate(({ code, key, num }) => ['keydown', 'keyup'].forEach((n) => document.body.dispatchEvent(new KeyboardEvent(n, { code, key,
+    modifierNumLock: !!num, bubbles: true }))), s),
   key: async (p, s) => p.keyboard.press(s.key), type: async (p, s) => p.keyboard.type(s.text, { delay: 20 })
 };
 // บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
@@ -301,6 +301,7 @@ const SUITES = {
   yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
   acts: () => require('./test-acts.js')({ open, onPage, until, clean, need, DO }),
   drag: () => require('./test-drag.js')({ open, onPage, until, clean, need, DO }),
+  forest: () => require('./test-forest.js')({ open, onPage, until, good, clean, need, DO }), // ทำพลาดในด่าน 4
   more: () => require('./test-more.js')({ open, onPage, until, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
@@ -431,7 +432,8 @@ const SUITES = {
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
     for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark', 's1z3-2p', 's1z1-move-2p',
-      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p', 's2z2-dark',
+      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 's4z1', 's4z1-move', 's4z3-2p', 's4z4-2p', 's4z5', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p',
+        's2z2-dark',
       's2z2-dark-2p', 's2z1-make', 's2z1-order', 's2z3-make-2p',
       's3z1', 's3z2', 's3z3', 's3z4', 's3z1-2p', 's3z2-2p', 's3z3-2p',
       's2z1-make-2p', 's3z1-order', 's3z1-memo-2p', 's3z2-order-2p', 's3z2-pic', 's3z2-pic-2p', 's3z3-move', 's3z3-move-2p', 's3z3-make',
