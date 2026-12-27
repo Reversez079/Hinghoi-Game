@@ -1,6 +1,6 @@
 // ท่า store ของด่าน 6: คลิก เคาะ ลาก และกดแป้นในโซนเดียวกัน  กติกาของแต่ละโซนอยู่ js/store-box.js js/store-file.js js/store-clone.js
 // ด่านส่ง layout(ฉากที่, rnd, st) ที่คืน { list, kit }  kit.rule = ชื่อกติกาใน Store.rules
-// กติกา: { focus(st, t) => จุดที่ต้องทำตอนนี้, down(st, e) move(st, e) up(st, e) key(st, e) คืนเป้าที่สำเร็จ 'miss' หรือ null, begin(st), tick(st, dt) =>
+// กติกา: { focus(st, t) => จุดที่ต้องทำตอนนี้, down(st, e) move(st, e) up(st, e) key(st, e) wheel(st, e) คืนเป้าที่สำเร็จ 'miss' หรือ null, begin(st), tick(st, dt) =>
 //   [เป้า],
 //   draw(c, st) ของบนเวที, front(c, st) วาดหน้าตัวละคร, duo = ข้อความในแถบของคนแป้น (text.duo), keys(st) ปุ่มในแถบ, wab(st) => [x, y, ขนาด] วับบินไปไหน }
 //   focus คืน { x, y, r, word ป้าย, how: left hold double หรือ key, path เส้นที่ต้องลาก, code: [ปุ่มที่ต้องกด], bot } คืน null = รออยู่
@@ -106,6 +106,7 @@
     down: (e, st) => (left(e) ? rule(st).down(st, e) : null),
     move: (e, st) => (rule(st).move ? rule(st).move(st, e) : null), up: (e, st) => (rule(st).up ? rule(st).up(st, e) : null),
     key: (e, st) => { Hint.touch(); return rule(st).key ? rule(st).key(st, e) : null; },
+    wheel: (e, st) => (rule(st).wheel ? rule(st).wheel(st, e) : null),
     tick: (st, dt) => { if (st.held && In.button !== 'left' && rule(st).up) rule(st).up(st, null); if (st.held) Hint.busy();
       const r = rule(st), s = r.sig ? r.sig(st).join() : '';
       if (st.sig !== s) { st.sig = s; st.live = true; } return (r.tick && r.tick(st, dt)) || []; }, // sig เปลี่ยน = วาดของนิ่งใหม่

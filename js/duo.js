@@ -5,7 +5,8 @@
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, C = Game.config, T = Game.text, In = Game.input,
     Scene = Game.scene,
     Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132],
-      ControlLeft: ['Ctrl', 78], KeyC: ['C', 58], KeyV: ['V', 58], KeyZ: ['Z', 58] },
+      ControlLeft: ['Ctrl', 78], KeyC: ['C', 58], KeyV: ['V', 58], KeyZ: ['Z', 58],
+      Enter: ['Enter', 96] },
     NUM = [1, 2, 3, 4, 5, 6].map((n) => { KEY['Digit' + n] = [String(n), 46]; return 'Digit' + n; }),
     LR = ['ArrowLeft', 'ArrowRight'], ALL = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'], held = (k) => In.keys.has(k), BLUE = '#7fd0f4';
   const top = (st, t) => t.y - t.up * (st.def.leave === 'down' ? -1 : 1), left = (st) => st.targets.filter((t) => !t.done);
