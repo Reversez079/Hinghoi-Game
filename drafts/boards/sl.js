@@ -75,4 +75,60 @@
       382, 31); });
     b.keys({}); b.goal('เมื่อกี้คำว่าอะไร', none, 0, 0);
   });
+
+  // ---- เพิ่มตามที่ผู้ใช้ขอ 27 ธ.ค. 2569: Shift และ Caps Lock สองภาษา กับพิมพ์เป็นประโยค
+  const GREEN = '#2f8a3e', NOW = '#c2361f', PALE = 'rgba(107,47,60,.38)', EN = ['`1234567890-=', 'qwertyuiop[]', "asdfghjkl;'", 'zxcvbnm,./'],
+    UP = ['%+๑๒๓๔ู฿๕๖๗๘๙', '๐"ฎฑธํ๊ณฯญฐ,', 'ฤฆฏโฌ็๋ษศซ.', '()ฉฮฺ์?ฒฬฦ'], lone = (t) => (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(t) ? '◌' + t : t);
+  // กด Shift ค้าง ตัวบนปุ่มเปลี่ยนเป็นชุดบนทั้งแป้น
+  const upper = (b, hot) => b.top((c = b.c) => EN.forEach((r, j) => [...r].forEach((k, i) => { const [x, y, w, h] = K.keyBox(k);
+    K.key(c, x, y, w, h, lone([...UP[j]][i]), k, k === hot ? 'hot' : '', 'th'); })));
+  const note = (b, x, y, w, a, t) => b.top((c = b.c) => { K.card(c, x, y, w, 104, 'cream'); K.text(c, a, x + w / 2, y + 42, 28, RED);
+    K.text(c, t, x + w / 2, y + 82, 26); });
+  const strip = (b, parts) => b.top((c = b.c) => { const all = parts.map((q) => q[0]).join(''), w = K.width(c, all, 40) + 72, x = 640 - w / 2;
+    K.card(c, x, 196, w, 72, 'cream'); let at = x + 36; parts.forEach(([t, col]) => { K.text(c, t, at, 246, 40, col, 'left'); const n = K.width(c, t, 40);
+      if (col === NOW) { P(c, B(at, 256, n, 6, 3), NOW, 0); } at += n; }); });
+  K.add('slz9', T, (b) => {
+    b.dark(0.4); lamps(b, 3, 10); b.top((c = b.c) => {
+      const tile = (t, st, x, y, k) => K.small(c, D.tile(t, st), x, y, k), M = [['แป้นไทย', (x, y) => tile('ก', 'now', x, y, 0.82)],
+        ['แป้นอังกฤษ', (x, y) => tile('A', 'now', x, y, 0.82)], ['สลับภาษา', (x, y) => { tile('ก', 'now', x - 42, y, 0.72); tile('A', 'wait', x + 42,
+      y, 0.72); }],
+        ['Shift / Caps', (x, y) => { tile('a', 'wait', x - 58, y + 6, 0.62); K.text(c, '+', x, y + 14, 40); tile('A', 'now', x + 58, y - 2, 0.82); }],
+        ['พิมพ์ประโยค', (x, y) => { K.card(c, x - 104, y - 34, 208, 62, 'cream', 12); K.text(c, 'แมว', x - 88, y + 10, 32, GREEN, 'left');
+          K.text(c, 'กินปลา', x - 88 + K.width(c, 'แมว', 32), y + 10, 32, PL, 'left'); }],
+        ['เช็กฝีมือ 1 นาที', (x, y) => K.small(c, D.starDraw, x, y, 0.7)]];
+      M.forEach(([t, pic], i) => { const x = 206 + (i % 3) * 296, y = 190 + Math.floor(i / 3) * 172; K.card(c, x, y, 276, 154, i ? 'cream' : 'go', 18);
+        pic(x + 138, y + 56); K.text(c, t, x + 138, y + 134, 31); });
+      K.card(c, 430, 536, 420, 72, 'cream'); duo(c, 'wib', 494, 572, 52); duo(c, 'wab', 548, 572, 52); K.text(c, 'เล่นสองคน', 690, 583, 32); });
+    b.wib(420, 236, 'happy', 78); b.goal('วันนี้ซ้อมอะไรดี', none, 0, 0);
+  });
+  K.add('slz10', T, (b) => {
+    b.dark(0.4); lamps(b, 3, 10); b.top((c = b.c) => { [['ภาษาไทย', 'เป็ด งู โต๊ะ', 'ก', 'go'], ['ภาษาอังกฤษ', 'Cat Dog STOP', 'A',
+      'cream']].forEach(([t, ex, k,
+      kind], i) => { const x = 236 + i * 420; K.card(c, x, 206, 388, 280, kind, 20); K.small(c, D.tile(k, 'now'), x + 194, 292, 1.1);
+      K.text(c, t, x + 194, 402, 36); K.text(c, ex, x + 194, 454, 29, RED); }); K.card(c, 490, 522, 300, 76, 'cream'); K.text(c, 'ฝึกอย่างอื่น', 640,
+      571, 32); });
+    b.wib(470, 262, 'happy', 84); b.goal('ฝึก Shift ภาษาไหนดี', none, 0, 0);
+  });
+  K.add('slz11', T, (b) => {
+    b.dark(0.5); b.glow(640, 310, 520); lamps(b, 2, 10); row(b, [['เ', 'done'], [[['ป็', NOW], ['ป', GREEN]], 'now'], ['ด', 'wait']], 338, 116);
+    b.actor('wab', 'happy', -440, 1.75, 104); b.friend('worm', 'awake', 400, 1.72, 0.85, 46); hands(b, -1, 0); b.keys({ on: ['Shift'], lang: 'th' });
+    upper(b, 'h'); note(b, 812, 150, 280, 'กด Shift อยู่', 'แป้นเป็นตัวบน'); b.sign(740, 548, 'up', 'กด Shift ค้าง แล้วกด ◌็', 'key');
+    b.goal('พิมพ์คำว่า เป็ด', none, 0, 0);
+  });
+  K.add('slz12', T, (b) => {
+    b.dark(0.5); b.glow(640, 310, 520); lamps(b, 6, 10); row(b, [['S', 'now'], ['T', 'wait'], ['O', 'wait'], ['P', 'wait']], 344, 108);
+    b.actor('wab', 'happy', -520, 1.75, 96); b.friend('worm', 'awake', 450, 1.72, 0.85, 46); b.keys({ hot: ['Caps'], lang: 'en' });
+    note(b, 480, 160, 320, 'ตัวใหญ่ทั้งคำ', 'ใช้ Caps Lock'); b.sign(290, 548, 'up', 'กด 1 ที ให้ไฟติด', 'key'); b.goal('พิมพ์คำว่า STOP', none, 0, 0);
+  });
+  K.add('slz13', T, (b) => {
+    b.dark(0.5); b.glow(640, 320, 540); lamps(b, 4, 10); strip(b, [['แมว', GREEN], ['กิน', NOW], ['ปลาในจาน', PALE]]);
+    row(b, [[[['กิ', NOW], ['ก', GREEN]], 'now'], ['น', 'wait']], 350, 104); b.actor('wab', 'happy', -330, 1.75, 104);
+    b.friend('worm', 'awake', 400, 1.72, 0.85, 46); hands(b, -1, 3); b.keys({ hot: ['b'], fingers: 1 }); b.goal('พิมพ์ประโยคนี้', none, 0, 0);
+  });
+  K.add('slz14', T, (b) => {
+    b.dark(0.5); b.glow(640, 320, 540); lamps(b, 6, 10); strip(b, [['The', GREEN], [' ', NOW], ['cat is red.', PALE]]);
+    row(b, [['T', 'done'], ['h', 'done'], ['e', 'done'], ['', 'now']], 350, 104); b.top((c = b.c) => Q.line(c, [[794, 346], [794, 362], [834, 362], [834, 346]],
+      6, NOW)); b.actor('wab', 'happy', -520, 1.75, 96); b.friend('worm', 'awake', 450, 1.72, 0.85, 46); b.keys({ hot: ['Space'], lang: 'en', fingers: 1 });
+    b.sign(640, 642, 'up', 'เคาะ Space เว้นวรรค', 'key'); b.goal('พิมพ์ประโยคนี้', none, 0, 0);
+  });
 })();

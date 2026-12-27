@@ -5,6 +5,8 @@
     button: '', // ปุ่มเมาส์ที่กดค้างอยู่: left right middle
     keys: new Set(), // ปุ่มที่กดค้างอยู่ (code)
     caps: null, num: null, lang: null, // null = ยังไม่รู้ จนกว่าจะกดปุ่มแรก
+    guess: false, // เพิ่งกดเปลี่ยนภาษา lang เป็นค่าที่เดาว่าได้ รู้จริงเมื่อพิมพ์ตัวถัดไป
+    canGrave: () => true, // typing.js บอกว่าเครื่องนี้ใช้ปุ่มตัวหนอนเปลี่ยนภาษาได้ไหม
     moved: -1e9, // เมาส์ขยับครั้งล่าสุด (มิลลิวินาที)
     shake: -9, // เวลาที่เขย่าเมาส์หาตัวชี้ครั้งล่าสุด
     on: {} // app.js ใส่ move down up key ไว้ที่นี่
@@ -41,7 +43,23 @@
   // ภาษาที่แป้นส่งมาจริง ดูจากตัวอักษรเทียบกับปุ่ม
   function state(e) {
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
-    I.lang = side(e.code, e.key) || I.lang;
+    const now = e.type === 'keydown' && e.code !== 'Backquote' && !(e.ctrlKey || e.altKey || e.metaKey) && side(e.code, e.key);
+    if (now) { I.lang = now; I.guess = false; }
+  }
+  // Windows ไม่บอกหน้าเว็บว่าเปลี่ยนภาษาแล้ว และบางเครื่องส่งมาแค่บางปุ่ม จึงจับทุกทางที่เห็นได้ แล้วตอบเด็กทันทีด้วยค่าที่เดา
+  let win = null; // กำลังกดปุ่ม Windows ค้าง { done เปลี่ยนแล้ว other กดปุ่มอื่นด้วย }
+  function swap(by) {
+    if (by === 'grave' && !I.canGrave()) return; if (win) win.done = true;
+    if (I.lang) I.lang = I.lang === 'th' ? 'en' : 'th'; I.guess = true; call('swap', { by });
+  }
+  function hotkey(e, had) {
+    const down = e.type === 'keydown', meta = /^Meta/.test(e.code); if (e.repeat) return;
+    if (down && meta) win = { done: false, other: false };
+    else if (e.code === 'Backquote' && (down ? !(e.ctrlKey || e.altKey || e.metaKey) : !had)) swap('grave');
+    else if (e.code === 'Space' && (win || e.metaKey) && (down || !(had || (win && win.done)))) swap('win');
+    else if (down && win) win.other = true;
+    else if (meta && win) { const w = win; win = null; // ไม่เห็น Space: ถ้าไม่ใช่การเปิดเมนูเริ่ม (หน้าเว็บจะเสียโฟกัส) ถือว่าเปลี่ยนภาษา
+      if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win'); }, 250); }
   }
   I.init = (box) => {
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
@@ -52,7 +70,7 @@
     box.addEventListener('pointerdown', (e) => { at(e); I.button = BUTTON[e.button] || ''; call('down', info(e)); });
     window.addEventListener('pointerup', (e) => { const b = I.button; I.button = ''; if (b) call('up', { ...info(e), button: b }); });
     window.addEventListener('pointercancel', () => { I.button = ''; });
-    window.addEventListener('blur', () => { I.button = ''; I.keys.clear(); });
+    window.addEventListener('blur', () => { if (win && !win.done && !win.other) swap('win'); win = null; I.button = ''; I.keys.clear(); });
     ['contextmenu', 'dragstart'].forEach((n) => window.addEventListener(n, (e) => e.preventDefault()));
     // กันเผลอซูมหน้าเว็บด้วย Ctrl กับล้อ
     window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); else call('wheel', { x: I.tip.x, y: I.tip.y, dy: e.deltaY }); },
@@ -62,7 +80,8 @@
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
       if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
       call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
+      hotkey(e);
     });
-    window.addEventListener('keyup', (e) => { state(e); I.keys.delete(e.code); });
+    window.addEventListener('keyup', (e) => { state(e); hotkey(e, I.keys.has(e.code)); I.keys.delete(e.code); });
   };
 })();

@@ -41,7 +41,8 @@
       const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
       if (!way && def && S.many(def) && (d.stars[id] || []).length && !d.at[id]) open('ways', { id, sid, z: +z, def }); else play(sid, +z, false, way); },
     // ลานซ้อม ไม่ใส่ชนิด = หน้าเลือก
-    yard: (kind) => { if (!kind) { open('yard'); return; } behind(() => { leave(); Scene.load('sl', [], 'play'); Scene.dark = 0.5;
+    yard: (kind) => { if (!/^(th|en|mix|check|.+-.+)$/.test(kind || '')) { open('yard', kind); return; } behind(() => { leave(); Scene.load('sl', [],
+      'play'); Scene.dark = 0.5;
       const st = Game.practice.start(kind); Scene.over = st.over; show('play'); }); },
     again: () => (Stage.now.yard ? GO.yard(Stage.now.yard) : play(Stage.now.sid, Stage.now.z, true, Stage.now.way)), look: () => Stage.now.look(),
     next: (sid, z) => { const n = Game.map.next(sid, +z); if (n) GO.play(...n); else open('book', sid); },
@@ -113,7 +114,7 @@
     requestAnimationFrame(frame); } });
 
   const send = (kind) => (e) => { if (App.page === 'play' && Stage.now && Scene.open > 0.95) Stage.now.event(kind, e); };
-  In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), move: (() => { let x = 640; return (e) => {
+  In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), swap: send('swap'), move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
   key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play' || App.page === 'swap') GO.pause();
     else if (App.page === 'pause' || App.page === 'ask') GO.resume(); }

@@ -11,9 +11,18 @@
   Art.sets.s4cave = { sky: ['#2a1a50', '#3a2468'], back: [], wall: ['#4a3a7c', '#6a5298'], brick: 1, trim: '#b79aff', roof: '#1d1440', floor: ['stone',
     ['#6a5a98', '#3a2c68']], night: '#4a4296' };
   // แผ่นตัวอักษร st: done ทำแล้ว, now ตัวนี้, wait รอ, bad ตัวผิด
-  D.tile = (t, st) => (c) => { const k = { done: ['#d2f59a', '#74c05a'], now: ['#fff6c8', '#ffb93e'], wait: ['#cdbcd8', '#94809f'], bad: ['#ffd9c8',
+  // t เป็นข้อความ หรือรายการ [ข้อความ, สี] ที่วาดทับกันจากชิ้นเต็มไปหาพยัญชนะ สระและวรรณยุกต์จึงอยู่ถูกที่และมีสีของตัวเองได้
+  const MARK = /^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/; // สระบนล่างและวรรณยุกต์ ถ้าอยู่ลำพังต้องมีวงกลมประรอง
+  Art.lone = (ch) => (MARK.test(ch) ? '◌' + ch : ch); Art.joins = (ch) => MARK.test(ch) || ch === 'ำ'; // เกาะพยัญชนะตัวหน้า
+  // ขนาดและเส้นบรรทัดของทั้งคำ ทุกแผ่นจึงเสมอกัน: มีสองชั้นบน (ที่ น้ำ) ย่อลง มีตัวบนเลื่อนลง มีสระล่างเลื่อนขึ้น
+  Art.fit = (w) => { const up = /[ัิีึื่้๊๋็์ำ]/.test(w), low = /[ฺุู]/.test(w);
+    return [/[ิีึืั][่้๊๋์]|[่้๊๋]ำ/.test(w) ? 50 : up || low ? 58 : 62, up ? (low ? 14 : 22) : low ? 8 : 16]; };
+  D.tile = (t, st, fit) => (c) => { const k = { done: ['#d2f59a', '#74c05a'], now: ['#fff6c8', '#ffb93e'], wait: ['#cdbcd8', '#94809f'], bad: ['#ffd9c8',
     '#f0906a'] }[st]; P(c, B(-48, -50, 96, 104, 16), st === 'now' ? '#c9702c' : '#7c6488', 7); P(c, B(-48, -54, 96, 98, 16), g(c, 0, -54, 0, 44, ...k),
-      3); c.fillStyle = PL; c.font = `700 62px ${FONT}`; c.textAlign = 'center'; c.fillText(/^[ัิีึืุู่้]/.test(t) ? '◌' + t : t, 0, 16); };
+      3); const list = typeof t === 'string' ? [[Art.lone(t), PL]] : t, full = list.length ? list[0][0] : '';
+    const [px, y] = fit || Art.fit(full); c.font = `700 ${px}px ${FONT}`;
+    c.textAlign = 'left'; const x = -c.measureText(full).width / 2; list.forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, x, y); });
+    if (t === ' ') Q.line(c, [[-24, 2], [-24, 20], [24, 20], [24, 2]], 7, st === 'now' ? '#c2361f' : PL); }; // เว้นวรรค
   D.stump = (c) => { P(c, Y([[-54, 0], [-42, -50], [42, -50], [54, 0]]), g(c, -54, 0, 54, 0, '#b8763f', '#7d4a2c'), 6); P(c, O(0, -50, 43, 13),
     '#f0c890', 4); c.lineWidth = 3; c.strokeStyle = '#c98a50'; O(0, -50, 25, 7)(c); c.stroke(); };
   // ประตูสองภาษา ซ้ายกลางวัน ก ขวากลางคืน A

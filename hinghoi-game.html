@@ -211,8 +211,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .low.side { left: 964px; top: 330px; padding: 6px; } .low.side span:first-child { display: none; } .low.side .btn { margin: 0; }
 .ways.yard { top: 200px; grid-template-columns: repeat(3, 272px); } .kind { height: 262px; padding: 12px; }
 .ways.yard .kind canvas { margin: 0 auto; }
-.ways.yard.low2 { top: 490px; grid-template-columns: repeat(2, 418px); } .low2 .btn { min-height: 86px; font-size: 32px; }
-.low2 canvas { width: 96px; height: 64px; } .low2 i canvas { width: 48px; height: 48px; }
+.ways.yard.six { top: 178px; gap: 16px 20px; } .six .kind { height: 164px; padding: 8px; } .six .kind b { margin-top: 0; font-size: 31px; }
+.six .kind canvas { width: 160px !important; height: 100px !important; }
+.ways.yard.langs { top: 196px; grid-template-columns: repeat(2, 380px); } .langs .kind { height: 290px; } .langs .kind em { font-size: 30px; }
+.ways.yard.low1 { top: 536px; grid-template-columns: 418px; } .low1 .btn { min-height: 76px; font-size: 32px; } .low1 canvas { width: 96px; height: 64px; }
 .ways.yard.score { top: 196px; grid-template-columns: repeat(2, 418px); }
 .score .card { height: 268px; padding: 14px; text-align: center; border-radius: 20px; font-size: 29px; line-height: 1.45; }
 .score span, .score em, .score strong { display: block; } .score strong { font-size: 88px; line-height: 1.25; color: #3a8a4a; }
@@ -365,7 +367,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     // โซนพิมพ์: พักหลังจบคำ (ประตู) และระหว่างคำ, ให้ดูคำกี่วินาที, ช้ากว่ากี่วินาทีถือว่าหาปุ่มไม่เจอ, คำที่ใช้แต่ละระดับ
     // ลานซ้อม: round คำต่อรอบ easy ใช้กี่คำแรกจนกว่าจะแม่น fastAt แม่นกี่ % จึงโชว์ความเร็ว
     // keyTurn = ชี้ปุ่มเปลี่ยนภาษาแบบเดิมกี่คำแล้วสลับเป็นอีกแบบ (คู่ 2 คำ ได้ฝึกทั้งไปไทยและไปอังกฤษ) coach = กี่คำแรกที่ชี้ให้ก่อนเด็กพิมพ์ผิด
-    typing: { keyTurn: 2, coach: 4, clear: 1.5, between: 0.7, show: 3, slow: 4, pool: 16, round: 10, easy: 32, fastAt: 90 },
+    // ask = ชี้ปุ่มเปลี่ยนภาษากี่วินาที แล้วชี้ตัวที่ต้องพิมพ์ต่อกี่วินาที สลับไปมา เผื่อเครื่องที่เกมไม่เห็นการกด sure = บอกว่าเปลี่ยนสำเร็จกี่วินาที
+    // teach = สอนปุ่ม Shift ให้กี่คำแรก say = กี่ประโยคต่อรอบ ระดับง่าย กลาง ยาก หยิบจากกองไหนกี่ประโยค (แม่นถึง up ขึ้นระดับ ต่ำกว่า down ลง)
+    typing: { teach: 4, say: { deal: [[5, 0, 0], [1, 4, 0], [0, 2, 3]], up: 90, down: 70 }, ask: [4, 2.5], sure: 1.4, keyTurn: 2, coach: 4, clear: 1.5,
+      between: 0.7, show: 3, slow: 4, pool: 16, round: 10, easy: 32, fastAt: 90 },
     signHits: 2, // ทำถูกกี่ครั้งแล้วป้ายคำสั่งหายไป
     hitSlack: 10, // เผื่อขอบเป้าให้กี่พิกเซล
     area: { x0: 200, x1: 1080, y0: 150, y1: 585 }, // ที่วางเป้าได้
@@ -459,9 +464,16 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     },
     follow: 'บินตามไป',
     // โซนพิมพ์และป้ายบอกสาเหตุที่พิมพ์ผิด
-    type: { now: 'ตอนนี้แป้นเป็น', grave: 'กดปุ่มนี้ 1 ที', win: 'กด Win ค้าง แล้วเคาะ Space', caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
-      noShift: 'ปล่อย Shift ก่อน', then: 'แล้วพิมพ์ ', press: 'กดปุ่ม ', slip: 'ใบสั่ง', turn: 'ตา', word: (w) => `พิมพ์คำว่า ${w}` },
-    yard: { which: 'วันนี้ซ้อมอะไรดี', th: 'แป้นไทย', en: 'แป้นอังกฤษ', mix: 'สลับภาษา', check: 'เช็กฝีมือ 1 นาที', two: 'เล่นสองคน', done: 'โคมสว่างครบแล้ว!',
+    type: { now: 'ตอนนี้แป้นเป็น', swapped: 'กดเปลี่ยนภาษาแล้ว', to: 'เปลี่ยนเป็น', go: 'พิมพ์ต่อได้เลย',
+      grave: 'กดปุ่มนี้ 1 ที', win: 'กด Win ค้าง แล้วเคาะ Space', caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
+      hold: 'กด Shift ค้าง แล้วกด ', capsOn: 'กด 1 ที ให้ไฟติด', space: 'เคาะ Space เว้นวรรค', held: ['กด Shift อยู่', 'แป้นเป็นตัวบน'],
+      allCaps: ['ตัวใหญ่ทั้งคำ', 'ใช้ Caps Lock'], noShift: 'ปล่อย Shift ก่อน', then: 'แล้วพิมพ์ ', press: 'กดปุ่ม ', slip: 'ใบสั่ง', turn: 'ตา', word:
+        (w) => `พิมพ์คำว่า ${w}` },
+    yard: { which: 'วันนี้ซ้อมอะไรดี', th: 'แป้นไทย', en: 'แป้นอังกฤษ', mix: 'สลับภาษา', check: 'เช็กฝีมือ 1 นาที', shift: 'Shift / Caps', say:
+      'พิมพ์ประโยค', lang: { th: 'ภาษาไทย', en: 'ภาษาอังกฤษ' },
+      pick: { shift: 'ฝึก Shift ภาษาไหนดี', say: 'พิมพ์ประโยคภาษาไหนดี' },
+      eg: { shift: { th: 'เป็ด งู โต๊ะ', en: 'Cat Dog STOP' }, say: { th: 'แมวกินปลา', en: 'I see a cat.' } },
+      line: 'พิมพ์ประโยคนี้', canShift: 'กด Shift', canSay: 'พิมพ์ประโยค', two: 'เล่นสองคน', done: 'โคมสว่างครบแล้ว!',
       checked: 'ครบ 1 นาทีแล้ว', can: 'พิมพ์คำ', acc: 'พิมพ์แม่น', team: 'ทีมพิมพ์แม่น', was: (n) => `รอบก่อน ${n}%`, firstTime: 'รอบแรกของวันนี้',
       speed: (n) => `นาทีละ ${n} ตัว`, weak: 'ปุ่มที่ควรซ้อมอีก', none: 'แม่นทุกปุ่มเลย', more: 'รอบหน้าจะเจอบ่อยขึ้น', keep: 'ลองเรื่องอื่นได้เลย',
         again: 'ซ้อมอีกรอบ',
@@ -481,6 +493,15 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         'น้ำ', 'หาง',
         'วัว', 'กล้วย', 'นม', 'ไข่', 'หนอน', 'เงา', 'มะนาว', 'ดินสอ', 'กบ', 'เก้า', 'ต้นไม้', 'นา', 'มะม่วง', 'หาด', 'ยางลบ', 'สาว', 'ผีเสื้อ', 'ดวงดาว']
     },
+    // คำฝึก Shift และ Caps Lock ทุกคำไทยต้องมีตัวที่กด Shift  title = ตัวแรกใหญ่ caps = ใหญ่ทั้งคำ  ประโยคอยู่ js/lines.js
+    shift: {
+      th: ['ปู', 'งู', 'หู', 'ธง', 'หมู', 'ตู้', 'ซน', 'โคม', 'รูป', 'เป็ด', 'เด็ก', 'เห็ด', 'เล็ก', 'เจ็ด', 'เข็ม', 'ฉัน', 'ครู', 'โซ่', 'โต๊ะ', 'ซ้าย',
+        'ซอย', 'ศอก',
+        'ใหญ่', 'หญ้า', 'ตั๋ว', 'ก๊อก', 'เณร', 'อิฐ', 'ประตู', 'ศาลา', 'ฉลาด', 'นกฮูก', 'กระดาษ', 'วันเสาร์', 'กระเป๋า', 'ผู้หญิง', 'โรงเรียน', 'วันจันทร์'],
+      title: ['Tom', 'Ann', 'Ben', 'Sam', 'Kim', 'May', 'Cat', 'Dog', 'Sun', 'June', 'July', 'Thai', 'Asia', 'Star', 'Moon', 'Fish', 'Bird', 'Phuket',
+        'Monday', 'Friday', 'Sunday', 'Bangkok', 'English', 'Thailand'],
+      caps: ['HOT', 'ZOO', 'WOW', 'STOP', 'OPEN', 'EXIT', 'PUSH', 'PULL', 'HELP', 'TAXI', 'PLAY', 'SALE', 'COLD', 'SLOW', 'START', 'HELLO']
+    },
     // จอคอมจำลอง ใช้คำเดียวกับ Windows 11 ภาษาไทย
     desk: {
       name: { pc: 'พีซีเครื่องนี้', bin: 'ถังรีไซเคิล', folder: 'งานของฉัน', note: 'บันทึก', explorer: 'ตัวสำรวจไฟล์', web: 'อินเทอร์เน็ต', paint: 'ระบายสี',
@@ -492,6 +513,69 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       empty: 'โฟลเดอร์นี้ว่าง',
       side: { docs: 'เอกสาร', photo: 'รูปภาพ', down: 'ดาวน์โหลด', song: 'เพลง' }
     }
+  };
+})();
+</script>
+<script>
+// ประโยคในลานซ้อม ตรวจแล้วทุกประโยค ห้ามให้เกมแต่งเอง  [ง่าย 40, กลาง 40, ยาก 20] ต่อภาษา
+// ไทย: | คือจุดแบ่งคำ (พิมพ์ติดกัน ไม่เว้นวรรค) ระดับง่ายห้ามใช้ตัวที่ต้องกด Shift  อังกฤษ: แบ่งที่เว้นวรรค มีตัวใหญ่ต้นประโยคและจุดท้าย
+(function () {
+  const Game = (window.Game = window.Game || {});
+  Game.lines = {
+    th: [
+      [ // ง่าย 40
+        'แมว|กิน|ปลา', 'หมา|กิน|ข้าว', 'นก|บิน|ไป|มา', 'ปลา|ว่าย|น้ำ', 'ลิง|กิน|กล้วย', 'ไก่|ออก|ไข่', 'ช้าง|มี|งา', 'กา|กิน|น้ำ', 'มด|เดิน|แถว',
+        'กบ|กิน|แมลง', 'แม่|ทำ|ขนม', 'พ่อ|ล้าง|รถ', 'ตา|นอน|พัก', 'น้อง|นอน|หลับ', 'พี่|อาบ|น้ำ', 'ยาย|ขาย|ผัก', 'ป้า|ไป|ตลาด', 'ลม|พัด|แรง',
+        'ฝน|ตก|หนัก', 'ฟ้า|มี|ดาว', 'เรา|กิน|ข้าว', 'แพะ|กิน|ใบไม้', 'วัว|นอน|ใน|นา', 'ม้า|วิ่ง|ไว', 'ผึ้ง|บิน|มา', 'มะม่วง|หวาน|ดี', 'ข้าว|ร้อน|มาก',
+        'แม่|ไป|นา', 'หนอน|กิน|ผัก', 'นก|ทำ|รัง', 'เต่า|เดิน|ช้า', 'หมา|วิ่ง|เล่น', 'แมว|นอน|บน|เตียง', 'กวาง|กิน|น้ำ', 'เรือ|ลอย|น้ำ',
+        'น้อง|ยิ้ม|หวาน', 'พ่อ|อ่าน|ข่าว', 'อา|มา|หา|เรา', 'รถ|วิ่ง|บน|ถนน', 'ไฟ|ดับ|แล้ว'
+      ],
+      [ // กลาง 40
+        'นก|บิน|ไป|หา|แม่', 'แมว|นอน|อยู่|บน|หลังคา', 'หมา|เห่า|อยู่|หน้า|บ้าน', 'แม่|ซื้อ|ผลไม้|ที่|ตลาด', 'พ่อ|ปลูก|ผัก|หลัง|บ้าน',
+        'เรา|ไป|โรงเรียน|แต่|เช้า', 'น้อง|ดื่ม|นม|ทุก|วัน', 'ครู|สอน|เรา|อ่าน|หนังสือ', 'พี่|ช่วย|แม่|ล้าง|จาน', 'ปลา|ว่าย|อยู่|ใน|บ่อ',
+        'ฉัน|ชอบ|กิน|แตงโม', 'เพื่อน|ชวน|ฉัน|เล่น|บอล', 'ยาย|เล่า|นิทาน|ให้|ฟัง', 'ตา|ปลูก|ต้น|มะม่วง', 'เด็ก|วิ่ง|เล่น|ใน|สนาม',
+        'ผีเสื้อ|เกาะ|บน|ดอกไม้', 'ช้าง|อาบ|น้ำ|ใน|แม่น้ำ', 'กระต่าย|วิ่ง|เร็ว|มาก', 'เต่า|เดิน|ช้า|กว่า|กระต่าย', 'ฝน|ตก|แล้ว|กบ|ร้อง',
+        'คืน|นี้|มี|ดาว|เต็ม|ฟ้า', 'หิ่งห้อย|มี|แสง|ที่|ก้น', 'หนู|ขอ|ยืม|ยางลบ|หน่อย', 'เรา|เข้า|แถว|หน้า|เสาธง', 'แม่ไก่|พา|ลูก|เดิน|เล่น',
+        'ลิง|ปีน|ต้นไม้|เก่ง|มาก', 'ฉัน|ล้าง|มือ|ก่อน|กิน|ข้าว', 'พี่|รด|น้ำ|ต้นไม้|ตอน|เย็น', 'รถไฟ|แล่น|ไป|ทาง|เหนือ', 'น้อง|วาด|รูป|บ้าน|สี|ฟ้า',
+        'เรา|เก็บ|ขยะ|ลง|ถัง', 'พ่อ|พา|เรา|ไป|ทะเล', 'ปู|เดิน|อยู่|บน|หาด|ทราย', 'ผึ้ง|หา|น้ำหวาน|จาก|ดอกไม้', 'ฉัน|แปรงฟัน|ก่อน|นอน',
+        'ลุง|พาย|เรือ|ข้าม|คลอง', 'ป้า|ทำ|แกง|อร่อย|มาก', 'ห้อง|นี้|มี|คอม|หลาย|เครื่อง', 'นกฮูก|ตื่น|ตอน|กลางคืน', 'ฉัน|กด|ปุ่ม|เปิด|เครื่อง'
+      ],
+      [ // ยาก 20
+        'เด็ก|ปิด|คอม|ก่อน|กลับ|บ้าน', 'ฉัน|ใช้|เมาส์|คลิก|เปิด|โฟลเดอร์', 'เรา|บันทึก|งาน|ก่อน|ปิด|โปรแกรม', 'ครู|ให้|เรา|พิมพ์|ชื่อ|ไฟล์',
+        'ห้าม|บอก|รหัสผ่าน|ให้|คน|อื่น', 'วันเสาร์|เรา|ไป|ดู|โลมา|ที่|ทะเล', 'แม่|ซื้อ|เสื้อ|ใหม่|ให้|ฉัน|สอง|ตัว',
+        'หิ่งห้อย|ช่วย|กัน|ปลุก|เมือง|ให้|ตื่น', 'ฉัน|กับ|เพื่อน|ช่วย|กัน|ทำ|การบ้าน', 'พระจันทร์|คืน|นี้|กลม|และ|สว่าง|มาก',
+        'ถ้า|สงสัย|ให้|ยก|มือ|ถาม|ครู', 'วันอาทิตย์|ฉัน|ช่วย|แม่|กวาด|บ้าน', 'กระรอก|เก็บ|ลูก|สน|ไว้|กิน|หน้า|หนาว', 'เรา|พูด|เสียง|เบา|ใน|ห้องสมุด',
+        'กด|แป้น|เว้นวรรค|ด้วย|นิ้วโป้ง', 'ตำรวจ|ช่วย|พา|ยาย|ข้าม|ถนน', 'ชาวนา|ตื่น|แต่|เช้า|ไป|เกี่ยว|ข้าว', 'ฉัน|อยาก|เป็น|หมอ|รักษา|สัตว์',
+        'ก่อน|ข้าม|ถนน|ต้อง|มอง|ซ้าย|ขวา', 'ขอบคุณ|ที่|ช่วย|เก็บ|ของ|ให้|ฉัน'
+      ]
+    ],
+    en: [
+      [ // ง่าย 40
+        'I see a cat.', 'I am happy.', 'The sun is hot.', 'It is a dog.', 'I like milk.', 'We can run.', 'The cat is big.', 'She has a hat.',
+        'He is my dad.', 'I can swim.', 'The bus is red.', 'A bird can fly.', 'This is my bag.', 'I love my mom.', 'The egg is hot.', 'We go home.',
+        'The pig is pink.', 'I have a pen.', 'The sky is blue.', 'It is a frog.', 'My cat is cute.', 'I eat rice.', 'Fish can swim.',
+        'The box is big.', 'He can jump.', 'She is my mom.', 'I like red.', 'We like cake.', 'The ant is small.', 'It is cold.', 'I can sing.',
+        'The tree is tall.', 'Cows eat grass.', 'I have two hands.', 'The moon is up.', 'You are kind.', 'Dogs like to run.', 'I see a star.',
+        'We are friends.', 'It is my book.'
+      ],
+      [ // กลาง 40
+        'The dog is in the box.', 'I go to school by bus.', 'My mother has a red bag.', 'There are five birds.', 'The cat sleeps on the bed.',
+        'I like to eat bananas.', 'We play in the park.', 'She reads a good book.', 'He has a new bike.', 'The monkey is in the tree.',
+        'I drink water every day.', 'My father drives a car.', 'The rabbit runs fast.', 'The turtle walks slowly.', 'I can see the moon.',
+        'Please open the door.', 'The flowers are yellow.', 'We eat lunch at noon.', 'My sister is ten.', 'The elephant is big.', 'I wash my hands.',
+        'The fish is in the water.', 'He kicks the ball.', 'She draws a house.', 'It is raining today.', 'Thank you very much.',
+        'I say hello to you.', 'The duck has two legs.', 'I brush my teeth.', 'My brother is at home.', 'The shop is open now.',
+        'I want a glass of milk.', 'The frog jumps high.', 'We sit under the tree.', 'The baby is sleeping.', 'I can count to ten.',
+        'The stars are bright.', 'She helps her mother.', 'The train is very long.', 'I know this song.'
+      ],
+      [ // ยาก 20
+        'We play a game at school.', 'I save my work on the computer.', 'Click the left mouse button.', 'Please turn off the computer.',
+        'Do not tell anyone your password.', 'The firefly has a yellow light.', 'My friends and I like football.', 'On Sunday I help my mother.',
+        'Bangkok is a very big city.', 'Can you type this sentence?', 'The library is next to my room.', 'I want to be a doctor one day.',
+        'We live in Thailand.', 'Press Enter to start a new line.', 'There are seven days in a week.', 'My English teacher is very kind.',
+        'Look left and right before you go.', 'I clean my room on Saturday.', 'The little owl wakes up at night.', 'I can type with both hands.'
+      ]
+    ]
   };
 })();
 </script>
@@ -522,6 +606,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     button: '', // ปุ่มเมาส์ที่กดค้างอยู่: left right middle
     keys: new Set(), // ปุ่มที่กดค้างอยู่ (code)
     caps: null, num: null, lang: null, // null = ยังไม่รู้ จนกว่าจะกดปุ่มแรก
+    guess: false, // เพิ่งกดเปลี่ยนภาษา lang เป็นค่าที่เดาว่าได้ รู้จริงเมื่อพิมพ์ตัวถัดไป
+    canGrave: () => true, // typing.js บอกว่าเครื่องนี้ใช้ปุ่มตัวหนอนเปลี่ยนภาษาได้ไหม
     moved: -1e9, // เมาส์ขยับครั้งล่าสุด (มิลลิวินาที)
     shake: -9, // เวลาที่เขย่าเมาส์หาตัวชี้ครั้งล่าสุด
     on: {} // app.js ใส่ move down up key ไว้ที่นี่
@@ -558,7 +644,23 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // ภาษาที่แป้นส่งมาจริง ดูจากตัวอักษรเทียบกับปุ่ม
   function state(e) {
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
-    I.lang = side(e.code, e.key) || I.lang;
+    const now = e.type === 'keydown' && e.code !== 'Backquote' && !(e.ctrlKey || e.altKey || e.metaKey) && side(e.code, e.key);
+    if (now) { I.lang = now; I.guess = false; }
+  }
+  // Windows ไม่บอกหน้าเว็บว่าเปลี่ยนภาษาแล้ว และบางเครื่องส่งมาแค่บางปุ่ม จึงจับทุกทางที่เห็นได้ แล้วตอบเด็กทันทีด้วยค่าที่เดา
+  let win = null; // กำลังกดปุ่ม Windows ค้าง { done เปลี่ยนแล้ว other กดปุ่มอื่นด้วย }
+  function swap(by) {
+    if (by === 'grave' && !I.canGrave()) return; if (win) win.done = true;
+    if (I.lang) I.lang = I.lang === 'th' ? 'en' : 'th'; I.guess = true; call('swap', { by });
+  }
+  function hotkey(e, had) {
+    const down = e.type === 'keydown', meta = /^Meta/.test(e.code); if (e.repeat) return;
+    if (down && meta) win = { done: false, other: false };
+    else if (e.code === 'Backquote' && (down ? !(e.ctrlKey || e.altKey || e.metaKey) : !had)) swap('grave');
+    else if (e.code === 'Space' && (win || e.metaKey) && (down || !(had || (win && win.done)))) swap('win');
+    else if (down && win) win.other = true;
+    else if (meta && win) { const w = win; win = null; // ไม่เห็น Space: ถ้าไม่ใช่การเปิดเมนูเริ่ม (หน้าเว็บจะเสียโฟกัส) ถือว่าเปลี่ยนภาษา
+      if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win'); }, 250); }
   }
   I.init = (box) => {
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
@@ -569,7 +671,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     box.addEventListener('pointerdown', (e) => { at(e); I.button = BUTTON[e.button] || ''; call('down', info(e)); });
     window.addEventListener('pointerup', (e) => { const b = I.button; I.button = ''; if (b) call('up', { ...info(e), button: b }); });
     window.addEventListener('pointercancel', () => { I.button = ''; });
-    window.addEventListener('blur', () => { I.button = ''; I.keys.clear(); });
+    window.addEventListener('blur', () => { if (win && !win.done && !win.other) swap('win'); win = null; I.button = ''; I.keys.clear(); });
     ['contextmenu', 'dragstart'].forEach((n) => window.addEventListener(n, (e) => e.preventDefault()));
     // กันเผลอซูมหน้าเว็บด้วย Ctrl กับล้อ
     window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); else call('wheel', { x: I.tip.x, y: I.tip.y, dy: e.deltaY }); },
@@ -579,8 +681,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
       if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
       call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
+      hotkey(e);
     });
-    window.addEventListener('keyup', (e) => { state(e); I.keys.delete(e.code); });
+    window.addEventListener('keyup', (e) => { state(e); hotkey(e, I.keys.has(e.code)); I.keys.delete(e.code); });
   };
 })();
 </script>
@@ -1366,12 +1469,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   }
   // แป้นพิมพ์กระดาษแทนที่นั่งคนดู ใหญ่พอให้ป.1 หาปุ่มเจอ
   const EN = [['`1234567890-=', 0], ['qwertyuiop[]', 1.5], ["asdfghjkl;'", 1.75], ['zxcvbnm,./', 2.25]], TH = ["_ๅ/-ภถุึคตจขช", 'ๆไำพะัีรนยบล',
-    'ฟหกดเ้่าสวง', 'ผปแอิืทมใฝ'];
+    'ฟหกดเ้่าสวง', 'ผปแอิืทมใฝ'], UP = ['%+๑๒๓๔ู฿๕๖๗๘๙', '๐"ฎฑธํ๊ณฯญฐ,', 'ฤฆฏโฌ็๋ษศซ.', '()ฉฮฺ์?ฒฬฦ']; // UP = ตอนกด Shift
   const KH = 47, KW = 56;
   U.key = (c, x, y, w, h, th, en, st, lang) => { const hot = st === 'hot', off = st === 'off', F = st === 'on' ? ['#fff6d0',
     '#ffd98a'] : hot ? ['#ffe07a', '#ffa62e'] : off ? ['#b9a7c4', '#93809f'] : ['#ffffff', '#e4d5e2']; P(c, B(x, y + 4, w - 5, h - 5, 9),
     hot ? '#b8602a' : '#7c6488', 4); P(c, B(x, y, w - 5, h - 7, 9), g(c, 0, y, 0, y + h, ...F), 0);
-    if (!en) { text(c, th, x + (w - 5) / 2, y + h * 0.62, th.length > 1 ? 21 : 26, PLUM); return; } const comb = /[ัิีึืุู้่]/.test(th);
+    if (!en) { text(c, th, x + (w - 5) / 2, y + h * 0.62, th.length > 1 ? 21 : 26, PLUM); return; } const comb = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(th);
       const T = lang === 'en' ? [en.toUpperCase(), 27, comb ? '◌' + th : th, 17] : [comb ? '◌' + th : th, 28, en.toUpperCase(), 17]; text(c, T[0],
       x + (w - 5) * 0.62, y + h * 0.68, T[1], PLUM); text(c, T[2], x + 11, y + h * 0.4, T[3], 'rgba(107,47,60,.55)'); };
   const SPECIAL = [[0, 13, 2, '⌫'], [1, 0, 1.5, 'Tab'], [1, 13.5, 1.5, '\\'], [2, 0, 1.75,
@@ -1380,7 +1483,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // ปุ่มอยู่ตรงไหน [x, y, กว้าง, สูง, ไทย, อังกฤษ] และใช้นิ้วไหน [ข้าง -1 ซ้าย 1 ขวา, นิ้ว 0 ก้อย ถึง 3 ชี้]  ชื่อ = ตัวอังกฤษบนปุ่ม หรือ Space Caps Win
   const X0 = 640 - (15 * KW) / 2, Y0 = 462, col = (n) => { for (let j = 0; j < 4; j++) { const i = [...EN[j][0]].indexOf(n); if (i >= 0) return [j, i];
     } return null; };
-  U.keyBox = (n) => { const p = col(n); if (p) return [X0 + (EN[p[0]][1] + p[1]) * KW, Y0 + p[0] * KH, KW, KH, [...TH[p[0]]][p[1]], n];
+  U.upper = (n) => { const p = col(n); return p && [...UP[p[0]]][p[1]]; };
+  U.keyBox = (n) => { if (n === 'ShiftR') return [X0 + 12.25 * KW, Y0 + 3 * KH, 2.75 * KW, KH, 'Shift', null]; const p = col(n);
+    if (p) return [X0 + (EN[p[0]][1] + p[1]) * KW, Y0 + p[0] * KH, KW, KH, [...TH[p[0]]][p[1]], n];
     const s = SPECIAL.find((e) => e[3] === (n === 'Space' ? ' ' : n)); return s ? [X0 + s[1] * KW, Y0 + s[0] * KH, s[2] * KW, KH, s[3], null] : null; };
   U.finger = (n) => { const p = col(n); if (!p) return null; const i = p[0] ? p[1] : p[1] - 1;
     return [i < 5 ? -1 : 1, i < 4 ? Math.max(0, i) : i < 6 ? 3 : Math.max(0, 9 - i)]; };
@@ -1388,7 +1493,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     o = o || {}; const hot = o.hot || [], x0 = 640 - (15 * KW) / 2, y0 = o.y || 462, st = (n) => (hot.includes(n)
       ? 'hot' : o.on && o.on.includes(n) ? 'on' : o.dim ? 'off' : ''), special = SPECIAL;
     P(c, B(x0 - 16, y0 - 14, 15 * KW + 27, KH * 5 + 24, 18), g(c, 0, y0, 0, 720, '#5b4390', '#33235e'), 12);
-    EN.forEach(([row, dx], j) => [...row].forEach((k, i) => U.key(c, x0 + (dx + i) * KW, y0 + j * KH, KW, KH, [...TH[j]][i], k, st(k), o.lang)));
+    EN.forEach(([row, dx], j) => [...row].forEach((k, i) => U.key(c, x0 + (dx + i) * KW, y0 + j * KH, KW, KH, [...(o.up ? UP : TH)[j]][i], k, st(k), o.lang)));
       special.forEach(([j, i, w, t]) => U.key(c, x0 + i * KW, y0 + j * KH, w * KW, KH, t, null, st(t === ' ' ? 'Space' : t)));
     if (o.fingers) EN.forEach(([row]) => [...row].forEach((k) => { const [x, y] = U.keyBox(k); c.fillStyle = Art.paperProps.FINGER[U.finger(k)[1]];
       B(x + 8, y + KH - 15, KW - 21, 5, 2)(c); c.fill(); })); // แถบสีบอกนิ้ว
@@ -1680,9 +1785,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   Art.sets.s4cave = { sky: ['#2a1a50', '#3a2468'], back: [], wall: ['#4a3a7c', '#6a5298'], brick: 1, trim: '#b79aff', roof: '#1d1440', floor: ['stone',
     ['#6a5a98', '#3a2c68']], night: '#4a4296' };
   // แผ่นตัวอักษร st: done ทำแล้ว, now ตัวนี้, wait รอ, bad ตัวผิด
-  D.tile = (t, st) => (c) => { const k = { done: ['#d2f59a', '#74c05a'], now: ['#fff6c8', '#ffb93e'], wait: ['#cdbcd8', '#94809f'], bad: ['#ffd9c8',
+  // t เป็นข้อความ หรือรายการ [ข้อความ, สี] ที่วาดทับกันจากชิ้นเต็มไปหาพยัญชนะ สระและวรรณยุกต์จึงอยู่ถูกที่และมีสีของตัวเองได้
+  const MARK = /^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/; // สระบนล่างและวรรณยุกต์ ถ้าอยู่ลำพังต้องมีวงกลมประรอง
+  Art.lone = (ch) => (MARK.test(ch) ? '◌' + ch : ch); Art.joins = (ch) => MARK.test(ch) || ch === 'ำ'; // เกาะพยัญชนะตัวหน้า
+  // ขนาดและเส้นบรรทัดของทั้งคำ ทุกแผ่นจึงเสมอกัน: มีสองชั้นบน (ที่ น้ำ) ย่อลง มีตัวบนเลื่อนลง มีสระล่างเลื่อนขึ้น
+  Art.fit = (w) => { const up = /[ัิีึื่้๊๋็์ำ]/.test(w), low = /[ฺุู]/.test(w);
+    return [/[ิีึืั][่้๊๋์]|[่้๊๋]ำ/.test(w) ? 50 : up || low ? 58 : 62, up ? (low ? 14 : 22) : low ? 8 : 16]; };
+  D.tile = (t, st, fit) => (c) => { const k = { done: ['#d2f59a', '#74c05a'], now: ['#fff6c8', '#ffb93e'], wait: ['#cdbcd8', '#94809f'], bad: ['#ffd9c8',
     '#f0906a'] }[st]; P(c, B(-48, -50, 96, 104, 16), st === 'now' ? '#c9702c' : '#7c6488', 7); P(c, B(-48, -54, 96, 98, 16), g(c, 0, -54, 0, 44, ...k),
-      3); c.fillStyle = PL; c.font = `700 62px ${FONT}`; c.textAlign = 'center'; c.fillText(/^[ัิีึืุู่้]/.test(t) ? '◌' + t : t, 0, 16); };
+      3); const list = typeof t === 'string' ? [[Art.lone(t), PL]] : t, full = list.length ? list[0][0] : '';
+    const [px, y] = fit || Art.fit(full); c.font = `700 ${px}px ${FONT}`;
+    c.textAlign = 'left'; const x = -c.measureText(full).width / 2; list.forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, x, y); });
+    if (t === ' ') Q.line(c, [[-24, 2], [-24, 20], [24, 20], [24, 2]], 7, st === 'now' ? '#c2361f' : PL); }; // เว้นวรรค
   D.stump = (c) => { P(c, Y([[-54, 0], [-42, -50], [42, -50], [54, 0]]), g(c, -54, 0, 54, 0, '#b8763f', '#7d4a2c'), 6); P(c, O(0, -50, 43, 13),
     '#f0c890', 4); c.lineWidth = 3; c.strokeStyle = '#c98a50'; O(0, -50, 25, 7)(c); c.stroke(); };
   // ประตูสองภาษา ซ้ายกลางวัน ก ขวากลางคืน A
@@ -2198,7 +2312,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     let free = pool.filter((p) => !used.includes(p)); if (pool === R.SETS && last !== null) free = free.filter((p) => p % 4 !== last % 4);
     free = R.shuffle(free, Math.random); if (o && o.first) { const top = free.filter((p) => o.first(p) > 0).sort((a, b) => o.first(b) - o.first(a))
       .slice(0, o.upTo); free = [...top, ...free.filter((p) => !top.includes(p))]; }
-    const got = free.slice(0, n || 1); Save.data.past[key] = [...past, got].slice(-C.rounds.keep); Save.write(); return got;
+    const got = free.slice(0, n || 1); Save.data.past[key] = [...past, got].slice(-Math.max(C.rounds.keep, (o && o.keep) || 0)); Save.write();
+    return got;
   };
   R.last = (key) => { const p = Save.data.past[key]; return p && p[p.length - 1]; };
 
@@ -3131,7 +3246,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // อ่านลิงก์ คืน null ถ้าไม่ใช่ลิงก์ของเกม
   M.link = (hash) => {
     if (hash === '#map') return { to: 'map' }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };
-    const y = /^#sl(?:-(th|en|mix|check))?(-2p)?$/.exec(hash); if (y) return { to: 'yard', kind: y[1], mode: y[2] ? 2 : 1 };
+    const y = /^#sl(?:-(th|en|mix|check|(?:shift|say)(?:-(?:th|en))?))?(-2p)?$/.exec(hash); if (y) return { to: 'yard', kind: y[1], mode: y[2] ? 2 : 1 };
     const m = /^#(s[1-9])(?:z(\d))?((?:-\w+)*)$/.exec(hash); if (!m) return null; const s = T.stages.find((e) => e.id === m[1]), z = +m[2] || 0,
       opt = m[3].split('-').filter(Boolean), out = { to: z && z <= s.z.length ? 'play' : 'book', sid: s.id, z, mode: opt.includes('2p') ? 2 : 1 };
     opt.forEach((o) => { if (/^\d+$/.test(o)) out.time = +o; else if (o !== '2p' && o !== '1p') out.way = o; }); return out;
@@ -3209,39 +3324,54 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, G = Art.paperGuide, C = Game.config, T = Game.text, In = Game.input,
     Hint = Game.hint, Scene = Game.scene, Save = Game.save, R = Game.rounds, Ty = (Game.typing = { skins: {} }), P = Game.players;
-  const NAME = { Space: 'Space', CapsLock: 'Caps', ShiftLeft: 'Shift', ShiftRight: 'Shift', Enter: 'Enter', Backspace: '⌫', Tab: 'Tab', MetaLeft: 'Win' };
+  const NAME = { Space: 'Space', CapsLock: 'Caps', ShiftLeft: 'Shift', ShiftRight: 'ShiftR', Enter: 'Enter', Backspace: '⌫', Tab: 'Tab', MetaLeft: 'Win' };
   const name = (code) => (In.layout[code] ? In.layout[code][0] : NAME[code]);
   Ty.lang = (w) => (/[\u0E01-\u0E5B]/.test(w) ? 'th' : 'en');
   let grave = true; // ปุ่มตัวหนอนเปลี่ยนภาษาในเครื่องนี้ได้ไหม รู้เมื่อกดแล้วได้ตัวอักษรและภาษายังไม่เปลี่ยน
-  Ty.grave = (v) => { if (v !== undefined) grave = v; return grave && !Save.data.opt.lang; };
+  Ty.grave = (v) => { if (v !== undefined) grave = v; return grave && !Save.data.opt.lang; }; In.canGrave = () => Ty.grave();
 
   // ---- กดหนึ่งปุ่ม คืน 'hit' ถูก 'word' ครบคำ สาเหตุที่ผิด หรือ null ไม่เกี่ยว
-  Ty.word = (w) => ({ w, ch: [...w], i: 0, lang: Ty.lang(w), why: '', tried: false, typed: false, bad: null, dirty: false });
+  Ty.word = (w) => ({ w, ch: [...w], i: 0, lang: Ty.lang(w), why: '', tried: false, typed: false, bad: null, dirty: false,
+    caps: /^[A-Z]{2,}$/.test(w) }); // caps = ใหญ่ทั้งคำ ควรใช้ Caps Lock
   Ty.press = (k, e) => {
-    if (e.repeat) return null; if (e.code === 'Backquote' || /^Meta/.test(e.code)) { k.tried = true; k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
-    if (e.mod || [...e.key].length !== 1 || (e.code === 'Space' && k.ch[k.i] !== ' ')) return null; const why = In.why(e, k.ch[k.i]);
+    if (e.repeat) return null; if (e.code === 'Backquote') { k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
+    if (e.mod || [...e.key].length !== 1 || (e.code === 'Space' && k.ch[k.i] !== ' ')) return null; let why = In.why(e, k.ch[k.i]);
+    if (k.caps && why === 'caps') why = 'shift'; // ไฟ Caps ติดถูกแล้ว แต่กด Shift ซ้ำ
     if (!why) { k.why = ''; k.tried = k.typed = false; k.bad = null; k.i++; return k.i === k.ch.length ? 'word' : 'hit'; }
-    if (why === 'lang' && k.typed) grave = false; k.tried = k.typed = false; k.why = why; k.bad = { ch: e.key.trim() || '␣', t: 0 }; return why;
+    if (why === 'lang' && k.typed && k.tried) grave = false; k.tried = k.typed = false; k.why = why; k.bad = { ch: e.key, t: 0 }; return why;
   };
   // ปุ่มที่ช้าหรือผิดบ่อยในคาบนี้ ใช้เลือกคำในลานซ้อม
-  Ty.weak = (ch, bad) => { const w = Save.data.yard.weak || (Save.data.yard.weak = {}), n = (w[ch] || 0) + (bad ? 1 : -0.5); if (n > 0) w[ch] = Math.min(6, n);
+  Ty.weak = (ch, bad) => { if (/[ .?]/.test(ch)) return; const w = Save.data.yard.weak || (Save.data.yard.weak = {}), n = (w[ch] || 0) + (bad ? 1 : -0.5);
+    if (n > 0) w[ch] = Math.min(6, n);
     else delete w[ch]; };
 
   // ---- ภาพ
   const box = (n) => U.keyBox(n), sharp = 1.25;
-  Ty.tile = (c, ch, st, x, y, s) => U.put(c, 'tile' + ch + st, 150, 160, x, y, s / 100 / sharp, (d) => { d.scale(sharp, sharp); D.tile(ch, st)(d); });
-  Ty.cap = (c, n, st, lang, dy) => { const [x, y, w, h, th, en] = box(n); U.put(c, ['cap', n, st, en && lang].join(), w + 16, h + 16, x + w / 2, y + h / 2 + dy,
+  // แบ่งคำเป็นแผ่นตามที่ตาเห็น: ว่าว = ว่ า ว เด็กยังพิมพ์ทีละปุ่ม ว ่ า ว
+  Ty.group = (ch) => ch.reduce((a, k, i) => { if (i && Art.joins(k)) a[a.length - 1].n++; else a.push({ at: i, n: 1 }); return a; }, []);
+  // ชั้นสีของแผ่นที่มีหลายปุ่ม i = พิมพ์ในแผ่นนี้ไปแล้วกี่ปุ่ม วาดชิ้นเต็มก่อนแล้วทับด้วยชิ้นที่สั้นลง น้ำ: วรรณยุกต์อยู่บนสุดแม้พิมพ์ก่อน ำ
+  const INK = ['#2f8a3e', '#c2361f', '#c9a07c'];
+  Ty.layers = (ch, i) => { const ink = (k) => (k === i && !k ? U.PLUM : INK[k < i ? 0 : k === i ? 1 : 2]), last = ch.length - 1;
+    if (last === 2 && ch[2] === 'ำ') return [[ch.join(''), ink(1)], [ch[0] + ch[2], ink(2)], [ch[0], ink(0)]];
+    return ch.map((_, k) => [ch.slice(0, last - k + 1).join(''), ink(last - k)]); };
+  Ty.tile = (c, ch, st, x, y, s, fit) => U.put(c, ['tile', ch, st, fit].join(), 150, 160, x, y, s / 100 / sharp,
+    (d) => { d.scale(sharp, sharp); D.tile(ch, st, fit)(d); });
+  // up = ตัวที่ได้เมื่อกด Shift (หรือ Caps Lock ค้าง) โชว์บนปุ่มแทนตัวล่าง
+  Ty.cap = (c, n, st, lang, dy, up) => { const [x, y, w, h, low, en] = box(n), th = up && en ? U.upper(n) : low; U.put(c, ['cap', n, st, en && lang, en &&
+    up].join(), w + 16, h + 16, x + w / 2, y + h / 2 + dy,
     1, (d) => U.key(d, -w / 2, -h / 2, w, h, th, en, st, lang)); };
   // o: { hot: [ชื่อปุ่ม], lang, dim, fingers, t, slide: 0-1 }
   Ty.keys = (c, o) => {
     c.save(); c.translate(0, Math.round((1 - o.slide) * 300)); const f = o.fingers && !o.dim;
-    U.put(c, ['kb', o.lang, !!o.dim, !!f].join(), 900, 300, 640, 570, 1, (d) => { d.translate(-640, -570); U.keyboard(d, { lang: o.lang, dim: o.dim,
+    const held = In.keys.has('ShiftLeft') || In.keys.has('ShiftRight'), up = o.lang === 'th' && held !== !!In.caps;
+    U.put(c, ['kb', o.lang, !!o.dim, !!f, up].join(), 900, 300, 640, 570, 1, (d) => { d.translate(-640, -570); U.keyboard(d, { lang: o.lang, dim: o.dim, up,
       fingers: f }); });
-    if (f) { const at = o.hot[0] && U.finger(o.hot[0]); [-1, 1].forEach((s) => { const use = at && at[0] === s ? at[1] : -1; U.put(c, 'hand' + s + use, 170,
+    if (f) { const at = {}; o.hot.forEach((n) => { const g = n === 'Shift' ? [-1, 0] : n === 'ShiftR' ? [1, 0] : U.finger(n);
+      if (g) at[g[0]] = g[1]; }); [-1, 1].forEach((s) => { const use = s in at ? at[s] : -1; U.put(c, 'hand' + s + use, 170,
       240,
       640 + s * 528, 580, 1, (d) => { d.scale(1.15, 1.15); D.hand(s, use)(d); }); }); }
-    o.hot.forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5));
-    In.keys.forEach((code) => { const n = name(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4); });
+    o.hot.forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
+    In.keys.forEach((code) => { const n = name(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
     if (In.caps) { const [x, y, w] = box('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + w - 16, y + 11, 5.5, 0, 7); c.fill(); } c.restore();
   };
   const short = { th: 'ไทย', en: 'ENG' };
@@ -3249,6 +3379,16 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     U.card(d, 0, 0, 296, 104, 'cream'); U.text(d, T.type.now, 22, 40, 26, U.PLUM, 'left'); U.text(d, short[from], 26, 86, 34, '#c9502c', 'left');
     Art.paper.line(d, [[122, 74], [160, 74]], 6, '#a8683c'); Art.view.poly([[156, 62], [178, 74], [156, 86]])(d); d.fillStyle = '#a8683c'; d.fill();
     U.text(d, short[to], 194, 86, 34, U.PLUM, 'left'); });
+
+  // กดเปลี่ยนภาษาแล้ว: ตอบทันทีว่าเกมรับรู้ go = ยังไม่ได้พิมพ์ต่อ จึงชวนพิมพ์
+  Ty.okCard = (c, x, y, lang, go) => U.put(c, ['ok', lang, go].join(), 340, 150, x + 148, y + 52, 1, (d) => { d.translate(-148, -52);
+    U.card(d, 0, 0, 296, 104, 'nav'); U.text(d, !lang ? T.type.swapped : go ? T.type.to : T.type.now, 22, 40, 26, '#fff6dc', 'left');
+    if (lang) U.text(d, short[lang], 274, 42, 34, '#ffe07a', 'right');
+    if (go) U.text(d, T.type.go, 148, 84, 28, '#ffffff'); else Art.paper.line(d, [[128, 74], [142, 88], [170, 58]], 9, '#ffe07a'); });
+
+  // ป้ายสั้นสองบรรทัด เช่น ตัวใหญ่ทั้งคำ / ใช้ Caps Lock
+  Ty.note = (c, x, y, [a, b]) => U.put(c, 'note' + a, 340, 150, x + 148, y + 52, 1, (d) => { d.translate(-148, -52); U.card(d, 0, 0, 296, 104, 'cream');
+    U.text(d, a, 148, 42, 28, '#c9502c'); U.text(d, b, 148, 84, 27); });
 
   // ---- โซนพิมพ์หนึ่งรอบ
   Ty.run = (o) => {
@@ -3261,27 +3401,38 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     if (skin.show) st.look = () => { if (st.phase === 'play') { st.phase = 'show'; st.wait = skin.show; st.fresh = true; } };
     // คำใบ้: ปุ่มต่อไปสว่างเสมอ ยกเว้นวิธีที่ต้องจำ และเด็กที่คล่องแล้ว
     const help = () => { const h = Hint.state(); return !(skin.show || o.bare) || h.trail || h.miss > 0; };
-    const wrongLang = () => !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n);
+    const wrongLang = () => !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
+    // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ
+    const asking = () => wrongLang() && !st.w.tried && (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0];
     st.wrongLang = wrongLang;
+    // Caps Lock: 'on' ต้องเปิดก่อนพิมพ์คำใหญ่ทั้งคำ 'off' ไฟค้างอยู่ โซนฝึก Shift บอกก่อน โซนอื่นบอกเมื่อพิมพ์ผิด
+    const caps = () => { const w = st.w; if (w.caps) return In.caps !== true && (!w.i || w.why === 'shift') ? 'on' : '';
+      return In.caps && (w.why === 'caps' || o.shifty) ? 'off' : ''; };
+    const teach = () => o.teach > st.k, held = () => In.keys.has('ShiftLeft') || In.keys.has('ShiftRight');
     const finish = (st.finish = () => { st.phase = 'end'; st.wait = C.wait.end; st.fresh = true; if (o.key) { Save.star(o.id, o.way); Save.at(o.key, 0); }
       st.goalText = T.can + o.can; });
-    const solve = () => { st.hits++; st.solved = st.t; st.bursts.push({ x: skin.tiles[0], y: skin.tiles[1], at: st.t }); st.mood = 'happy';
+    // ประโยค: จบคำแล้วไปคำถัดไปทันที ไม่พัก เด็กที่พิมพ์เร็วจึงไม่เสียตัวอักษร
+    const solve = () => { st.hits++; if (o.flow && o.flow(st.k)) { enter(st.k + 1); return; } st.solved = st.t; st.bursts.push({ x: skin.tiles[0], y:
+      skin.tiles[1], at: st.t }); st.mood = 'happy';
       if (o.key) R.mark(o.id, true, o.first); if (st.k === words.length - 1) { finish(); return; } const edge = (st.k + 1) % per === 0;
       st.phase = 'clear'; st.wait = edge ? o.pause || C.typing.clear : C.typing.between; st.fresh = true; if (o.key && edge) Save.at(o.key, st.n + 1); };
     const press = (e) => { const w = st.w, ch = w.ch[w.i], r = Ty.press(w, e); if (r === null) return; st.going = true;
-      if (r === 'hit' || r === 'word') { st.total++; if (!w.dirty) st.right++; Ty.weak(ch, w.dirty || st.gap > C.typing.slow); w.dirty = false; st.gap = 0;
+      st.ask = 0; if (r === 'hit' || r === 'word') { if (st.need) { st.sure = st.t + C.typing.sure; st.need = false; }
+        st.total++; if (!w.dirty) st.right++; Ty.weak(ch, w.dirty || st.gap > C.typing.slow); w.dirty = false; st.gap = 0;
         Hint.hit(); st.mood = 'happy'; st.until = st.t + 0.5; if (r === 'word') solve(); return; }
       if (r !== 'lang' || o.mix) w.dirty = true; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; if (o.key && r === 'key') R.mark(o.id, false,
         o.first); };
     st.event = (kind, e) => {
-      if (st.phase !== 'play') return; if (kind === 'key') { if (!locked()) press(e); else if (!e.repeat && [...e.key].length === 1) st.nag = st.t; return; }
+      if (st.phase !== 'play') return; if (kind === 'swap') { st.w.tried = !In.lang || In.lang === st.w.lang; st.ask = 0; st.pop = st.t; return; }
+      if (kind === 'key') { if (!locked()) press(e); else if (!e.repeat && [...e.key].length === 1) st.nag = st.t; return; }
       if (!locked() || (e.el && kind === 'down')) return; const r = mate().event(st, kind, e); if (!r) return; if (r === 'ok') { st.picked = true;
         Hint.reset(); }
       else { st.shake = 0.5; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; } };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; if (st.t > (st.until || 0)) st.mood = fin ? 'happy' : st.t % 4 < 0.14 ?
         'blink' : 'normal';
-      if (Scene.open > 0.95) { if (st.phase === 'play') { Hint.update(dt); st.gap += dt; if (st.going && st.gap < 10) st.time += dt; }
+      if (Scene.open > 0.95) { if (st.phase === 'play') { Hint.update(dt); st.gap += dt; st.need = In.guess || (!!In.lang && In.lang !== st.w.lang);
+        st.ask = wrongLang() && !st.w.tried && !locked() ? (st.ask || 0) + dt : 0; if (st.going && st.gap < 10) st.time += dt; }
         if (o.limit && st.going && !fin) { st.limit -= dt; if (st.limit <= 0) finish(); } }
       st.shake = Math.max(0, (st.shake || 0) - dt); if (st.w.bad) st.w.bad.t += dt;
       const up = fin ? 0 : 1; st.slide = Scene.lite ? up : Math.max(0, Math.min(1, st.slide + (up ? dt * 3 : -dt * 3)));
@@ -3293,35 +3444,46 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       Scene.grow = fin ? 1 : st.k / words.length; Scene.glows = [{ x: 640, y: 300, r: 480, a: 1 }];
       Scene.stamp = [st.k, st.phase, st.picked, P.two(), skin.stamp ? skin.stamp(st) : ''].join(); };
     st.over = (c) => skin.over(c, st);
-    const spots = () => { const [x, y, big, wide] = skin.tiles, n = st.w.ch.length, s = Math.min(big, wide / (n * 1.12)); return st.w.ch.map((ch,
-      i) => ({ ch, s, y,
-      x: x + (i - (n - 1) / 2) * s * 1.12 })); };
+    const spots = () => { const [x, y, big, wide] = skin.tiles, g = Ty.group(st.w.ch), n = g.length, s = Math.min(big, wide / (n * 1.12));
+      return g.map((p, i) => ({ ...p, ch: st.w.ch.slice(p.at, p.at + p.n), s, y, x: x + (i - (n - 1) / 2) * s * 1.12 })); };
     const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; const at = In.find(w.ch[w.i]), keys = [name(at.code)];
-      if (wrongLang() && !w.tried) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (w.why === 'caps' && In.caps) return ['Caps'];
-      if (at.shift) keys.push('Shift'); return help() || w.tried ? keys : []; };
+      if (asking()) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (caps()) return ['Caps'];
+      // Shift ข้างตรงข้ามกับมือที่กดตัวอักษร
+      if (at.shift && !(w.caps && In.caps)) keys.push(U.finger(keys[0])[0] < 0 ? 'ShiftR' : 'Shift'); return help() || w.tried || wrongLang() || In.guess ?
+        keys : []; };
     st.hot = hot;
     const signs = (c) => { const w = st.w, say = (n, t) => { const [x, y, wide] = box(n); U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6,
       'up', t, 'key'); };
       if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
-      if (wrongLang() && !w.tried) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
-      else if (w.why === 'caps' && In.caps) say('Caps', T.type.caps); else if (w.why === 'shift') say('Shift', In.find(ch).shift ?
-        T.type.shift : T.type.noShift);
-      else if (h && (w.tried || Hint.state().trail || (o.first && st.k === 0))) say(h, (w.tried ? T.type.then : T.type.press) + (/[ัิีึืุู้่]/.test(ch) ?
-        '◌' : '') + ch); };
+      if (asking()) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
+      else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
+      else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
+        T.type.noShift); }
+      else if (h === 'Space' && (teach() || Hint.state().trail)) say(h, T.type.space);
+      else if (hot()[1] && (teach() || Hint.state().trail)) say(h, (held() ? T.type.then : T.type.hold) + Art.lone(ch));
+      else if (h && (w.tried || wrongLang() || Hint.state().trail || (o.first && st.k === 0)))
+        say(h, (w.tried || wrongLang() ? T.type.then : T.type.press) + Art.lone(ch)); };
     st.draw = (c, still) => {
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       skin.cast(c, st, hop); if (still) return; const w = st.w, hide = skin.show && st.phase === 'play', bare = Hint.state().demo;
-      if (!fin) spots().forEach((p, i) => { const on = i < w.i, now = i === w.i && st.phase === 'play' && !locked(); Ty.tile(c, hide && !on && !(now &&
-        bare) ? '' : p.ch,
-        on ? 'done' : now ? 'now' : 'wait', p.x, p.y - (now && !Scene.lite ? Math.abs(Math.sin(st.t * 4)) * 5 : 0), p.s); });
+      if (!fin) spots().forEach((p) => { const i = w.i - p.at, on = i >= p.n, now = i >= 0 && !on && st.phase === 'play' && !locked();
+        const ch = hide && !on ? p.ch.slice(0, Math.max(0, i + (now && bare ? 1 : 0))) : p.ch; // วิธีที่ต้องจำ เห็นแค่ที่พิมพ์แล้ว
+        Ty.tile(c, now && p.n > 1 ? Ty.layers(ch, i) : ch.join(''), on ? 'done' : now ? 'now' : 'wait', p.x,
+          p.y - (now && !Scene.lite ? Math.abs(Math.sin(st.t * 4)) * 5 : 0), p.s, Art.fit(w.w)); });
       if (w.bad && w.bad.t < 1.3 && !fin) { const p = spots()[0], u = Math.max(0, (w.bad.t - 0.7) / 0.6), s = Math.min(70, p.s) * (1 - u);
         // ตัวผิดหดหายไป แบ็กกิน
         if (s > 2) Ty.tile(c, w.bad.ch, 'bad', p.x - p.s * 0.5 - 54 + Math.sin(w.bad.t * 40) * 5 * (1 - Math.min(1, w.bad.t * 2)), p.y + 10, s); }
       if (skin.front) skin.front(c, st); const m = mate(); if (m && !fin) m.draw(c, st);
       const off = st.phase === 'play' && !locked() && wrongLang(), keys = hot();
-      Ty.keys(c, { hot: keys, lang: wrongLang() ? In.lang : w.lang, dim: off && !w.tried, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
+      Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang, dim: off && asking(), shift: st.phase === 'play' && In.find(w.ch[w.i]).shift, fingers:
+        o.fingers && Save.data.opt.fingers, t: st.t,
         slide: st.slide });
-      if (off) Ty.card(c, ...skin.card, In.lang); if (st.slide === 1) signs(c);
+      const [x, y] = skin.card, up = Scene.lite ? 0 : Math.max(0, 1 - (st.t - (st.pop || -9)) * 4) * 14; // ป้ายเด้งเมื่อกดเปลี่ยนภาษา
+      if (off) Ty.card(c, x, y - up, In.lang); else if (st.phase === 'play' && !locked() && In.guess) Ty.okCard(c, x, y - up, In.lang, true);
+      else if (!fin && st.t < (st.sure || 0)) Ty.okCard(c, x, y, In.lang, false);
+      else if (!fin && o.shifty && w.caps) Ty.note(c, x, y, T.type.allCaps); else if (!fin && o.shifty && w.lang === 'th' && held()) Ty.note(c, x, y,
+        T.type.held);
+      if (st.slide === 1) signs(c);
       if (m && !fin) { const who = P.who(); Game.duo.tag(c, 104, who.keys, T.keys, '#9adcf4'); Game.duo.tag(c, 1176, who.mouse, T.mouse, '#ffd86a'); }
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b.at) / 0.8; if (a < 1) G.burst(c, b.x, b.y, 60, a); return a < 1; });
       if (st.phase === 'end') for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1; G.burst(c, 230 + ((i * 397) % 820),
@@ -3409,16 +3571,29 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
   // ---- ลานซ้อม: พิมพ์หนึ่งคำ โคมสว่างหนึ่งดวง สองคนผลัดกันคนละคำ
   const pair = (st) => P.two() && !st.limit0;
-  K.yard = { tiles: [GX, 338, 116, 620], card: [492, 168], icon: (c, on) => D.lamp(c, on),
+  // สองคนบนเวที คนที่ถึงตา (0 1) ตัวใหญ่กว่า y = ความสูงของป้ายชื่อ
+  const both = (c, st, hop, two, y) => { ['wib', 'wab'].forEach((w, i) => Scene.actor(c, w, i === two ? st.mood : 'normal', i === two ? 116 : 90,
+    i ? 1000 : 280, 1.75, hop(i))); if (st.phase === 'end' || st.phase === 'over') return;
+    ['#ffd86a', '#9adcf4'].forEach((k, i) => { const s = (i === two ? T.type.turn : '') + T.duo.man(i + 1); if (i !== two) c.globalAlpha = 0.6;
+      U.put(c, 'yt' + s, 240, 80, i ? 1000 : 280, y, 1, (d) => { const w = U.width(d, s, 27) + 34; V.piece(d, V.box2(-w / 2, -25, w, 50, 14), k, 6);
+        U.text(d, s, 0, 10, 27); }); c.globalAlpha = 1; }); };
+  K.yard = { tiles: [GX, 338, 116, 620], card: [492, 160], icon: (c, on) => D.lamp(c, on),
     stamp: (st) => (st.limit0 ? Math.floor((st.limit0 - st.limit) / 6) : ''),
     over: (c, st) => { const on = st.limit0 ? Math.min(10, Math.floor((st.limit0 - st.limit) / 6)) : st.k + (st.phase !== 'play'); // เช็กฝีมือ: ดวงละ 6 วินาที
       D.lampRow(c, on, 10, pair(st) ? (i) => i % 2 : null); },
-    cast: (c, st, hop) => { if (!pair(st)) { wab(c, st, hop, 380); worm(c, st, 930, hop); return; } const two = st.k % 2;
-      ['wib', 'wab'].forEach((w, i) => Scene.actor(c, w, i === two ? st.mood : 'normal', i === two ? 116 : 90, i ? 1000 : 280, 1.75, hop(i)));
-      if (st.phase === 'end' || st.phase === 'over') return;
-      ['#ffd86a', '#9adcf4'].forEach((k, i) => { const s = (i === two ? T.type.turn : '') + T.duo.man(i + 1); if (i !== two) c.globalAlpha = 0.6;
-        U.put(c, 'yt' + s, 240, 80, i ? 1000 : 280, 234, 1, (d) => { const w = U.width(d, s, 27) + 34; V.piece(d, V.box2(-w / 2, -25, w, 50, 14), k, 6);
-          U.text(d, s, 0, 10, 27); }); c.globalAlpha = 1; }); } };
+    cast: (c, st, hop) => { if (!pair(st)) { wab(c, st, hop, 380); worm(c, st, 930, hop); return; } both(c, st, hop, st.k % 2, 234); } };
+
+  // ประโยค: แถบบนโชว์ทั้งประโยค แผ่นใหญ่โชว์คำที่กำลังพิมพ์ จบหนึ่งประโยคโคมสว่าง 2 ดวง สองคนผลัดกันคนละประโยค
+  const line = (st) => st.lines.findIndex((l) => st.k < l.to);
+  K.say = { tiles: [GX, 366, 96, 640], card: [492, 118], icon: (c, on) => D.lamp(c, on), stamp: line,
+    over: (c, st) => { const n = line(st), l = st.lines[n], end = st.phase !== 'play', got = (st.k - l.from + end) / (l.to - l.from);
+      D.lampRow(c, n * 2 + Math.floor(got * 2), 10, P.two() ? (i) => Math.floor(i / 2) % 2 : null); },
+    cast: (c, st, hop) => { if (P.two()) both(c, st, hop, line(st) % 2, 200); else { wab(c, st, hop, 232); worm(c, st, 1010, hop); } },
+    front: (c, st) => { if (st.phase === 'end' || st.phase === 'over') return; const l = st.lines[line(st)], now = st.k - l.from + (st.phase !== 'play'),
+      px = U.width(c, l.text, 40) > 740 ? 32 : 40, w = U.width(c, l.text, px), parts = st.words.slice(l.from, l.to); let x = GX - w / 2;
+      U.put(c, 'strip' + Math.round(w), Math.round(w) + 130, 130, GX, 262, 1, (d) => U.card(d, -w / 2 - 34, -34, w + 68, 68, 'cream'));
+      parts.forEach((t, i) => { const e = U.width(c, t, px); U.text(c, t, x, 276, px, i < now ? '#2f8a3e' : i === now ? U.PLUM : '#c0a090', 'left');
+        if (i === now) { c.fillStyle = '#c2361f'; V.box2(x, 286, U.width(c, t.trim() || t, px), 5, 2)(c); c.fill(); } x += e; }); } };
 
   // ---- เปิดโซนในด่าน: แจกคำไทยกับอังกฤษสลับกัน ไม่ซ้ำ 3 รอบ ยากตามระดับ
   const window3 = (list, lv) => { const n = C.typing.pool, k = Math.round(((list.length - n) * lv) / 2); return list.slice(k, k + n); };
@@ -3434,11 +3609,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 })();
 </script>
 <script>
-// ลานซ้อม: เลือกฝึก แป้นไทย แป้นอังกฤษ สลับภาษา และเช็กฝีมือ 1 นาที ผลเทียบกับรอบก่อนของตัวเองเท่านั้น
+// ลานซ้อม: แป้นไทย แป้นอังกฤษ สลับภาษา Shift/Caps ประโยค และเช็กฝีมือ 1 นาที ผลเทียบกับรอบก่อนของตัวเองเท่านั้น
 (function () {
   const Game = window.Game, D = window.Art.paperProps, T = Game.text, Y = T.yard, S = Game.screens, H = S.html, C = Game.config, R = Game.rounds,
     Save = Game.save,
-    P = Game.players, Pr = (Game.practice = { KINDS: ['th', 'en', 'mix', 'check'] });
+    P = Game.players, Pr = (Game.practice = { KINDS: ['th', 'en', 'mix', 'shift', 'say', 'check'] });
   const sorted = (a) => a.slice().sort((x, y) => x.length - y.length), heavy = (w) => [...w].reduce((n, ch) => n + ((Save.data.yard.weak || {})[ch] || 0), 0);
   // คำใหม่ทุกรอบ คำที่มีปุ่มที่ติดบ่อยได้ออกก่อน ไม่เกินครึ่งรอบ ที่เหลือสุ่ม
   const deal = (l, n) => { const key = 'sl@' + l, all = T.words[l], pool = Save.data.yard.easy === false ? all : all.slice(0, C.typing.easy);
@@ -3446,35 +3621,55 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   Pr.words = (kind) => { if (kind === 'check') return T.words.check; if (kind !== 'mix') return sorted(deal(kind, C.typing.round));
     const n = C.typing.round / 2,
     [a, b] = [sorted(deal('th', n)), sorted(deal('en', n))]; return a.flatMap((w, i) => [w, b[i]]); };
+  // Shift: ไทย 10 คำที่มีตัวบน  อังกฤษ ตัวแรกใหญ่ ใหญ่ทั้งคำ แล้วกลับมาตัวเล็กให้ได้ปิดไฟ Caps เอง
+  Pr.shift = (l) => { const W = T.shift, pull = (n, k) => sorted(R.deal('sl@' + n, W[n], k, { keep: 2, first: (w) => heavy(w), upTo: 2 }));
+    if (l === 'th') return pull('th', 10); const t = pull('title', 5), c = pull('caps', 3), s = R.deal('sl@small', T.words.en.slice(0, 32), 2);
+    return [t[0], t[1], c[0], c[1], s[0], t[2], t[3], c[2], s[1], t[4]]; };
+  // ประโยค: คืน { words แบ่งเป็นคำ, lines } ไม่ซ้ำจนกว่าจะเกือบหมดกอง
+  Pr.level = (l) => (Save.data.yard.lv || {})[l] || 0;
+  Pr.say = (l) => { const words = [], lines = [], D3 = C.typing.say.deal; D3[Pr.level(l)].forEach((n, i) => { const pool = Game.lines[l][i]; if (!n) return;
+    const keep = Math.floor(pool.length / Math.max(...D3.map((d) => d[i]))) - 1; // เหลือพอแจกเสมอแม้เพิ่งเปลี่ยนระดับ
+    R.deal(`sl@${l}${i}`, pool, n, { keep }).forEach((raw) => {
+      const list = l === 'th' ? raw.split('|') : raw.split(' ').map((w, k, a) => (k < a.length - 1 ? w + ' ' : w)), from = words.length;
+      words.push(...list); lines.push({ text: list.join(''), from, to: words.length }); }); }); return { words, lines }; };
   Pr.start = (kind) => {
-    const check = kind === 'check', words = Pr.words(kind);
+    const [name, l] = kind.split('-'), check = kind === 'check', say = name === 'say', shift = name === 'shift', made = say ? Pr.say(l) : null,
+      words = say ? made.words : shift ? Pr.shift(l) : Pr.words(kind), lines = say ? made.lines : null;
     return (Game.stage.now = Game.typing.run({ id: 'sl' + kind, sid: 'sl', z: 0, yard: kind, def: { ways: { main: {} } }, way: 'main', first: false, words,
-      skin: Game.typing.skins.yard, per: 1, pause: C.typing.between, fingers: !check, bare: check, mix: kind === 'mix',
-      coach: kind === 'mix' ? C.typing.coach : 0, tally: false, can: Y.can,
-      limit: check ? 60 : 0, limit0: check ? 60 : 0, goal: (st) => T.type.word(st.w.w), after: done }));
+      skin: Game.typing.skins[say ? 'say' : 'yard'], per: 1, pause: C.typing.between, fingers: !check, bare: check, mix: kind === 'mix',
+      coach: kind === 'mix' ? C.typing.coach : 0, tally: false, can: shift ? Y.canShift : say ? Y.canSay : Y.can, shifty: shift,
+      teach: say ? lines[0].to : shift ? C.typing.teach : 0, lines, flow: say ? (k) => !lines.some((e) => e.to === k + 1) : null,
+      limit: check ? 60 : 0, limit0: check ? 60 : 0, goal: say ? () => Y.line : (st) => T.type.word(st.w.w), after: done }));
   };
   function done(st) {
-    const y = Save.data.yard, acc = st.total ? Math.round((st.right / st.total) * 100) : 0, cpm = Math.round((st.total / Math.max(1, st.limit0 ||
+    const y = Save.data.yard, [name, l] = st.yard.split('-'), both = st.yard === 'mix' || st.yard === 'check', lang = l || name, acc = st.total ?
+      Math.round((st.right / st.total) * 100) : 0, cpm = Math.round((st.total / Math.max(1, st.limit0 ||
       st.time)) * 60);
-    st.score = { acc, cpm, was: y[st.yard] || null, count: st.hits, weak: Object.entries(y.weak || {}).filter(([ch, n]) => n >= 1 && (st.yard === 'mix'
-      || st.yard === 'check' || Game.typing.lang(ch) === st.yard)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([ch]) => ch) };
-    y[st.yard] = { acc, cpm }; if (acc >= 95) y.easy = false; else if (acc < 75) delete y.easy; Save.write(); Game.app.yard(st);
+    st.score = { acc, cpm, was: y[st.yard] || null, count: st.hits, weak: Object.entries(y.weak || {}).filter(([ch, n]) => n >= 1 && (both ||
+      Game.typing.lang(ch) === lang)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([ch]) => ch) };
+    y[st.yard] = { acc, cpm }; if (name === 'say') { const v = Pr.level(l), S2 = C.typing.say;
+      y.lv = { ...y.lv, [l]: Math.max(0, Math.min(2, v + (acc >= S2.up) - (acc < S2.down))) }; }
+    else if (!l) { if (acc >= 95) y.easy = false; else if (acc < 75) delete y.easy; } Save.write(); Game.app.yard(st);
   }
   Pr.decor = (c) => D.lampRow(c, 3, 10);
 
   const one = (k, cls) => `<button class="btn way kind${cls}" data-go="yard:${k}"><span data-pic="yard${k}"></span><b>${Y[k]}</b></button>`;
-  H.yard = () => `${S.bar('home', 'home', T.home)}<div class="hang card goal">${Y.which}</div>
-    <div class="ways yard">${one('th', ' go')}${one('en', '')}${one('mix',
-    '')}</div><div class="ways yard low2">
-    <button class="btn" data-go="yard:check"><i data-star="1"></i>${Y.check}</button><button class="btn" data-go="mode:${P.two()
-    ? 1 : 2}">${P.two() ? '' : '<span data-duo></span>'}${P.two() ? T.alone : Y.two}</button></div>`;
+  // เลือกฝึก  Shift กับประโยคต้องเลือกภาษาต่อ (grp)
+  const pick = (grp) => `<div class="ways yard langs">${['th', 'en'].map((l) => `<button class="btn way kind${l === 'th' ? ' go' :
+    ''}" data-go="yard:${grp}-${l}">
+    <span data-pic="yard${l}"></span><b>${Y.lang[l]}</b><em>${Y.eg[grp][l]}</em></button>`).join('')}</div>
+    <div class="ways yard low1"><button class="btn" data-go="yard">${Y.other}</button></div>`;
+  H.yard = (grp) => `${S.bar('home', 'home', T.home)}<div class="hang card goal">${grp ? Y.pick[grp] : Y.which}</div>${grp ? pick(grp) : `
+    <div class="ways yard six">${Pr.KINDS.map((k, i) => one(k, i ? '' :
+      ' go')).join('')}</div><div class="ways yard low1"><button class="btn" data-go="mode:${P.two()
+    ? 1 : 2}">${P.two() ? '' : '<span data-duo></span>'}${P.two() ? T.alone : Y.two}</button></div>`}`;
   H.yardDone = (st) => { const s = st.score, w = s.was, fast = s.acc >= C.typing.fastAt || st.yard === 'check';
     return `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card goal">${st.yard === 'check' ? Y.checked : Y.done}</div>
       <div class="ways yard score">
       <div class="card"><span>${P.two() && !st.limit0 ? Y.team : Y.acc}</span><strong>${s.acc}%</strong><span>${w ? Y.was(w.acc) : Y.firstTime}</span>${fast
     ? `<em>${Y.speed(s.cpm)}</em>` : ''}</div><div class="card"><span>${s.weak.length ? Y.weak : Y.none}</span><div class="caps">${s.weak.length ?
       s.weak.map((ch) =>
-    `<kbd>${/[ัิีึืุู้่]/.test(ch) ? '◌' : ''}${ch}</kbd>`).join('') : '<i data-star="1"></i>'}</div><span>${s.weak.length ? Y.more : Y.keep}</span></div></div>
+    `<kbd>${window.Art.lone(ch)}</kbd>`).join('') : '<i data-star="1"></i>'}</div><span>${s.weak.length ? Y.more : Y.keep}</span></div></div>
       <div class="ways last three"><button class="btn go" data-go="yard:${st.yard}">${Y.again}</button>
       <button class="btn" data-go="yard">${Y.other}</button><button
       class="btn nav" data-go="home">${T.home}</button></div>`; };
@@ -3483,7 +3678,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     v.style.cssText = 'width:240px;height:150px';
     return v; }, tile = (c, ch, st, x, y, s) => window.Art.board.small(c, D.tile(ch, st), x, y, s);
   Object.assign(S.pics, { yardth: pic((c) => tile(c, 'ก', 'now', 0, 0, 1.2)), yarden: pic((c) => tile(c, 'A', 'now', 0, 0, 1.2)),
-    yardmix: pic((c) => { tile(c, 'ก', 'now', -54, -8, 0.95); tile(c, 'A', 'wait', 54, 16, 0.95); }) });
+    yardmix: pic((c) => { tile(c, 'ก', 'now', -54, -8, 0.95); tile(c, 'A', 'wait', 54, 16, 0.95); }),
+    yardshift: pic((c) => { tile(c, 'a', 'wait', -62, 12, 0.85); window.Art.board.text(c, '+', 0, 22, 48); tile(c, 'A', 'now', 62, -4, 1.1); }),
+    yardsay: pic((c) => { const U = window.Art.board; U.card(c, -112, -38, 224, 76, 'cream', 14); const w = U.width(c, Y.eg.say.th, 36);
+      U.text(c, Y.eg.say.th, -w / 2, 12, 36, U.PLUM, 'left'); U.text(c, 'แมว', -w / 2, 12, 36, '#2f8a3e', 'left'); }),
+    yardcheck: pic((c) => { c.scale(1.2, 1.2); D.starDraw(c); }) });
 })();
 </script>
 <script>
@@ -3530,7 +3729,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
       if (!way && def && S.many(def) && (d.stars[id] || []).length && !d.at[id]) open('ways', { id, sid, z: +z, def }); else play(sid, +z, false, way); },
     // ลานซ้อม ไม่ใส่ชนิด = หน้าเลือก
-    yard: (kind) => { if (!kind) { open('yard'); return; } behind(() => { leave(); Scene.load('sl', [], 'play'); Scene.dark = 0.5;
+    yard: (kind) => { if (!/^(th|en|mix|check|.+-.+)$/.test(kind || '')) { open('yard', kind); return; } behind(() => { leave(); Scene.load('sl', [],
+      'play'); Scene.dark = 0.5;
       const st = Game.practice.start(kind); Scene.over = st.over; show('play'); }); },
     again: () => (Stage.now.yard ? GO.yard(Stage.now.yard) : play(Stage.now.sid, Stage.now.z, true, Stage.now.way)), look: () => Stage.now.look(),
     next: (sid, z) => { const n = Game.map.next(sid, +z); if (n) GO.play(...n); else open('book', sid); },
@@ -3602,7 +3802,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     requestAnimationFrame(frame); } });
 
   const send = (kind) => (e) => { if (App.page === 'play' && Stage.now && Scene.open > 0.95) Stage.now.event(kind, e); };
-  In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), move: (() => { let x = 640; return (e) => {
+  In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), swap: send('swap'), move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
   key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play' || App.page === 'swap') GO.pause();
     else if (App.page === 'pause' || App.page === 'ask') GO.resume(); }
