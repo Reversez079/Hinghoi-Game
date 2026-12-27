@@ -75,7 +75,7 @@ S5 ย้ายไปท้ายเพราะตอนนี้ยังล�
 อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s7.md, docs/code.md
 รุ่น: Opus (เบราว์เซอร์จำลองใช้ต่อในด่าน 8 และหอดูดาว)
 
-## S17 ด่าน 8 อ่าวปลาหมึก
+## S17 ด่าน 8 อ่าวปลาหมึก (เสร็จแล้ว)
 อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s8.md, docs/code.md
 รุ่น: Sonnet
 

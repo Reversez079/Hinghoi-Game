@@ -58,6 +58,7 @@
   };
   ['chrome', 'edge', 'web'].forEach((k) => { Desk.apps[k] = app; });
   Desk.web = { apps: ['chrome', 'edge', 'web'],
+    visit: (k, url) => { const w = Desk.run(k); if (w && w.page) show(w, { kind: 'site', url }); }, // เปิดหน้าเว็บให้เลย ไม่แจ้งด่าน
     now: () => { const all = Desk.pc ? [...Desk.pc.querySelectorAll('.win.web:not(.min)')] : [], w = all.sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
       const f = document.activeElement; return w ? { app: w.dataset.app, ...w.at, addr: w.addr.value, box: w.box2 ? w.box2.value : '', on: f === w.addr ? 'addr'
         : w.box2 && f === w.box2 ? 'box' : '' } : null; } };

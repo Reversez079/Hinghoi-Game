@@ -203,3 +203,24 @@
 .wnone { text-align: center; display: grid; gap: 12px; justify-items: center; }
 .wnone svg { width: 84px; opacity: .5; }
 .wnone b { font-size: 34px; font-weight: 400; color: #d9493d; }
+
+/* ป้ายหลอก (ด่าน 8) t0 ฉูดฉาด ถึง t4 เหมือนจริง */
+.trap { position: absolute; z-index: 800; width: 540px; min-height: 268px; padding: 0 26px 26px; border-radius: 12px; text-align: center; color: #1d2433;
+  background: #fff; box-shadow: 0 14px 34px rgba(8, 14, 40, .5); display: grid; justify-items: center; align-content: start; gap: 12px; animation: pop .25s; }
+@keyframes pop { from { transform: scale(.7); } }
+.trap header { width: calc(100% + 52px); height: 50px; border-radius: 12px 12px 0 0; background: #e2493b; display: flex; justify-content: flex-end; }
+.trap .tx { width: 64px; height: 50px; font-size: 27px; color: #fff; border-radius: 0 12px 0 0; background: rgba(0, 0, 0, .22); }
+.trap .tx:hover { background: #c42b1c; }
+.trap h3, .trap p { margin: 0; } .trap h3 { font-size: 40px; line-height: 1.25; } .trap p { font-size: 28px; }
+.trap .bait { padding: 10px 44px; font-size: 32px; font-weight: 700; color: #fff; border-radius: 33px; background: #3fa563; }
+.trap.nope { animation: nope .35s; }
+.trap.t0 { background: #fff3b0; } .trap.t0 h3 { color: #c9302c; font-size: 44px; }
+.trap.t1 { background: #efe4ff; } .trap.t1 header { background: #7a4fd0; } .trap.t1 h3 { color: #5a2fb0; } .trap.t1 .bait { background: #e8892a; }
+.trap.t2 header { background: #2f9a8a; } .trap.t2 p { padding: 8px 24px; border-radius: 24px; background: #e6f4f1; } .trap.t2 .bait { background: #2f9a8a; }
+.trap.t3 { background: #3a1016; color: #fff; } .trap.t3 h3 { color: #ffb0a0; } .trap.t3 .bait { background: #e2493b; }
+.trap.t4 { text-align: left; justify-items: start; border: 1px solid #8f96a8; } .trap.t4 header { margin-left: -26px; background: #f0f2f7; }
+.trap.t4 .tx { color: #1d2433; background: none; } .trap.t4 .tx:hover { color: #fff; background: #c42b1c; } .trap.t4 h3 { font-size: 34px; }
+.trap.t4 .bait { justify-self: end; margin-top: 12px; padding: 9px 30px; font-size: 28px; font-weight: 400; border-radius: 7px; background: #0f6cbd; }
+.adult { position: absolute; z-index: 810; right: 18px; bottom: 82px; padding: 12px 30px; font-size: 30px; font-weight: 700; color: #fff6dc; border-radius: 16px;
+  background: #2f6a8a; box-shadow: 0 6px 0 #1d4a66, 0 10px 20px rgba(8, 14, 40, .4); }
+.adult:hover { background: #3a80a4; }
