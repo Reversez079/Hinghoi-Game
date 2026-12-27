@@ -413,7 +413,11 @@ const SUITES = {
         const b = [...document.querySelectorAll('#ui button')].map((e) => [name(e), e.getBoundingClientRect()]);
           b.forEach(([n, r], i) => b.slice(i + 1).forEach(([m, q]) => {
           if (r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1)
-            out.push(`ทับกัน ${n} กับ ${m}`); })); return out; });
+            out.push(`ทับกัน ${n} กับ ${m}`); }));
+        const top = document.querySelector('.top'); top.style.pointerEvents = 'auto'; // ตัวชี้ต้องอยู่หน้าปุ่มทุกปุ่ม
+        b.forEach(([n, r]) => { const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (e && e !== top) out.push('บังตัวชี้ ' + n); });
+        top.style.pointerEvents = ''; return out; });
         need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
       await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
         await onPage(p, 'map');
