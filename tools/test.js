@@ -314,6 +314,7 @@ const SUITES = {
   files: () => require('./test-files.js')({ open, onPage, until, clean, need, DO }), // ทำพลาดในด่าน 6
   port: () => require('./test-port.js')({ open, onPage, until, press, clean, need, DO }), // ทำพลาดในด่าน 7
   port2: () => require('./test-port2.js')({ open, onPage, until, press, clean, need, DO }), // ทำพลาดในวิธีเล่นซ้ำด่าน 7
+  bay: () => require('./test-bay.js')({ open, onPage, until, press, clean, need, DO }), // ทำพลาดในด่าน 8
   more: () => require('./test-more.js')({ open, onPage, until, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
@@ -467,7 +468,8 @@ const SUITES = {
           's6z1-order', 's6z1-make', 's6z2-move', 's6z2-memo', 's6z3-order', 's6z3-memo', 's6z4-dark', 's6z4-dark-2p', 's6z4-make', 's6z5-pic',
           's6z5-make', 's7z1', 's7z2', 's7z3', 's7z4', 's7z5', 's7z1-order', 's7z1-dark', 's7z1-dark-2p', 's7z2-order', 's7z2-pic', 's7z2-pic-2p', 's7z3-order', 's7z3-memo',
           's7z4-order', 's7z4-make', 's7z4-make-2p', 's7z1-2p', 's7z2-2p', 's7z3-2p',
-            's7z4-2p']) await slowZone(id).catch((e) => late.push(e.message));
+            's7z4-2p', 's8z1', 's8z2', 's8z3', 's8z4', 's8z1-order', 's8z1-memo', 's8z2-order', 's8z2-memo', 's8z3-order', 's8z3-make', 's8z3-make-2p',
+              's8z1-2p', 's8z2-2p', 's8z3-2p']) await slowZone(id).catch((e) => late.push(e.message));
     need(!late.length, late.join('\n'));
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
