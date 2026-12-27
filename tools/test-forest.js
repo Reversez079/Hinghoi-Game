@@ -56,8 +56,9 @@ module.exports = async ({ open, onPage, until, good, clean, need, DO }) => {
       await p.hit('Numpad' + s.w[0], 'Home');
     s = await p.see(); need(s.why === 'num' && s.hot === 'Num', 'ถ้ำ: Num ดับต้องชี้ Num ' + JSON.stringify(s));
       await until(p, () => window.Game.scene.dark > 0.9); await p.hit('NumLock', 'NumLock', true);
-    while ((await p.see()).k < 3) { if (await p.evaluate(() => window.Game.stage.now.bot())) await good(p); else await p.waitForTimeout(20);
-      } await until(p, () => window.Game.stage.now.bot());
+    for (;;) { // อ่านข้อกับบอตพร้อมกัน ไม่อย่างนั้นข้อเปลี่ยนระหว่างนั้นแล้วเผลอพิมพ์ข้อถัดไป
+      const [k, ready] = await p.evaluate(() => { const st = window.Game.stage.now; return [st.k, !!st.bot()]; }); if (k >= 3) break;
+      if (ready) await good(p); else await p.waitForTimeout(20); } await until(p, () => window.Game.stage.now.bot());
     s = await p.see(); need(!s.hot, 'ถ้ำ: โจทย์บวกห้ามเฉลยปุ่ม ' + s.hot); const no = s.w === '9' ? '8' : '9'; for (let i = 0; i < 2;
       i++) await p.hit('Numpad' + no, no, true);
     s = await p.see(); need(s.hot === s.w[0], 'ถ้ำ: ผิดสองครั้งแล้วต้องชี้ปุ่ม ' + s.hot); await end(p); };

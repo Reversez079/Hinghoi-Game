@@ -60,8 +60,9 @@
     tick: (st) => { const t = !st.grip && st.targets.find((o) => !o.done && flush(o.W)); if (!t) return []; const a = st.kit.wins; t.W.still = true;
       a.unshift(a.splice(a.indexOf(t.W), 1)[0]);
       return [t]; },
-    back: (c, st) => { const p = st.kit.pic; V.piece(c, V.box2(p.x - 14, p.y - 12, p.w + 28, p.h + 24, 20), '#4a3678', 8); c.fillStyle = '#2a1c50';
-      c.fillRect(p.x, p.y, p.w, p.h);
+    back: (c, st) => { const p = st.kit.pic; U.put(c, 'tray', 740, 540, p.x + p.w / 2, p.y + p.h / 2, 1, (d) => {
+      V.piece(d, V.box2(-p.w / 2 - 14, -p.h / 2 - 12, p.w + 28, p.h + 24, 20), '#4a3678', 8); d.fillStyle = '#2a1c50';
+        d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); });
       c.save(); c.setLineDash([12, 10]); c.lineWidth = 4; c.strokeStyle = 'rgba(255,224,122,.75)';
         st.targets.forEach(({ W }) => { if (!flush(W)) c.strokeRect(W.x + 3, W.y + 3, W.goal[0] - 6,
         W.goal[1] - 6); }); c.restore(); },

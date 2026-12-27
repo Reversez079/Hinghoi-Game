@@ -151,7 +151,7 @@
     if (e >= 1 && W.grip && st.phase === 'play') rim(c, st, W);
   }
   // หน้าต่างที่มีเศษภาพ  pic = { spec, x, y, w, h กรอบของภาพทั้งภาพ }  home = ที่ของชิ้นนี้ในภาพ (ไม่ใส่ = ตรงที่วางอยู่)
-  let view = null; const Z = 1.5;
+  let view = null; const Z = 1.25;
   Pane.view = (p) => { const key = [...p.spec, p.w, p.h].join(); if (!view || view.key !== key) { const [v, c] = Q.canvas(p.w * Z, p.h * Z); c.scale(Z, Z);
     D.view(p.spec)(c, p.w, p.h); view = { key, v }; } return view.v; };
   const piece = (c, W, x, y, w, h) => { const p = W.pic, [hx, hy] = W.home || [x, y], b = 50 * W.k;
@@ -172,7 +172,8 @@
   // ทั้งเวที: ของหลังหน้าต่าง ไอคอน หน้าต่าง แถบล่าง แล้วฮูกที่กำลังเดิน
   function stage(c, st) {
     const kit = st.kit, dt = limit(st.t - (st.drew || 0), 0, 0.1), R = rule(st), y = slide(st) * (st.def.leave === 'down' ? 1 : -1), show = st.targets[0].show;
-    c.save(); c.translate(0, y); c.globalAlpha = show; const at = lit(st); if (R.back) R.back(c, st);
+    // ภาพเต็มทึบแล้ว ไม่ต้องวาดชิ้นข้างใต้
+    c.save(); c.translate(0, y); c.globalAlpha = show; const at = lit(st), whole = st.full && st.t - st.full > 0.9; if (R.back && !whole) R.back(c, st);
     (kit.icons || []).forEach((q) => { const on = at && at.part === 'icon' && at.W === q.W,
       s = (on && !Scene.lite ? 1.04 + Math.sin(st.t * 5) * 0.05 : 1) * 0.92;
       if (R.icon) { R.icon(c, st, q, s); return; } Pane.icon(c, q.W.app, q.x, q.y, s, on || Pane.up(q.W) ? 0 : 0.25);
@@ -180,7 +181,7 @@
       if (q.done) U.put(c, 'owlok', 70, 70, q.x + 38, q.y + 30, 1, (d) => { V.piece(d, V.disc(0, 0, 24), '#fff6e2', 5);
         d.drawImage(Art.friend('owl', 'awake').img, -25, -29,
         50, 50); }); });
-    st.old = (st.old || []).filter((W) => W.v > 0); st.old.forEach((W) => pane(c, st, W, dt)); kit.wins.forEach((W) => pane(c, st, W, dt));
+    st.old = (st.old || []).filter((W) => W.v > 0); st.old.forEach((W) => pane(c, st, W, dt)); if (!whole) kit.wins.forEach((W) => pane(c, st, W, dt));
     if (kit.dock) { const n = kit.dock.length, w = n * 118 + 40; U.put(c, 'dock' + n, w + 60, 150, 640, 572, 1, (d) => U.card(d, -w / 2, -46, w, 92, 'cream',
       22));
       kit.dock.forEach((W, i) => { const p = slot(st, i), on = at && at.part === 'dock' && at.W === W;
