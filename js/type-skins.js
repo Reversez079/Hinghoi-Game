@@ -24,7 +24,7 @@
         1, (d) => { V.piece(d, V.disc(0, 0, 46), HOT[l], 8); U.text(d, SIGN[l], 0, 18, 52); }); c.globalAlpha = 1; }),
     bot: (st) => [{ do: 'click', x: BELL.find(([l]) => l === st.w.lang)[1], y: BY }] };
   const icon = (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; c.translate(0, 50); c.scale(0.3, 0.3); D.gate(c); c.restore(); };
-  K.main = { tiles: [GX, 172, 68, 440], card: [800, 124], over: gate, mate: bell, icon, cast: (c, st, hop) => { wab(c, st, hop, 452); worm(c, st, 842, hop);
+  K.main = { tiles: [GX, 172, 68, 440], card: [800, 211], over: gate, mate: bell, icon, cast: (c, st, hop) => { wab(c, st, hop, 452); worm(c, st, 842, hop);
     } };
   K.memo = { ...K.main, show: C.typing.show, cast: (c, st, hop) => { wab(c, st, hop, 452); worm(c, st, 330, hop); } };
 
@@ -63,7 +63,7 @@
 
   // ---- ลานซ้อม: พิมพ์หนึ่งคำ โคมสว่างหนึ่งดวง สองคนผลัดกันคนละคำ
   const pair = (st) => P.two() && !st.limit0;
-  K.yard = { tiles: [GX, 318, 116, 620], card: [800, 178], icon: (c, on) => D.lamp(c, on),
+  K.yard = { tiles: [GX, 338, 116, 620], card: [492, 168], icon: (c, on) => D.lamp(c, on),
     stamp: (st) => (st.limit0 ? Math.floor((st.limit0 - st.limit) / 6) : ''),
     over: (c, st) => { const on = st.limit0 ? Math.min(10, Math.floor((st.limit0 - st.limit) / 6)) : st.k + (st.phase !== 'play'); // เช็กฝีมือ: ดวงละ 6 วินาที
       D.lampRow(c, on, 10, pair(st) ? (i) => i % 2 : null); },
@@ -81,7 +81,7 @@
       [th, en] = ['th', 'en'].map((l) => (old && R.last(key + '@' + l)) || R.deal(key + '@' + l, window3(T.words[l], lv), n)), flip = th[0].length % 2;
     const words = Array.from({ length: all }, (_, i) => ((i + flip) % 2 ? th : en)[Math.floor(i / 2)]), word = T.play[id];
     return Game.typing.run({ id, sid, z, def: base, way, first, key, words, skin: K[way], per: way === 'order' ? 3 : 1, can: word.can, mix: true,
-      coach: way === 'main' && first ? 4 : 0, bare: way === 'main' && lv === 2, goal: (st) => (way === 'order' ? word.order : way === 'memo' ?
+      coach: way === 'main' && first ? C.typing.coach : 0, bare: way === 'main' && lv === 2, goal: (st) => (way === 'order' ? word.order : way === 'memo' ?
         (st.phase === 'play'
         ? word.memo : T.watch) : st.locked() ? word.which : word.goal(SIGN[st.w.lang], st.w.w)) });
   };
