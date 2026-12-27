@@ -21,12 +21,12 @@
   H.desk = () => `<div class="task"><span class="role" hidden></span><span class="say" aria-live="polite"></span>
     <span class="pic" role="img"></span><button class="btn go help" data-go="clue" hidden>${T.sign.clue}</button><span class="got"></span>
     ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
+  // รอบลองของถามวับ (sq) พักแล้วกลับไปโซนเดิมได้เลย
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
-    'again')}${id === 'sl' ? btn('yard', T.yard.other, 'keys')
+    'again')}${id === 'sq' ? btn('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? btn('yard',
+      T.yard.other, 'keys')
     : btn('book:' + id, T.zones, 'map')}${Game.players.two()
-    ? btn('mode:1', T.alone) : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
-  H.ask = () => `<div class="hang card panel"><h2>${T.askTitle}</h2><p>${T.askBody}</p><p>${T.askTip}</p><div class="row">${btn('resume', T.askBack,
-    'play', 'go')}</div></div>`;
+    ? btn('mode:1', T.alone) : id === 'sq' ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
   H.set = () => `${S.sq('home', 'home', T.home, 'tl')}<div class="hang card panel"><h2>${T.setTitle}</h2><div class="set">${T.settings.map(([t, k,
     v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
     aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div></div>`;

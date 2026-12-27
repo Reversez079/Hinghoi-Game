@@ -1,6 +1,6 @@
 (function () {
   const K = window.Boards, { P, B, O, Y, g } = K, Art = window.Art, Q = Art.paper, D = Art.paperProps, T = Art.sets.sq, MAP = Art.sets.sqmap,
-    LAT = "'Noto Sans Thai Looped', sans-serif", none = () => {};
+    LAT = "'Noto Sans Thai Looped', sans-serif", none = () => {}, ASK = window.Game.text.askCats;
   const badge = (c, n, x, y, k, s) => { P(c, B(x, y, s * 1.5, s, s * 0.28), k, 4); K.text(c, String(n), x + s * 0.75, y + s * 0.75, s * 0.7, K.PLUM); };
   const step = (c, n, x, y) => { P(c, O(x, y, 23), '#ffcf4a', 5); K.text(c, String(n), x, y + 11, 30); };
   K.add('sqz1', MAP, (b) => { // แผนที่ใหม่ 9 ด่าน กับ 3 ที่พิเศษ
@@ -16,10 +16,10 @@
     b.wib(1034, 566, 'happy'); b.mouse('left'); b.goal('จะไปไหนดี', none, 0, 0);
   });
   K.add('sqz2', T, (b) => { // เลือกคำถาม หรือกดเลขที่ครูบอก
-    b.dark(0.3); b.top((c = b.c) => { Art.ASK.forEach(([n, t, k], i) => { const on = i === 1, y = 110 + i * 84; P(c, B(180, y, on ? 232 : 216, 74, 14),
+    b.dark(0.3); b.top((c = b.c) => { ASK.forEach(([n, t, k], i) => { const on = i === 1, y = 110 + i * 84; P(c, B(180, y, on ? 232 : 216, 74, 14),
       on ? '#fffaf0' : 'rgba(255,250,240,.82)', 6); P(c, O(214, y + 37, 21), k, 3); K.text(c, n, 214, y + 47, 28); K.text(c, t, 246, y + 47, 27, K.PLUM,
       'left'); });
-      K.card(c, 420, 110, 440, 494, 'cream', 16); Art.ASK[1][3].forEach(([n, t], i) => { const y = 124 + i * 79; if (!i) { c.fillStyle = '#ffd27a'; B(430,
+      K.card(c, 420, 110, 440, 494, 'cream', 16); ASK[1][3].forEach(([n, t], i) => { const y = 124 + i * 79; if (!i) { c.fillStyle = '#ffd27a'; B(430,
         y, 420, 72, 12)(c); c.fill(); } badge(c, n, 444, y + 14, '#ffb93e', 44); K.text(c, t, 526, y + 47, 28, K.PLUM, 'left'); });
       K.card(c, 882, 110, 210, 494, 'go', 16); K.text(c, 'ครูบอกเลข', 987, 154, 30); [['2', 1], ['1', 1]].forEach(([t], i) => { P(c, B(906 + i * 86, 172,
         76, 84, 12), '#fff', 4); K.text(c, t, 944 + i * 86, 234, 56, '#c9502c'); }); for (let i = 0; i < 9; i++) K.key(c, 902 + (i % 3) * 59,
@@ -58,7 +58,7 @@
         p[5]); c.rotate(a); P(c, Y([[-4, -14], [18, 0], [-4, 14]]), '#ffe07a', 4); c.restore(); } }); K.cursor(c, 92, 142);
   }));
   K.add('sqz6', T, (b) => { // โปสเตอร์ติดห้อง ครูบอกแค่เลข
-    b.dark(0.2); b.top((c = b.c) => { P(c, B(176, 104, 928, 508, 10), '#fffdf6', 12); Art.ASK.forEach(([n, t, k, list], i) => {
+    b.dark(0.2); b.top((c = b.c) => { P(c, B(176, 104, 928, 508, 10), '#fffdf6', 12); ASK.forEach(([n, t, k, list], i) => {
       const x = 194 + (i % 3) * 304, y = 116 + Math.floor(i / 3) * 248; P(c, B(x, y, 288, 38, 9), k, 0); K.text(c, `${n}  ${t}`, x + 14, y + 29, 26,
       K.PLUM, 'left'); list.forEach(([m, s], j) => { K.text(c, String(m), x + 8, y + 68 + j * 33, 25, '#c9502c', 'left'); K.text(c, s, x + 48,
       y + 68 + j * 33, 24, K.PLUM, 'left', LAT); }); }); });
