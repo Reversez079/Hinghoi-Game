@@ -23,10 +23,6 @@
     Object.assign(d, { mouse: 3 - d.mouse, time: 0, turn: false }); Save.write(); return true;
   };
 
-  H.who = (go) => `${S.bar(go.sid ? 'book:' + go.sid : 'map', 'map', T.back)}<div class="hang card goal">${T.who}</div><div class="seats">
-    ${[[T.one, T.whoOne], [T.two, T.whoTwo]].map(([t, d], i) => `<button class="btn seat${i ? ' go' : ''}" data-go="mode:${[i + 1, go.sid, go.z, go.way]
-    .filter(Boolean).join(':')}"><b>${t}</b><span data-pic="seat${i + 1}"></span><small>${d}</small></button>`).join('')}</div>
-    <div class="card note">${T.whoNote}</div>`;
   H.swap = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal">${T.swapGoal}</div><div class="card swap"><span data-pic="swap"></span>
     <b>${T.swap}</b></div><div class="both"><button class="btn go" data-go="ready:mouse" aria-pressed="${!!P.ready.mouse}"><span data-pic="left"></span>
     ${T.readyMouse}</button><div class="card" data-side="keys" aria-live="polite"><span data-pic="space"></span>${T.readyKeys}</div></div>`;
@@ -48,10 +44,8 @@
     for (let i = 0; i < 7; i++) V.piece(c, V.box2(x + (-54 + i * 15.6) * s, y + (-17 + j * 14) * s, 12.5 * s, 11 * s, 2), '#fff', 0); };
   const tag = (c, x, y, t, k) => { const w = U.width(c, t, 27) + 36; V.piece(c, V.box2(x - w / 2, y, w, 50, 14), k, 6); U.text(c, t, x, y + 35, 27); };
   const bend = (c, p, head, k) => { Q.curve(c, p, 12, k); V.piece(c, V.poly(head), k, 4); };
-  const seat = (gap) => (c) => { duo(c, 'wib', 180 - gap, 90, 122); duo(c, 'wab', 180 + gap, 90, 122); U.mouse(c, 180 - gap, 206, 0.46);
-    keys(c, 180 + gap, 206, 0.86); if (gap > 60) Q.line(c, [[180, 44], [180, 238]], 5, '#c9762c'); };
   Object.assign(S.pics, { hadm: pic(46, 62, (c) => U.mouse(c, 22, 37, 0.38)), hadk: pic(84, 44, (c) => keys(c, 42, 21, 0.62)),
-    seat1: pic(360, 246, seat(56)), seat2: pic(360, 246, seat(94)), left: pic(52, 72, (c) => U.mouse(c, 25, 43, 0.44, 'left')),
+    left: pic(52, 72, (c) => U.mouse(c, 25, 43, 0.44, 'left')),
     space: pic(122, 60, (c) => U.key(c, 4, 2, 118, 54, 'Space', null, 'hot')),
     swap: pic(760, 270, (c) => { [['wib', T.mouse, 130, '#ffd86a'], ['wab', T.keys, 630, '#9adcf4']].forEach(([w, t, x, k]) => { duo(c, w, x, 106, 162);
       tag(c, x, 204, t, k); }); U.mouse(c, 252, 226, 0.5); keys(c, 510, 226, 0.85);

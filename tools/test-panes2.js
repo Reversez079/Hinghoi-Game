@@ -53,6 +53,7 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
     await drag(p, { x: x + 50, y: y + 20 }, { x: x + 200, y: y + 120 }); s = await now(p); need(s.box[0] === x && s.miss === 1, 'แถบบนต้องลากไม่ได้ ' + say(s));
     await drag(p, { x: x + w + 3, y: y + h + 3 }, { x: x + 5 * 92 + 60, y: y + 3 * 84 + 80 }); s = await now(p);
       need(!s.hits && s.miss === 1 && await g(p, () => !!window.Game.stage.now.cur.W.told), 'เกินจำนวนต้องบอกจำนวน ไม่ใช่ผิด ' + say(s));
+    await until(p, () => window.Game.stage.now.at); s = await now(p); // ฮูกเดินอยู่ยังไม่มีจุดให้จับ
     const f = s.at, need1 = await g(p, () => window.Game.stage.now.cur.need); await drag(p, f, { x: x + (need1 / 2) * 92 + 56, y: y + 2 * 84 + 78 });
       await until(p, () => window.Game.stage.now.hits === 1 || window.Game.stage.now.n > 0); await end(p); };
   // ต่อกระเบื้อง: ดึงเกินช่องยังไม่ได้ ดึงกลับแล้วได้

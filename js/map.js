@@ -1,7 +1,6 @@
-// แผนที่ 9 ด่านกับ 3 ที่พิเศษ รายการโซนของแต่ละด่าน และลิงก์ตรงจุด เช่น #s1z3 #s4z2-2p #s1z3-memo-2p-40
+// แผนที่ 9 ด่านกับ 3 ที่พิเศษ หน้าเลือกโซนกับแบบฝึก และลิงก์ตรงจุด เช่น #s1z3 #s4z2-2p #s1z3-memo-2p-40
 (function () {
   const Game = window.Game, T = Game.text, S = Game.screens, H = S.html, M = (Game.map = {}), POSTER = [0, 1, 2, 3, 4, 5, 6, 8, 7]; // โปสเตอร์ใน paper-ui.js
-  const stars = (id) => (Game.save.data.stars[id] || []).length;
 
   H.map = () => {
     const card = (s, i) => `<button class="btn place${i ? '' : ' first'}" data-go="book:${s.id}"><i>${i + 1}</i><span data-face="${s.who || 'star'}"></span>
@@ -12,21 +11,27 @@
     return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${T.where}</div><div class="town">${T.stages.map(card).join('')}</div>
       <div class="extra">${T.specials.map(special).join('')}</div>`;
   };
-  H.book = (sid) => {
-    const i = T.stages.findIndex((s) => s.id === sid), s = T.stages[i];
-    const zone = (z, k) => { const id = `${sid}z${k + 1}`, on = Game.stage.zone(sid, k + 1); return `<button class="btn${on ? ' go' : ' later'}"
-      data-go="${on ? 'play:' + sid + ':' + (k + 1) : 'soon'}"><span class="no">${k + 1}</span>${z}${on ? '<span class="got" aria-hidden="true">'
-      + '★'.repeat(stars(id)) + '</span>' : `<em>${T.soonTag}</em>`}</button>`; };
-    return `${S.bar('map', 'map', T.back)}<div class="hang card book"><div><span data-poster="${POSTER[i]}"></span><h2>${i + 1}. ${s.n}</h2>
-      <p>${s.line}</p><p>${T.skill}${s.k}</p></div><div class="zones n${s.z.length}">${s.z.map(zone).join('')}</div></div>`;
+  // เลือกโซนและแบบฝึก: ซ้ายคือโซน ขวาคือการ์ดของโซนที่เลือก กดแบบไหนก่อนก็ได้ เกมไม่ชี้นำ  หน้านี้คือหน้าจบด้วย (st = โซนที่เพิ่งเล่นจบ)
+  const star = (id, w) => { const on = (Game.save.data.stars[id] || []).includes(w);
+    return `<i data-star="${+on}"${on ? ` role="img" aria-label="${T.stars}"` : ''}></i>`; };
+  H.book = ({ sid, z, st }) => {
+    const i = T.stages.findIndex((s) => s.id === sid), s = T.stages[i], id = `${sid}z${z}`, def = Game.stage.zone(sid, z), two = Game.players.two(),
+      P = T.pickWay;
+    const tab = (name, k) => { const on = Game.stage.zone(sid, k + 1); return `<button class="btn${k + 1 === z ? ' go' : ''}${on ? '' : ' later'}"
+      data-go="zone:${sid}:${k + 1}" aria-pressed="${k + 1 === z}"><span class="no">${k + 1}</span><span class="name">${name}<span class="got">${on
+      ? Object.keys(on.ways).map((w) => star(`${sid}z${k + 1}`, w)).join('') : `<em>${T.soonTag}</em>`}</span></span></button>`; };
+    const real = def && def.desk, card = (w, k) => `<button class="btn go way${st && st.z === z && st.way === w ? ' new' : ''}" data-go="play:${sid}:${z}:${w}">
+      <span class="pic" data-way="${id}:${w}"></span><small>${real ? P.real : P.no(k + 1)}</small><b>${real ? s.z[z - 1] : w === 'main' ? P.main
+      : T.ways[w]}</b>${star(id, w)}</button>`;
+    const seat = (n, t) => `<button class="btn${two === (n === 2) ? ' go' : ''}" data-go="mode:${n}" aria-pressed="${two === (n === 2)}" aria-label="${t}"
+      ><span data-duo="${n}"></span><span class="t">${t}</span></button>`, strip = st ? Game.players.strip() : '';
+    return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${st ? T.can + st.can : `${i + 1}. ${s.n}`}</div>
+      <div class="rail n${s.z.length}">${s.z.map(tab).join('')}</div><div class="card book"><h2>${z}. ${s.z[z - 1]}</h2>${def
+      ? `<div class="trio n${Object.keys(def.ways).length}">${Object.keys(def.ways).map(card).join('')}</div>`
+      : `<span data-poster="${POSTER[i]}"></span><p>${T.soon}</p>`}</div>${strip}<div class="crew${strip ? ' mini' : ''}">${seat(1, T.one)}${seat(2,
+        T.two)}</div>`;
   };
-  // โซนถัดไปที่เล่นได้ในด่านเดียวกัน หรือด่านถัดไป
-  M.next = (sid, z) => {
-    const i = T.stages.findIndex((s) => s.id === sid); for (let k = z + 1; k <= T.stages[i].z.length; k++) if (Game.stage.zone(sid, k)) return [sid, k];
-    for (let j = i + 1; j < T.stages.length; j++) for (let k = 1; k <= T.stages[j].z.length;
-      k++) if (Game.stage.zone(T.stages[j].id, k)) return [T.stages[j].id, k];
-    return null;
-  };
+  H.done = H.book;
   // อ่านลิงก์ คืน null ถ้าไม่ใช่ลิงก์ของเกม
   M.link = (hash) => {
     if (hash === '#map') return { to: 'map' }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };

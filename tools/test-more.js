@@ -8,7 +8,7 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   const now = (p) => g(p, () => { const s = window.Game.stage.now; return { hits: s.hits, miss: window.Game.hint.state().miss, held: !!s.held, next: s.next,
     n: s.n,
     phase: s.phase, at: s.targets.map((t) => ({ x: t.x, y: t.y, need: t.need, done: !!t.done, k: t.k })), order: s.order }; });
-  const steps = async (p, stop, n = 60) => { for (let i = 0; i < n && !await g(p, stop); i++) { for (const a of await g(p,
+  const steps = async (p, stop, n = 200) => { for (let i = 0; i < n && !await g(p, stop); i++) { for (const a of await g(p,
     () => window.Game.stage.now.bot()) || [])
     await DO[a.do](p, a); await p.waitForTimeout(40); } };
   // ผลที่ไม่ได้สั่งกลับขึ้นต้น ผลชนิดเดียวกับที่สั่งใช้ผลไหนก็ได้
