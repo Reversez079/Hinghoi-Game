@@ -168,7 +168,25 @@ async function slowZone(id) {
 }
 const target = (p) => p.evaluate(() => { const t = window.Game.stage.now.targets[0]; return { x: t.x, y: t.y }; });
 
+// พิมพ์ผิดเพราะอะไร ส่ง event ที่มี code กับ key เหมือนเครื่องจริง เพราะ Playwright เปลี่ยนภาษาของ Windows ไม่ได้
+async function whyCheck() {
+  const p = await open(), bad = await p.evaluate(() => { const I = window.Game.input, out = [];
+    // [ต้องการ, code, ได้, shift, caps, คำตอบ]
+    [['ด', 'KeyF', 'ด', 0, 0, ''], ['ด', 'KeyF', 'f', 0, 0, 'lang'], ['ด', 'KeyF', 'F', 0, 1, 'lang'], ['ด', 'KeyF', 'โ', 0, 1, 'caps'],
+      ['ด', 'KeyF', 'โ', 1, 0, 'shift'], ['ด', 'KeyD', 'ก', 0, 0, 'key'], ['ด', 'KeyD', 'd', 0, 0, 'key'], ['ว', 'Semicolon', ';', 0, 0, 'lang'],
+      ['ผ', 'KeyZ', '(', 0, 1, 'caps'], ['c', 'KeyC', 'แ', 0, 0, 'lang'], ['c', 'KeyC', 'C', 0, 1, 'caps'], ['c', 'KeyC', 'C', 1, 0, 'shift'],
+      ['A', 'KeyA', 'a', 0, 0, 'shift'], ['A', 'KeyA', 'a', 1, 1, 'caps'], ['ู', 'Digit6', 'ุ', 0, 0, 'shift'], ['8', 'Numpad8', 'ArrowUp', 0, 0, 'num'],
+      ['8', 'Numpad7', '7', 0, 0, 'key'], [' ', 'Space', ' ', 0, 0, '']].forEach(([want, code, key, shift, caps, ans]) => {
+      const got = I.why({ code, key, shift: !!shift, caps: !!caps }, want);
+        if (got !== ans) out.push(`ต้องการ ${want} กด ${code} ได้ ${key}: ตอบ ${got} ควรเป็น ${ans}`); });
+    if (Object.values(I.layout).some((k) => k.length !== 4 || k.some((c) => !c))) out.push('ตารางแป้นไม่ครบ');
+    [['KeyF', 'ด', 'th'], ['Semicolon', ';', 'en'], ['KeyZ', '(', 'th'], ['F2', 'F2', 'th'], ['KeyA', 'a', 'en']].forEach(([code, key, lang]) => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, key }));
+        if (I.lang !== lang) out.push(`กด ${code} ได้ ${key} ภาษาต้องเป็น ${lang} ได้ ${I.lang}`); });
+    return out; }); need(!bad.length, bad.join('\n')); clean(p);
+}
 const SUITES = {
+  why: whyCheck,
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };

@@ -63,6 +63,9 @@
     P(c, B(x0 - 16, y0 - 14, 15 * KW + 27, KH * 5 + 24, 18), g(c, 0, y0, 0, 720, '#5b4390', '#33235e'), 12);
     EN.forEach(([row, dx], j) => [...row].forEach((k, i) => U.key(c, x0 + (dx + i) * KW, y0 + j * KH, KW, KH, [...TH[j]][i], k, st(k), o.lang)));
       special.forEach(([j, i, w, t]) => U.key(c, x0 + i * KW, y0 + j * KH, w * KW, KH, t, null, st(t === ' ' ? 'Space' : t)));
+    // แถบสีบอกนิ้ว 4 สี ซ้ายขวาเหมือนกัน
+    if (o.fingers) EN.forEach(([row, dx], j) => [...row].forEach((k, i) => { const n = j ? i : i - 1, f = n < 4 ? Math.max(0, n) : n < 6 ? 3 : Math.max(0,
+      9 - n); c.fillStyle = Art.paperProps.FINGER[n === 4 ? 3 : f]; B(x0 + (dx + i) * KW + 8, y0 + j * KH + KH - 15, KW - 21, 5, 2)(c); c.fill(); }));
     if (o.caps) { O(x0 + 1.45 * KW, y0 + 2 * KH + 11, 5.5)(c); c.fillStyle = '#3fdc6a'; c.fill(); }
   }
   function numpad(c, o) {
