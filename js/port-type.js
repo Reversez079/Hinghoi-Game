@@ -107,4 +107,6 @@
           40, 24,
           '#3a7a5a', 'right', LAT); U.text(d, r.d, 26, 84, 25, U.PLUM, 'left'); if (old) U.text(d, T.seen, 536, 84, 24, '#7a5a9a', 'right'); }); }); },
     front: (c, st) => board(c, st, st.mode === 'type', st.w, typed(st), false) };
+  // ของที่วิธีเล่นซ้ำใช้ต่อ (js/port-more.js js/port-more2.js)
+  Object.assign(Port, { warm, board, caret, tap, enter, erase, same, clean, full, wide, sail, PX });
 })();

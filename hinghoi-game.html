@@ -552,9 +552,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         pic: [[1, 3], [2, 4], [3, 6]], make: 5 }, // pic = [กี่ลาย, กี่ช่องที่ว่าง] make = วางกี่ชิ้นจึงกดเสร็จได้
       s6z6: { tasks: 8, next: 0.9, place: { note: [330, 40, 700, 440] } }, // สองรอบ รอบละ 4 ขั้น: พิมพ์ บันทึก ปิด เปิดกลับมา
       // ด่าน 7: gap = เคาะสองทีห่างกันได้กี่วินาที  count = กี่เกาะ  pages = เกาะมีกี่หน้านอกจากหน้าแรก (2 หรือ 3)
-      s7z1: { count: 4, gap: 0.8 }, s7z2: { count: 3, pages: [2, 2, 3] }, s7z3: { count: 3, lost: 2.6, keep: 3.4 },
+      s7z1: { count: 4, gap: 0.8, order: 4, dark: 4 }, s7z2: { count: 3, pages: [2, 2, 3], order: 3, pic: 1 },
+      s7z3: { count: 3, lost: 2.6, keep: 3.4, order: 4, memo: 4, look: 5 }, // look = เปิดป้ายที่อยู่ให้ดูกี่วินาที
         // lost = ไปเจอทะเลว่าง keep = ดูเกาะที่ไปถึง กี่วินาที
-      s7z4: { count: 3 }, s7z5: { tasks: 4, next: 0.9, place: { chrome: [170, 14, 960, 548], edge: [170, 14, 960, 548] } },
+      s7z4: { count: 3, order: 4, make: 3 }, s7z5: { tasks: 4, next: 0.9, place: { chrome: [170, 14, 960, 548], edge: [170, 14, 960, 548] } },
       s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
       // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขใน scenes คือขนาดเป้า
       s1z3: { scenes: [[130], [100, 96, 92, 88, 84], [84, 80, 76, 72, 68], [70, 66, 62, 58, 54], [58, 54, 50, 47, 44]] }
@@ -587,7 +588,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         clone: 'กดปุ่มลัด', bill: 'เปิดใบสั่ง แล้วพิมพ์ชื่อ', flip: 'เปิดรูปที่ถาม', blow: 'เป่าเมฆถอยหนึ่งช่อง', number: 'จำแถวล่าง กดเลข',
         read: 'เปิดใบขอ แล้วอ่านชื่อ', myTurn: 'ตาตัวเอง กดเลขแฟ้ม', light: 'ส่องไฟหาชื่อแฟ้ม', tellIt: 'เลือกที่อยู่ แล้วกด',
       door: 'กดเลขเปิด แล้วปิด', glue: 'กดให้ติดกัน', grow: 'กดค้าง ยืดห้อง', tell: 'กดเลขห้อง', freeze: 'กดค้าง ให้ฮูกหยุด',
-      boat: 'เลือกเรือ แล้วกด', roll: 'เลื่อนหน้าขึ้นลง', url: 'พิมพ์ที่อยู่', search: 'พิมพ์คำค้น',
+      boat: 'เลือกเรือ แล้วกด', ticket: 'เปิดตั๋ว แล้วอ่าน', call: 'พิมพ์ชื่อเรือ', fix: 'พิมพ์ตัวที่ถูก', words: 'กดเลข เลือกคำ', roll: 'เลื่อนหน้าขึ้นลง',
+        url: 'พิมพ์ที่อยู่', search: 'พิมพ์คำค้น',
       who: (n, what) => `คนที่ ${n} ${what}`, man: (n) => `คนที่ ${n}`, sign: 'เปิดป้าย', again: 'รอบหน้าสลับที่',
       keysTurn: 'ตาคนแป้น', mouseTurn: 'ตาคนเมาส์' },
     swapGoal: 'พร้อมทั้งคู่ แล้วไปต่อ', swap: 'ลุกสลับที่กัน', readyMouse: 'คนเมาส์ คลิก', readyKeys: 'คนแป้น กด', cleared: 'พร้อมเล่นใหม่แล้ว',
@@ -671,10 +673,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         can: 'หาไฟล์จากที่อยู่ของไฟล์' },
       s6z5: { pic: 'โคลนกระเบื้องปูลาย', make: 'แต่งสวนด้วยการโคลน', goal: 'ปลูกดอกไม้ให้เต็มกระถาง', word: (t, st) => st.ask, can: 'คัดลอก วาง และย้อนกลับ' },
       s6z6: { goal: 'บันทึก แล้วเปิดกลับมา', can: 'บันทึกไฟล์ แล้วเปิดกลับมาได้' },
-      s7z1: { goal: 'ขึ้นเรือไปเกาะ', word: (t, st) => st.ask, can: 'เปิดเบราว์เซอร์' },
-      s7z2: { goal: 'เที่ยวให้ครบทุกหน้า', word: (t, st) => st.ask, can: 'คลิกลิงก์ไปหน้าต่าง ๆ' },
-      s7z3: { goal: 'พิมพ์ที่อยู่ไปเกาะ', word: (t, st) => st.ask, can: 'พิมพ์ที่อยู่เว็บ' },
-      s7z4: { goal: 'ไม่รู้ที่อยู่ ถามประภาคาร', word: (t, st) => st.ask, can: 'ค้นหา และเลือกผลที่ตรง' },
+      s7z1: { order: 'ขึ้นเรือให้ตรงกับตั๋ว', dark: 'เรียกเรือออกจากหมอก', goal: 'ขึ้นเรือไปเกาะ', word: (t, st) => st.ask, can: 'เปิดเบราว์เซอร์' },
+      s7z2: { order: 'คำตอบอยู่หน้าไหน', pic: 'เก็บชิ้นแผนที่ทุกหน้า', goal: 'เที่ยวให้ครบทุกหน้า', word: (t, st) => st.ask, can: 'คลิกลิงก์ไปหน้าต่าง ๆ' },
+      s7z3: { order: 'แก้ที่อยู่ให้ถูก', memo: 'จำที่อยู่ แล้วพิมพ์เอง', goal: 'พิมพ์ที่อยู่ไปเกาะ', word: (t, st) => st.ask, can: 'พิมพ์ที่อยู่เว็บ' },
+      s7z4: { order: 'เลือกคำไปถามประภาคาร', make: 'ผสมคำ แล้วดูว่าเจออะไร', goal: 'ไม่รู้ที่อยู่ ถามประภาคาร', word: (t, st) => st.ask,
+        can: 'ค้นหา และเลือกผลที่ตรง' },
       s7z5: { goal: 'ค้นหา แล้วเปิดเว็บ', can: 'ค้นหา และพิมพ์ที่อยู่เว็บเอง' },
       s1z4: { goal: 'คลิกรูปนี้', can: 'คลิกรูปบนจอคอม' }
     },
@@ -691,7 +694,25 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         barFirst: 'คลิกช่องที่อยู่ก่อน',
       // ประภาคาร
       ask: 'พิมพ์คำนี้ แล้วกด Enter', pick: 'เลือกผลที่ตรง', typeGoal: (k) => `ค้นหาคำว่า ${k}`, open: 'เปิดดู', back: 'ย้อนกลับ', notThis: 'ไม่ใช่เว็บที่หา',
-      seen: 'ดูแล้ว', google: [['Google Chrome', 'คือเบราว์เซอร์ = เรือ'], ['Google', 'คือเว็บค้นหา = ประภาคาร'], ['', 'ใช้จาก Edge ก็ได้']] },
+      seen: 'ดูแล้ว', google: [['Google Chrome', 'คือเบราว์เซอร์ = เรือ'], ['Google', 'คือเว็บค้นหา = ประภาคาร'], ['', 'ใช้จาก Edge ก็ได้']],
+      // วิธีเล่นซ้ำ: ตั๋วเรือ หมอก
+      names: { chrome: 'Google Chrome', edge: 'Microsoft Edge', paint: 'Paint', note: 'Notepad' }, ticket: 'ตั๋วเรือ', ride: (n) => `ไป${n} ขึ้นเรือ`,
+      reread: 'อ่านชื่อในตั๋วอีกที', fog: 'หมอกบังเรือ เรียกจากแถบล่าง', call: (w) => `พิมพ์ ${w} แล้วกด Enter`, hit: 'เจอแล้ว', noHit: 'ไม่เจอ',
+      seekBox: 'คลิกช่องค้นหา', boxFirst: 'คลิกช่องค้นหาก่อน', twoMore: 'พิมพ์ชื่อเรือก่อน', seek: 'ค้นหา',
+      // คำตอบอยู่หน้าไหน แผนที่สมบัติ
+      ask1: 'คำถาม', answer: 'คำตอบ', more: 'เลื่อนลงไปดู', useSign: 'คลิกป้ายด้านบน', isThis: 'คลิกคำตอบ', readAsk: 'อ่านคำถามอีกที',
+        homeOf: (w) => `บ้าน${w}`,
+      quest: { food: ['ชอบกินอะไร', (w) => `ของกินของ${w}`], home: ['นอนที่ไหน', (w) => `ที่นอนของ${w}`], toy: ['ชอบเล่นอะไร', (w) => `ของเล่นของ${w}`] },
+      chart: 'แผนที่สมบัติ', toMap: 'ลากไปต่อ', treasure: 'เจอสมบัติแล้ว!',
+      // แก้ที่อยู่ จำที่อยู่
+      onTicket: 'ตั๋วเขียนว่า', oneBad: 'ก้ามพิมพ์มา ผิดหนึ่งตัว', fixIt: 'คลิกตัวที่ผิด แล้วพิมพ์ตัวที่ถูก', tapBad: 'คลิกตัวที่ผิด', okChar: 'ตัวนี้ถูกแล้ว',
+      pickFirst: 'คลิกตัวที่ผิดก่อน', seeTicket: 'ดูที่ตั๋วอีกที', sign: (s) => `ป้ายที่อยู่ เปิดให้ดู ${s} วินาที แล้วพลิก`, again: 'ดูอีกที',
+        show: 'เปิดป้าย',
+      some: 'จำได้แค่ไหน พิมพ์แค่นั้นก่อน', openFirst: 'เปิดป้ายดูก่อน',
+      // เลือกคำค้น ผสมคำ
+      wants: 'อยากรู้ว่า', useWord: 'เลือกคำนี้', offWord: 'เอาคำนี้ออก', wide: 'ผลกว้างไป ลองเปลี่ยนคำ', notAns: 'ไม่ตรงกับที่อยากรู้', thanks: 'ได้คำตอบแล้ว',
+      pick2: 'เลือก 2 คำ', pick3: 'เลือก 2 หรือ 3 คำ', only3: 'เลือกได้ 3 คำ', anyWord: 'เลือกคำที่ชอบ', nextIsle: 'เกาะต่อไป', mate: 'ให้เพื่อนเลือกด้วย',
+      mix: { and: 'กับ', giant: 'ยักษ์', tiny: 'จิ๋ว', rainbow: 'สีรุ้ง', fly: 'บินได้', dance: 'ชอบเต้น', night: 'ตอนกลางคืน' } },
     // หน้าต่างกระดาษในด่าน 5: ชื่อห้อง และคำบนป้ายที่เป้า
     pane: { rooms: ['ห้องดาว', 'ห้องเดือน', 'ห้องใบไม้', 'ห้องเก็บฝน', 'ห้องเมฆ'], open: 'เปิด', hi: 'ทักฮูก', close: 'ปิด', bar: 'จับแถบบน ลากไป', min: 'ย่อ',
       small: 'กดให้เล็กลง', max: 'กดขยายเต็มจอ', se: 'จับมุม ดึงออก', e: 'จับขอบข้าง ดึงออก', s: 'จับขอบล่าง ดึงลง', wake: 'ปลุก', hello: 'ฮูก ฮูก!',
@@ -8191,6 +8212,25 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       [['อยากวาดรูป', 'บ้าน' + w], 'วาดบ้าน' + w, `draw.test/${e}`, 'สอนวาดทีละขั้น', 'ดอกไม้'],
       [['อยากซื้อ', 'บ้านตุ๊กตา' + w], 'บ้านตุ๊กตา' + w, `toy.test/${e}`, 'ร้านขายของเล่น', 'รถ']] })
   ];
+  // เว็บของสัตว์ที่มีคำถามให้หาคำตอบ [คำ, ชื่อในที่อยู่, ใครบ้าง, { หน้า: ของสามอย่าง }]
+  const beds = ['บ้าน', 'ต้นไม้', 'เรือ'], toys = ['ว่าว', 'รถ', 'ดอกไม้'];
+  Web.quest = [['แมว', 'cat', ['แมวดำ', 'แมวส้ม', 'แมวขาว'], ['ปลา', 'ไข่', 'ขนม']], ['หมา', 'dog', ['หมาดำ', 'หมาแดง', 'หมาขาว'], ['ไข่', 'ปลา', 'ขนม']],
+    ['ลิง', 'monkey', ['พ่อลิง', 'แม่ลิง', 'ลูกลิง'], ['กล้วย', 'ไข่', 'ขนม']], ['ช้าง', 'elephant', ['พ่อช้าง', 'แม่ช้าง', 'ลูกช้าง'], ['กล้วย', 'ต้นไม้',
+      'ขนม']],
+    ['วัว', 'cow', ['วัวดำ', 'วัวแดง', 'วัวขาว'], ['ต้นไม้', 'ดอกไม้', 'กล้วย']], ['ไก่', 'hen', ['พ่อไก่', 'แม่ไก่', 'ลูกไก่'], ['หนอน', 'กล้วย', 'ขนม']]]
+    .map(([w, e, who, food]) => [w, e, who, { food, home: beds, toy: toys }]);
+  // เรื่องที่อยากรู้ เลือกคำค้นเอง: [คำถาม, คำที่ช่วย, ผลที่ตอบได้, ผลอื่นของคำนั้นคำเดียว]  ผล = [ชื่อ, ที่อยู่, คำอธิบาย]
+  Web.wonder = [
+    (w, e) => [w + 'กินอะไร', 'อาหาร', ['อาหาร' + w, `${e}.test/food`, w + 'กินอะไรบ้าง'], ['ร้านอาหาร', 'food.test', 'ข้าวและก๋วยเตี๋ยว']],
+    (w, e) => [w + 'นอนที่ไหน', 'บ้าน', ['บ้านของ' + w, `${e}.test/home`, 'ที่นอนอุ่น ๆ'], ['ขายบ้าน', 'home.test', 'บ้านหลังใหญ่ มีสวน']],
+    (w, e) => ['วาด' + w + 'อย่างไร', 'วาด', ['สอนวาด' + w, `draw.test/${e}`, 'วาดตามทีละขั้น'], ['ร้านสีวาดรูป', 'paint.test', 'ขายสีไม้ สีน้ำ']],
+    (w, e) => [w + 'ป่วย ทำอย่างไร', 'หมอ', ['หมอรักษา' + w, `vet.test/${e}`, `พา${w}ไปหาหมอ`], ['หมอฟัน', 'tooth.test', 'ดูแลฟันให้แข็งแรง']]];
+  Web.vague = ['อยาก', 'หน่อย', 'ช่วย', 'อะไร', 'นะ', 'บ้าง']; // คำที่ค้นแล้วไม่ช่วย
+  // คำที่เอามาผสมเป็นเกาะเอง [คำ, ชื่อในที่อยู่]  คำแต่งมีผลเป็นภาพใน js/port-more2.js
+  Web.mixIn = [['แมว', 'cat'], ['บ้าน', 'house'], ['ปลา', 'fish'], ['ขนม', 'cake'], ['หมา', 'dog'], ['รถ', 'car'], ['ช้าง', 'elephant'], ['เรือ', 'boat'],
+    ['ลิง', 'monkey'], ['ดาว', 'star'], ['ไก่', 'hen'], ['ต้นไม้', 'tree']];
+  Web.mixOn = [[['บิน', 'fly'], ['ยักษ์', 'giant']], [['เต้น', 'dance'], ['จิ๋ว', 'tiny']], [['สายรุ้ง', 'rainbow'], ['ยักษ์', 'giant']], [['กลางคืน', 'night'],
+    ['บิน', 'fly']], [['จิ๋ว', 'tiny'], ['สายรุ้ง', 'rainbow']], [['กลางคืน', 'night'], ['เต้น', 'dance']]];
   const split = (u) => { const m = /^([a-z]+)\.test(?:\/([a-z]*))?$/.exec(u); return m && [m[1], m[2] || '']; };
   // ผลค้นหาของคำที่เด็กพิมพ์เอง [[ชื่อ, ที่อยู่, คำอธิบาย]]  พิมพ์ที่อยู่ในช่องค้นหาก็ได้ผลเหมือนเว็บจริง
   Web.find = (q) => { const s = q.trim().toLowerCase(), at = split(s), k = at ? at[0] : Web.keys.find((n) => s.includes(Web.sites[n].w));
@@ -8218,7 +8258,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     Port = (S.port = {}), RED = '#b8442e', LINK = '#1f6fc0', LAT = "'Noto Sans Thai Looped', sans-serif";
   Object.assign(Port, { RED, LINK, LAT });
   // เรือ: ชื่อเบราว์เซอร์เป็นตัวหนังสือ สีใบเรือตรงกับสีไอคอนในจอคอมจำลอง
-  const BOAT = { chrome: ['Google', 'Chrome', ['#6cc08a', '#2f8a5c']], edge: ['Microsoft', 'Edge', ['#7cc8ff', '#2f78b8']] };
+  const BOAT = { chrome: ['Google', 'Chrome', ['#6cc08a', '#2f8a5c']], edge: ['Microsoft', 'Edge', ['#7cc8ff', '#2f78b8']],
+    paint: ['Paint', 'วาดรูป', ['#ffcf4a', '#d98f1f']], note: ['Notepad', 'จดข้อความ', ['#cdbcf4', '#7a5ac0']] }; // สองลำนี้ไม่ใช่เบราว์เซอร์ มีในตั๋วเรือ
   Port.boat = (c, k, x, y, s, dim) => S.paste(c, 'boat' + k, 360, 360, (d) => { d.translate(0, 160); D.browserBoat(...BOAT[k])(d); }, x, y, s, dim);
   Port.isle = (c, k, x, y, s) => S.paste(c, 'isle' + k, 320, 340, (d) => Web.isle(d, k, 0, 110, 1.24), x, y - 110 * s, s);
   Port.ring = (st, x, y, w, h) => (c) => S.ring(c, x, y, w + Math.sin(st.t * 6) * 4, h + Math.sin(st.t * 6) * 4);
@@ -8444,6 +8485,385 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
           40, 24,
           '#3a7a5a', 'right', LAT); U.text(d, r.d, 26, 84, 25, U.PLUM, 'left'); if (old) U.text(d, T.seen, 536, 84, 24, '#7a5a9a', 'right'); }); }); },
     front: (c, st) => board(c, st, st.mode === 'type', st.w, typed(st), false) };
+  // ของที่วิธีเล่นซ้ำใช้ต่อ (js/port-more.js js/port-more2.js)
+  Object.assign(Port, { warm, board, caret, tap, enter, erase, same, clean, full, wide, sail, PX });
+})();
+</script>
+<script>
+// วิธีเล่นซ้ำด่าน 7 ครึ่งแรก: ticket ตามใบสั่ง mist หาในหมอก (s7z1) quest คำตอบอยู่หน้าไหน chart แผนที่สมบัติ (s7z2)
+// ช่องของกติกาดูหัวไฟล์ js/store.js  ของที่ใช้ร่วมอยู่ใน S.port  คำถามและเกาะอยู่ js/sites.js
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, Port = S.port, Web = Game.web, T = Game.text.port, D = Art.paperProps, V = Art.view,
+    U = Art.board, Q = Art.paper, Hint = Game.hint, Scene = Game.scene, R = Game.rounds, Ty = Game.typing, P = V.piece, B = V.box2,
+    two = () => Game.players.two(), { RED, LINK, LAT, ease } = Port, press = (x, y, ...code) => ({ how: 'key', code, x, y, r: 60 });
+  const slow = (st) => { const a = st.tapped; if (a && st.t - a.at > Game.config.zones[st.id].gap + 0.4) { st.tapped = null; st.miss(false); } return []; };
+
+  // ---- เลือกเรือ ตามใบสั่ง: ตั๋วบอกเกาะและชื่อเรือ มีเรือที่ไม่ใช่เบราว์เซอร์ปนมาหนึ่งลำ  สองคน: คนแป้นเปิดตั๋วแล้วอ่าน
+  const TX = [310, 640, 970], TY = 446, seen = (st) => st.seen || !two();
+  S.ticket = (n, rnd, st) => { const site = Web.keys[(st.set * 5 + n * 4 + 2) % 12], want = ['chrome', 'edge'][(st.set + n) % 2],
+    boats = R.shuffle(['chrome', 'edge', ['paint', 'note'][(st.set + (n >> 1)) % 2]], rnd);
+  return S.one(n, [site, want, ...boats].join(), { rule: 'ticket', site, want, boats }, TX[boats.indexOf(want)], TY); };
+  S.rules.ticket = { duo: 'ticket', keys: () => ['Space'],
+    warm: (c, kit) => { kit.boats.forEach((k) => Port.boat(c, k, 0, 0, 1)); Port.isle(c, kit.site, 0, 0, 1); },
+    begin: (st) => { st.seen = !two(); S.goal(st, Game.text.play.s7z1.order); }, wab: () => [886, 204, 74],
+    focus: (st) => { const t = st.targets[0]; return seen(st) ? { x: t.x, y: t.y + 24, r: 46, word: T.two, how: 'double', side: 'down', secret: st.n > 0 }
+      : press(640, 206, 'Space'); },
+    key: (st, e) => { if (!seen(st) && e.code === 'Space' && !e.repeat) { st.seen = true; Hint.hit(); } return null; },
+    down: (st, e) => { const i = TX.findIndex((x) => S.near(e, x, TY + 10, 290, 276)), k = st.kit.boats[i]; if (i < 0) return 'miss'; st.rock = [i, st.t];
+      if (!S.tap(st, k)) { S.note(st, TX[i], 306, T.oneOfTwo); return null; } if (k === st.kit.want) return st.targets[0];
+      S.note(st, TX[i], 306, k === 'chrome' || k === 'edge' ? T.reread : T.notBoat); return 'miss'; },
+    tick: slow,
+    draw: (c, st) => { const k = st.kit, fin = st.phase !== 'play', u = !fin ? 0 : Scene.lite ? 1 : ease((st.t - st.targets[0].at) / 1.2);
+      if (fin) Port.isle(c, k.site, 760, 470, 0.9);
+      k.boats.forEach((b, i) => { const w = st.rock && st.rock[0] === i ? S.wag(st, st.rock[1]) : 0; if (fin && b !== k.want) return;
+        Port.boat(c, b, TX[i] + (500 - TX[i]) * u + w, TY + 20 * u, 0.86 - 0.3 * u); });
+      S.slip(c, 'ride' + (seen(st) ? k.site + k.want : ''), 440, 124, 400, 160, T.ticket, (d) => { if (!seen(st)) { U.text(d, '?', 200, 108, 74, RED); return; }
+        U.text(d, T.ride(Web.name(k.site)), 152, 62, 27); U.text(d, T.names[k.want], 152, 118, 35, RED, 'center', LAT); Port.isle(d, k.site, 344, 142, 0.36);
+          });
+      } };
+
+  // ---- เลือกเรือ หาในหมอก: สองลำในหมอก ลำหนึ่งมีไอคอนบนแถบล่าง อีกลำต้องพิมพ์หา  สองคน: คนเมาส์คลิกไอคอนและช่องค้นหา คนแป้นพิมพ์
+  // st.q = ที่พิมพ์ในช่องค้นหา st.open = ช่องเปิดอยู่ st.out = { เรือ: เวลาที่ออกจากหมอก }
+  const BX = [392, 888], BY = 352, BAR = 551, SEEK = [520, BAR], APPS = [['start', 370], ['folder', 676], ['', 756], ['note', 838], ['paint', 916]],
+    BOATS = ['chrome', 'edge'], TOP = [420, 178], ROW = [640, 361];
+  S.mist = (n, rnd, st) => { const site = Web.keys[(st.set * 5 + n * 4 + 3) % 12], ks = (st.set + (n >> 1)) % 2 ? ['edge', 'chrome'] : BOATS,
+    icon = BOATS[(st.set + n) % 2];
+  return { list: ks.map((k, i) => ({ s: 150, x: BX[i], y: BY, need: site + k + (k === icon), k })), kit: { rule: 'mist', site, icon, ks } }; };
+  const left = (st, k) => st.targets.find((t) => t.k === k && !t.done), sought = (st) => (left(st, st.kit.icon) && !left(st, other(st)) ? st.kit.icon
+      : other(st)), other = (st) => BOATS.find((k) => k !== st.kit.icon);
+  // ค้นหาแบบเครื่องจริง: พิมพ์ต้นคำของชื่อไหนก็เจอ
+  const found = (q) => (q.length < 2 ? '' : Object.keys(T.names).find((k) => T.names[k].toLowerCase().split(' ').some((w) => w.startsWith(q)
+    || T.names[k].toLowerCase().startsWith(q))) || '');
+  const call = (st, k) => { const t = left(st, k); if (!t) { S.note(st, 640, 190, k === 'note' || k === 'paint' ? T.notBoat : T.gone); return k === 'note'
+    || k === 'paint' ? 'miss' : null; } st.out[k] = st.t; st.memo = null; if (st.open && k !== sought(st)) return t; st.open = false; st.q = ''; return t; };
+  const iconFirst = (st) => !!left(st, st.kit.icon) && (!left(st, other(st)) || (!st.open && st.n % 2 === 0));
+  S.rules.mist = { duo: 'call', keys: () => [],
+    warm: (c, kit) => { kit.ks.forEach((k) => { Port.boat(c, k, 0, 0, 1); Port.icon(c, k, 0, 0, 1); }); fog(c, 0, 0);
+      ['folder', 'start', 'note', 'paint'].forEach((n) => Port.icon(c, n, 0, 0, 1)); },
+    begin: (st) => { st.q = ''; st.open = false; st.out = {}; S.goal(st, Game.text.play.s7z1.dark); }, wab: (st) => (st.open ? [352, 330, 74] : [214, BAR, 74]),
+    focus: (st) => { if (iconFirst(st) && !st.open) return { x: 756, y: BAR, r: 48, word: T.one, side: 'up' };
+      if (!st.open) return { x: SEEK[0], y: SEEK[1], r: 74, word: T.seekBox, side: 'up' }; const w = sought(st);
+      return { how: 'key', x: 640, y: 236, r: 60, both: true,
+        bot: found(st.q) === w ? Port.enter : w.startsWith(st.q) ? Port.tap(w[st.q.length]) : Port.erase }; },
+    down: (st, e) => { if (st.open && S.near(e, ROW[0], ROW[1], 360, 88) && found(st.q)) return call(st, found(st.q));
+      if (S.near(e, SEEK[0], SEEK[1], 206, 66)) { if (!st.open) { st.open = true; Hint.hit(); } return null; }
+      const a = APPS.find(([, x]) => S.near(e, x, BAR, 74, 78)); if (!a) return S.near(e, 640, 320, 440, 300) && st.open ? null : 'miss';
+      if (!a[0]) return call(st, st.kit.icon); S.note(st, a[1], BAR - 44, T.notBoat); return 'miss'; },
+    key: (st, e) => { const back = e.code === 'Backspace', end = /Enter$/.test(e.code), ch = e.key.toLowerCase(); if ((e.repeat && !back) || (!end && !back
+      && (e.mod || [...e.key].length !== 1))) return null; if (!st.open) { S.note(st, SEEK[0], BAR - 44, T.boxFirst); return null; }
+      if (end) { const k = found(st.q); if (k) return call(st, k); S.note(st, 640, 190, st.q ? T.noHit : T.twoMore); return 'miss'; }
+      if (back) { st.q = st.q.slice(0, -1); return null; }
+      if (/[\u0E01-\u0E5B]/.test(ch)) { S.note(st, 640, 190, Ty.grave() ? Game.text.type.grave : Game.text.type.win); return 'miss'; }
+      if (!/[a-z ]/.test(ch) || st.q.length > 14) return null; st.q += ch; if (sought(st).startsWith(st.q)) Hint.hit(); return null; },
+    draw: (c, st) => { const k = st.kit, fin = st.phase !== 'play', a0 = c.globalAlpha; if (fin) Port.isle(c, k.site, 640, 420, 0.8);
+      k.ks.forEach((b, i) => { const at = st.out[b], u = at === undefined ? 0 : Scene.lite ? 1 : ease((st.t - at) / 1.1);
+        Port.boat(c, b, BX[i], BY + 14 - Math.sin(u * 3.1) * 16, 0.88); if (u < 1) { c.globalAlpha = a0 * (1 - u); fog(c, BX[i] + (i ? 260 : -260) * u, BY);
+          c.globalAlpha = a0; } });
+      if (!st.open && !fin) S.card(c, 'fog', 400, 108, 480, 58, 'nav', (d) => U.text(d, T.fog, 240, 39, 28, '#fff6dc'));
+      if (st.open && !fin) search(c, st); bar(c, st); } };
+  // หมอกต้องฟุ้ง จึงวาดผืนเล็กเองครั้งเดียว ไม่ใช้กระดาษตัดที่มีขอบ  ยังเห็นเรือจาง ๆ อยู่ข้างหลัง
+  let mist = null; const fog = (c, x, y) => { if (!mist) { const [v, d] = Q.canvas(310, 230); mist = v; for (const [a, b, r, k] of [[92, 78, 88, 0.8], [174, 70,
+    92, 0.8], [226, 104, 80, 0.75], [84, 146, 82, 0.8], [156, 150, 88, 0.8], [226, 158, 72, 0.75]]) { const G = d.createRadialGradient(a, b, 6, a, b, r);
+    G.addColorStop(0, `rgba(238,240,250,${k})`); G.addColorStop(0.55, `rgba(232,234,248,${k * 0.8})`); G.addColorStop(1, 'rgba(232,234,248,0)');
+    d.fillStyle = G; d.fillRect(a - r, b - r, r * 2, r * 2); } } c.drawImage(mist, x - 340, y - 250, 680, 500); };
+  const lens = (c, x, y, s) => { V.disc(x, y, 11 * s)(c); c.lineWidth = 5 * s; c.strokeStyle = U.PLUM; c.stroke(); Q.line(c, [[x + 8 * s, y + 9 * s],
+    [x + 18 * s, y + 19 * s]], 5 * s, U.PLUM); };
+  const search = (c, st) => { const [x, y] = TOP, w = sought(st), hit = found(st.q), px = 32; S.card(c, 'seek', x, y, 440, 300, 'cream', (d) => {
+    P(d, B(22, 22, 396, 62, 31), '#fff', 4); lens(d, 56, 49, 0.9); });
+  if (w.startsWith(st.q)) U.text(c, w, x + 86, y + 64, px, 'rgba(107,47,60,.3)', 'left', LAT); U.text(c, st.q, x + 86, y + 64, px, U.PLUM, 'left', LAT);
+  c.font = `700 ${px}px ${LAT}`; Port.caret(c, st, x + 86 + c.measureText(st.q).width, y + 34, 38);
+  if (!hit) { const off = !w.startsWith(st.q); U.text(c, off ? T.noHit : T.call(w), 640, y + 150, 28, off ? RED : U.PLUM); if (off) U.text(c, T.erase, 640,
+    y + 200, 28); return; }
+  U.text(c, T.hit, x + 24, y + 122, 26, RED, 'left'); S.card(c, 'hit' + hit, x + 22, y + 138, 396, 90, 'go', (d) => { Port.boat(d, hit, 48, 44, 0.22);
+    U.text(d, T.names[hit], 92, 56, 30, U.PLUM, 'left', LAT); }); U.text(c, T.enter, 640, y + 272, 28, RED); };
+  const bar = (c, st) => { S.paste(c, 'mbar', 740, 150, (d) => { P(d, B(-330, -43, 660, 86, 20), '#eef2fa', 9); P(d, B(-220, -28, 200, 56, 28), '#fff', 3);
+    lens(d, -192, -4, 0.8); U.text(d, T.seek, -106, 11, 29); }, 640, BAR, 1); APPS.forEach(([n, x]) => Port.icon(c, n || st.kit.icon, x, BAR, 56));
+  const k = st.kit.icon, w = 92; S.card(c, 'mtip' + k, 756 - w / 2, BAR - 88, w, 38, 'cream', (d) => U.text(d, T.names[k].split(' ')[1], w / 2, 28, 24));
+  if (st.phase === 'play' && two() && st.open && left(st, k)) Port.ring(st, 756, BAR, 76, 72)(c); };
+
+  // ---- หน้าเว็บบนเวที: ป้ายไปแต่ละหน้าอยู่บน เนื้อหายาวสองจอ เลื่อนด้วยล้อหรือลูกศร  paint วาดเนื้อหาทั้งหน้า (0,0 = มุมซ้ายบน)
+  // เนื้อหาวาดลงผืนเดียวที่ใช้ซ้ำ วาดใหม่เฉพาะตอน key เปลี่ยน (เครื่องช้า)
+  const F = [510, 212, 580, 330], H = F[3] - 56, FY = F[1] + 56; let sheet = null, drawn = '';
+  const tabs = (st) => { const n = st.kit.pages.length; return st.kit.pages.map((p, i) => ({ p, x: n === 4 ? 560 + i * 158 : 590 + i * 210, y: n === 4 ? 162
+    : 156 })); };
+  const page = (c, st, url, key, paint, ticks) => { const z = Scene.lite ? 1 : 1.4, [x, , w] = F; tabs(st).forEach((t) => { const on = t.p === st.page,
+    s = tabs(st).length === 4 ? 0.76 : 0.94; S.paste(c, 'sign' + t.name + t.p + on + st.kit.rule, 230, 160, (d) => D.linkSign(name(st, t.p), on)(d), t.x, t.y,
+    s); if (ticks && ticks(t.p)) Port.tick(c, t.x + 54, t.y - 8, 0.8); });
+  Port.frame(c, ...F, url); st.slid = S.ease(st, st.slid || 0, st.roll * H, 9); if (!sheet) sheet = Q.canvas(Math.ceil(w * 1.4), Math.ceil(H * 2.8));
+  const [v, d] = sheet, id = key + z; if (drawn !== id) { drawn = id; d.setTransform(1, 0, 0, 1, 0, 0); d.clearRect(0, 0, v.width, v.height);
+    d.setTransform(z, 0, 0, z, 0, 0); paint(d); }
+  c.save(); c.beginPath(); c.rect(x, FY, w, H); c.clip(); c.drawImage(v, 0, 0, w * z, H * 2 * z, x, FY - st.slid, w, H * 2); c.restore();
+  c.fillStyle = '#e4dccf'; B(x + w - 16, FY + 8, 10, H - 18, 5)(c); c.fill(); c.fillStyle = '#a8906f'; B(x + w - 16, FY + 8 + (st.slid / H) * (H / 2 - 9),
+    10, H / 2 - 9, 5)(c); c.fill(); };
+  const roll = (st, d) => { const v = d > 0 ? 1 : 0; if (v !== st.roll && !st.held) { st.roll = v; Hint.busy(); } return null; };
+  const go = (st, e) => { const t = tabs(st).find((q) => S.near(e, q.x, q.y - 8, tabs(st).length === 4 ? 144 : 184, 72)); if (!t) return false;
+    if (t.p === st.page) S.note(st, t.x, t.y - 34, T.here); else { st.page = t.p; st.roll = st.slid = 0; Hint.busy(); if (st.want && st.want(t.p)) Hint.hit(); }
+    return true; };
+  const web = { duo: 'roll', keys: () => ['ArrowUp', 'ArrowDown'], wab: (st) => (st.at && st.at.how === 'key' ? [1046, 330, 74] : null),
+    key: (st, e) => (/^Arrow(Up|Down)$/.test(e.code) ? roll(st, e.code === 'ArrowDown' ? 1 : -1) : null),
+    wheel: (st, e) => { if (two()) { S.note(st, 800, 300, T.waitRoll); return null; } return roll(st, e.dy); } };
+  // จุดที่ต้องไปต่อ: เปลี่ยนหน้า หรือเลื่อนให้เห็น  null = เห็นของแล้ว
+  const toward = (st, p, r, secret) => { if (st.page !== p) { const t = tabs(st).find((q) => q.p === p); return { x: t.x, y: t.y - 8, r: 84, word: T.go(name(st,
+    p)), side: 'down', secret }; } if (st.roll === r) return null; const k = r > st.roll; if (two()) return { ...press(1046, 440, k ? 'ArrowDown' : 'ArrowUp'),
+      both: true }; return { x: 800, y: 400, r: 70, near: true, how: k ? 'wheeldown' : 'wheelup', word: T.wheel, bot: [{ do: 'wheel', x: 800, y: 400,
+        dy: k ? 120 : -120 }] }; };
+  const name = (st, p) => (st.kit.w && p === 'home' ? T.homeOf(st.kit.w) : Web.kinds[p][0]);
+
+  // ---- เกาะคือเว็บไซต์ ตามใบสั่ง: คำถามหนึ่งข้อ หาว่าคำตอบอยู่หน้าไหน แล้วคลิกคำตอบ  สองคน: คนแป้นเลื่อนหน้า
+  const CX = [98, 280, 462], CY = H + 154;
+  S.quest = (n, rnd, st) => { const id = st.set * 3 + n, pet = id % 6, q = Math.floor(id / 6), kinds = ['food', 'home', 'toy'], // 36 ข้อของ 12 ชุดไม่ซ้ำกันเลย
+    [w, e, all, data] = Web.quest[pet], who = all[(q + pet) % 3], ans = kinds[(q + Math.floor(q / 3) + pet * 2) % 3],
+    pages = ['', ...R.shuffle([ans, kinds[(kinds.indexOf(ans) + 1 + (st.set % 2)) % 3]], rnd)], names = R.shuffle(all, rnd), cards = {};
+  pages.slice(1).forEach((p) => { cards[p] = R.shuffle(data[p], rnd); });
+  return S.one(n, [who, ans, ...pages, ...names].join(), { rule: 'quest', w, e, who, ans, pages, names, cards }, F[0] + CX[names.indexOf(who)], FY + CY - H); };
+  S.rules.quest = { ...web, warm: (c, kit) => { S.pic(c, kit.w, 0, 0, 90); Object.values(kit.cards).flat().forEach((w) => S.pic(c, w, 0, 0, 90)); },
+    begin: (st) => { st.page = ''; st.roll = st.slid = 0; st.want = (p) => p === st.kit.ans; S.goal(st, Game.text.play.s7z2.order); },
+    focus: (st, t) => toward(st, st.kit.ans, 1, st.n > 0) || { x: t.x, y: t.y, r: 82, word: T.isThis, secret: st.n > 0 },
+    down: (st, e) => { if (go(st, e)) return null; const k = st.kit, i = st.roll && st.page ? CX.findIndex((x) => S.near(e, F[0] + x, FY + CY - H, 174, 188))
+      : -1; if (i < 0) return S.near(e, 800, 377, 580, 330) ? null : 'miss'; if (st.page === k.ans && k.names[i] === k.who) return st.targets[0];
+      S.note(st, F[0] + CX[i], 316, T.readAsk); return 'miss'; },
+    draw: (c, st) => { const k = st.kit, fin = st.phase !== 'play', got = fin && k.cards[k.ans][k.names.indexOf(k.who)], q = T.quest[k.ans];
+      S.slip(c, 'q' + k.who + k.ans, 204, 132, 264, 150, T.ask1, (d) => { U.text(d, k.who, 132, 72, 38, RED); U.text(d, q[0], 132, 118, 30); });
+      if (got) S.card(c, 'got' + got, 204, 312, 264, 170, 'go', (d) => { U.text(d, T.answer, 132, 40, 27, RED); S.pic(d, got, 132, 100, 96); });
+      page(c, st, `${k.e}.test${st.page ? '/' + st.page : ''}`, ['quest', st.n, st.set, k.who, st.page, fin].join(), (d) => { const p = st.page;
+        U.text(d, p ? T.quest[p][1](k.w) : 'เกาะ' + k.w, 285, 50, 34, RED); S.pic(d, k.w, 285, 146, 130); U.text(d, p ? T.more : T.useSign, 285, 254, 27);
+        if (p) [225, 345].forEach((x, i) => { const s = i ? 128 : -128; V.poly([[285 + s, 238], [285 + s + 22, 238], [285 + s + 11, 254]])(d);
+          d.fillStyle = RED; d.fill(); void x; });
+        if (!p) { [90, 285, 480].forEach((x, i) => S.pic(d, i === 1 ? 'ดอกไม้' : 'ต้นไม้', x, H + 150, i === 1 ? 90 : 150)); return; }
+        U.text(d, T.quest[p][1](k.w), 285, H + 40, 32, RED); k.names.forEach((n, i) => { const on = got && p === k.ans && n === k.who; P(d, B(CX[i] - 84,
+          CY - 92, 168, 186, 14), on ? '#ffe07a' : '#f2ece2', 4); S.pic(d, k.cards[p][i], CX[i], CY - 18, 104); U.text(d, n, CX[i], CY + 78, 30); }); }); } };
+
+  // ---- เกาะคือเว็บไซต์ ต่อเป็นภาพ: ทุกหน้าซ่อนแผนที่ไว้หนึ่งชิ้น เปิดให้ครบแล้วลากมาต่อ  สองคน: คนแป้นเลื่อนหน้าหาชิ้น
+  const CARD = [200, 126, 270, 304], SZ = 112, slot = (i) => [276 + (i % 2) * 118, 238 + (i > 1) * 118], PX = [100, 285, 470];
+  S.chart = (n, rnd, st) => { const site = Web.keys[(st.set * 5 + 1) % 12], pages = ['', ...Web.sites[site].pages], rows = R.shuffle([0, 1, 1], rnd),
+    bits = R.shuffle([0, 1, 2, 3], rnd), at = pages.map((_, i) => ({ row: i ? rows[i - 1] : 0, x: PX[Math.floor(rnd() * 2) * 2] }));
+  return { list: pages.map((p, i) => ({ s: 100, x: slot(bits[i])[0], y: slot(bits[i])[1], need: site + p + bits[i], p, bit: bits[i], row: at[i].row,
+    px: at[i].x })), kit: { rule: 'chart', site, pages, look: Math.floor(rnd() * 6) } }; };
+  // แผนที่ทั้งใบ วาดครั้งเดียว แล้วตัดเป็นสี่ชิ้น
+  let map = null, mapOf = ''; const whole = (st) => { const id = st.kit.site + st.kit.look; if (mapOf === id) return map; mapOf = id; const [v,
+    d] = Q.canvas(448,
+    448), s = 224, k = st.kit.look, flip = k % 2, spot = [[0.6, 0.72], [0.36, 0.7], [0.66, 0.36]][k % 3]; d.scale(2, 2); P(d, B(0, 0, s, s, 4), '#8ad0f0', 0);
+    P(d, V.disc(s * 0.5, s * 0.53, s * 0.43, s * 0.36), '#ffe0a0', 3); P(d, V.disc(s * (flip ? 0.6 : 0.4), s * 0.46, s * 0.24, s * 0.17), '#7ac870', 2);
+    d.setLineDash([12, 10]); Q.curve(d, [s * (flip ? 0.9 : 0.1), s * 0.14, s * (flip ? 0.3 : 0.7), s * 0.3, s * spot[0], s * spot[1]], 7, '#c9502c');
+    d.setLineDash([]); S.pic(d, 'ต้นไม้', s * (flip ? 0.72 : 0.26), s * 0.42, s * 0.28); S.pic(d, ['บ้าน', 'เรือ', 'ดอกไม้'][(k >> 1) % 3], s * (flip ? 0.24
+      : 0.78), s * 0.5, s * 0.22); const [x, y] = [s * spot[0], s * spot[1]]; [[1, 1], [1, -1]].forEach(([a, b]) => Q.line(d, [[x - 14 * a, y - 14 * b], [x
+        + 14 * a, y + 14 * b]], 11, '#d9302c')); map = v; return v; };
+  const bit = (c, st, i, x, y, s) => { c.save(); c.translate(x - s / 2, y - s / 2); c.drawImage(whole(st), (i % 2) * 224, (i > 1) * 224, 224, 224, 0, 0, s, s);
+    c.lineWidth = 4; c.strokeStyle = '#fff6e2'; B(0, 0, s, s, 6)(c); c.stroke(); c.restore(); };
+  const here = (st) => st.targets.find((t) => t.p === st.page && !t.done), pos = (t) => [F[0] + t.px, FY + 176];
+  S.rules.chart = { ...web, warm: (c, kit, list, st) => { whole({ ...st, kit }); Port.isle(c, kit.site, 0, 0, 1); kit.pages.forEach((p) =>
+    Web.kinds[p][2].forEach((w) => S.pic(c, w, 0, 0, 90))); },
+    begin: (st) => { st.page = ''; st.roll = st.slid = 0; st.want = (p) => st.targets.some((t) => t.p === p && !t.done); S.goal(st, Game.text.play.s7z2.pic); },
+    focus: (st, t) => { const q = here(st) || t; return toward(st, q.p, q.row) || { x: pos(q)[0], y: pos(q)[1], r: 62, word: T.toMap, how: 'hold',
+      path: [pos(q), [q.x, q.y]] }; },
+    down: (st, e) => { if (go(st, e)) return null; const t = here(st); if (!t || t.row !== st.roll || !S.near(e, ...pos(t), SZ, SZ)) return S.near(e, 800, 377,
+      580, 330) || S.near(e, 335, 278, 270, 304) ? null : 'miss'; st.held = t; st.hand = { x: e.x, y: e.y }; Hint.busy(); return null; },
+    move: (st, e) => { if (st.held) st.hand = { x: e.x, y: e.y }; return null; },
+    up: (st, e) => { const t = st.held; st.held = null; if (!t) return null; if (e && S.near(st.hand, 335, 278, 300, 330)) return t;
+      S.note(st, pos(t)[0], pos(t)[1] - 62, T.toMap); return null; },
+    draw: (c, st) => { const k = st.kit, fin = st.phase !== 'play', got = st.targets.filter((t) => t.done).map((t) => t.bit), h = st.held, t = here(st);
+      S.card(c, 'chart' + fin, CARD[0], CARD[1], CARD[2], CARD[3], fin ? 'go' : 'cream', (d) => { U.text(d, fin ? T.treasure : T.chart, 135, 40, 29, RED);
+        for (let i = 0; i < 4; i++) P(d, B(slot(i)[0] - 256, slot(i)[1] - 182, SZ, SZ, 6), '#ead8c4', 0); });
+      if (h && S.near(st.hand, 335, 278, 300, 330)) S.ring(c, h.x, h.y, SZ, SZ, '#ffe07a'); got.forEach((i) => bit(c, st, i, ...slot(i), fin ? 118 : SZ));
+      page(c, st, Web.url(k.site, st.page), ['chart', st.set, k.site, st.page, !!t && t !== h].join(), (d) => { const [, body, pics] = Web.kinds[st.page],
+        list = st.page ? pics : ['ดอกไม้', 'ต้นไม้'], q = st.targets.find((o) => o.p === st.page),
+          free = (row) => PX.filter((x) => row !== q.row || x !== q.px);
+        U.text(d, st.page ? name(st, st.page) : Web.name(k.site), 285, 44, 34, RED); U.text(d, body, 285, 84, 26); if (!st.page && free(0).length < 3)
+          Port.isle(d, k.site, 285, 268, 0.62); else free(0).forEach((x, i) => S.pic(d, list[i % 2], x, 176, 120)); U.text(d, st.page ? name(st,
+            st.page) : Web.name(k.site), 285, H + 44, 30, RED);
+        free(1).forEach((x, i) => S.pic(d, i % 2 ? 'ต้นไม้' : list[1], x, H + 176, i % 2 ? 140 : 116));
+        if (t && t !== h) bit(d, st, t.bit, t.px, t.row * H + 176, SZ); }, (p) => st.targets.some((o) => o.p === p && o.done)); },
+    front: (c, st) => { if (st.held) bit(c, st, st.held.bit, st.hand.x, st.hand.y, SZ + 8); } };
+})();
+</script>
+<script>
+// วิธีเล่นซ้ำด่าน 7 ครึ่งหลัง: mend แก้ที่อยู่ recite จำที่อยู่ (s7z3) wonder เลือกคำค้น blend ผสมคำ (s7z4)
+// ช่องของกติกาดูหัวไฟล์ js/store.js  ของที่ใช้ร่วมอยู่ใน S.port  คำและผลค้นหาอยู่ js/sites.js
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, Port = S.port, Web = Game.web, T = Game.text.port, C = Game.config, D = Art.paperProps,
+    V = Art.view, U = Art.board, Q = Art.paper, Hint = Game.hint, Scene = Game.scene, R = Game.rounds, Ty = Game.typing, P = V.piece, B = V.box2,
+    two = () => Game.players.two(), { RED, LINK, LAT, PX } = Port, play = Game.text.play, press = (x, y, ...code) => ({ how: 'key', code, x, y, r: 60 });
+  const field = (c, x, y, w, h) => S.paste(c, 'addr' + w, w + 60, h + 50, (d) => { d.translate(-w / 2, -h / 2); P(d, B(0, 0, w, h, h / 2), '#fff', 5);
+    d.lineWidth = 4;
+    d.strokeStyle = '#ffcf7a'; B(0, 0, w, h, h / 2)(d); d.stroke(); }, x + w / 2, y + h / 2, 1, 0, 0);
+  // ที่ของแต่ละตัวอักษรในช่องที่อยู่ [กลาง, กว้าง]
+  let pen = null; const spots = (t, x) => { if (!pen) pen = Q.canvas(4, 4)[1]; let u = x; return [...t].map((ch) => { const w = Port.wide(pen, ch),
+    a = [u + w / 2,
+    w]; u += w; return a; }); };
+  const letters = (c, t, x, y, bad, k) => spots(t, x).forEach(([m, w], i) => { if (i === bad) { c.fillStyle = k || '#ffd0b0'; B(m - w / 2 - 5, y - 45, w + 10,
+    60, 8)(c); c.fill(); } c.font = `700 ${PX}px ${LAT}`; c.textAlign = 'center'; c.fillStyle = i === bad ? '#d9302c' : U.PLUM; c.fillText(t[i], m, y); });
+
+  // ---- ที่อยู่เกาะ ตามใบสั่ง: ก้ามพิมพ์มาผิดหนึ่งตัว เทียบกับตั๋ว คลิกตัวที่ผิด แล้วพิมพ์ตัวที่ถูก  สองคน: คนเมาส์ชี้ คนแป้นพิมพ์
+  const NEAR = { a: 's', b: 'v', c: 'x', d: 'b', e: 'a', f: 't', g: 'q', h: 'n', i: 'l', j: 'i', k: 'h', l: 'i', m: 'n', n: 'm', o: 'a', p: 'q', q: 'p', r: 'n',
+    s: 'z', t: 'f', u: 'v', v: 'u', w: 'v', x: 'k', y: 'v', z: 's', '.': ',' }, MX = 324, MY = 300;
+  S.mend = (n, rnd, st) => { const site = Web.keys[(st.set * 5 + n * 4 + 2) % 12], page = n ? Web.sites[site].pages[(st.set + n) % 3] : '',
+    url = Web.url(site, page), can = [...url].map((_, i) => i).filter((i) => (n === 3 && st.set % 3 === 0 ? url[i] === '.' : /[a-z]/.test(url[i]))),
+    at = can[Math.floor(rnd() * can.length)], wrong = url.slice(0, at) + NEAR[url[at]] + url.slice(at + 1);
+  return S.one(n, url + wrong, { rule: 'mend', site, page, url, at, wrong }, 570, 284); };
+  S.rules.mend = { duo: 'fix', keys: () => [], warm: (c, kit) => { Port.warm(c); Port.isle(c, kit.site, 0, 0, 1); },
+    begin: (st) => { st.pick = false; st.w = Ty.word(st.kit.url[st.kit.at]); S.goal(st, play.s7z3.order); }, wab: (st) => (st.pick ? [216, 398, 74] : null),
+    focus: (st) => { const k = st.kit, [x] = spots(k.wrong, MX)[k.at]; return st.pick ? { how: 'key', x: 640, y: 420, r: 60, bot: Port.tap(k.url[k.at]) }
+      : { x, y: MY - 14, r: 40, word: T.tapBad, side: 'down', secret: st.n > 0 }; },
+    down: (st, e) => { const k = st.kit; if (st.pick) return null; const i = spots(k.wrong, MX).findIndex(([x, w]) => S.near(e, x, MY - 16, Math.max(w - 8, 22),
+      76)); if (i < 0) return S.near(e, 640, 261, 780, 306) ? null : 'miss'; if (i === k.at) { st.pick = true; st.memo = null; Hint.hit(); return null; }
+      S.note(st, spots(k.wrong, MX)[i][0], MY - 50, T.okChar); return 'miss'; },
+    key: (st, e) => { if (e.repeat) return null; if (!st.pick) { if ([...e.key].length === 1) S.note(st, 570, MY - 50, T.pickFirst); return null; }
+      const r = S.typing(st, e, [spots(st.kit.wrong, MX)[st.kit.at][0] - 1, MY - 48, 2, 0]); if (st.w.i) return st.targets[0];
+      if (r === 'miss' && !S.wrong(st.w) && !(st.memo && st.memo.at === st.t)) S.note(st, 640, 150, T.seeTicket); return r; },
+    draw: (c, st) => { const k = st.kit; if (st.phase !== 'play') { st.name = k.url; Port.sail(c, st, true); return; }
+      S.card(c, 'mend' + k.site + k.page, 250, 108, 780, 306, 'cream', (d) => { U.text(d, T.onTicket, 40, 56, 28, RED, 'left'); U.text(d, k.url, 206, 60, 46,
+        U.PLUM, 'left', LAT); U.text(d, T.oneBad, 40, 118, 28, RED, 'left'); Port.isle(d, k.site, 700, 134, 0.42); U.text(d, T.fixIt, 390, 280, 28); });
+      field(c, 290, 246, 640, 76); if (st.pick && Math.floor(st.t * 2.4) % 2 === 0 && !Scene.lite) letters(c, k.wrong, MX, MY, k.at, '#ffe07a');
+      else letters(c, k.wrong, MX, MY, st.pick ? k.at : -1); },
+    front: (c, st) => Port.board(c, st, st.pick, st.w, false, false) };
+
+  // ---- ที่อยู่เกาะ จำ: เปิดป้ายให้ดูไม่กี่วินาทีแล้วพลิก พิมพ์เอง ลืมก็กดดูอีกที  สองคน: คนเมาส์เปิดป้าย คนแป้นพิมพ์
+  // st.look = ป้ายยังเปิดอยู่อีกกี่วินาที st.saw = เคยเปิดดูแล้ว  st.name st.bad ใช้เหมือนกติกา url
+  const SIGN = [570, 222], EYE = [924, 222], RX = 364;
+  S.recite = (n, rnd, st) => { const site = Web.keys[(st.set * 5 + n * 4 + 3) % 12], all = [...Web.sites[site].pages].sort((a, b) => a.length - b.length),
+    page = n ? all[n - 1] : '', url = Web.url(site, page); return S.one(n, url, { rule: 'recite', site, page, url }, 640, 330); };
+  const open = (st) => { st.look = C.zones[st.id].look; st.saw = true; Hint.hit(); st.fresh = true; };
+  S.rules.recite = { duo: 'url', keys: () => [], warm: (c, kit) => { Port.warm(c); Port.isle(c, kit.site, 0, 0, 1); },
+    begin: (st) => { st.name = ''; st.bad = st.saw = false; st.look = 0; st.w = Ty.word(st.kit.url); S.goal(st, play.s7z3.memo); if (!two()) open(st); },
+    wab: (st) => (st.saw && !st.look ? [216, 398, 74] : null),
+    focus: (st) => { if (st.look > 0) return null; if (!st.saw) return { x: EYE[0], y: EYE[1], r: 74, word: T.show, side: 'down' };
+      return { how: 'key', both: true, secret: true, x: 640, y: 420, r: 60, bot: Port.full(st) ? Port.enter : Port.clean(st)
+        ? Port.tap(st.kit.url[st.name.length]) : Port.erase }; },
+    down: (st, e) => { if (!S.near(e, EYE[0], EYE[1], 176, 72)) return S.near(e, 640, 261, 780, 306) ? null : 'miss'; if (!(st.look > 0)) open(st);
+      return null; },
+    key: (st, e) => { const back = e.code === 'Backspace', ch = e.key.toLowerCase(), end = /Enter$/.test(e.code); if ((e.repeat && !back) || (!end && !back
+      && (e.mod || [...e.key].length !== 1))) return null; if (!st.saw) { S.note(st, EYE[0], 190, T.openFirst); return null; }
+      st.look = 0; if (end) { if (Port.full(st)) return st.targets[0]; const i = Port.same(st), all = spots(st.name + ' ', RX); st.bad = i < st.name.length;
+        S.note(st, all[Math.min(i, all.length - 1)][0], 298, !st.bad ? T.less : i >= st.kit.url.length ? T.extra : T.badChar); return 'miss'; }
+      if (back) { st.name = st.name.slice(0, -1); if (Port.clean(st)) st.bad = false; return null; } if (/[\u0E01-\u0E5B]/.test(ch)) return 'miss';
+      if (!/[a-z0-9./:-]/.test(ch) || st.name.length > st.kit.url.length + 2) return null; st.name += ch; if (Port.clean(st)) Hint.hit(); return null; },
+    tick: (st, dt) => { st.w.i = Port.clean(st) ? st.name.length : Port.same(st); if (st.look > 0) { Hint.busy(); st.look = Math.max(0, st.look - dt); }
+      return []; },
+    draw: (c, st) => { const k = st.kit, on = st.look > 0, sec = C.zones[st.id].look; if (st.phase !== 'play') { Port.sail(c, st, true); return; }
+      S.card(c, 'recite' + !!k.page, 250, 108, 780, 306, 'cream', (d) => { U.text(d, T.sign(sec), 390, 46, 28, RED); U.text(d, T.some, 390, 291, 26); });
+      S.paste(c, 'plate' + (on ? k.url : ''), 540, 150, (d) => { P(d, B(-240, -46, 480, 92, 14), '#8a5430', 5); P(d, B(-230, -36, 460, 72, 10), on ? '#fff6e2'
+        : '#c98a52', 0); U.text(d, on ? k.url : '?   ?   ?', 0, 16, 46, on ? '#c9502c' : '#ffe9a0', 'center', LAT); }, ...SIGN, 1, 0, 0);
+      if (on) { c.fillStyle = '#8fd07a'; B(340, 262, 460 * st.look / sec, 8, 4)(c); c.fill(); }
+      S.btn(c, st, st.saw ? T.again : T.show, EYE[0], EYE[1], 164, 'nav', !st.saw || (!on && Hint.state().trail)); field(c, 330, 292, 620, 76);
+      letters(c, st.name, RX, 346, st.bad ? Port.same(st) : -1); const all = spots(st.name + ' ', RX); if (!on && st.saw) Port.caret(c, st, all[all.length
+        - 1][0] - all[all.length - 1][1] / 2, 306, 48); },
+    // ปุ่มถัดไปไม่สว่างจนกว่าจะติด เพราะเป็นคำตอบ
+    front: (c, st) => { const end = Port.full(st), help = Hint.state().trail, bad = !Port.clean(st) && (st.bad || help), flip = S.wrong(st.w) && !end && !bad,
+      hot = end ? ['Enter'] : bad ? ['⌫'] : flip || (help && Port.clean(st)) ? S.hot(st, st.w) : []; Port.keys(c, st, st.saw || !two(), hot, flip
+        ? Game.input.lang : 'en', end ? T.enter : bad ? T.erase : flip ? (hot[0] === '`' ? Game.text.type.grave : Game.text.type.win) : Game.text.type.press
+          + (st.kit.url[st.w.i] || '')); } };
+
+  // ---- คำบนกระดาษ คลิกหรือกดเลขก็ได้ และช่องค้นหา
+  const card = (c, t, n, x, y, w, on) => { S.card(c, 'kw' + t + on, x, y, w, 66, on ? 'go' : 'cream', (d) => { const m = U.width(d, t, 31); d.save();
+    d.translate(w / 2 + 3, 44); d.scale(Math.min(1, (w - 18) / m), 1); U.text(d, t, 0, 0, 31); d.restore(); }); S.badge(c, n, x + 2, y + 2); };
+  const pill = (c, text, tip) => { S.paste(c, 'pill2', 620, 120, (d) => { P(d, B(-280, -32, 560, 64, 32), '#fff', 6); d.lineWidth = 5; d.strokeStyle = U.PLUM;
+    V.disc(-242, -4, 11)(d); d.stroke(); Q.line(d, [[-234, 5], [-224, 15]], 5, U.PLUM); }, ...PILL, 1); U.text(c, text || tip, PILL[0] - 204, PILL[1] + 11, 32,
+    text ? U.PLUM : 'rgba(107,47,60,.45)', 'left'); };
+  let PILL = [530, 250]; const at = (list, e, X, w) => list.findIndex((_, i) => S.near(e, X(i) + w / 2, 151, w, 66)), digits = (n) => Array.from({ length: n },
+    (_, i) => 'Digit' + (i + 1));
+
+  // ---- ประภาคาร ตามใบสั่ง: เลือกคำค้นสองคำที่ช่วย แล้วเลือกผลที่ตอบได้  สองคน: คนแป้นกดเลขเลือกคำ คนเมาส์เลือกผล
+  // st.sel = คำที่เลือก ครบสองคำแล้วผลขึ้นเอง คำที่ไม่ช่วยได้ผลกว้าง ๆ เปลี่ยนคำได้เรื่อย ๆ
+  const WX = (i) => 250 + i * 148, RY = (i) => 300 + i * 96;
+  S.wonder = (n, rnd, st) => { const [w, e] = Web.pets[(st.set + n * 3) % 8], [q, key, yes, no] = Web.wonder[(st.set + n) % 4](w, e),
+    vague = R.shuffle(Web.vague.filter((v) => !q.includes(v)), rnd).slice(0, 2), words = R.shuffle([w, key, ...vague], rnd),
+    good = R.shuffle([yes, no, ['ตุ๊กตา' + w, `toy.test/${e}`, 'ร้านขายของเล่น']], rnd);
+  return S.one(n, [q, ...words].join(), { rule: 'wonder', w, e, q, key, need: [w, key], yes, no, words, good }, 530, RY(good.indexOf(yes)) + 42); };
+  const ready = (st) => st.sel.length === 2, right = (st) => ready(st) && st.kit.need.every((w) => st.sel.includes(w));
+  // ผลของคำที่เลือก คำเดียวที่ช่วยก็ยังกว้าง
+  const results = (st) => { const k = st.kit; if (!ready(st)) return []; if (right(st)) return k.good;
+    return [...st.sel.flatMap((w) => (w === k.w ? [['เกาะ' + w,
+    `${k.e}.test`, `บ้านของ${w}ทุกตัว`], ['ขนมรูป' + w, `cake.test/${k.e}`, 'วิธีทำขนม']] : w === k.key ? [k.no] : [[`คำว่า ${w}`, 'word.test',
+      'มีหลายพันหน้า']])), ['ข่าววันนี้', 'news.test', 'รวมทุกเรื่อง'], ['ดูดวงวันนี้', 'luck.test', 'รวมทุกราศี']].slice(0, 3); };
+  const toggle = (st, i) => { const k = st.kit, w = k.words[i]; if (!w) return null; st.no = -1; if (st.sel.includes(w)) {
+    st.sel = st.sel.filter((q) => q !== w);
+    S.goal(st, play.s7z4.order); return null; } if (ready(st)) st.sel.shift(); st.sel.push(w); if (!ready(st)) { if (k.need.includes(w)) Hint.hit();
+      return null; }
+    if (right(st)) { Hint.hit(); S.goal(st, T.pickGoal); return null; } S.goal(st, T.wide); return 'miss'; };
+  S.rules.wonder = { duo: 'words', keys: () => digits(4), warm: (c, kit) => { S.pic(c, kit.w, 0, 0, 90); kit.words.forEach((w, i) => [false,
+    true].forEach((on) =>
+    card(c, w, i + 1, 0, 0, 132, on))); },
+    begin: (st) => { st.sel = []; st.no = -1; S.goal(st, play.s7z4.order); }, wab: () => [214, 262, 74],
+    focus: (st, t) => { const k = st.kit; if (right(st)) return { x: 470, y: t.y, r: 70, word: T.pick, side: 'right', secret: true };
+      const off = ready(st) && st.sel.find((w) => !k.need.includes(w)), w = off || k.need.find((q) => !st.sel.includes(q)), i = k.words.indexOf(w),
+        x = WX(i) + 66;
+      return two() ? { ...press(x, 214, 'Digit' + (i + 1)), secret: !off, both: true } : { x, y: 151, r: 62, word: off ? T.offWord : T.useWord, side: 'down',
+        secret: !off }; },
+    key: (st, e) => { const n = !e.repeat && S.digit(e); return n ? toggle(st, n - 1) : null; },
+    down: (st, e) => { const k = st.kit, i = at(k.words, e, WX, 132); if (i >= 0) { if (!two()) return toggle(st, i); S.note(st, WX(i) + 66, 196, T.mate);
+      return null; } const list = results(st), j = list.findIndex((_, q) => S.near(e, 530, RY(q) + 42, 560, 84)); if (j < 0) return 'miss';
+      if (list[j] === k.yes) { st.no = j; return st.targets[0]; } st.no = j; S.note(st, 530, RY(j) + 4, right(st) ? T.notAns : T.wide); return 'miss'; },
+    sig: () => [], still: (c) => S.rules.beacon.still(c),
+    draw: (c, st) => { const k = st.kit, fin = st.phase !== 'play', list = results(st); PILL = [530, 246]; S.card(c, 'want' + k.q + fin, 850, 118, 236, 140, fin
+      ? 'go' : 'cream', (d) => { U.text(d, fin ? T.thanks : T.wants, 118, 42, 27, RED); const w = U.width(d, k.q, 34); d.save(); d.translate(118, 98);
+        d.scale(Math.min(1, 212 / w), 1); U.text(d, k.q, 0, 0, 34); d.restore(); });
+      k.words.forEach((w, i) => card(c, w, i + 1, WX(i), 118, 132, st.sel.includes(w))); pill(c, st.sel.join(' '), T.pick2);
+      list.forEach((r, i) => { const on = fin && i === st.no, old = !fin && i === st.no; S.card(c, 'ans' + r + on + old, 250, RY(i), 560, 84,
+        on ? 'go' : 'cream',
+        (d) => { const ink = old ? '#7a5a9a' : LINK, w = U.width(d, r[0], 31); U.text(d, r[0], 26, 37, 31, ink, 'left'); Q.line(d, [[26, 45], [26 + w, 45]], 3,
+          ink); U.text(d, r[1], 536, 36, 24, '#3a7a5a', 'right', LAT); U.text(d, r[2], 26, 73, 25, U.PLUM, 'left'); if (on) Port.tick(d, 512, 62, 1.2); });
+            }); } };
+
+  // ---- ประภาคาร คิดเอง: ผสมสองถึงสามคำ เห็นเกาะที่ได้ทันที ไม่มีผิด  สองคน: คลิกคนละคำกับกดเลข
+  // st.sel = คำที่เลือก st.who = { คำ: คนเมาส์หรือคนแป้น }
+  const BXX = (i) => 232 + i * 138, NEXT = [1004, 531], MID = 610, FLOOR = 540;
+  S.blend = (n, rnd, st) => { const mods = Web.mixOn[(st.set + n) % 6], things = [0, 1, 2, 3].map((i) => Web.mixIn[(st.set * 5 + n * 4 + i) % 12]);
+    return S.one(n, [...things, ...mods].join(), { rule: 'blend', words: R.shuffle([...things, ...mods], rnd), mods: mods.map((m) => m[1]) }, NEXT[0],
+      NEXT[1]); };
+  const parts = (st) => { const sel = st.sel.map((w) => st.kit.words.find((q) => q[0] === w)), mods = sel.filter(([, e]) => st.kit.mods.includes(e)).map(([,
+    e]) => e); return { mods, nouns: sel.filter(([, e]) => !mods.includes(e)) }; }, enough = (st) => st.sel.length > 1,
+    both = (st) => !two() || (enough(st) && ['mouse', 'keys'].every((k) => st.sel.some((w) => st.who[w] === k)));
+  const pick = (st, i, by) => { const w = st.kit.words[i]; if (!w) return null; if (st.sel.includes(w[0])) { st.sel = st.sel.filter((q) => q !== w[0]);
+    return null; } if (st.sel.length > 2) { S.note(st, BXX(i) + 61, 196, T.only3); return null; } st.sel.push(w[0]); st.who[w[0]] = by; st.mixAt = st.t;
+      Hint.hit();
+    return null; };
+  const title = (st) => { const { mods, nouns } = parts(st), M = T.mix, has = (k) => (mods.includes(k) ? M[k] : ''); return 'เกาะ' + nouns.map((n) =>
+    n[0]).join(nouns.length > 2 ? ' ' : M.and) + has('giant') + has('tiny') + has('rainbow') + has('fly') + has('dance') + has('night'); };
+  const link = (st) => { const { mods, nouns } = parts(st), [a, b] = [...nouns.map((n) => n[1]), ...mods];
+    return `${nouns.length ? a : 'isle'}.test/${nouns.length
+    ? mods[0] || b : a}`; };
+  S.rules.blend = { duo: 'words', keys: () => digits(6), warm: (c, kit) => { kit.words.forEach(([w, e], i) => { [false, true].forEach((on) => card(c, w,
+    i + 1, 0,
+    0, 122, on)); if (!kit.mods.includes(e)) S.pic(c, w, 0, 0, 90); }); sky(c, 'night'); sky(c, 'rainbow'); wing(c, 0, 0, 1); },
+    begin: (st) => { st.sel = []; st.who = {}; S.goal(st, play.s7z4.make); }, wab: () => [214, 262, 74],
+    focus: (st) => { const by = (k) => st.sel.some((w) => st.who[w] === k), free = (o) => { const n = st.kit.words.length; for (let i = 0; i < n; i++) {
+      const j = (i + o + st.set) % n; if (!st.sel.includes(st.kit.words[j][0])) return j; } return 0; };
+      if (enough(st) && both(st)) return { x: NEXT[0], y: NEXT[1], r: 80, word: T.nextIsle, side: 'up' }; if (st.sel.length > 2) {
+        const j = st.kit.words.findIndex(
+        (w) => w[0] === st.sel[0]); return by('mouse') ? { x: BXX(j) + 61, y: 151, r: 60, word: T.offWord, side: 'down' } : { ...press(BXX(j) + 61, 214,
+          'Digit' + (j + 1)),
+          both: true }; }
+      if (two() && by('mouse') && !by('keys')) { const j = free(3); return { ...press(BXX(j) + 61, 214, 'Digit' + (j + 1)), both: true }; }
+      const j = free(st.sel.length * 2); return { x: BXX(j) + 61, y: 151, r: 60, word: T.anyWord, side: 'down' }; },
+    key: (st, e) => { const n = !e.repeat && S.digit(e); return n ? pick(st, n - 1, 'keys') : null; },
+    down: (st, e) => { const i = at(st.kit.words, e, BXX, 122); if (i >= 0) return pick(st, i, 'mouse'); if (!S.near(e, NEXT[0], NEXT[1], 184, 76)) return null;
+      if (!enough(st)) { S.note(st, NEXT[0], NEXT[1] - 44, T.pick2); return null; } if (!both(st)) { S.note(st, NEXT[0], NEXT[1] - 44, T.mate); return null; }
+      return st.targets[0]; },
+    sig: (st) => [enough(st) ? link(st) : ''], still: (c, st) => { S.rules.beacon.still(c); Port.frame(c, 330, 306, 560, 252, enough(st) ? link(st) : ''); },
+    draw: (c, st) => { PILL = [610, 246]; st.kit.words.forEach(([w], i) => card(c, w, i + 1, BXX(i), 118, 122, st.sel.includes(w)));
+      pill(c, st.sel.join(' '), T.pick3); if (enough(st)) isle(c, st); else U.text(c, T.pick3, MID, 470, 34, 'rgba(107,47,60,.5)');
+      if (st.phase === 'play') S.btn(c, st, T.nextIsle, NEXT[0], NEXT[1], 172, enough(st) ? 'go' : 'cream', enough(st)); } };
+  // ท้องฟ้าและปีก วาดเก็บไว้ครั้งเดียว
+  const sky = (c, k) => S.paste(c, 'sky' + k, 560, 196, (d) => { d.translate(-280, -98); if (k === 'night') { d.fillStyle = '#2f3a7a'; B(0, 0, 560, 196, [0, 0,
+    10, 10])(d); d.fill(); d.fillStyle = '#ffe9a0'; for (let i = 0; i < 26; i++) { V.disc((i * 97) % 548 + 6, (i * 53) % 150 + 14, 2 + (i % 3))(d); d.fill(); }
+    V.disc(500, 60, 26)(d); d.fill(); d.fillStyle = '#2f3a7a'; V.disc(488, 52, 23)(d); d.fill(); return; }
+    ['#f0705a', '#ffb04a', '#ffe07a', '#8fd07a', '#7ab8f0', '#b090e8'].forEach((col, i) => { d.beginPath(); d.arc(280, 214, 196 - i * 15, Math.PI, 0);
+      d.lineWidth = 15.5; d.strokeStyle = col; d.save(); d.beginPath(); d.rect(0, 0, 560, 196); d.clip(); d.beginPath(); d.arc(280, 214, 196 - i * 15, Math.PI,
+        0); d.stroke(); d.restore(); }); }, MID, 460, 1, 0, 0);
+  const wing = (c, x, y, s) => S.paste(c, 'wing', 130, 130, (d) => P(d, V.poly([[-42, 10], [44, -40], [38, 14], [16, 34]]), '#cfe8ff', 4), x, y, s, 0, 0);
+  const isle = (c, st) => { const { mods, nouns } = parts(st), on = (k) => mods.includes(k), still = Scene.lite, night = on('night'), t = still ? 0 : st.t,
+    pop = still ? 1 : 0.7 + 0.3 * Port.ease((st.t - st.mixAt) / 0.35), list = nouns.length ? nouns : [null], gap = list.length > 2 ? 172 : 230;
+    if (night) sky(c, 'night'); if (on('rainbow')) sky(c, 'rainbow');
+    const size = (on('giant') ? 142 : on('tiny') ? 50 : 96) * pop, copies = on('tiny') ? [-58, 0, 58] : [0];
+    list.forEach((n, i) => copies.forEach((dx, j) => { const x = MID + (i - (list.length - 1) / 2) * gap + dx, beat = t * 5 + i * 1.7 + j,
+      up = on('fly') ? 14 + (still
+      ? 0 : Math.sin(beat * 0.6) * 8) : 0, y = FLOOR - size / 2 - up - (on('tiny') ? (j % 2) * 34 : 0); c.save(); c.translate(x, y); if (on('dance')) {
+        c.translate(0, size / 2 - Math.abs(Math.sin(beat)) * 9); c.rotate(Math.sin(beat) * 0.16); c.translate(0, -size / 2); }
+      if (on('fly')) [1, -1].forEach((f) => { c.save(); c.scale(f, 1); c.rotate(still ? 0 : Math.sin(beat * 1.6) * 0.2); wing(c, size * 0.42 + 26 * size / 96,
+        -size
+        * 0.06, size / 100); c.restore(); });
+      if (n) S.pic(c, n[0], 0, 0, size); else Port.isle(c, 'coco', 0, size / 2, size / 190); c.restore(); }));
+    U.text(c, title(st), MID, 398, 32, night ? '#ffe9a0' : RED); };
 })();
 </script>
 <script>
@@ -8462,6 +8882,39 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const icon = (c, on) => { if (!on) c.globalAlpha *= 0.45; c.translate(0, 46); c.scale(0.5, 0.5); D.isle('coco')(c); };
   const zone = (o) => ({ act: 'store', duo: 'store', ways: { main }, keep: true, props: [], icon, each: true, ...o }),
     bar = (st) => !!(st && st.kit && st.kit.bar);
+  // วิธีเล่นซ้ำ กติกาอยู่ js/port-more.js js/port-more2.js  ภาพ card ขึ้นบนการ์ดแบบฝึก
+  const cfg = Game.config.zones, way = (z, k, layout, card, more) => ({ ...main, duo: 'store', layout, card, each: true, count: cfg['s7z' + z][k], clear: 2.2,
+    ...more }),
+    say = (c, t, x, y, s, col, font) => U.text(c, t, x, y, s, col, 'center', font), pic = (c, w, x, y, s) => S.pic(c, w, x, y, s);
+  const tag = (c, t, y, on) => { U.card(c, -118, y, 236, 58, on ? 'go' : 'cream', 29); say(c, t, 0, y + 40, 31, on ? U.PLUM : '#c9502c', Port.LAT); };
+  const ART = {
+    ticket: (c) => { Port.boat(c, 'edge', 0, 40, 0.5); U.card(c, -92, -104, 184, 60, 'cream', 12); say(c, 'Edge', 0, -62, 36, Port.RED, Port.LAT); },
+    mist: (c) => { Port.boat(c, 'chrome', 0, -26, 0.5); c.fillStyle = 'rgba(236,238,250,.62)'; [[-66, -50, 52], [0, -64, 58], [66, -44, 52], [-20, 4, 56],
+      [50, 8,
+      50]].forEach(([x, y, r]) => { Art.view.disc(x, y, r)(c); c.fill(); }); U.card(c, -112, 44, 224, 56, 'cream', 28); say(c, T.port.seek, 0, 82, 30); },
+    quest: (c) => { at(c, 0, -34, 0.8, D.linkSign(Web.kinds.food[0], true)); [['ไข่', -70], ['ปลา', 0], ['ขนม', 70]].forEach(([w, x], i) => { U.card(c,
+      x - 32, 24,
+      64, 72, i === 1 ? 'go' : 'cream', 10); pic(c, w, x, 58, 46); }); },
+    chart: (c) => { [0, 1, 2, 3].forEach((i) => { U.card(c, -86 + (i % 2) * 88, -88 + (i > 1) * 88, 84, 84, i === 1 ? 'nav' : 'cream', 8); }); pic(c,
+      'ต้นไม้', -44, -46,
+      64); pic(c, 'บ้าน', -44, 42, 60); say(c, '✕', 44, 62, 60, '#d9302c'); say(c, '?', 44, -26, 56, '#ffe9a0'); },
+    mend: (c) => { tag(c, 'cat.test', -74); tag(c, 'cat.tast', 24, true); U.card(c, 40, -12, 60, 56, 'cream', 10); say(c, 'e', 70, 28, 38, '#d9302c',
+      Port.LAT); },
+    recite: (c) => { Art.view.piece(c, Art.view.box2(-110, -84, 220, 70, 12), '#c98a52', 5); say(c, '?  ?  ?', 0, -34, 42, '#ffe9a0'); tag(c, 'star.te|', 14);
+      },
+    wonder: (c) => { [['ปลา', -58, -92, 1], ['อยาก', 58, -92], ['หน่อย', -58, -14], ['อาหาร', 58, -14, 1]].forEach(([w, x, y, on]) => { U.card(c, x - 53, y,
+      106, 62,
+      on ? 'go' : 'cream', 12); say(c, w, x, y + 42, 30); }); say(c, 'ปลา อาหาร', 0, 96, 32, '#ffe9a0'); },
+    blend: (c) => { pic(c, 'แมว', 0, 6, 128); [1, -1].forEach((f) => { Art.view.piece(c, Art.view.poly([[f * 44, 0], [f * 116, -50], [f * 108, 10], [f * 80,
+      30]]),
+      '#cfe8ff', 4); }); say(c, 'บินได้', 0, 104, 32, '#ffe9a0'); } };
+
+  const only = (c, A, s) => { if (s.fin) A.friend(c, 'crab', 'happy', 150, 1080, 1.1, s.hop(0)); }, low = cast((st, duo) => (duo ? [404, 1.14, 120] : [250,
+    1.12, 160]), [404, 1.12, 84]);
+  const friend = (who, x, wx) => (c, A, s) => { A.friend(c, who, happy(s), 130, s.duo && x < 300 ? 360 : x, s.duo && x < 300 ? 1.2 : 1.12, s.hop(0));
+    if (!s.duo) A.actor(c, 'wab',
+    s.fin || s.clear ? 'happy' : 'normal',
+    84, wx, wx < 640 ? 1.2 : 1.08, s.hop(1)); };
 
   // จอจริง: ข้อคี่ค้นหาแล้วเปิดเว็บที่ใช่ ข้อคู่รู้ที่อยู่แล้ว พิมพ์ที่ช่องบนสุด จบคู่แล้วปิดเอง  สองคนสลับที่กันตรงกลาง
   const surf = (n, rnd, desk, again, set) => Array.from({ length: n }, (_, i) => {
@@ -8483,16 +8936,25 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   Game.stage.add('s7', {
     set: 's7sea',
     zones: {
-      z1: zone({ layout: S.dock, each: false, ways: { main: { ...main, clear: 3 } }, cast: cast((st, duo) => (bar(st) ? [duo ? 1040 : 236, 1.1, 170] : [640,
+      z1: zone({ layout: S.dock, each: false, ways: { main: { ...main, clear: 3 },
+        order: way(1, 'order', S.ticket, ART.ticket, { cast: only }),
+        dark: way(1, 'dark', S.mist, ART.mist, { cast: only }) }, cast: cast((st, duo) => (bar(st) ? [duo ? 1040 : 236, 1.1, 170] : [640,
         1.08, 170]), (st) => (bar(st)
         ? [1050, 1.08, 100] : [1072, 1.02, 88])), look: (c) => { Port.boat(c, 'chrome', -46, -10, 0.42); Port.boat(c, 'edge', 52, 34, 0.42); } }),
-      z2: zone({ layout: S.tour, cast: cast((st) => (st && st.isle ? [252, 1.04, 170] : [1050, 1.06, 170]), (st) => (st && st.isle ? [1050, 1.06, 100] : [232,
+      z2: zone({ layout: S.tour, ways: { main, order: way(2, 'order', S.quest, ART.quest, { cast: low }),
+        pic: way(2, 'pic', S.chart, ART.chart, { cast: low, each: false }) }, cast: cast((st) => (st && st.isle ? [252, 1.04, 170] : [1050, 1.06, 170]),
+          (st) => (st && st.isle ? [1050, 1.06, 100] : [232,
         1.06,
         100])), look: (c) => { Port.isle(c, 'coco', 0, 40, 0.9); at(c, 0, 62, 0.8, D.linkSign(T.port.isleWord)); } }),
-      z3: zone({ set: 's7', layout: S.address7, ways: { main: { ...main, clear: Game.config.zones.s7z3.keep } }, cast: cast([1047, 1.72, 128], [233, 1.72,
+      z3: zone({ set: 's7', layout: S.address7, ways: { main: { ...main, clear: Game.config.zones.s7z3.keep },
+        order: way(3, 'order', S.mend, ART.mend, { clear: 2.6 }), memo: way(3, 'memo', S.recite, ART.recite, { clear: 2.6 }) }, cast: cast([1047, 1.72, 128],
+          [233, 1.72,
         90]), look: (c) => { Port.isle(c,
         'cat', 0, 30, 0.8); U.card(c, -118, 38, 236, 58, 'cream', 29); U.text(c, 'cat.test', 0, 77, 32, '#c9502c', 'center', Port.LAT); } }),
-      z4: zone({ layout: S.beacon, ways: { main: { ...main, clear: 3 } }, cast: cast([890, 1.05, 140], [1084, 1.02, 84]), look: (c) => { at(c, 0, 92, 0.52,
+      z4: zone({ layout: S.beacon, ways: { main: { ...main, clear: 3 },
+        order: way(4, 'order', S.wonder, ART.wonder, { cast: friend('chick', 900, 1078) }), make: way(4, 'make', S.blend, ART.blend, { cast: friend('crab',
+          214, 304) }) },
+        cast: cast([890, 1.05, 140], [1084, 1.02, 84]), look: (c) => { at(c, 0, 92, 0.52,
         D.lighthouse); U.card(c, -110, 30, 220, 56, 'cream', 28); U.text(c, T.desk.find, 0, 68, 30); } }),
       z5: { ways: { main: {} }, keep: true, props: [], desk: { icons: ['chrome', 'edge', 'bin'], pins: ['explorer', 'chrome', 'edge'],
         place: Game.config.zones.s7z5.place }, tasks: surf, cast: cast([360, 1.16, 176], [900, 1.16, 150]) }

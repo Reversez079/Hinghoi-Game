@@ -6,7 +6,8 @@
     Port = (S.port = {}), RED = '#b8442e', LINK = '#1f6fc0', LAT = "'Noto Sans Thai Looped', sans-serif";
   Object.assign(Port, { RED, LINK, LAT });
   // เรือ: ชื่อเบราว์เซอร์เป็นตัวหนังสือ สีใบเรือตรงกับสีไอคอนในจอคอมจำลอง
-  const BOAT = { chrome: ['Google', 'Chrome', ['#6cc08a', '#2f8a5c']], edge: ['Microsoft', 'Edge', ['#7cc8ff', '#2f78b8']] };
+  const BOAT = { chrome: ['Google', 'Chrome', ['#6cc08a', '#2f8a5c']], edge: ['Microsoft', 'Edge', ['#7cc8ff', '#2f78b8']],
+    paint: ['Paint', 'วาดรูป', ['#ffcf4a', '#d98f1f']], note: ['Notepad', 'จดข้อความ', ['#cdbcf4', '#7a5ac0']] }; // สองลำนี้ไม่ใช่เบราว์เซอร์ มีในตั๋วเรือ
   Port.boat = (c, k, x, y, s, dim) => S.paste(c, 'boat' + k, 360, 360, (d) => { d.translate(0, 160); D.browserBoat(...BOAT[k])(d); }, x, y, s, dim);
   Port.isle = (c, k, x, y, s) => S.paste(c, 'isle' + k, 320, 340, (d) => Web.isle(d, k, 0, 110, 1.24), x, y - 110 * s, s);
   Port.ring = (st, x, y, w, h) => (c) => S.ring(c, x, y, w + Math.sin(st.t * 6) * 4, h + Math.sin(st.t * 6) * 4);

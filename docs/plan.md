@@ -71,7 +71,7 @@ S5 ย้ายไปท้ายเพราะตอนนี้ยังล�
 อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s6.md, docs/code.md
 รุ่น: Sonnet
 
-## S11 ด่าน 7 ท่าเรือเน็ต (เรื่องหลักเสร็จ เหลือวิธีเล่นซ้ำ 8 แบบ)
+## S11 ด่าน 7 ท่าเรือเน็ต (เสร็จแล้ว)
 อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/stages/s7.md, docs/code.md
 รุ่น: Opus (เบราว์เซอร์จำลองใช้ต่อในด่าน 8 และหอดูดาว)
 

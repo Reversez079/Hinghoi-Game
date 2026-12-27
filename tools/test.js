@@ -313,6 +313,7 @@ const SUITES = {
   panes2: () => require('./test-panes2.js')({ open, onPage, until, clean, need, DO }), // ทำพลาดในวิธีเล่นซ้ำของด่าน 5
   files: () => require('./test-files.js')({ open, onPage, until, clean, need, DO }), // ทำพลาดในด่าน 6
   port: () => require('./test-port.js')({ open, onPage, until, press, clean, need, DO }), // ทำพลาดในด่าน 7
+  port2: () => require('./test-port2.js')({ open, onPage, until, press, clean, need, DO }), // ทำพลาดในวิธีเล่นซ้ำด่าน 7
   more: () => require('./test-more.js')({ open, onPage, until, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
@@ -464,7 +465,8 @@ const SUITES = {
           's5z2-pic-2p', 's5z3-pic-2p', 's5z4-move-2p',
           's6z1', 's6z2', 's6z3', 's6z4', 's6z5', 's6z6', 's6z1-2p', 's6z2-2p', 's6z3-2p', 's6z4-2p', 's6z5-2p',
           's6z1-order', 's6z1-make', 's6z2-move', 's6z2-memo', 's6z3-order', 's6z3-memo', 's6z4-dark', 's6z4-dark-2p', 's6z4-make', 's6z5-pic',
-          's6z5-make', 's7z1', 's7z2', 's7z3', 's7z4', 's7z5', 's7z1-2p', 's7z2-2p', 's7z3-2p',
+          's6z5-make', 's7z1', 's7z2', 's7z3', 's7z4', 's7z5', 's7z1-order', 's7z1-dark', 's7z1-dark-2p', 's7z2-order', 's7z2-pic', 's7z2-pic-2p', 's7z3-order', 's7z3-memo',
+          's7z4-order', 's7z4-make', 's7z4-make-2p', 's7z1-2p', 's7z2-2p', 's7z3-2p',
             's7z4-2p']) await slowZone(id).catch((e) => late.push(e.message));
     need(!late.length, late.join('\n'));
   },
