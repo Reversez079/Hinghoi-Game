@@ -113,7 +113,7 @@
     requestAnimationFrame(frame); } });
 
   const send = (kind) => (e) => { if (App.page === 'play' && Stage.now && Scene.open > 0.95) Stage.now.event(kind, e); };
-  In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), move: (() => { let x = 640; return (e) => {
+  In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), swap: send('swap'), move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
   key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play' || App.page === 'swap') GO.pause();
     else if (App.page === 'pause' || App.page === 'ask') GO.resume(); }

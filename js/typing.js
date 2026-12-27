@@ -9,15 +9,15 @@
   const name = (code) => (In.layout[code] ? In.layout[code][0] : NAME[code]);
   Ty.lang = (w) => (/[\u0E01-\u0E5B]/.test(w) ? 'th' : 'en');
   let grave = true; // ปุ่มตัวหนอนเปลี่ยนภาษาในเครื่องนี้ได้ไหม รู้เมื่อกดแล้วได้ตัวอักษรและภาษายังไม่เปลี่ยน
-  Ty.grave = (v) => { if (v !== undefined) grave = v; return grave && !Save.data.opt.lang; };
+  Ty.grave = (v) => { if (v !== undefined) grave = v; return grave && !Save.data.opt.lang; }; In.canGrave = () => Ty.grave();
 
   // ---- กดหนึ่งปุ่ม คืน 'hit' ถูก 'word' ครบคำ สาเหตุที่ผิด หรือ null ไม่เกี่ยว
   Ty.word = (w) => ({ w, ch: [...w], i: 0, lang: Ty.lang(w), why: '', tried: false, typed: false, bad: null, dirty: false });
   Ty.press = (k, e) => {
-    if (e.repeat) return null; if (e.code === 'Backquote' || /^Meta/.test(e.code)) { k.tried = true; k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
+    if (e.repeat) return null; if (e.code === 'Backquote') { k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
     if (e.mod || [...e.key].length !== 1 || (e.code === 'Space' && k.ch[k.i] !== ' ')) return null; const why = In.why(e, k.ch[k.i]);
     if (!why) { k.why = ''; k.tried = k.typed = false; k.bad = null; k.i++; return k.i === k.ch.length ? 'word' : 'hit'; }
-    if (why === 'lang' && k.typed) grave = false; k.tried = k.typed = false; k.why = why; k.bad = { ch: e.key.trim() || '␣', t: 0 }; return why;
+    if (why === 'lang' && k.typed && k.tried) grave = false; k.tried = k.typed = false; k.why = why; k.bad = { ch: e.key.trim() || '␣', t: 0 }; return why;
   };
   // ปุ่มที่ช้าหรือผิดบ่อยในคาบนี้ ใช้เลือกคำในลานซ้อม
   Ty.weak = (ch, bad) => { const w = Save.data.yard.weak || (Save.data.yard.weak = {}), n = (w[ch] || 0) + (bad ? 1 : -0.5); if (n > 0) w[ch] = Math.min(6, n);
@@ -46,6 +46,12 @@
     Art.paper.line(d, [[122, 74], [160, 74]], 6, '#a8683c'); Art.view.poly([[156, 62], [178, 74], [156, 86]])(d); d.fillStyle = '#a8683c'; d.fill();
     U.text(d, short[to], 194, 86, 34, U.PLUM, 'left'); });
 
+  // กดเปลี่ยนภาษาแล้ว: ตอบทันทีว่าเกมรับรู้ go = ยังไม่ได้พิมพ์ต่อ จึงชวนพิมพ์
+  Ty.okCard = (c, x, y, lang, go) => U.put(c, ['ok', lang, go].join(), 340, 150, x + 148, y + 52, 1, (d) => { d.translate(-148, -52);
+    U.card(d, 0, 0, 296, 104, 'nav'); U.text(d, !lang ? T.type.swapped : go ? T.type.to : T.type.now, 22, 40, 26, '#fff6dc', 'left');
+    if (lang) U.text(d, short[lang], 274, 42, 34, '#ffe07a', 'right');
+    if (go) U.text(d, T.type.go, 148, 84, 28, '#ffffff'); else Art.paper.line(d, [[128, 74], [142, 88], [170, 58]], 9, '#ffe07a'); });
+
   // ---- โซนพิมพ์หนึ่งรอบ
   Ty.run = (o) => {
     const { words, skin, per } = o, count = Math.ceil(words.length / per), st = { ...o, type: true, look: null, how: '', t: 0, wait: 0, hits: 0, phase: 'play',
@@ -57,7 +63,9 @@
     if (skin.show) st.look = () => { if (st.phase === 'play') { st.phase = 'show'; st.wait = skin.show; st.fresh = true; } };
     // คำใบ้: ปุ่มต่อไปสว่างเสมอ ยกเว้นวิธีที่ต้องจำ และเด็กที่คล่องแล้ว
     const help = () => { const h = Hint.state(); return !(skin.show || o.bare) || h.trail || h.miss > 0; };
-    const wrongLang = () => !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n);
+    const wrongLang = () => !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
+    // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ
+    const asking = () => wrongLang() && !st.w.tried && (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0];
     st.wrongLang = wrongLang;
     const finish = (st.finish = () => { st.phase = 'end'; st.wait = C.wait.end; st.fresh = true; if (o.key) { Save.star(o.id, o.way); Save.at(o.key, 0); }
       st.goalText = T.can + o.can; });
@@ -65,19 +73,22 @@
       if (o.key) R.mark(o.id, true, o.first); if (st.k === words.length - 1) { finish(); return; } const edge = (st.k + 1) % per === 0;
       st.phase = 'clear'; st.wait = edge ? o.pause || C.typing.clear : C.typing.between; st.fresh = true; if (o.key && edge) Save.at(o.key, st.n + 1); };
     const press = (e) => { const w = st.w, ch = w.ch[w.i], r = Ty.press(w, e); if (r === null) return; st.going = true;
-      if (r === 'hit' || r === 'word') { st.total++; if (!w.dirty) st.right++; Ty.weak(ch, w.dirty || st.gap > C.typing.slow); w.dirty = false; st.gap = 0;
+      st.ask = 0; if (r === 'hit' || r === 'word') { if (st.need) { st.sure = st.t + C.typing.sure; st.need = false; }
+        st.total++; if (!w.dirty) st.right++; Ty.weak(ch, w.dirty || st.gap > C.typing.slow); w.dirty = false; st.gap = 0;
         Hint.hit(); st.mood = 'happy'; st.until = st.t + 0.5; if (r === 'word') solve(); return; }
       if (r !== 'lang' || o.mix) w.dirty = true; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; if (o.key && r === 'key') R.mark(o.id, false,
         o.first); };
     st.event = (kind, e) => {
-      if (st.phase !== 'play') return; if (kind === 'key') { if (!locked()) press(e); else if (!e.repeat && [...e.key].length === 1) st.nag = st.t; return; }
+      if (st.phase !== 'play') return; if (kind === 'swap') { st.w.tried = !In.lang || In.lang === st.w.lang; st.ask = 0; st.pop = st.t; return; }
+      if (kind === 'key') { if (!locked()) press(e); else if (!e.repeat && [...e.key].length === 1) st.nag = st.t; return; }
       if (!locked() || (e.el && kind === 'down')) return; const r = mate().event(st, kind, e); if (!r) return; if (r === 'ok') { st.picked = true;
         Hint.reset(); }
       else { st.shake = 0.5; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; } };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; if (st.t > (st.until || 0)) st.mood = fin ? 'happy' : st.t % 4 < 0.14 ?
         'blink' : 'normal';
-      if (Scene.open > 0.95) { if (st.phase === 'play') { Hint.update(dt); st.gap += dt; if (st.going && st.gap < 10) st.time += dt; }
+      if (Scene.open > 0.95) { if (st.phase === 'play') { Hint.update(dt); st.gap += dt; st.need = In.guess || (!!In.lang && In.lang !== st.w.lang);
+        st.ask = wrongLang() && !st.w.tried && !locked() ? (st.ask || 0) + dt : 0; if (st.going && st.gap < 10) st.time += dt; }
         if (o.limit && st.going && !fin) { st.limit -= dt; if (st.limit <= 0) finish(); } }
       st.shake = Math.max(0, (st.shake || 0) - dt); if (st.w.bad) st.w.bad.t += dt;
       const up = fin ? 0 : 1; st.slide = Scene.lite ? up : Math.max(0, Math.min(1, st.slide + (up ? dt * 3 : -dt * 3)));
@@ -93,16 +104,17 @@
       i) => ({ ch, s, y,
       x: x + (i - (n - 1) / 2) * s * 1.12 })); };
     const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; const at = In.find(w.ch[w.i]), keys = [name(at.code)];
-      if (wrongLang() && !w.tried) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (w.why === 'caps' && In.caps) return ['Caps'];
-      if (at.shift) keys.push('Shift'); return help() || w.tried ? keys : []; };
+      if (asking()) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (w.why === 'caps' && In.caps) return ['Caps'];
+      if (at.shift) keys.push('Shift'); return help() || w.tried || wrongLang() || In.guess ? keys : []; };
     st.hot = hot;
     const signs = (c) => { const w = st.w, say = (n, t) => { const [x, y, wide] = box(n); U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6,
       'up', t, 'key'); };
       if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
-      if (wrongLang() && !w.tried) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
+      if (asking()) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
       else if (w.why === 'caps' && In.caps) say('Caps', T.type.caps); else if (w.why === 'shift') say('Shift', In.find(ch).shift ?
         T.type.shift : T.type.noShift);
-      else if (h && (w.tried || Hint.state().trail || (o.first && st.k === 0))) say(h, (w.tried ? T.type.then : T.type.press) + (/[ัิีึืุู้่]/.test(ch) ?
+      else if (h && (w.tried || wrongLang() || Hint.state().trail || (o.first && st.k === 0)))
+        say(h, (w.tried || wrongLang() ? T.type.then : T.type.press) + (/[ัิีึืุู้่]/.test(ch) ?
         '◌' : '') + ch); };
     st.draw = (c, still) => {
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
@@ -115,9 +127,11 @@
         if (s > 2) Ty.tile(c, w.bad.ch, 'bad', p.x - p.s * 0.5 - 54 + Math.sin(w.bad.t * 40) * 5 * (1 - Math.min(1, w.bad.t * 2)), p.y + 10, s); }
       if (skin.front) skin.front(c, st); const m = mate(); if (m && !fin) m.draw(c, st);
       const off = st.phase === 'play' && !locked() && wrongLang(), keys = hot();
-      Ty.keys(c, { hot: keys, lang: wrongLang() ? In.lang : w.lang, dim: off && !w.tried, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
+      Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang, dim: off && asking(), fingers: o.fingers && Save.data.opt.fingers, t: st.t,
         slide: st.slide });
-      if (off) Ty.card(c, ...skin.card, In.lang); if (st.slide === 1) signs(c);
+      const [x, y] = skin.card, up = Scene.lite ? 0 : Math.max(0, 1 - (st.t - (st.pop || -9)) * 4) * 14; // ป้ายเด้งเมื่อกดเปลี่ยนภาษา
+      if (off) Ty.card(c, x, y - up, In.lang); else if (st.phase === 'play' && !locked() && In.guess) Ty.okCard(c, x, y - up, In.lang, true);
+      else if (!fin && st.t < (st.sure || 0)) Ty.okCard(c, x, y, In.lang, false); if (st.slide === 1) signs(c);
       if (m && !fin) { const who = P.who(); Game.duo.tag(c, 104, who.keys, T.keys, '#9adcf4'); Game.duo.tag(c, 1176, who.mouse, T.mouse, '#ffd86a'); }
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b.at) / 0.8; if (a < 1) G.burst(c, b.x, b.y, 60, a); return a < 1; });
       if (st.phase === 'end') for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1; G.burst(c, 230 + ((i * 397) % 820),

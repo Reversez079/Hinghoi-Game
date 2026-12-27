@@ -216,6 +216,26 @@ async function typeBoth() { // สลับภาษาต้องได้ฝ�
   const [a, b, c] = await Promise.all([run('#sl-mix'), run('#s4z2'), run('#sl-mix', one)]), want = '` Win+Space Win+Space `';
   need(a === want && b === want, `ต้องชี้ครบสองแบบ ลานซ้อม ${a} ประตู ${b}`); need(!c.includes('`'), 'ครูตั้ง Win + Space แล้วต้องไม่ชี้ตัวหนอน ' + c);
 }
+async function typeSwap() { // กดเปลี่ยนภาษาแล้วเกมต้องตอบทันที ไม่ว่า Windows ส่งปุ่มมาให้หน้าเว็บเห็นครบหรือไม่ครบ
+  const p = await open({ hash: '#sl-mix', speed: 1 }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot());
+  const see = () => p.evaluate(() => { const I = window.Game.input, s = window.Game.stage.now; return { lang: I.lang, guess: I.guess, off: !!s.wrongLang(),
+    hot: s.hot().join('+'), want: s.w.lang, next: s.w.ch[s.w.i] }; });
+  const send = (list) => p.evaluate((l) => l.forEach(([n, code, key, metaKey]) =>
+    window.dispatchEvent(new KeyboardEvent('key' + n, { code, key, metaKey }))), list);
+  let a = await see(); await send([['down', 'Backquote', 'Process'], ['up', 'Backquote', 'Process']]); let b = await see();
+  need(a.lang === null && b.guess && b.lang === null && !b.off && b.hot, 'กดก่อนพิมพ์ตัวแรกต้องตอบ ' + JSON.stringify(b)); await good(p); a = await see();
+  need(a.lang === a.want && !a.guess, 'พิมพ์แล้วต้องรู้ภาษาจริง ' + JSON.stringify(a));
+  const W = ['MetaLeft', 'Meta', true], S = ['Space', ' ', true], ways = { 'ตัวหนอนครบ': [['down', 'Backquote', '`'], ['up', 'Backquote', '`']],
+    'ตัวหนอนเห็นแค่ตอนปล่อย': [['up', 'Backquote', '`']], 'Win+Space ครบ': [['down', ...W], ['down', ...S], ['up', ...S], ['up', 'MetaLeft', 'Meta']],
+    'Win+Space เห็นแค่ Win': [['down', ...W], ['up', 'MetaLeft', 'Meta']] };
+  for (const [n, list] of Object.entries(ways)) { const was = (await see()).lang; await send(list); await p.waitForTimeout(350); b = await see();
+    need(b.lang !== was && b.guess && b.off === (b.lang !== b.want), n + ' ต้องพลิกภาษาครั้งเดียว ' + JSON.stringify(b)); }
+  await send([['down', ...W], ['down', 'KeyE', 'e', true], ['up', 'KeyE', 'e'], ['up', 'MetaLeft', 'Meta']]); await p.waitForTimeout(350);
+  need((await see()).lang === b.lang, 'Win กับปุ่มอื่นไม่ใช่การเปลี่ยนภาษา'); await good(p); await other(p); a = await see(); // เกมไม่เห็นการกดเลย
+  need(a.off && a.hot === '`', 'ผิดภาษาต้องชี้ปุ่มเปลี่ยน ' + JSON.stringify(a));
+  await until(p, () => !/`|Win/.test(window.Game.stage.now.hot().join()), 0, 9000);
+  await until(p, () => window.Game.stage.now.hot().join() === '`', 0, 9000); clean(p); await p.context().close();
+}
 async function typeYard() { // จบรอบได้ผล รอบใหม่ได้คำใหม่ ปุ่มที่ผิดขึ้นในผล
   const p = await open({ hash: '#sl-en', speed: 6 }), seen = [], words = () => p.evaluate(() => window.Game.stage.now.words); for (let r = 0; r < 3; r++) {
     await onPage(p, 'play'); const w = await words(); need(w.length === 10 && !w.some((x) => seen.includes(x)), 'คำต้องไม่ซ้ำ ' + w); seen.push(...w);
@@ -248,7 +268,7 @@ async function typeWords() { // ทุกคำในรายการกดไ
 }
 const SUITES = {
   why: whyCheck,
-  type: async () => { await Promise.all([typeLang(), typeBoth(), typeYard(), typeDuo(), typeWords()]); },
+  type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeWords()]); },
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
