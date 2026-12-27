@@ -18,13 +18,15 @@
       ...k); B(x, y, w, h, r)(c); c.fill();
   };
   function mouse(c, x, y, s, how) {
-    const hot = '#d9493d'; c.save(); c.translate(x, y); c.scale(s, s); Q.curve(c, [0, -56, 2, -92, 40, -70, 34, -92], 7, '#8a5430'); P(c, B(-40, -58, 80,
+    const hot = '#d9493d', roll = /^wheel/.test(how); c.save(); c.translate(x, y); c.scale(s, s); Q.curve(c, [0, -56, 2, -92, 40, -70, 34, -92], 7, '#8a5430'); P(c, B(-40, -58, 80,
       116, 40), g(c, 0, -58, 0, 58, '#ffffff', '#cdbbd8'), 8);
     const btn = (e) => (q) => { q.beginPath(); q.moveTo(e * 2, -56); q.arcTo(e * 38, -56, e * 38, -18, 36); q.lineTo(e * 38, -6); q.lineTo(e * 2, -6);
       q.closePath(); }; const L = how === 'left' || how === 'hold' || how === 'double';
     P(c, btn(-1), L ? hot : g(c, 0, -56, 0, -6, '#ffffff', '#e4d6ea'), 4); P(c, btn(1), how === 'right' ? hot : g(c, 0, -56, 0, -6, '#ffffff', '#e4d6ea'),
-      4); P(c, B(-7, -46, 14, 30, 7), how === 'wheel' ? hot : g(c, 0, -44, 0, -18, '#8d7ab8', '#5f4c96'), 3);
-    if (how === 'wheel') for (const e of [-1, 1]) { Y([[-9, -31 + e * 27], [9, -31 + e * 27], [0, -31 + e * 41]])(c); c.fillStyle = hot; c.fill(); }
+      4); P(c, B(-7, -46, 14, 30, 7), roll ? hot : g(c, 0, -44, 0, -18, '#8d7ab8', '#5f4c96'), 3);
+    // wheel = หมุนทางไหนก็ได้  wheelup wheeldown = ลูกศรทางเดียว
+    if (roll) for (const e of [-1, 1]) if (how === 'wheel' || how === (e < 0 ? 'wheelup' : 'wheeldown')) {
+      const y = -31 + e * 26; P(c, Y([[-15, y], [15, y], [0, y + e * 20]]), hot, 4); }
     if (how === 'double') { P(c, O(-44, -52, 19), '#ffcf4a', 5); text(c, '2', -44, -42, 28); } if (how === 'hold') { P(c, B(-60, 12, 70, 34, 10),
       '#ffcf4a', 5); text(c, 'ค้าง', -25, 37, 22); }
     if (how === 'move') for (const [a, d] of [[0, 56], [1.57, 74], [3.14, 56], [4.71, 74]]) { c.save(); c.rotate(a); Y([[d - 6, -10], [d + 10, 0], [d - 6,

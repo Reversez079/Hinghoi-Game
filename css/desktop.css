@@ -91,7 +91,7 @@
 .wside div { padding: 5px 10px; border-radius: 6px; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
 .wside div:hover, .wside .on { background: #e4ebf7; }
 .wside svg { width: 28px; }
-.files { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 14px; overflow: hidden; }
+.files { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 14px; overflow: hidden auto; }
 .files button { width: 142px; padding: 8px 2px; border-radius: 6px; }
 .files button:hover { background: #e9f1fb; }
 .files button.sel { background: #cde3f8; }

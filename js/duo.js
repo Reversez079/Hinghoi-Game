@@ -33,6 +33,31 @@
   Duo.jobs.hush = (st) => space(st, (on) => ({ word: T.duo.hush, // ผีเสื้อหยุดบิน
     back: (c) => { if (!on()) { Duo.cap(c, 'Space', 112, 420, st.t); return; } c.save(); Scene.gap(c); c.strokeStyle = 'rgba(170,230,255,.9)'; c.lineWidth = 6;
       c.setLineDash([14, 12]); left(st).forEach((t) => { c.beginPath(); c.arc(t.x, t.y, t.s * 0.7, st.t, st.t + 6.283); c.stroke(); }); c.restore(); } }));
+  Duo.jobs.porch = (st) => space(st, (on) => { const t = () => st.targets[st.next], k = (e) => e.s / 100; return { word: T.duo.porch, // เปิดไฟหน้าบ้าน
+    // ไฟดับ: ประตูมืดจนมองไม่ออกว่าเป็นห่วงหรือกระดิ่ง
+    at: () => (on() && t() ? [t().x + 76 * k(t()), t().y - 122 * k(t()), 92] : null),
+    back: (c) => { left(st).forEach((e) => { if (e.show < 1 || (on() && e === t())) return; c.globalAlpha = 0.8; c.fillStyle = '#1c1244'; const q = k(e);
+      V.box2(e.x - 86 * q, e.y - 120 * q, 172 * q, 240 * q, [86 * q, 86 * q, 4, 4])(c); c.fill(); c.globalAlpha = 1; });
+      const e = t(); if (e && e.show >= 1 && !on()) Duo.cap(c, 'Space', e.x, e.y + 30, st.t); },
+    front: (c) => { const e = t(); if (!on() || !e || e.show < 1) return; Scene.halo(c, e.x, e.y - 126 * k(e), 70, 0.9); Art.paper.line(c, [[e.x,
+      e.y - 176 * k(e)],
+      [e.x, e.y - 140 * k(e)]], 5, '#a8683c'); U.put(c, 'bulb', 60, 60, e.x, e.y - 128 * k(e), 1, (d) => V.piece(d, V.disc(0, 0, 17), '#fff3a8', 5)); } }; });
+  // กดลูกศรข้างเดียวกับเป้าค้างไว้
+  const arrow = (st, word, more) => { const need = () => { const t = st.targets[st.next]; return LR[+((t ? t.side : 1) > 0)]; },
+      side = (t) => held(LR[+(t.side > 0)]) && !held(LR[+(t.side < 0)]), on = () => { const t = st.targets[st.next]; return !!t && side(t); };
+    return { word, keys: LR, hot: () => [need()], ok: side, bot: () => (on() ? null : [{ do: 'free' }, { do: 'hold', key: need() }]), ...more(on, need) }; };
+  Duo.jobs.gate = (st) => arrow(st, T.duo.gate, (on, need) => { const P = Game.stage.acts.liftAt, t = () => st.targets[st.next], // ประตูลิฟต์ฝั่งที่มีช่าง
+    y = () => P.base[0] + (P.base[2] - P.base[0]) * (st.lift.y / 2); return {
+    at: () => (on() && st.lift ? [P.x + t().side * 122, y() + 6, 80] : null),
+    front: (c) => { const e = t(); if (!e || !st.lift || st.phase !== 'play') return; if (!on()) { Duo.cap(c, need(), P.x + e.side * 122, y() - 40, st.t);
+      return; }
+      U.put(c, 'plank', 120, 50, P.x + e.side * 104, y() - 2, 1, (d) => V.piece(d, V.box2(-44, -7, 88, 14, 5), '#ffcf7a', 5)); } }; });
+  Duo.jobs.steady = (st) => { let lean = 0; return arrow(st, T.duo.steady, (on, need) => { const t = () => st.targets[st.next]; return { // พยุงของที่เอียง
+    at: () => (on() && t() ? [t().x + t().side * (t().s * 0.86 + 34), t().y + 26, 96] : null),
+    tick: (dt) => { const e = t(), g = !e || on() || st.phase !== 'play' ? 0 : e.side * 0.3; lean = Scene.lite || Math.abs(g - lean) < 0.02 ? g
+      : lean + (g - lean) * Math.min(1, dt * 9); if (lean !== st.lean) { st.lean = lean; st.live = true; } },
+    front: (c) => { const e = t(); if (e && e.show >= 1 && !on() && st.phase === 'play') Duo.cap(c, need(), e.x + e.side * (e.s * 0.86 + 44), e.y, st.t); } };
+      }); };
   Duo.jobs.torch = (st) => { // เลื่อนไฟฉายไปหาของที่ซ่อน
     const R = C.duo.torch, p = { x: 420, y: 420, r: R.r }, inside = (t) => Math.hypot(t.x - p.x, t.y - p.y) < R.r - 30;
     const toward = (t) => { const x = t.x - p.x, y = t.y - p.y; return Math.abs(x) > Math.abs(y) ? LR[+(x > 0)] : y > 0 ? 'ArrowDown' : 'ArrowUp'; };

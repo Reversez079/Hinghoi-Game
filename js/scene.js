@@ -14,12 +14,12 @@
   let set = null, props = [], curtain = null, last = '', id = '';
   const shadow = () => S.shade || (S.shade = Art.stageParts.glow(10, 4, 40, 0.55));
 
-  // props: [{ art: ชื่อใน paperProps, x, z, k: ขนาด, at: เด้งขึ้นเมื่อ grow ถึงเท่าไร }]
+  // props: [{ art: ชื่อใน paperProps, x, z, k: ขนาด, h: สูง (340), at: เด้งขึ้นเมื่อ grow ถึงเท่าไร }]
   S.load = (name, list, key) => {
     const want = name + (key || ''); last = ''; S.spots = []; S.glows = []; S.over = null; S.grow = 0;
     if (want !== id) {
       if (name !== S.name) { set = null; set = Art.set(Art.sets[name]); } id = want; S.name = name;
-      props = (list || []).map((p) => { const k = p.k || 1; return { at: p.at || 0, z: p.z, card: V.card({ X: p.x, z: p.z, w: 340 * k, h: 340 * k,
+      props = (list || []).map((p) => { const k = p.k || 1; return { at: p.at || 0, z: p.z, card: V.card({ X: p.x, z: p.z, w: 340 * k, h: (p.h || 340) * k,
         d: 0.05, edge: '#a8764a' }, (d) => { d.scale(k, k); Art.paperProps[p.art](d); }) }; }).sort((a, b) => b.z - a.z);
     }
     props.forEach((p) => { p.p = 0; p.v = 0; });

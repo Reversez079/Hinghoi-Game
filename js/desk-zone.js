@@ -1,11 +1,13 @@
 // โซนจอจริง: รายการงานทีละข้อบนจอคอมจำลอง หน้าตาเดียวกับ Stage.start (event update draw bot) app.js จึงใช้ได้เหมือนกัน
 // def: { desk: ตัวเลือกของ Desk.open, tasks: (จำนวน, rnd, ตัวเลือกจอ, เล่นซ้ำไหม, ชุดที่) => [งาน], cast }
 //   desk เป็น (rnd, เล่นซ้ำไหม, ชุดที่) => ตัวเลือก ได้ เพื่อให้ไอคอนเปลี่ยนที่ทุกรอบ
-//   งาน: { pic: ไอคอนในป้าย, ask: ข้อความในป้าย (ไม่ใส่ = text.play.goal), at: id ของที่ต้องทำ, ok: (e) => true ถูก, false พลาด, null ไม่เกี่ยว, bot }
+//   right = โซนนี้ใช้คลิกขวา และพลาดแล้วไม่ปิดหน้าต่างที่เปิดไว้
+//   งาน: { pic: ไอคอนในป้าย, ask: ข้อความในป้าย (ไม่ใส่ = text.play.goal), at: id ของที่ต้องทำ, ok: (e) => true ถูก, false พลาด, null ไม่เกี่ยว, bot,
+//     now() id ของที่ต้องทำตอนนี้ (งานหลายขั้น), how() ท่าที่ต้องใช้ตอนนี้ double หรือ right ใช้ในคำใบ้ }
 (function () {
   const Game = window.Game, Art = window.Art, Stage = Game.stage, Scene = Game.scene, Hint = Game.hint, Desk = Game.desktop, G = Art.paperGuide,
     C = Game.config,
-    T = Game.text;
+    T = Game.text, U = Art.board;
   // งานพื้นฐาน: คลิกรูปที่เหมือนในป้าย
   Desk.find = (art) => ({ pic: art, at: art, ok: (e) => (e.do === 'click' ? e.art === art : null) });
 
@@ -15,15 +17,17 @@
     const st = { id, sid, z, def, way: 'main', set, first, look: null, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0,
       hits: 0, phase: 'play', mood: 'normal',
       targets: tasks, goal: word.goal, can: word.can, fresh: true, rest: true, how: '', bursts: [] };
-    const task = () => tasks[st.n], duo = Game.players;
+    const task = () => tasks[st.n], duo = Game.players, spot = () => (task().now ? task().now() : task().at); let once = 0; // once = คลิกทีเดียวไปแล้ว รออีกที
     // สองคน: คนแป้นกด Space เปิดป้ายก่อน คนเมาส์จึงรู้ว่าต้องคลิกอะไร
     const shut = () => duo.two() && !st.opened && st.phase === 'play', 
       bell = () => { const e = document.querySelector('#ui .role'); e.classList.remove('nag');
         void e.offsetWidth; e.classList.add('nag'); }; // เด้งใหม่ทุกครั้ง
     const act = (e) => {
       if (st.phase !== 'play' || !Desk.full()) return; if (shut()) { if (e.do === 'click') bell(); return; }
-      Hint.touch(); if (e.do === 'right') { if (!def.right) Game.screens.say(document.getElementById('ui'),
-        T.leftBtn); return; } const r = task().ok(e); if (r === null || r === undefined) return; if (!r) { Hint.miss(); if (Hint.state().trail) Desk.tidy();
+      Hint.touch(); once = e.do === 'click' && task().how && task().how() === 'double' && e.id === spot() ? C.wait.once : 0;
+      if (e.do === 'right' && !def.right) { Game.screens.say(document.getElementById('ui'),
+        T.leftBtn); return; } const r = task().ok(e); if (r === null || r === undefined) return; if (!r) { Hint.miss();
+          if (Hint.state().trail && !def.right) Desk.tidy();
           return; }
       Hint.hit(); Desk.mark(null); task().done = true; st.hits++; st.fresh = true; st.bursts.push(st.t); const end = st.n === tasks.length - 1;
       if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1); st.phase = end ? 'end' : 'clear';
@@ -35,7 +39,8 @@
       if (a && a.blur) a.blur(); st.opened = st.fresh = true; Hint.reset(); };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
-      if (st.phase === 'play' && Desk.full() && !shut()) { Hint.update(dt); const h = Hint.state(); Desk.mark(h.miss || h.blink ? task().at : null); }
+      if (st.phase === 'play' && Desk.full() && !shut()) { Hint.update(dt); if (once) { once = Math.max(0, once - dt); if (!once) Hint.miss(); }
+        const h = Hint.state(); Desk.mark(h.miss || h.blink ? spot() : null); }
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st); }
       else { st.n++; st.rest = true; st.opened = false; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
       st.full = st.phase === 'play' || st.phase === 'clear' || st.wait > C.wait.end; // ทำครบแล้วจอย่อกลับไปตั้งบนเวที
@@ -47,8 +52,11 @@
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       if (Desk.zoom < 0.4) { c.save(); c.beginPath(); c.rect(168, 66, 944, 554); c.clip(); c.translate(0, Desk.zoom * 1200); // ตัวละครหลบลงใต้เวทีตอนจอขยาย
         def.cast(c, Scene, { fin, clear: false, hop, t: st.t }); c.restore(); }
-      if (still) return; const at = st.phase === 'play' && Desk.full() && Hint.state().trail && Desk.at(task().at);
+      if (still) return; const at = st.phase === 'play' && Desk.full() && Hint.state().trail && Desk.at(spot());
+      if (at && at.low) { const w = Desk.pc.querySelector('.win.act .files'), p = w && Desk.where(w); if (p) { at.x = p.x; at.y = p.y + p.h / 2 - 90;
+        at.r = 60; } }
       if (at && Game.input.touched) G.trail(c, Game.input.tip, at, at.r, st.t);
+      if (at && task().how) U.putMouse(c, at.x + (at.x > 1000 ? -1 : 1) * (at.r + 76), at.y, 0.95, at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
         });
       if (st.phase === 'end' && !st.full) for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1; G.burst(c, 230 + ((i * 397) % 820),
@@ -56,7 +64,7 @@
     };
     // แถบงานบนสุด: ข้อความ รูปในป้าย และดาว
     st.count = (ui) => {
-      const t = task(), pic = ui.querySelector('.pic'); role = ui.querySelector('.role'), hide = shut();
+      const t = task(), pic = ui.querySelector('.pic'), role = ui.querySelector('.role'), hide = shut();
       role.hidden = !duo.two(); ui.querySelector('.say').hidden = pic.hidden = hide; ui.querySelector('.say').textContent = t.ask || st.goal;
       if (!role.hidden) { role.classList.toggle('keys', hide); role.innerHTML = `<b>${hide ? T.duo.who(duo.who().keys, T.keys) : T.duo.who(duo.who().mouse,
         T.mouse)}</b>${hide ? `<span class="open"><kbd>Space</kbd>${T.duo.sign}</span>` : ''}`; }

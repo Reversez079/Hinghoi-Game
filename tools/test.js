@@ -84,7 +84,8 @@ async function hintDesk() { // คลิกผิดไอคอนถูกม�
   const lit = () => { const e = document.querySelector('#desk .lit'); return e && e.dataset.id === window.Game.stage.now.targets[0].at; };
   await DO.right(p, { x: 700, y: 300 }); await p.waitForTimeout(80); need(!await p.evaluate(lit), 'คลิกขวาไม่ควรนับว่าพลาด');
   await DO.click(p, { x: 700, y: 300 }); await until(p, lit, 0, 5000).catch(() => need(false, 'คลิกผิดแล้วไอคอนที่ถูกต้องมีกรอบสว่าง'));
-  await p.evaluate(() => window.Game.desktop.run('note')); await p.waitForTimeout(80); await p.keyboard.type('a b แมว');
+  await p.evaluate(() => window.Game.desktop.run('note'));
+  await until(p, () => document.activeElement.matches('#desk textarea')); await p.keyboard.type('a b แมว');
   need(await p.inputValue('#desk textarea') === 'a b แมว', 'พิมพ์ในบันทึกต้องได้'); await p.keyboard.press('Escape'); await onPage(p, 'pause',
     5000).catch(() => 0);
   await p.keyboard.press('Escape'); await until(p, () => window.Game.desktop.full()); need(await p.inputValue('#desk textarea') === 'a b แมว',
@@ -284,6 +285,7 @@ const SUITES = {
   why: whyCheck,
   type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeThai(), typeWords()]); },
   yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
+  acts: () => require('./test-acts.js')({ open, onPage, until, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
@@ -413,7 +415,7 @@ const SUITES = {
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
     for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark', 's1z3-2p', 's1z1-move-2p',
-      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 'sl-th']) await slowZone(id);
+      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {
