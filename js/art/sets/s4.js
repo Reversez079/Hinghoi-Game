@@ -21,7 +21,8 @@
     '#f0906a'] }[st]; P(c, B(-48, -50, 96, 104, 16), st === 'now' ? '#c9702c' : '#7c6488', 7); P(c, B(-48, -54, 96, 98, 16), g(c, 0, -54, 0, 44, ...k),
       3); const list = typeof t === 'string' ? [[Art.lone(t), PL]] : t, full = list.length ? list[0][0] : '';
     const [px, y] = fit || Art.fit(full); c.font = `700 ${px}px ${FONT}`;
-    c.textAlign = 'left'; const x = -c.measureText(full).width / 2; list.forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, x, y); }); };
+    c.textAlign = 'left'; const x = -c.measureText(full).width / 2; list.forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, x, y); });
+    if (t === ' ') Q.line(c, [[-24, 2], [-24, 20], [24, 20], [24, 2]], 7, st === 'now' ? '#c2361f' : PL); }; // เว้นวรรค
   D.stump = (c) => { P(c, Y([[-54, 0], [-42, -50], [42, -50], [54, 0]]), g(c, -54, 0, 54, 0, '#b8763f', '#7d4a2c'), 6); P(c, O(0, -50, 43, 13),
     '#f0c890', 4); c.lineWidth = 3; c.strokeStyle = '#c98a50'; O(0, -50, 25, 7)(c); c.stroke(); };
   // ประตูสองภาษา ซ้ายกลางวัน ก ขวากลางคืน A

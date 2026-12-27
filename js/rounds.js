@@ -20,7 +20,8 @@
     let free = pool.filter((p) => !used.includes(p)); if (pool === R.SETS && last !== null) free = free.filter((p) => p % 4 !== last % 4);
     free = R.shuffle(free, Math.random); if (o && o.first) { const top = free.filter((p) => o.first(p) > 0).sort((a, b) => o.first(b) - o.first(a))
       .slice(0, o.upTo); free = [...top, ...free.filter((p) => !top.includes(p))]; }
-    const got = free.slice(0, n || 1); Save.data.past[key] = [...past, got].slice(-C.rounds.keep); Save.write(); return got;
+    const got = free.slice(0, n || 1); Save.data.past[key] = [...past, got].slice(-Math.max(C.rounds.keep, (o && o.keep) || 0)); Save.write();
+    return got;
   };
   R.last = (key) => { const p = Save.data.past[key]; return p && p[p.length - 1]; };
 

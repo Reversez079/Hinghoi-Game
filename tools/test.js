@@ -56,6 +56,11 @@ async function bot(p, ms = 90000, stop) {
   } throw new Error(`บอตเล่นไม่จบใน ${ms / 1000} วินาที ทำไป ${n} ก้าว: ` + await p.evaluate(() => { const s = window.Game.stage.now;
     return JSON.stringify({ page: window.Game.app.page, n: s && s.n, phase: s && s.phase }); }));
 }
+// รอให้ป้ายและปุ่มหยุดแกว่งก่อนวัด (เครื่องที่งานเยอะแกว่งนานกว่าเวลาตายตัว) ของที่ขยับไม่หยุดรอไม่เกิน 4 วินาที
+const still = async (p) => { let was = '', same = 0; await p.waitForTimeout(300); for (let i = 0; i < 40 && same < 3; i++) { const now = await p.evaluate(() =>
+  [...document.querySelectorAll('#ui button, #ui .card')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round);
+    }).join());
+  same = now === was ? same + 1 : 0; was = now; await p.waitForTimeout(100); } };
 const clean = (p) => need(!p.errors.length, p.errors.join('\n'));
 
 // คำใบ้ของท่าที่ไม่มีคำว่าพลาด และของจอจริง
@@ -149,7 +154,8 @@ async function pickWay() { // จบโซนแล้วเลือกกา�
   need(await p.evaluate(() => window.Game.save.data.stars.s1z2.join()) === 'main,memo', 'ต้องได้ดาววิธีละดวง'); clean(p); return shots;
 }
 async function needBoth(way) { // คนเมาส์คนเดียวทำเป้าที่ต้องช่วยกันไม่ได้ และไม่นับว่าพลาด พอเพื่อนไปแล้วเล่นต่อคนเดียวได้
-  const p = await open({ hash: `#s1${way}-2p`, speed: 3 }), g = (fn) => p.evaluate(fn), hits = () => g(() => window.Game.stage.now.hits); await onPage(p, 'play');
+  const p = await open({ hash: `#s1${way}-2p`, speed: 3 }), g = (fn) => p.evaluate(fn), hits = () => g(() => window.Game.stage.now.hits); await onPage(p,
+    'play');
   await until(p, () => window.Game.stage.now.bot()); const turns = /memo|pic/.test(way);
   if (turns) { for (let i = 0; i < 40 && !await g(() => window.Game.stage.now.turn()); i++) for (const a of await g(() => window.Game.stage.now.bot()) || [])
     await DO[a.do](p, a); }
@@ -277,6 +283,7 @@ async function typeWords() { // ทุกคำในรายการกดไ
 const SUITES = {
   why: whyCheck,
   type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeThai(), typeWords()]); },
+  yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
@@ -341,7 +348,8 @@ const SUITES = {
   async link() {
     const p = await open(), all = await p.evaluate(() => window.Game.text.stages.flatMap((s) => [['#' + s.id, 'book', s.id], ...s.z.map((_, i) => [`#${s.id}z${i
       + 1}`, window.Game.stage.zone(s.id, i + 1) ? 'play' : 'book', s.id])])); all.push(['#s1z3-2p', 'play', 's1'], ['#s1z3-memo-2p-40', 'play', 's1'], ['#q21',
-      'ask'], ['#map', 'map'], ['#q21', 'ask']); await p.evaluate(() => { window.Game.config.speed = 12; });
+      'ask'], ['#map', 'map'], ['#q21', 'ask'], ['#sl-shift', 'yard'], ['#sl-say-en', 'play', 'sl'],
+        ['#sl-shift-th-2p', 'play', 'sl']); await p.evaluate(() => { window.Game.config.speed = 12; });
     for (const [hash, page, sid] of all) { await p.evaluate((h) => { location.hash = h; }, hash); await onPage(p, page);
       if (page === 'play') need(await p.evaluate(() => window.Game.stage.now.sid) === sid, hash);
       if (page === 'book') need((await p.locator('.book h2').textContent()).startsWith(sid.slice(1) + '.'), hash + ' เปิดผิดด่าน'); }
@@ -358,7 +366,7 @@ const SUITES = {
     // แต่ละขนาดจอเปิดสองหน้าพร้อมกัน: เมนู กับ ในโซน
     const sizes = [[1280, 720], [1366, 768], [1920, 1080]]; await Promise.all(sizes.flatMap((s) => [[s, true], [s, false]]).map(async ([size, menu]) => {
       const p = await open({ size, speed: 12 }), ids = await p.evaluate(() => window.Game.text.stages.map((s) => s.id)), check = async (name) => {
-        await p.waitForTimeout(700); const bad = await p.evaluate(() => { const out = [], g = document.getElementById('game').getBoundingClientRect(),
+        await still(p); const bad = await p.evaluate(() => { const out = [], g = document.getElementById('game').getBoundingClientRect(),
           k = g.width / 1280,
           all = [...document.querySelectorAll('#ui button, #ui .card, #ui h2, #ui p, #ui b, #ui small, #ui em, #desk button, #desk b')];
         const name = (e) => (e.textContent.trim() || e.getAttribute('aria-label') || e.className).slice(0, 30);
@@ -383,7 +391,9 @@ const SUITES = {
           window.Game.players.set(0); window.Game.app.go('play:s1:3'); }); await onPage(p, 'who'); await check('who'); await press(p, 'mode:2:s1:3');
         await onPage(p, 'play'); await p.evaluate(() => { window.Game.save.data.duo.turn = true; window.Game.stage.now.rest = true; });
         await onPage(p, 'swap'); await p.keyboard.press('Space'); await check('swap'); await press(p, 'pause'); await check('pause สองคน');
-        for (const h of ['#sl', '#sl-mix']) { await p.evaluate((x) => { location.hash = x; }, h); await onPage(p, h === '#sl' ? 'yard' : 'play');
+        for (const h of ['#sl', '#sl-shift', '#sl-say', '#sl-shift-en', '#sl-say-th', '#sl-mix']) { await p.evaluate((x) => { location.hash = x; }, h);
+          await onPage(p, /sl(-shift|-say)?$/.test(h) ? 'yard' : 'play');
+          if (h === '#sl-shift') need(await p.locator('.langs .kind').count() === 2, 'ต้องเลือกได้สองภาษา');
           await check(h); }
         await p.evaluate(() => { window.Game.save.data.yard.mix = { acc: 100, cpm: 120 }; window.Game.save.data.yard.weak = { 'ั': 3, 'ผ': 3, w: 2 }; });
         await good(p); await p.evaluate(() => window.Game.stage.now.finish()); await onPage(p, 'yardDone'); await check('ลานซ้อมจบ');

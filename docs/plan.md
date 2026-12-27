@@ -60,7 +60,7 @@ S5 ย้ายไปท้ายเพราะตอนนี้ยังล�
 
 ## S8 ด่าน 4 โซนที่เหลือ
 อ่าน: docs/design/stage-kit.md, docs/design/replay.md, docs/design/typing.md, docs/stages/s4.md
-ทำ: s4z1, s4z3, s4z4, s4z5 และเพิ่มในลานซ้อม
+ทำ: s4z1, s4z3, s4z4, s4z5 และเพิ่ม Numpad ในลานซ้อม (Shift/Caps กับประโยคมีในลานซ้อมแล้ว s4z3 กับ s4z5 ใช้ต่อได้)
 รุ่น: Opus
 
 ## S9 ด่าน 5
