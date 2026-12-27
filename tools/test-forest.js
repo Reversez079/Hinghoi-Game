@@ -68,9 +68,9 @@ module.exports = async ({ open, onPage, until, good, clean, need, DO }) => {
     await until(p, () => !window.Game.stage.now.locked()); await p.hit('Numpad' + w[0], w[0], true);
       need((await p.see()).i === 1, 'ถ้ำสองคน: เจอแล้วต้องกดได้'); await end(p); };
   // สะพาน: กดข้ามลำดับ เกมชี้ตัวที่ต้องมาก่อน  สองคนวางแผ่นผิดลำดับไม่ติด
-  const bridge = async () => { const p = await start('#s4z5'); for (;;) { const s = await p.see(); if (s.k === 1) break;
+  const bridge = async () => { const p = await start('#s4z5'); for (;;) { const s = await p.see(); if (s.k === 1 && s.i === 1) break;
     if (await p.evaluate(() => window.Game.stage.now.bot())) await good(p);
-    else await p.waitForTimeout(20); } await until(p, () => window.Game.stage.now.bot()); await good(p);
+    else await p.waitForTimeout(20); }
       const [code, ch, want] = await p.evaluate(() => { const s = window.Game.stage.now,
       c = s.w.ch.slice(2).find((x) => x !== s.w.ch[1]) || 'ฟ'; return [window.Game.input.find(c).code, c, window.Game.input.find(s.w.ch[1]).code]; });
         await p.hit(code, ch);
