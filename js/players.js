@@ -16,7 +16,10 @@
   // จบรอบ รอบแรกของโซนสลับตามเวลา รอบเล่นซ้ำสลับทุกรอบ
   P.done = (st) => { if (!P.two()) return; mark(); if (!st.first) now().turn = true; Save.write(); };
   // ถึงจุดพักแล้วต้องสลับไหม app.js ถามตอนเริ่มฉากเท่านั้น จึงไม่ตัดกลางท่า  จอจริงสลับครึ่งทางเสมอ
-  P.due = (st) => P.two() && (now().turn || now().time >= Game.config.players.swap || (!!st.desk && st.n === Math.floor(st.targets.length / 2)));
+  // def.turn = เพิ่งเล่นโซนก่อนมาแล้ว สลับก่อนเริ่มเลย ไม่สลับครึ่งทางอีก
+  P.due = (st) => { if (P.two() && st.def.turn && !st.n && now().had.length) return (st.swapped = true); return half(st); };
+  const half = (st) => P.two() && !st.swapped && (now().turn || now().time >= Game.config.players.swap || (!!st.desk
+    && st.n === Math.floor(st.targets.length / 2)));
   // ยืนยันทีละฝั่ง คืน true เมื่อครบทั้งคู่และสลับให้แล้ว
   P.confirm = (side) => {
     P.ready[side] = true; if (!P.ready.mouse || !P.ready.keys) return false; const d = now(); mark(); P.ready = {};

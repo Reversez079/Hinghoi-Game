@@ -19,7 +19,7 @@
     <div class="card low" hidden></div>`;
   // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
   H.desk = () => `<div class="task"><span class="role" hidden></span><span class="say" aria-live="polite"></span>
-    <span class="pic" role="img"></span><span class="got"></span>
+    <span class="pic" role="img"></span><button class="btn go help" data-go="clue" hidden>${T.sign.clue}</button><span class="got"></span>
     ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
     'again')}${id === 'sl' ? btn('yard', T.yard.other, 'keys')
@@ -73,9 +73,9 @@
   spot.addColorStop(1, 'rgba(255,214,150,0)'); fill(0, 0, 448, 392, spot);
   for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 64, 0); c.lineTo(i * 64 + 64, 22); c.arc(i * 64 + 32, 22, 32, 0, Math.PI);
     c.fillStyle = i % 2 ? '#fff0d0' : '#ec6a52'; c.fill(); }
-  c.translate(224, 222); c.scale(1.62, 1.62); if (def.desk) monitor(c);
+  c.translate(224, 222); c.scale(1.62, 1.62); if (def.ways[w].card) def.ways[w].card(c); else if (def.desk) monitor(c);
   else if (w === 'main') { c.scale(0.95, 0.95); def.look(c, 'on', 0, 0); }
-  else (def.ways[w].card || Art.paperProps.way[w])(c); return v; };
+  else Art.paperProps.way[w](c); return v; };
   let title = null; const posters = {};
   const face = (who) => { const [v, c] = Art.paper.canvas(236, 200); if (who === 'star') { c.translate(118, 104); c.scale(1.9, 1.9); Art.paperProps.starDraw(c);
   } else c.drawImage(Art.friend(who, 'awake').img, 0, -18, 236, 236); return v; };
@@ -96,6 +96,8 @@
       c.translate(100, 100 + +y); c.scale(+s, +s); (k === 'sx' ? Art.paperProps.topicStar(1) : Art.paperProps.envelope)(c); posters[key] = v; }
     e.append(copy(posters[key])); });
     all('[data-poster]', (e) => { const v = U.poster(+e.dataset.poster, 440, 290); v.className = 'big'; e.append(v); });
+    all('[data-own]', (e) => { const s = Game.sign.now, [v, c] = Art.paper.canvas(660, 340); if (s) Game.sign.board(c, s, 330, 170, 650);
+      else { c.globalAlpha = 0.5; c.translate(330, 170); c.scale(1.4, 1.4); Art.paperProps.starDraw(c); } e.append(v); });
     all('.title', (e) => e.append(title || (title = U.title(T.title, 104, 1280, 226))));
   };
   S.say = (ui, t) => { ui.querySelectorAll('.toast').forEach((e) => e.remove()); const d = document.createElement('div'); d.className = 'card toast';

@@ -43,6 +43,10 @@
     if (n > 0) w[ch] = Math.min(6, n);
     else delete w[ch]; };
 
+  // ความแม่นและเวลาพิมพ์รวมทั้งคาบ ใช้ในใบสรุป
+  Ty.count = (bad, gap) => { const d = Save.data.typed || (Save.data.typed = { all: 0, right: 0, time: 0 }); d.all++; d.right += bad ? 0 : 1;
+    d.time += Math.min(gap, 10); };
+
   // ---- ภาพ
   const box = (n) => U.keyBox(n), sharp = 1.25;
   // แบ่งคำเป็นแผ่นตามที่ตาเห็น: ว่าว = ว่ า ว เด็กยังพิมพ์ทีละปุ่ม ว ่ า ว
@@ -130,7 +134,7 @@
         return; }
       if (o.eat && (r === 'key' || r === 'shift')) w.stuck = true;
       st.ask = 0; if (r === 'hit' || r === 'word') { if (st.need) { st.sure = st.t + C.typing.sure; st.need = false; }
-        st.total++; if (!w.dirty) st.right++; Ty.weak(ch, w.dirty || st.gap > C.typing.slow); w.dirty = false; st.gap = 0;
+        st.total++; if (!w.dirty) st.right++; Ty.count(w.dirty, st.gap); Ty.weak(ch, w.dirty || st.gap > C.typing.slow); w.dirty = false; st.gap = 0;
         Hint.hit(); st.mood = 'happy'; st.until = st.t + 0.5; if (r === 'word') { if (mate() && skin.mate.after) { st.phase = 'hang'; st.fresh = true;
           Hint.reset(); } else solve(); } return; }
       if (!/^(tail|num|row)$/.test(r) && (r !== 'lang' || o.mix)) w.dirty = true; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8;

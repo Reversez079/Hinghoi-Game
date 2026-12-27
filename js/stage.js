@@ -56,11 +56,12 @@
     const def = { ...base, ...base.ways[way] }, // ค่าของวิธีนี้ทับค่าของโซน
       key = way === 'main' ? id : `${id}-${way}`,
       first = way === 'main' && !(Game.save.data.stars[id] || []).includes('main'); if (fresh) Game.save.at(key, 0);
+    if (def.finale) return (Stage.now = def.finale({ id, sid, z, def, way, first })); // โซนที่มีโครงเอง (ฉากจบ อยู่ใน js/finale.js)
     if (def.type) return (Stage.now = Stage.type(id, sid, z, base, def, way, first, key)); // โซนพิมพ์ อยู่ใน js/typing.js
     // เล่นค้างไว้ได้โจทย์เดิม เริ่มใหม่ได้โจทย์ใหม่
     const deal = (Game.save.data.at[key] && R.last(key)) || (way === 'pic' && !base.ways[way].plan ? R.deal(key, Object.keys(Game.pics),
       C.ways.pic.pics) : R.deal(key, R.SETS));
-    if (def.desk) return (Stage.now = Stage.desk(id, sid, z, def, deal[0], first)); // โซนจอจริง อยู่ใน js/desk-zone.js
+    if (def.desk) return (Stage.now = Stage.desk(id, sid, z, def, deal[0], first, way, key)); // โซนจอจริง อยู่ใน js/desk-zone.js
     const act = Stage.acts[def.act], word = T.play[id], cut = {};
     const st = { id, sid, z, def: base, own: base.ways[way], way, first, deal, set: deal[0], order: [], n: 0, t: 0, wait: 0, phase: 'play', hits: 0,
       mood: 'normal',
