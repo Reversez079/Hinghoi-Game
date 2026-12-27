@@ -149,11 +149,13 @@ async function needBoth(way) { // คนเมาส์คนเดียวท�
   await until(p, () => window.Game.stage.now.bot()); const turns = /memo|pic/.test(way);
   if (turns) { for (let i = 0; i < 40 && !await g(() => window.Game.stage.now.turn()); i++) for (const a of await g(() => window.Game.stage.now.bot()) || [])
     await DO[a.do](p, a); }
-  const n = await hits(); for (let i = 0; i < 6; i++) { const t = await g(() => { const s = window.Game.stage.now, t = s.targets[s.next];
+  const n = await hits();
+  for (let i = 0; i < 6; i++) { const t = await g(() => { const s = window.Game.stage.now, t = s.targets[s.next];
     return { x: t.x, y: t.y }; }); await DO.click(p, t); await p.waitForTimeout(90); }
   need(await hits() === n, way + ' คนเมาส์คนเดียวทำได้ ทั้งที่ต้องช่วยกัน');
   need(await g(() => window.Game.hint.state().miss < 2), way + ' เพื่อนยังไม่ช่วย ไม่ควรนับว่าพลาด');
-  await press(p, 'pause'); await press(p, 'mode:1'); await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); clean(p); await p.context().close();
+  await press(p, 'pause'); await press(p, 'mode:1'); await onPage(p, 'play');
+  await g(() => { window.Game.config.speed = 8; }); await bot(p); await onPage(p, 'done'); clean(p); await p.context().close();
 }
 async function slowZone(id) {
   const p = await open({ speed: 1 }), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
