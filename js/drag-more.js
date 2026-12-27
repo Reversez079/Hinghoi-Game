@@ -106,9 +106,9 @@
       const q = tail(k.road); if (far({ x: q[0], y: q[1] - 20 }, e.x, e.y) > 96) return 'miss'; st.held = st.targets[0]; Hint.busy(); return null; },
     move: (e, st) => { if (!st.held) return null; if (st.kit.full) return A.road.move(e, st); extend(st, e.x, e.y); measure(st); return null; },
     up: (e, st) => { if (st.held && st.kit.full) return A.road.up(e, st); st.held = null; return null; },
-    tick: (st) => { const k = st.kit, p = A.road.on(k.road, st.cart.d); k.fruits.forEach((f) => { if (!f.got && k.road.length > 3 && far(f,
+    tick: (st, dt) => { const k = st.kit, p = A.road.on(k.road, st.cart.d); k.fruits.forEach((f) => { if (!f.got && k.road.length > 3 && far(f,
       ...p) < 56) { // รถผ่านผลไม้ก็เก็บไปด้วย
-        f.got = st.t; k.pile = [...k.pile, f.need]; } }); if (!k.full) { if (In.button !== 'left') st.held = null; return []; } return A.road.tick(st); },
+        f.got = st.t; k.pile = [...k.pile, f.need]; } }); if (!k.full) { if (In.button !== 'left') st.held = null; return []; } return A.road.tick(st, dt); },
     above: (c, st) => { const k = st.kit, y = slide(st), flag = (p, t, col) => U.put(c, 'flag' + t, 240, 240, p[0], p[1] + y, show(st.targets[0]) || 0.01,
       (d) => D.wayFlag(t, col)(d)); if (st.phase === 'play' && !k.full) { const e = tail(k.road); c.strokeStyle = 'rgba(255,246,214,.7)'; c.lineWidth = 6;
         c.setLineDash([14, 14]); c.beginPath(); c.moveTo(...e); c.quadraticCurveTo((e[0] + k.goal[0]) / 2, Math.min(e[1], k.goal[1]) - 40, ...k.goal);

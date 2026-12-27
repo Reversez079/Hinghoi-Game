@@ -17,7 +17,8 @@
   // ช่างอยู่ชั้นละคน ฉาก 1-2 ไปชั้นติดกัน ฉาก 3-4 เริ่มข้ามชั้น  code = ลำดับชั้นกับฝั่งซ้ายขวา 16 แบบ คนละเลขชุดได้คนละแบบเสมอ
   const ORDER = [[[0, 1, 2], [2, 1, 0]], [[0, 1, 2], [2, 1, 0]], [[1, 2, 0], [1, 0, 2]], [[0, 2, 1], [2, 0, 1]]];
   const tower = (sizes, avoid, rnd, n, set) => { const code = (set * 5 + n * 3) % 16, go = n ? ORDER[n - 1][code >> 3] : [1];
-    return sizes.map((s, i) => { const f = go[i], side = (code >> i) % 2 ? 1 : -1; return { s, f, side, x: 640 + side * Math.round(194 + rnd() * 14),
+    return sizes.map((s, i) => { const f = go[i], side = (code >> i) % 2 ? 1 : -1; return { s, f, side, kind: +(side > 0),
+      x: 640 + side * Math.round(194 + rnd() * 14),
       y: F[f] - 74 }; }); };
   // ของเสียแขวนบนผนัง ชิ้นไม่ซ้ำกันในฉาก
   const wall = (sizes, avoid, rnd, n, set) => { const m = sizes.length, wide = m > 1 ? (m > 3 ? 660 : 580) / (m - 1) : 0, up = set % 2, kinds = shuffle([0, 1,
@@ -65,7 +66,7 @@
   const PERM = [[0, 2, 1], [1, 0, 2], [2, 1, 0], [0, 1, 2], [2, 0, 1], [1, 2, 0]], stops = ({ len, size }, rnd, n,
     set) => { const code = (set * 7 + n * 5) % 48,
     go = PERM[code % 6], bits = code >> 3; return { list: go.slice(0, len).map((f, i) => { const side = (bits >> i) % 2 ? 1 : -1;
-    return { s: size, f, side, ask: f + 1, x: 640 + side * Math.round(194 + rnd() * 14), y: F[f] - 74 }; }) }; };
+    return { s: size, f, side, kind: +(side > 0), ask: f + 1, x: 640 + side * Math.round(194 + rnd() * 14), y: F[f] - 74 }; }) }; };
   const ledge = (c) => { c.save(); c.translate(0, 76); D.ledge(c); c.restore(); };
   // ตัว z ลอยขึ้นจากช่างที่หลับ ผลัดกันกรน เห็นได้แม้อยู่ในที่มืด
   const snore = (c, st) => { const up = st.targets.filter((t) => !t.done); if (st.phase !== 'play') return; up.forEach((t, i) => { for (let k = 0; k < 3; k++) {
@@ -92,7 +93,8 @@
   // ของแต่งบ้านของคนแป้น และต๊อกเดินเข้าบ้านเมื่อเสร็จ
   const DECK = [null, (d) => { d.scale(0.66, 0.66); D.bloom(true, 0)(d); }, (d) => { d.scale(0.8, 0.8); D.starDraw(d); }, (d) => { d.scale(0.5, 0.5);
     D.lamp(d, true); }];
-  const moveIn = (c, st, up) => { if (st.phase === 'over') return; (st.deck || []).forEach((v, i) => { const k = v && ((v - 1 + i) % 3) + 1; // แต่ละที่เริ่มจากของคนละอย่าง
+  const moveIn = (c, st, up) => { if (st.phase === 'over') return; (st.deck || []).forEach((v, i) => { const k = v && ((v - 1 + i) % 3) + 1;
+    // แต่ละที่เริ่มจากของคนละอย่าง
     if (k) U.put(c, 'deck' + k, 130, 130, st.kit.spots[i][0],
     st.kit.spots[i][1] + up, 1, DECK[k]); });
   const fin = st.phase !== 'play', u = fin ? Math.min(1, (st.t - Math.max(...st.targets.map((t) => t.at || 0))) / 1.1) : 0, e = u * u * (3 - 2 * u),
@@ -135,8 +137,8 @@
         dark: { layout: (sizes, avoid, rnd, n, set) => stops({ len: 3, size: sizes[0] }, rnd, n, set).list, duo: 'beam', above: snore,
           beam: (st) => ({ x: L.x, y: F[0] + ((F[2] - F[0]) * st.lift.y) / 2 - 64, r: Game.config.zones.s2z2.dark.light[Game.rounds.level('s2z2')] }),
           holes: [[L.gear[0] + 40, L.gear[1], 132]] } }, keep: true, layout: tower, leave: 'down', icon, // keep = เป้าลองเองไม่ต้องย้ายมากลางจอ
-        look: (c, k) => { ledge(c); if (k === 'on') { c.save(); c.translate(0, 22); c.scale(0.8, 0.8);
-          D.lamp(c, true); c.restore(); } else mole(c, 'sleep', 0, 8, 156); },
+        kinds: 2, look: (c, k, kind) => { const x = kind ? 72 : -72; ledge(c); Q.line(c, [[x, -56], [x, -40]], 4, '#e8c890'); c.save(); c.translate(x, -24);
+          c.scale(0.42, 0.42); D.lamp(c, k === 'on'); c.restore(); if (k !== 'on') mole(c, 'sleep', 0, 16, 132); }, // โคมของชั้นแขวนอยู่ก่อนแล้ว
         props: [{ art: 'shaft', x: 0, z: 1.12, k: 1.12, h: 440 }, { art: 'toolrack', x: -470, z: 1.95, at: 0.3 }],
         cast: (c, S, s) => wab(S, c, s) },
       z3: { act: 'tool', duo: 'steady', ways: { main: {},

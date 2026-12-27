@@ -35,10 +35,12 @@
         c.shadowColor = 'rgba(30,8,50,.4)'; c.shadowBlur = 7; c.shadowOffsetY = 4; c.fillStyle = k; c.fillText(t, x, -78);
           c.shadowColor = 'transparent'; } P(c, B(-7, -322, 14, 322, 2), '#d99a5c', 5); P(c, O(-20, -30, 8), '#ffcf4a', 3); P(c, O(20, -30, 8),
             '#ffcf4a', 3); };
-  D.capsTower = (c) => { P(c, B(-92, -372, 184, 372, 10), g(c, -92, 0, 92, 0, '#ffb48c', '#cf5a4a'), 9); P(c, Y([[-112, -362], [0, -448], [112, -362]]),
+  D.capsTower = (c, big, small) => { P(c, B(-92, -372, 184, 372, 10), g(c, -92, 0, 92, 0, '#ffb48c', '#cf5a4a'), 9); P(c, Y([[-112, -362], [0, -448], [112,
+    -362]]),
     g(c, 0, -448, 0, -362, '#8f7cf0', '#5a46b8'), 8); P(c, O(0, -398, 20), '#3fdc6a', 8); for (const y of [-330, -196]) { P(c, B(-72, y, 144, 118, 12),
       CR, 5); P(c, B(-62, y + 10, 124, 98, 8), g(c, 0, y, 0, y + 118, '#ffe9a0', '#ffc45a'), 2); } P(c, B(-32, -68, 64, 68, [32, 32, 0, 0]), '#7d3a4a',
-        4); c.fillStyle = PL; c.font = `700 86px ${FONT}`; c.textAlign = 'center'; c.fillText('A', 0, -242); c.fillText('a', 0, -118); };
+        4); c.fillStyle = PL; c.font = `700 86px ${FONT}`; c.textAlign = 'center'; c.fillText(big === undefined ? 'A' : big, 0, -242);
+        c.fillText(small === undefined ? 'a' : small, 0, -118); };
   D.safe = (c) => { P(c, B(-130, -270, 260, 260, 20), g(c, 0, -270, 0, -10, '#a8b8d8', '#5a6a98'), 10); P(c, B(-112, -252, 224, 224, 14), g(c, 0, -252,
     0, -28, '#c8d4ec', '#7a8ab8'), 5); for (const x of [-96, 70]) P(c, B(x, -12, 28, 14, 3), '#3f4a78', 4); P(c, B(-88, -232, 176, 66, 10), '#23305a',
       4); P(c, O(0, -100, 48), '#e6ecf5', 6); for (let i = 0; i < 4; i++) { c.save(); c.translate(0, -100); c.rotate(i * 1.57); P(c, B(-6, -54, 12, 40,

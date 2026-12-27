@@ -124,22 +124,28 @@
   return sheet[0]; };
   // ถึงด่านแล้วและผ่านได้ไหม เป็ดยังข้ามอยู่รถต้องรอ
   const through = (st, t) => st.cart.d >= t.d - STEP && (!t.ducks || A.road.open(st, t));
-  // เดินรถไปหาจุด q ถ้า q ยังอยู่บนทางใกล้รถ
-  const roll = (st, x, y) => { const R = st.kit.road, v = st.cart; let best = 1e9, to = v.d; for (let d = v.d - 160; d <= v.d + 90; d += STEP) {
-    if (d < 0 || d > (R.length - 1) * STEP) continue; const m = Math.hypot(on(R, d)[0] - x, on(R, d)[1] - y); if (m < best) { best = m; to = d; } }
-  if (best > st.kit.wide / 2 + C.road.slack) { if (!v.out) v.out = st.t; return null; } v.out = v.told = 0; const t = st.targets[st.next];
-  v.d = Math.max(v.d, Math.min(to, t.d)); return through(st, t) ? t : null; };
+  // มืออยู่ตรงไหนของทาง v.hand = มือไปถึงระยะไหนแล้ว แยกจากรถที่อาจรออยู่ที่ไม้กั้น  มืออยู่บนรถหรือบนทาง รถวิ่งไปหาเอง ไม่ต้องกดใหม่
+  const roll = (st, x, y, max) => { const R = st.kit.road, v = st.cart, t = st.targets[st.next], far0 = v.hand = Math.max(v.hand || 0, v.d); let best = 1e9,
+    to = v.d; for (let d = Math.max(0, v.d - 160), z = Math.min((R.length - 1) * STEP, far0 + C.road.ahead); d <= z; d += STEP) { const q = on(R, d),
+      dy = y - q[1],
+      m = Math.hypot(q[0] - x, dy > 0 ? dy : Math.min(0, dy + C.road.high)) + Math.abs(d - far0) * 0.02; if (m < best) { best = m; to = d; } }
+  if (best > st.kit.wide / 2 + C.road.slack && far(A.road.body(st), x, y) > C.road.grab) { if (!v.out) v.out = st.t; return null; }
+  v.out = v.told = 0; v.hand = Math.max(v.d, to = to > t.d - 20 && to < t.d ? t.d : to); v.d = Math.max(v.d, Math.min(to, t.d, v.d + max)); return through(st,
+    t) ? t : null; };
+  // ไล่ตามรอยมือทีละนิด ลากเร็วก็ไม่หลุดโค้ง  ผ่านไม้กั้นแล้วหยุดก่อน เฟรมหน้าไล่ต่อเอง
+  const follow = (st, max) => { const a = st.last, e = st.aim, n = Math.max(1, Math.ceil(Math.hypot(e.x - a.x, e.y - a.y) / 10));
+    for (let i = 1; i <= n; i++) { st.last = { x: a.x + ((e.x - a.x) * i) / n, y: a.y + ((e.y - a.y) * i) / n };
+      const t = roll(st, st.last.x, st.last.y, max); if (t) return t; } return null; };
   A.road = {
     how: 'hold', trace, on, step: STEP,
     begin: (st) => { st.held = null; st.cart = { d: 0, out: 0, told: 0 }; Scene.spots[1] = { x: 940, y: 470, f: 580, w: 1.5, a: 0.7 }; },
     body: (st) => { const p = on(st.kit.road, st.cart.d); return { x: p[0], y: p[1] - 40 }; },
-    down: (e, st) => { if (!left(e)) return null; const b = A.road.body(st), p = on(st.kit.road, st.cart.d); if (far(b, e.x, e.y) > C.road.grab) return 'miss';
-      st.held = st.targets[st.next]; st.grab = { x: p[0] - e.x, y: p[1] - e.y }; st.last = { x: e.x, y: e.y }; Hint.busy(); return null; },
-    move: (e, st) => { if (!st.held) return null; const a = st.last, n = Math.max(1, Math.ceil(Math.hypot(e.x - a.x, e.y - a.y) / 10)); 
-      for (let i = 1; i <= n; i++) { st.last = { x: a.x + ((e.x - a.x) * i) / n, y: a.y + ((e.y - a.y) * i) / n };
-        const t = roll(st, st.last.x + st.grab.x, st.last.y + st.grab.y); if (t) return t; } return null; }, // ผ่านไม้กั้นแล้วลากต่อจากตรงนั้น
+    down: (e, st) => { if (!left(e)) return null; if (far(A.road.body(st), e.x, e.y) > C.road.grab) return 'miss';
+      st.held = st.targets[st.next]; st.last = st.aim = { x: e.x, y: e.y }; st.cart.hand = st.cart.d; Hint.busy(); return null; },
+    move: (e, st) => { if (!st.held) return null; st.aim = { x: e.x, y: e.y }; return follow(st, 24); },
     up: (e, st) => { st.held = null; st.cart.out = 0; return null; },
-    tick: (st) => { const v = st.cart; if (st.held && In.button !== 'left') { st.held = null; v.out = 0; }
+    tick: (st, dt) => { const v = st.cart; if (st.held && In.button !== 'left') { st.held = null; v.out = 0; }
+      if (st.held) follow(st, C.road.speed * dt); // มือนิ่งแล้ว รถยังวิ่งไปหา
       if (st.held && v.out && !v.told && st.t - v.out > C.road.wait) { v.told = st.t; st.miss(null); }
       const t = st.targets[st.next]; return through(st, t) ? [t] : []; }, // จอดรออยู่ที่ไม้กั้น เพื่อนยกเมื่อไรก็ผ่านเมื่อนั้น
     // ไม้กั้นเปิดอยู่ไหม คนเดียววับยกให้เมื่อรถมาใกล้
@@ -150,6 +156,11 @@
       if (st.phase === 'play' && (teach(st, h) || v.out) && st.kit.full !== false) { c.fillStyle = '#fff3a8'; for (let i = 0; i < 4; i++) { // ลูกศรบอกทางไปต่อ
         const d = v.d + 96 + i * 34 + (Scene.lite ? 0 : (st.t * 40) % 34); if (d > st.targets[st.next].d) break; const a = on(R, d), b = on(R, d + 12);
         c.save(); c.translate(a[0], a[1]); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); V.poly([[-8, -13], [12, 0], [-8, 13]])(c); c.fill(); c.restore(); } }
+      if (st.phase === 'play' && st.held && v.out) { const q = on(R, v.d); // มือหลุดทาง: ทางข้างหน้าสว่าง เชือกโยงรถกับมือ
+        c.save(); c.lineCap = c.lineJoin = 'round'; c.globalAlpha = 0.5; c.strokeStyle = '#ffe07a'; c.lineWidth = st.kit.wide - 16; c.beginPath();
+        c.moveTo(...q); for (let d = v.d; d <= v.d + C.road.ahead; d += STEP * 3) c.lineTo(...on(R, d)); c.stroke(); c.globalAlpha = 1; c.lineWidth = 7;
+        c.setLineDash([4, 16]); c.beginPath(); c.moveTo(q[0], q[1] - 50); c.lineTo(st.aim.x, st.aim.y); c.stroke(); c.restore();
+        if (st.t - v.out > C.road.wait) U.putSign(c, Math.max(300, q[0]), q[1] - 116, 'up', Game.text.onRoad, 'hold'); }
       const dt = gone(st), bar = (t) => { const up = A.road.open(st, t);
         t.lift = Scene.lite ? +up : Math.max(0, Math.min(1, (t.lift || 0) + (up ? 7 : -7) * dt));
         c.save(); c.translate(0, y); D.barrier(c, t.a, t.b, t.lift * t.lift); c.restore(); };

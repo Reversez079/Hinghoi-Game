@@ -1,7 +1,7 @@
 // หน้าตาโซนพิมพ์ของด่าน 4: หอ Caps Lock (tower) และถ้ำตัวเลข (cave)  ช่องทั้งหมดอยู่หัวไฟล์ js/typing.js
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, Q = Art.paper, C = Game.config, Scene = Game.scene,
-    In = Game.input,
+    In = Game.input, T = Game.text,
     Ty = Game.typing, K = Ty.skins, R = Game.rounds, Hint = Game.hint, over = (st) => st.phase === 'end' || st.phase === 'over', wab = (c, st, x, z, h) =>
       Scene.actor(c, 'wab', st.mood, 104, x, z, h);
   const held = () => In.keys.has('ShiftLeft') || In.keys.has('ShiftRight');
@@ -10,14 +10,35 @@
   const TX = 640, TK = 0.674, FY = Scene.floor(1.75), upper = () => !!In.caps !== held(), spots = [[238, 268], [330, 212], [424, 268], [238, 366], [516, 206],
     [330, 324], [424, 366], [516, 308]];
   const swapCase = (ch) => (ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase());
-  K.tower = { tiles: [906, 306, 82, 372], card: [776, 122], glow: () => ({ x: 640, y: 250, r: 480, a: 1 }), stamp: () => [!!In.caps, held()].join(),
+  // หน้าต่างโชว์ตัวที่กำลังจะพิมพ์ บานบนตัวใหญ่ บานล่างตัวเล็ก  WY = กลางบานบนกับบานล่าง
+  const letter = (st) => (/[A-Za-z]/.test(st.w.ch[Math.min(st.w.i, st.w.ch.length - 1)]) ? st.w.ch[Math.min(st.w.i, st.w.ch.length - 1)] : 'a'),
+    WY = [FY - 271 * TK, FY - 137 * TK], pane = (c, y, t, lit) => U.put(c, ['pane', t, lit].join(), 130, 110, TX, y, TK, (d) => { V.box2(-62, -49, 124, 98,
+      8)(d);
+      d.fillStyle = lit ? D.grad(d, 0, -49, 0, 49, '#fff0b0', '#ffc45a') : '#4a3560'; d.fill(); d.globalAlpha = lit ? 1 : 0.5;
+      U.text(d, t, 0, /[a-z]/.test(t) ? 22 : 30, 84, lit ? U.PLUM : '#d8c4ec'); }),
+    tag = (c, y, t, lit) => U.put(c, 'wtag' + t + lit, 150, 70, 512, y, 1, (d) => { U.card(d, -56, -23, 112, 46, lit ? 'go' : 'cream', 12);
+      U.text(d, t, 0, 9, 25); }), picking = (st) => Game.players.two() && !st.picked;
+  // ลำแสงจากหน้าต่างไปที่ช่องที่ต้องพิมพ์  ยังไม่ได้ตัวที่ต้องการ = เส้นประจากบานที่ยังมืด
+  const ray = (c, st) => { const [cx, ty, big, wide] = K.tower.tiles, n = st.w.ch.length, s = Math.min(big, wide / (n * 1.12)), want = st.w.ch[st.w.i],
+    x = cx + (st.w.i - (n - 1) / 2) * s * 1.12, top = want !== want.toLowerCase(), ok = top === upper(), e = top ? -1 : 1, y = ty + e * (s / 2 + 15);
+  c.save(); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#ffe07a'; c.lineWidth = ok ? 9 : 6; if (!ok) c.setLineDash([3, 15]); c.beginPath();
+  c.moveTo(TX + 72 * TK, WY[+!top]); c.lineTo(TX + 98 * TK, y); c.lineTo(x, y); c.stroke(); c.translate(x, y); V.poly([[-13, 0], [13, 0], [0, -e * 15]])(c);
+  c.fillStyle = '#ffe07a'; c.fill(); c.restore(); };
+  K.tower = { tiles: [906, 298, 82, 372], card: [776, 116], glow: () => ({ x: 640, y: 250, r: 480, a: 1 }),
+    stamp: (st) => [!!In.caps, held(), letter(st), picking(st)].join(),
     icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; c.translate(0, 50); c.scale(0.22, 0.22); D.capsTower(c); c.restore(); },
-    over: (c, st) => { const on = !!In.caps, up = upper(); if (on || over(st)) Scene.halo(c, TX, FY - 398 * TK, 120, 0.95);
-      U.put(c, ['tower', on || over(st), over(st) ? 2 : up].join(), 300, 500, TX, FY - 224 * TK, TK, (d) => { d.translate(0, 224); D.capsTower(d);
-        if (!on && !over(st)) {
-        V.disc(0, -398, 20)(d); d.fillStyle = '#5a4a70'; d.fill(); }
-      if (!over(st)) { d.fillStyle = 'rgba(40,18,70,.62)'; V.box2(-62, up ? -186 : -320, 124, 98, 8)(d); d.fill(); } }); },
-    cast: (c, st, hop) => { wab(c, st, 540, 1.75, hop(1)); K.worm(c, st, 1040, 1.95, hop(0)); },
+    over: (c, st) => { const on = !!In.caps, up = upper(), fin = over(st), ch = letter(st); if (on || fin) Scene.halo(c, TX, FY - 398 * TK, 120, 0.95);
+      U.put(c, 'tower' + (on || fin), 300, 500, TX, FY - 224 * TK, TK, (d) => { d.translate(0, 224); D.capsTower(d, '', ''); if (on || fin) return;
+        V.disc(0, -398, 20)(d); d.fillStyle = '#5a4a70'; d.fill(); });
+      pane(c, WY[0], ch.toUpperCase(), fin || up); pane(c, WY[1], ch.toLowerCase(), fin || !up); if (fin || picking(st)) return;
+      tag(c, WY[0], T.type.big, up); tag(c, WY[1], T.type.small, !up); },
+    // กด Shift แล้วตัวเล็กลอยขึ้นไปโตเป็นตัวใหญ่ ปล่อยแล้วตกกลับลงมา
+    front: (c, st) => { if (st.phase !== 'play') return; const up = upper(); if (st.wasUp !== up) { st.flip = st.wasUp === undefined ? -9 : st.t;
+      st.wasUp = up; }
+      if (!st.locked() && !st.wrongLang()) ray(c, st); const u = (st.t - st.flip) / 0.3; if (u >= 1 || Scene.lite) return; const v = up ? u : 1 - u,
+        ch = letter(st); c.globalAlpha = 1 - u * 0.5;
+      U.text(c, up ? ch.toUpperCase() : ch.toLowerCase(), TX, WY[1] + (WY[0] - WY[1]) * v + 20, 40 + v * 34, '#ffffff'); c.globalAlpha = 1; },
+    cast: (c, st, hop) => { Scene.actor(c, 'wab', st.mood, 88, 764, 1.75, hop(1)); K.worm(c, st, 1040, 1.95, hop(0)); },
     // ตัวหนังสือปลิวอยู่ มีตัวหลอกเป็นตัวใหญ่กับเล็กของตัวเดียวกัน
     prep: (st) => { const ch = st.w.ch, rnd = R.rng(st.key + 'bit', st.k), at = R.shuffle(spots, rnd),
       fake = R.shuffle([...new Set(ch.map(swapCase))].filter((f) =>
@@ -37,7 +58,8 @@
       bot: (st) => { const b = st.bits.find((o) => !o.done && o.t === st.w.ch[st.got]); return b ? [{ do: 'click', x: b.x, y: b.y }] : null; } } };
 
   // ---- ถ้ำ: รหัสและโจทย์บวกขึ้นบนจอตู้ พิมพ์ครบสามครั้งตู้เปิด ไฟ Num ดับ ถ้ำก็มืด
-  const SX = 509, SK = 0.96, SY = Scene.floor(1.3), part = (st) => st.k % st.per, solved = (st) => part(st) + /clear|end|over/.test(st.phase), GEM = [['#ffc8f0',
+  const SX = 509, SK = 0.96, SY = Scene.floor(1.3), part = (st) => st.k % st.per, solved = (st) => part(st) + /clear|end|over/.test(st.phase),
+    GEM = [['#ffc8f0',
     '#c05ab0'],
     ['#fff0a0', '#f0a030'], ['#d2ffb8', '#5ab07a']];
   const show = (c, st) => { // จอตู้: รหัสเขียวตามที่กด หรือโจทย์บวกกับคำตอบ
