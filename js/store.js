@@ -17,8 +17,10 @@
     key = st.way === 'main' ? st.id : `${st.id}-${st.way}`; if (zone !== key) { zone = key; cuts = {}; } const [, c] = Q.canvas(4, 4);
   for (let i = 0; i < n; i++) { const { list, kit } = lay(i, Game.rounds.rng(key, st.set, i), st), r = S.rules[kit.rule]; if (r.warm) r.warm(c, kit, list,
     st); }
-  return { count: n, trial: st.first, make: (i, rnd) => lay(i, rnd, st),
-    tally: def.each ? () => Array.from({ length: n }, (_, i) => ({ done: i < st.n + (st.targets[0].done ? 1 : 0) })) : undefined }; };
+  // still ของกติกา = ของนิ่งชิ้นใหญ่ วาดรวมกับฉากหลังครั้งเดียว ไม่ต้องวาดทุกเฟรม
+  return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (r && r.still) r.still(c, st); }, make: (i, rnd) => lay(i,
+    rnd, st), clear: own.clear, tally: own.tally === false ? false : def.each
+    ? () => Array.from({ length: n }, (_, i) => ({ done: i < st.n + (st.targets.every((t) => t.done) ? 1 : 0) })) : undefined }; };
 
   // ---- เครื่องมือของกติกา
   const near = (S.near = (e, x, y, w, h) => Math.abs(e.x - x) < w / 2 + 6 && Math.abs(e.y - y) < (h || w) / 2 + 6);
@@ -68,6 +70,12 @@
   // กระดาษเส้นคาดหัว ใช้เป็นใบขอของ
   S.slip = (c, key, x, y, w, h, head, fn) => S.card(c, key, x, y, w, h, 'cream', (d) => { P(d, B(w / 2 - 66, -18, 132, 36, 10), '#e8604a', 5);
     U.text(d, head, w / 2, 9, 26, '#fff8e6'); fn(d); });
+  // คำบนเวที ปุ่มทั่วไป และเลขของคนแป้น
+  S.say = (c, t, x, y, s) => U.put(c, 'say' + t + (s || 28), 720, 80, x, y, 1, (d) => U.text(d, t, 0, 10, s || 28, '#ffe9a0'));
+  S.btn = (c, st, text, x, y, w, kind, on) => S.paste(c, 'btn' + text + kind, w + 40, 110, (d) => { U.card(d, -w / 2, -32, w, 64, kind, 16);
+    U.text(d, text, 0, 11, 29, kind === 'nav' ? '#ffe9a0' : U.PLUM); }, x, y, on ? S.beat(st) : 1, 0, 0);
+  S.badge = (c, n, x, y) => S.paste(c, 'badge' + n, 60, 60, (d) => { P(d, O(0, 0, 21), Duo.kit.BLUE, 5); U.text(d, String(n), 0, 10, 28); }, x, y, 1, 0, 0);
+  S.digit = (e) => (/^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0);
   S.friend = (c, s, x, z) => Scene.friend(c, 'hamster', s.fin || s.clear ? 'happy' : 'awake', 176, x, z || 1.16, s.hop(0));
 
   // ---- แป้นพิมพ์ใหญ่ตอนตั้งชื่อ  w = คำจาก Typing.word (null = พิมพ์อะไรก็ได้)

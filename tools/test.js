@@ -139,15 +139,17 @@ async function hintDark() { // ขยับอยู่ไม่เห็นไ�
 async function dealCheck() {
   const p = await open(); const bad = await p.evaluate(() => { const G = window.Game, out = []; Object.entries(G.stage.all).forEach(([s,
     d]) => Object.entries(d.zones).forEach(([z, def]) => [0, 1].forEach((again) => Object.keys(def.ways).forEach((w) => {
-    const id = s + z, seen = []; G.save.clear(); if (again) { G.save.star(id, 'main'); G.save.data.lv[id] = 2; } // เล่นซ้ำที่ระดับยากสุด เป้าเยอะสุด
+    // เล่นซ้ำที่ระดับยากสุด เป้าเยอะสุด
+    const id = s + z, seen = []; G.save.clear(); if (again) { G.save.star(id, 'main'); G.save.data.lv[id] = 2; }
     const place = (list) => list.forEach((t, i) => { const at = `${id} ${w} ${t.x},${Math.round(t.y)}`; if (t.x < 190 || t.x > 1090 || t.y < 120 || t.y > 600)
       out.push('เป้าออกนอกเวที ' + at); if (w === 'memo' && !def.ways.memo.low && t.y + t.s / 2 > 516) out.push('เป้าอยู่ใต้แผ่นล่าง ' + at);
     list.slice(0, i).forEach((o) => { if (Math.hypot(o.x - t.x, o.y - t.y) < (o.s + t.s) * 0.5) out.push('เป้าทับกัน ' + at); }); });
     const start = (fresh) => { const st = G.stage.start(s, +z.slice(1), fresh, w), sig = st.type ? st.sig() : st.desk ?
       JSON.stringify([st.targets.map((t) => t.at)])
       : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n, G.rounds.rng(id, st.deal.length > 1 ? 0 : st.set, n)); place(m.list);
+        if (m.kit && m.kit.rule === 'guess') return null; // ถามจากกล่องที่เด็กทำเอง โจทย์ไม่ได้มาจากเลขชุด
         return st.deal.length > 1 ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y, t.need, t.ask]), m.order]); });
-      if (st.close) st.close(); return [].concat(sig); };
+      if (st.close) st.close(); return [].concat(sig).filter((x) => x !== null); };
     for (let i = 0; i < 8; i++) { const a = start(true); if (seen.slice(-3).flat().some((x) => a.includes(x))) out.push(`${id} ${w} โจทย์ซ้ำรอบที่ ${i + 1}`);
       seen.push(a); }
     const key = w === 'main' ? id : id + '-' + w; G.save.at(key, 1); if (start().join() !== seen.pop().join()) out.push(`${id} ${w} เล่นต่อแล้วโจทย์เปลี่ยน`);
@@ -454,7 +456,9 @@ const SUITES = {
         's3z3-make-2p', 's5z1', 's5z2', 's5z3', 's5z4', 's5z5', 's5z1-2p', 's5z2-2p', 's5z3-2p',
         's5z4-2p', 's5z1-order', 's5z1-memo', 's5z2-dark', 's5z2-pic', 's5z3-order', 's5z3-pic', 's5z4-memo', 's5z4-move', 's5z1-memo-2p', 's5z2-dark-2p',
           's5z2-pic-2p', 's5z3-pic-2p', 's5z4-move-2p',
-          's6z1', 's6z2', 's6z3', 's6z4', 's6z5', 's6z6', 's6z1-2p', 's6z2-2p', 's6z3-2p', 's6z4-2p', 's6z5-2p']) await slowZone(id);
+          's6z1', 's6z2', 's6z3', 's6z4', 's6z5', 's6z6', 's6z1-2p', 's6z2-2p', 's6z3-2p', 's6z4-2p', 's6z5-2p',
+          's6z1-order', 's6z1-make', 's6z2-move', 's6z2-memo', 's6z3-order', 's6z3-memo', 's6z4-dark', 's6z4-dark-2p', 's6z4-make', 's6z5-pic',
+          's6z5-make']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {

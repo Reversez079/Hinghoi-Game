@@ -16,24 +16,31 @@
   const live = (st) => st.targets.find((t) => t.grown !== undefined && !t.done); // กระถางที่มีดอกผิดอยู่
   const press = (st, key) => ({ how: 'key', code: ['ControlLeft', key], r: 60, hush: st.n === st.plan.count - 1 && !Hint.state().trail && st.hits > 0 });
   const paste = (st, t) => { t.grown = st.kit.clip; t.born = st.t; st.kit.log.push(t); };
+  // k.tile = แท่นปูกระเบื้อง (js/store-more2.js) ใช้กติกานี้เหมือนกัน ต่างที่คำ ขนาดของที่คลิก และที่ปุ่มเด้ง
+  const say = (st) => (st.kit.tile ? T.tile : T), over = (k, o, d) => ({ x: o.x - (k.tile && o.y < 200 ? 70 : 0),
+    y: k.tile ? o.y + (o.y < 200 ? 82 : -84) : o.y - d });
   S.rules.clone = { duo: 'clone', keys: () => KEYS,
     warm: (c) => { [0, 1, 2, 3].forEach((k) => flower(c, k, 0, 0, 1)); [true, false].forEach((h) => pot(c, 0, 0, h)); KEYS.forEach((k) => Game.duo.cap(c, k,
       0, 0, 0)); },
     begin: (st) => { const k = st.kit; if (k.oops) { const t = st.targets[0]; k.clip = k.extra; paste(st, t); k.clip = null; } S.goal(st, k.oops ? T.wrongOne
-      : T.plant); },
-    focus: (st, t) => { const k = st.kit, bad = live(st), seed = k.seeds.find((s) => s.k === t.need); S.goal(st, bad ? T.wrongOne : T.plant);
-      if (bad) return { ...press(st, 'KeyZ'), x: bad.x, y: bad.y - 200 };
-      if (k.clip === t.need) return k.sel === t ? { ...press(st, 'KeyV'), x: t.x, y: t.y - 190 } : { x: t.x, y: t.y, r: 60, word: T.pot };
-      return k.sel === seed ? { ...press(st, 'KeyC'), x: seed.x, y: seed.y - 130 } : { x: seed.x, y: seed.y, r: 62, word: T.seed }; },
-    down: (st, e) => { const k = st.kit, a = k.seeds.find((s) => S.near(e, s.x, s.y, 104, 170)), b = st.targets.find((t) => S.near(e, t.x, t.y, 130, 130));
+      : say(st).plant); },
+    focus: (st, next) => { const k = st.kit, bad = live(st), W = say(st), t = st.targets.includes(k.sel) && !k.sel.done && k.sel.need === k.clip ? k.sel : next,
+      seed = k.seeds.includes(k.sel) && k.sel.k === t.need ? k.sel : k.seeds.find((s) => s.k === t.need); S.goal(st, bad ? W.wrongOne : W.plant);
+      if (bad) return { ...press(st, 'KeyZ'), ...over(k, bad, 200) };
+      if (k.clip === t.need) return k.sel === t ? { ...press(st, 'KeyV'), ...over(k, t, 190) } : { x: t.x, y: t.y, r: 60, word: W.pot };
+      return k.sel === seed ? { ...press(st, 'KeyC'), ...over(k, seed, 130) } : { x: seed.x, y: seed.y, r: 62, word: W.seed }; },
+    down: (st, e) => { const k = st.kit, [w, h, q] = k.tile ? [86, 86, 86] : [104, 170, 130], a = k.seeds.find((s) => S.near(e, s.x, s.y, w, h)),
+        b = st.targets.find((t) => S.near(e, t.x, t.y, q, q));
       if (!a && !b) return 'miss'; k.sel = a || b; k.sel.at = st.t; Hint.hit(); return null; },
     key: (st, e) => { const k = st.kit, bad = live(st); if (e.repeat || !/^Key[CVZ]$/.test(e.code)) return null; const x = 640, y = 330;
       if (!e.mod) { S.note(st, x, y, T.withCtrl); st.lack = st.t; return 'miss'; }
       if (e.code === 'KeyZ') { const t = k.log.pop(); if (!t || t.done) { S.note(st, x, y, T.noUndo); return null; } delete t.grown; Hint.hit(); return null; }
       if (bad) { S.note(st, x, y, T.undoFirst); return 'miss'; }
-      if (e.code === 'KeyC') { if (!k.seeds.includes(k.sel)) { S.note(st, x, y, T.seedFirst); return 'miss'; } k.clip = k.sel.k; k.clipAt = st.t; Hint.hit();
+      if (e.code === 'KeyC') { if (!k.seeds.includes(k.sel)) { S.note(st, x, y, say(st).seedFirst); return 'miss'; } k.clip = k.sel.k; k.clipAt = st.t;
+        Hint.hit();
         return null; }
-      if (k.clip === null) { S.note(st, x, y, T.copyFirst); return 'miss'; } if (!st.targets.includes(k.sel) || k.sel.done) { S.note(st, x, y, T.potFirst);
+      if (k.clip === null) { S.note(st, x, y, T.copyFirst); return 'miss'; } if (!st.targets.includes(k.sel) || k.sel.done) { S.note(st, x, y,
+        say(st).potFirst);
         return 'miss'; }
       const t = k.sel; paste(st, t); return t.grown === t.need ? t : 'miss'; },
     draw: (c, st) => { const k = st.kit, ring = (o, h) => S.ring(c, o.x, o.y - 6, 116, h, '#ffe07a');

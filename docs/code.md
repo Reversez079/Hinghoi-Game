@@ -30,6 +30,7 @@
 | js/players.js | คนเดียว/สองคน หน้าสลับที่ `Game.players` (`two()` `who()` `due(st)`) | มีแล้ว |
 | js/duo.js, js/duo-more.js, js/art/paper-wind.js | งานของคนแป้น `Duo.jobs`: `wind warm hush torch porch gate steady beam deck belt haul bar gear ship spin quack drive` ทำพร้อมกัน `pick steer slip place` ผลัดกัน | มีแล้ว |
 | js/panes.js, js/pane-rooms.js, js/duo-pane.js | หน้าต่างกระดาษบนเวที (ท่า `pane`) กติกา `visit clear fit wake` และงานคนแป้น `wave down enter out` | มีแล้ว ด่าน 6-8 ใช้ต่อได้ |
+| js/store.js, js/store-box.js, js/store-file.js, js/store-clone.js, js/store-more.js, js/store-more2.js | ท่า `store` ของด่าน 6 กติกาละหนึ่งก้อนใน `Game.store.rules` (ช่องของกติกาดูหัวไฟล์ store.js) สองไฟล์หลังเป็นวิธีเล่นซ้ำ | มีแล้ว |
 | js/pane-again.js, js/pane-tiles.js | วิธีเล่นซ้ำของด่าน 5 กติกา `meet pairs seek join` และ `count tile recall roam` อยู่ใน `Pane.ways` งานคนแป้น `notice door glue grow tell freeze` | มีแล้ว |
 | js/desk-paint.js | โปรแกรมระบายสีในจอคอมจำลอง (s5z5 และ s6) | มีแล้ว |
 | js/typing.js, js/type-pad.js | เครื่องพิมพ์กลาง แผ่นตัวอักษร แป้น มือ ป้ายผิดภาษา และแป้นตัวเลข (Numpad) | มีแล้ว |
@@ -142,3 +143,7 @@ RAM 4 GB คือขั้นต่ำของ Windows 11 เหลือใ�
 - ทุกด่านมีบอตที่เล่นจบด้วยเมาส์และปุ่มจริง ทั้งโหมดคนเดียวและสองคน
 - ชุดที่ต้องมี: เปิดจาก `file://`, เล่นจบโดยปิดเสียง, ไม่มี localStorage, ลิงก์ตรงจุดทุกโซน, ข้อความไม่ล้นที่ 1280x720, 1366x768 และ 1920x1080, จำลอง CPU ช้าลง 4 เท่าแล้วยังเล่นได้ และเล่นวน 10 รอบแล้วหน่วยความจำไม่เพิ่มต่อเนื่อง
 - Playwright จำลองปุ่มเปลี่ยนภาษาของ Windows ไม่ได้ ให้ส่ง event ที่มี `code` กับ `key` ตามต้องการ และใช้ผลจาก `tools/check-pc.html` เป็นหลัก
+- ท่า `store`: `still(c, st)` ของกติกาวาดของนิ่งชิ้นใหญ่ (สนาม แผง) รวมกับฉากหลังครั้งเดียว เร็วขึ้นราว 20 ภาพต่อวินาที ของที่ขยับหรือเปลี่ยนตามเมาส์อยู่ `draw`
+- `S.card` `S.slip` `S.say` เก็บภาพตาม key ตลอดเกม ถ้าเนื้อในการ์ดเปลี่ยนตามโจทย์ ต้องใส่โจทย์ลงใน key ด้วย ไม่งั้นเห็นภาพของฉากก่อน
+- ชุด `files` ตรวจทางที่เด็กทำพลาดของด่าน 6 ทุกแบบ และตรวจว่าทั้ง 12 ชุดของทุกแบบไม่มีฉากซ้ำ
+- `tools/artifact.py` สร้างหน้าของ artifact ทดลองเล่น (วิธีอัปเดตอยู่ใน CLAUDE.md)

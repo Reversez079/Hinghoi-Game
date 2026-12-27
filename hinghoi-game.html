@@ -502,11 +502,15 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       // ระบายกี่รูป  ระบายสีบังชื่อสีในบันทึกตั้งแต่บรรทัดที่ 2
       s5z5: { tasks: 5, next: 1.1, place: { note: [160, 12, 560, 500], paint: [330, 194, 936, 378] } },
       // ด่าน 6: gap = เคาะสองทีห่างกันได้กี่วินาที  count = กี่กล่องหรือกี่รอบ
-      s6z1: { count: 3, gap: 0.8 },
-      s6z2: { count: 3, gap: 0.8, boxes: [[3, 1], [4, 2], [5, 3]] }, // [กล่องทั้งหมด, ยังไม่บันทึกกี่ใบ] แต่ละพายุ
-      s6z3: { count: 3, gap: 0.8, sort: [[2, 2], [3, 4]], ask: 2 }, // [กี่แฟ้ม, กี่กล่อง] แล้วตุ้ยขอกี่กล่อง
-      s6z4: { count: 4, gap: 0.8, deep: [2, 3, 3, 3] }, // เดินกี่ชั้น (นับกล่องด้วย) ฉากสุดท้ายเด็กบอกที่อยู่เอง
-      s6z5: { count: 3, gap: 0.8, pots: [1, 2, 2], colors: [1, 1, 2], oops: [0, 0, 1] },
+      s6z1: { count: 3, gap: 0.8, order: 3, make: 4 }, // make = เก็บเองสามกล่อง แล้วทาย
+      s6z2: { count: 3, gap: 0.8, boxes: [[3, 1], [4, 2], [5, 3]],
+        // [กล่องทั้งหมด, ยังไม่บันทึกกี่ใบ] look = ให้ดูกี่วินาที ตามระดับ
+        move: [[4, 2], [5, 2], [5, 3]], memo: [[4, 2], [6, 2], [6, 3]], look: [4.4, 3.6, 3] }, // [กล่องทั้งหมด, ยังไม่บันทึกกี่ใบ] แต่ละพายุ
+      s6z3: { count: 3, gap: 0.8, sort: [[2, 2], [3, 4]], ask: 2, order: 5, memo: [3, 4] }, // order = กี่คำขอ memo = เก็บกี่กล่อง
+      // [กี่แฟ้ม, กี่กล่อง] แล้วตุ้ยขอกี่กล่อง
+      s6z4: { count: 4, gap: 0.8, deep: [2, 3, 3, 3], dark: [2, 3, 3], make: 3 }, // เดินกี่ชั้น (นับกล่องด้วย) ฉากสุดท้ายเด็กบอกที่อยู่เอง
+      s6z5: { count: 3, gap: 0.8, pots: [1, 2, 2], colors: [1, 1, 2], oops: [0, 0, 1],
+        pic: [[1, 3], [2, 4], [3, 6]], make: 5 }, // pic = [กี่ลาย, กี่ช่องที่ว่าง] make = วางกี่ชิ้นจึงกดเสร็จได้
       s6z6: { tasks: 8, next: 0.9, place: { note: [330, 40, 700, 440] } }, // สองรอบ รอบละ 4 ขั้น: พิมพ์ บันทึก ปิด เปิดกลับมา
       s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
       // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขใน scenes คือขนาดเป้า
@@ -537,7 +541,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       torch: 'เลื่อนไฟฉาย', pick: 'เลือก แล้วกด', steer: 'พาแสงไปโคมถัดไป',
       wave: 'ให้ฮูกโบกมือตอบ', down: 'กดค้าง พาฮูกลงบันได', enter: 'กดค้าง พาฮูกเข้าห้อง', out: 'กดค้าง พาฮูกออกจากห้อง',
       name: 'พิมพ์ชื่อกล่อง', lamp: 'กดสลับ จุดตะเกียง', folder: 'เลือกแฟ้มที่จะเปิด', choose: 'อ่านที่อยู่ เลือกแฟ้ม', path: 'เลือกแฟ้ม แล้วกด',
-        clone: 'กดปุ่มลัด',
+        clone: 'กดปุ่มลัด', bill: 'เปิดใบสั่ง แล้วพิมพ์ชื่อ', flip: 'เปิดรูปที่ถาม', blow: 'เป่าเมฆถอยหนึ่งช่อง', number: 'จำแถวล่าง กดเลข',
+        read: 'เปิดใบขอ แล้วอ่านชื่อ', myTurn: 'ตาตัวเอง กดเลขแฟ้ม', light: 'ส่องไฟหาชื่อแฟ้ม', tellIt: 'เลือกที่อยู่ แล้วกด',
       door: 'กดเลขเปิด แล้วปิด', glue: 'กดให้ติดกัน', grow: 'กดค้าง ยืดห้อง', tell: 'กดเลขห้อง', freeze: 'กดค้าง ให้ฮูกหยุด',
       who: (n, what) => `คนที่ ${n} ${what}`, man: (n) => `คนที่ ${n}`, sign: 'เปิดป้าย', again: 'รอบหน้าสลับที่',
       keysTurn: 'ตาคนแป้น', mouseTurn: 'ตาคนเมาส์' },
@@ -615,11 +620,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       s5z4: { memo: 'เรียกฮูกที่ถามหา', move: 'ฮูกย้ายห้อง ตามให้ทัน', goal: 'หาฮูกที่ซ่อนอยู่', word: (t, st) => st.ask,
         can: 'เรียกหน้าต่างที่ย่อไว้กลับมา' },
       s5z5: { goal: 'ระบายสีตามรายการ', can: 'สลับสองโปรแกรม' },
-      s6z1: { goal: 'ใส่รูป ตั้งชื่อ แล้วบันทึก', word: (t, st) => st.ask, can: 'ตั้งชื่อและบันทึกไฟล์' },
-      s6z2: { goal: 'บันทึกก่อนพายุมา', word: (t, st) => st.ask, can: 'บันทึกก่อนไฟดับ' },
-      s6z3: { goal: 'เก็บกล่องให้ตรงแฟ้ม', word: (t, st) => st.ask, can: 'จัดไฟล์เข้าแฟ้ม' },
-      s6z4: { goal: 'เดินตามที่อยู่', word: (t, st) => st.ask, can: 'หาไฟล์จากที่อยู่ของไฟล์' },
-      s6z5: { goal: 'ปลูกดอกไม้ให้เต็มกระถาง', word: (t, st) => st.ask, can: 'คัดลอก วาง และย้อนกลับ' },
+      s6z1: { order: 'ทำรูปตามใบสั่ง', make: 'ตั้งชื่อเอง แล้วทาย', goal: 'ใส่รูป ตั้งชื่อ แล้วบันทึก', word: (t, st) => st.ask, can: 'ตั้งชื่อและบันทึกไฟล์' },
+      s6z2: { move: 'บันทึกกล่องที่เมฆใกล้ก่อน', memo: 'กล่องไหนยังไม่บันทึก', goal: 'บันทึกก่อนพายุมา', word: (t, st) => st.ask, can: 'บันทึกก่อนไฟดับ' },
+      s6z3: { order: 'หยิบกล่องให้เพื่อน', memo: 'จำที่เก็บไว้เอง', goal: 'เก็บกล่องให้ตรงแฟ้ม', word: (t, st) => st.ask, can: 'จัดไฟล์เข้าแฟ้ม' },
+      s6z4: { dark: 'เดินในที่มืดตามที่อยู่', make: 'ซ่อนกล่อง แล้วบอกที่อยู่', goal: 'เดินตามที่อยู่', word: (t, st) => st.ask,
+        can: 'หาไฟล์จากที่อยู่ของไฟล์' },
+      s6z5: { pic: 'โคลนกระเบื้องปูลาย', make: 'แต่งสวนด้วยการโคลน', goal: 'ปลูกดอกไม้ให้เต็มกระถาง', word: (t, st) => st.ask, can: 'คัดลอก วาง และย้อนกลับ' },
       s6z6: { goal: 'บันทึก แล้วเปิดกลับมา', can: 'บันทึกไฟล์ แล้วเปิดกลับมาได้' },
       s1z4: { goal: 'คลิกรูปนี้', can: 'คลิกรูปบนจอคอม' }
     },
@@ -648,7 +654,30 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       back: 'ย้อนกลับ', waitKeys: 'รอเพื่อนเลือกก่อน', pickIt: 'เลือกแฟ้มนี้', outer: 'เริ่มจากแฟ้มนอกสุด', inner: 'ดูแฟ้มที่กล่องอยู่',
       clip: 'คัดลอกไว้', seed: 'เลือกดอกนี้', pot: 'เลือกกระถาง', plant: 'ปลูกดอกไม้ให้เต็มกระถาง', wrongOne: 'ผิดดอกแล้ว ย้อนกลับกัน',
         withCtrl: 'กด Ctrl ค้างด้วย',
-      noUndo: 'ไม่มีอะไรให้ย้อน', undoFirst: 'กด Ctrl + Z ก่อน', seedFirst: 'เลือกดอกไม้ก่อน', copyFirst: 'กด Ctrl + C ก่อน', potFirst: 'เลือกกระถางก่อน' },
+      noUndo: 'ไม่มีอะไรให้ย้อน', undoFirst: 'กด Ctrl + Z ก่อน', seedFirst: 'เลือกดอกไม้ก่อน', copyFirst: 'กด Ctrl + C ก่อน', potFirst: 'เลือกกระถางก่อน',
+      // วิธีเล่นซ้ำ (js/store-more.js js/store-more2.js)
+      owns: ['ของฉัน', 'รูปสวย', 'ยิ้มแฉ่ง'], bill: 'ใบสั่ง', paste: 'ลากมาแปะ', notBill: 'ใบสั่งไม่มีรูปนี้', waitSlip: 'รอเพื่อนเปิดก่อน',
+      // คู่รูปของใบสั่ง เอาคำมาต่อกันเป็นชื่อไฟล์
+      bills: [['ปลา', 'ดาว'], ['บ้าน', 'แมว'], ['รถ', 'ขนม'], ['เรือ', 'กล้วย'], ['ว่าว', 'ปลา'], ['บ้าน', 'หมา'], ['รถ', 'ไก่'], ['เรือ', 'ดาว'], ['ขนม',
+        'ปลา'],
+        ['ว่าว', 'ดาว'], ['บ้าน', 'ไก่'], ['รถ', 'วัว'], ['เรือ', 'บ้าน'], ['ขนม', 'กล้วย'], ['บ้าน', 'ลิง'], ['รถ', 'บ้าน'], ['ว่าว', 'แมว'], ['เรือ',
+          'ช้าง']],
+      which: 'รูปนี้อยู่กล่องไหน', inBox: 'อยู่กล่องนี้', good: 'ชื่อที่ตั้งเอง ช่วยให้หาเจอไหม',
+      steps: 'ทำหนึ่งอย่าง เมฆขยับหนึ่งช่อง', lost: 'หายไปแล้ว', waitBlow: 'รอเพื่อนเป่าเมฆก่อน', blown: 'ฟู่!',
+      keep: 'จำไว้ ใบไหนยังไม่มีเครื่องหมายถูก', again: 'ดูอีกที', his: 'แถวนี้ของเพื่อน',
+      please: 'ขอหน่อย', inFold: (f) => `อยู่แฟ้ม ${f}`, handIt: 'ลากไปให้', notMine: (n) => `นี่คือ ${n}`,
+      files: { สัตว์: ['แมวดำ', 'แมวส้ม', 'แมวขาว', 'หมาส้ม', 'หมาดำ', 'ปลาทอง'], ผลไม้: ['กล้วยหอม', 'กล้วยไข่', 'แตงโม', 'แตงไทย', 'มะม่วง', 'มะนาว'],
+        รถ: ['รถไฟ', 'รถเมล์', 'รถบ้าน', 'รถแดง', 'รถดำ', 'รถเข็น'], ขนม: ['ขนมปัง', 'ขนมครก', 'ขนมชั้น', 'ขนมไข่', 'ขนมถ้วย', 'ขนมตาล'] },
+      homes: [['ของเล่น', 'ท้องฟ้า', 'ในบ้าน'], ['ของรัก', 'ข้างนอก', 'ใช้บ่อย'], ['ตัวใหญ่', 'ตัวเล็ก', 'น่ารัก'], ['เช้า', 'กลางวัน', 'เย็น']],
+      stash: 'เก็บแฟ้มไหนก็ได้ แล้วจำไว้', anyFold: 'ลากเข้าแฟ้มที่ชอบ', whereIs: 'เก็บไว้แฟ้มไหน',
+        has: (l) => (l.length ? `ในนี้มี ${l.join(' ')}` : 'แฟ้มนี้ว่าง'),
+      grope: (n) => `ส่องไฟ หากล่อง ${n}`, waitLight: 'รอไฟส่องก่อน', isIt: (n) => `ตรงนี้คือ ${n}`,
+      hideIt: (n) => `ซ่อนกล่อง ${n}`, openAny: 'เปิดแฟ้มที่ชอบ', dropIn: 'ลากไปซ่อน', guide: 'บอกที่อยู่ให้ตุ้ยเดินไปหา', going: 'ตุ้ยกำลังเดินไป',
+      tile: { plant: 'ปูกระเบื้องให้เต็มลาย', wrongOne: 'ผิดแผ่นแล้ว ย้อนกลับกัน', pot: 'เลือกช่องนี้', seed: 'เลือกแผ่นนี้',
+        seedFirst: 'เลือกแผ่นที่ปูแล้วก่อน',
+        potFirst: 'เลือกช่องว่างก่อน', like: 'ปูให้เหมือน' },
+      copy: 'คัดลอก', pasteKey: 'วาง', undo: 'ย้อนกลับ', garden: 'แต่งสวนตามใจ', source: 'เลือกของ', spot: 'เลือกที่วาง', done: 'เสร็จแล้ว',
+      thingFirst: 'เลือกของก่อน', spotFirst: 'เลือกที่ว่างในสวนก่อน', full: 'ตรงนี้มีของแล้ว' },
     follow: 'บินตามไป', knock: 'ก๊อก!', ring: 'กริ๊ง!', tools: { paint: 'ทาสี', fix: 'ซ่อม', wash: 'ล้าง', red: 'สีแดง', blue: 'สีฟ้า', yellow: 'สีเหลือง',
       green: 'สีเขียว', pink: 'สีชมพู' },
     // ใบสั่งของแต่ละโซน และวิธีคิดเอง
@@ -7013,8 +7042,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     key = st.way === 'main' ? st.id : `${st.id}-${st.way}`; if (zone !== key) { zone = key; cuts = {}; } const [, c] = Q.canvas(4, 4);
   for (let i = 0; i < n; i++) { const { list, kit } = lay(i, Game.rounds.rng(key, st.set, i), st), r = S.rules[kit.rule]; if (r.warm) r.warm(c, kit, list,
     st); }
-  return { count: n, trial: st.first, make: (i, rnd) => lay(i, rnd, st),
-    tally: def.each ? () => Array.from({ length: n }, (_, i) => ({ done: i < st.n + (st.targets[0].done ? 1 : 0) })) : undefined }; };
+  // still ของกติกา = ของนิ่งชิ้นใหญ่ วาดรวมกับฉากหลังครั้งเดียว ไม่ต้องวาดทุกเฟรม
+  return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (r && r.still) r.still(c, st); }, make: (i, rnd) => lay(i,
+    rnd, st), clear: own.clear, tally: own.tally === false ? false : def.each
+    ? () => Array.from({ length: n }, (_, i) => ({ done: i < st.n + (st.targets.every((t) => t.done) ? 1 : 0) })) : undefined }; };
 
   // ---- เครื่องมือของกติกา
   const near = (S.near = (e, x, y, w, h) => Math.abs(e.x - x) < w / 2 + 6 && Math.abs(e.y - y) < (h || w) / 2 + 6);
@@ -7064,6 +7095,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // กระดาษเส้นคาดหัว ใช้เป็นใบขอของ
   S.slip = (c, key, x, y, w, h, head, fn) => S.card(c, key, x, y, w, h, 'cream', (d) => { P(d, B(w / 2 - 66, -18, 132, 36, 10), '#e8604a', 5);
     U.text(d, head, w / 2, 9, 26, '#fff8e6'); fn(d); });
+  // คำบนเวที ปุ่มทั่วไป และเลขของคนแป้น
+  S.say = (c, t, x, y, s) => U.put(c, 'say' + t + (s || 28), 720, 80, x, y, 1, (d) => U.text(d, t, 0, 10, s || 28, '#ffe9a0'));
+  S.btn = (c, st, text, x, y, w, kind, on) => S.paste(c, 'btn' + text + kind, w + 40, 110, (d) => { U.card(d, -w / 2, -32, w, 64, kind, 16);
+    U.text(d, text, 0, 11, 29, kind === 'nav' ? '#ffe9a0' : U.PLUM); }, x, y, on ? S.beat(st) : 1, 0, 0);
+  S.badge = (c, n, x, y) => S.paste(c, 'badge' + n, 60, 60, (d) => { P(d, O(0, 0, 21), Duo.kit.BLUE, 5); U.text(d, String(n), 0, 10, 28); }, x, y, 1, 0, 0);
+  S.digit = (e) => (/^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0);
   S.friend = (c, s, x, z) => Scene.friend(c, 'hamster', s.fin || s.clear ? 'happy' : 'awake', 176, x, z || 1.16, s.hop(0));
 
   // ---- แป้นพิมพ์ใหญ่ตอนตั้งชื่อ  w = คำจาก Typing.word (null = พิมพ์อะไรก็ได้)
@@ -7127,15 +7164,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const X = 440, Y = 318, BW = 126, BH = 84, SAVE = [836, 372], NAME = [636, 196, 366, 92], REDO = [282, 186], INK = ['#4a2f52', '#e8483f', '#3a8fd0',
     '#3fa563'],
     ink = (i) => [282, 240 + i * 52];
-  S.boxing = (n, rnd, st) => { const cfg = C.zones[st.id], words = R.shuffle(T.stickers, R.rng(st.id, st.set, 90)), own = n === cfg.count - 1;
+  S.boxing = (n, rnd, st) => { const cfg = C.zones[st.id], words = R.shuffle(T.stickers, R.rng(st.id, st.set, 90)),
+    own = st.way === 'make' || n === cfg.count - 1;
     return { list: [{ s: 100, x: X, y: Y, need: words.slice(n * 3, n * 3 + 3).join() }], kit: { rule: 'box', own, stick: words.slice(n * 3, n * 3 + 3),
       old: Array.from({ length: n }, (_, i) => ({ name: words[i * 3], word: words[i * 3] })) } }; };
   const saved = (st) => (st.saved && st.saved.length >= st.n ? st.saved.slice(0, st.n) : st.kit.old), has = (st) => !!st.pic || st.pen.length > 0,
     free = (st) => has(st) && !st.w, spell = (st) => (st.w ? st.w.ch.slice(0, st.w.i).join('') : st.name), ready = (st) => (st.w ? st.w.i >= st.w.ch.length
       : !!st.name.trim()), stick = (i) => [700 + i * 122, 372];
+  S.saved = saved; const mine = (st) => T.owns[st.n] || T.own; // ชื่อที่บอตตั้ง ไม่ซ้ำกันในโซน
   const lines = (pen) => (c) => { c.lineCap = c.lineJoin = 'round'; pen.forEach(([col, ...p]) => { c.strokeStyle = col; c.lineWidth = 10; c.beginPath();
     p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); if (p.length === 1) c.lineTo(p[0][0] + 0.1, p[0][1]); c.stroke(); }); };
-  const field = (st, why) => { st.bad = st.t; S.note(st, NAME[0] + NAME[2] / 2, NAME[1] - 2, why); return 'miss'; };
+  const field = (st, why, at) => { const b = at || NAME; st.bad = st.t; S.note(st, b[0] + b[2] / 2, b[1] - 2, why); return 'miss'; };
+  S.field = field;
   const save = (st) => { if (!has(st)) { S.note(st, X, Y - 90, T.noPic); return 'miss'; } if (!spell(st).trim()) return field(st, T.noName);
     if (!ready(st)) return field(st, T.more); const name = spell(st).trim(); if (saved(st).some((b) => b.name === name)) return field(st, T.twin);
     const pen = st.pen.slice(), pic = st.pic; st.saved = [...saved(st), { name, word: pen.length ? { id: 'pen' + st.set + st.n + name, fn: (c) => {
@@ -7144,6 +7184,15 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const typed = (st, e) => { if (e.code === 'Backspace') { st.name = [...st.name].slice(0, -1).join(''); return null; }
     if (e.mod || [...e.key].length !== 1) return null; if (/[\\/:*?"<>|]/.test(e.key)) return field(st, T.badSign(e.key));
     if ([...st.name].length >= 12) return field(st, T.long); st.name += e.key; Hint.touch(); return null; };
+  // พิมพ์คำที่กำหนด บอกเหตุผลเมื่อลืม Shift หรือติด Caps
+  S.typing = (st, e, at) => { if (st.w.i >= st.w.ch.length) return null; const why = Game.typing.press(st.w, e); if (why === null) return null;
+    if (why === 'hit' || why === 'word') { Hint.hit(); return null; } if (why === 'caps') field(st, Game.text.type.caps, at);
+      else if (why === 'shift') field(st, Game.text.type.noShift, at); return 'miss'; };
+  // ช่องชื่อ at = [x, y, กว้าง, สูง] ghost = คำจาง ๆ ให้พิมพ์ตาม
+  S.nameBox = (c, st, at, name, ghost, caret) => { const [x, y, w, h] = at, q = S.wag(st, st.bad), px = 34; S.card(c, 'name', x + q, y, w, h, 'cream', (d) => {
+    U.text(d, T.name, 22, 58, 30, U.PLUM, 'left'); P(d, V.box2(80, 16, w - 100, 60, 10), '#fff', 3); });
+  if (ghost) U.text(c, ghost, x + q + 98, y + 60, px, 'rgba(107,47,60,.3)', 'left'); U.text(c, name, x + q + 98, y + 60, px, U.PLUM, 'left');
+  if (caret && (Scene.lite || st.t % 1 < 0.6)) { c.fillStyle = '#d9493d'; c.fillRect(x + q + 100 + (name ? U.width(c, name, px) : 0), y + 26, 4, 40); } };
   S.rules.box = { duo: 'name', keys: () => [],
     // แป้นพิมพ์ใหญ่สองภาษา และกล่องของรูปที่เลือกได้
     warm: (c, kit) => { kit.stick.forEach((w) => S.box(c, w, w, 'glow', 0, 0, 1)); ['th', 'en'].forEach((lang) => Game.typing.keys(c, { hot: [], lang,
@@ -7151,7 +7200,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     begin: (st) => { st.pic = st.w = null; st.pen = []; st.name = ''; st.ink = 0; S.goal(st, st.kit.own ? T.boxOwn : T.box); },
     wab: (st) => (has(st) ? [990, 338, 74] : null),
     focus: (st) => { if (!has(st)) { const p = stick(1); return { x: p[0], y: p[1], r: 58, word: T.stick }; }
-      if (ready(st)) return { x: SAVE[0], y: SAVE[1], r: 80, word: T.save }; const ch = st.w ? st.w.ch[st.w.i] : [...T.own][[...st.name].length],
+      if (ready(st)) return { x: SAVE[0], y: SAVE[1], r: 80, word: T.save }; const ch = st.w ? st.w.ch[st.w.i] : [...mine(st)][[...st.name].length],
         k = In.find(ch);
       return { how: 'key', x: SAVE[0], y: 300, r: 60, bot: [{ do: 'char', code: k.code, key: ch }] }; },
     down: (st, e) => { const i = has(st) ? -1 : [0, 1, 2].findIndex((q) => S.near(e, ...stick(q), 112, 116)), q = INK.findIndex((_, j) => S.near(e, ...ink(j),
@@ -7165,24 +7214,17 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       p = h[h.length - 1]; if (Math.hypot(p[0] - x, p[1] - y) > 4 && h.length < 500) h.push([Math.round(x), Math.round(y)]); return null; },
     up: (st) => { st.held = null; return null; },
     key: (st, e) => { if (e.repeat && e.code !== 'Backspace') return null; if (/Enter$/.test(e.code)) return save(st); if (!has(st)) return null;
-      if (free(st)) return typed(st, e); if (st.w.i >= st.w.ch.length) return null; const why = Game.typing.press(st.w, e); if (why === null) return null;
-      if (why === 'hit' || why === 'word') { Hint.hit(); return null; } if (why === 'caps') field(st, Game.text.type.caps); else if (why === 'shift') field(st,
-        Game.text.type.noShift); return 'miss'; },
-    draw: (c, st) => { const done = st.phase !== 'play', mine = saved(st), name = spell(st);
+      return free(st) ? typed(st, e) : S.typing(st, e); },
+    draw: (c, st) => { const done = st.phase !== 'play', kept = saved(st), name = spell(st);
       S.paste(c, 'easel', 340, 320, (d) => { d.translate(0, 150); D.easel(d); }, X, Y + 11, 1.12); if (st.pic) S.pic(c, st.pic, X, Y, 140);
       if (st.pen.length) { c.save(); c.translate(X, Y); lines(st.pen)(c); c.restore(); }
       INK.forEach((col, i) => { const [x, y] = ink(i); S.paste(c, 'ink' + i + (st.ink === i), 64, 64, (d) => { P(d, V.disc(0, 0, st.ink === i ? 20 : 15), col,
         6); },
         x, y, 1); });
       if (!has(st)) st.kit.stick.forEach((w, i) => { const [x, y] = stick(i); S.card(c, 'stick', x - 54, y - 56, 108, 112, 'cream'); S.pic(c, w, x, y, 86); });
-      else { const [x, y, w, h] = NAME, q = S.wag(st, st.bad), px = 34; S.card(c, 'name', x + q, y, w, h, 'cream', (d) => { U.text(d, T.name, 22, 58, 30,
-        U.PLUM,
-        'left'); P(d, V.box2(80, 16, w - 100, 60, 10), '#fff', 3); });
-      if (st.w) U.text(c, st.w.w, x + q + 98, y + 60, px, 'rgba(107,47,60,.3)', 'left'); U.text(c, name, x + q + 98, y + 60, px, U.PLUM, 'left');
-      if (!done && !ready(st) && (Scene.lite || st.t % 1 < 0.6)) { c.fillStyle = '#d9493d'; c.fillRect(x + q + 100 + (name ? U.width(c, name, px) : 0),
-        y + 26, 4, 40); }
+      else { S.nameBox(c, st, NAME, name, st.w && st.w.w, !done && !ready(st));
       S.button(c, st, SAVE[0], SAVE[1], ready(st) && !done); if (!done) S.back(c, st, REDO[0], REDO[1], false, 0.5); }
-      mine.forEach((b, i) => S.box(c, b.name, b.word, 'glow', 1050, 184 + i * 104, 0.52)); if (done && st.saved) { const b = st.saved[st.n];
+      kept.forEach((b, i) => S.box(c, b.name, b.word, 'glow', 1050, 184 + i * 104, 0.52)); if (done && st.saved) { const b = st.saved[st.n];
         if (b) S.box(c, b.name, b.word, 'glow', 836, 484, 0.9); } },
     front: (c, st) => S.keyboard(c, st, st.w, has(st) && !ready(st)) };
 
@@ -7416,24 +7458,31 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const live = (st) => st.targets.find((t) => t.grown !== undefined && !t.done); // กระถางที่มีดอกผิดอยู่
   const press = (st, key) => ({ how: 'key', code: ['ControlLeft', key], r: 60, hush: st.n === st.plan.count - 1 && !Hint.state().trail && st.hits > 0 });
   const paste = (st, t) => { t.grown = st.kit.clip; t.born = st.t; st.kit.log.push(t); };
+  // k.tile = แท่นปูกระเบื้อง (js/store-more2.js) ใช้กติกานี้เหมือนกัน ต่างที่คำ ขนาดของที่คลิก และที่ปุ่มเด้ง
+  const say = (st) => (st.kit.tile ? T.tile : T), over = (k, o, d) => ({ x: o.x - (k.tile && o.y < 200 ? 70 : 0),
+    y: k.tile ? o.y + (o.y < 200 ? 82 : -84) : o.y - d });
   S.rules.clone = { duo: 'clone', keys: () => KEYS,
     warm: (c) => { [0, 1, 2, 3].forEach((k) => flower(c, k, 0, 0, 1)); [true, false].forEach((h) => pot(c, 0, 0, h)); KEYS.forEach((k) => Game.duo.cap(c, k,
       0, 0, 0)); },
     begin: (st) => { const k = st.kit; if (k.oops) { const t = st.targets[0]; k.clip = k.extra; paste(st, t); k.clip = null; } S.goal(st, k.oops ? T.wrongOne
-      : T.plant); },
-    focus: (st, t) => { const k = st.kit, bad = live(st), seed = k.seeds.find((s) => s.k === t.need); S.goal(st, bad ? T.wrongOne : T.plant);
-      if (bad) return { ...press(st, 'KeyZ'), x: bad.x, y: bad.y - 200 };
-      if (k.clip === t.need) return k.sel === t ? { ...press(st, 'KeyV'), x: t.x, y: t.y - 190 } : { x: t.x, y: t.y, r: 60, word: T.pot };
-      return k.sel === seed ? { ...press(st, 'KeyC'), x: seed.x, y: seed.y - 130 } : { x: seed.x, y: seed.y, r: 62, word: T.seed }; },
-    down: (st, e) => { const k = st.kit, a = k.seeds.find((s) => S.near(e, s.x, s.y, 104, 170)), b = st.targets.find((t) => S.near(e, t.x, t.y, 130, 130));
+      : say(st).plant); },
+    focus: (st, next) => { const k = st.kit, bad = live(st), W = say(st), t = st.targets.includes(k.sel) && !k.sel.done && k.sel.need === k.clip ? k.sel : next,
+      seed = k.seeds.includes(k.sel) && k.sel.k === t.need ? k.sel : k.seeds.find((s) => s.k === t.need); S.goal(st, bad ? W.wrongOne : W.plant);
+      if (bad) return { ...press(st, 'KeyZ'), ...over(k, bad, 200) };
+      if (k.clip === t.need) return k.sel === t ? { ...press(st, 'KeyV'), ...over(k, t, 190) } : { x: t.x, y: t.y, r: 60, word: W.pot };
+      return k.sel === seed ? { ...press(st, 'KeyC'), ...over(k, seed, 130) } : { x: seed.x, y: seed.y, r: 62, word: W.seed }; },
+    down: (st, e) => { const k = st.kit, [w, h, q] = k.tile ? [86, 86, 86] : [104, 170, 130], a = k.seeds.find((s) => S.near(e, s.x, s.y, w, h)),
+        b = st.targets.find((t) => S.near(e, t.x, t.y, q, q));
       if (!a && !b) return 'miss'; k.sel = a || b; k.sel.at = st.t; Hint.hit(); return null; },
     key: (st, e) => { const k = st.kit, bad = live(st); if (e.repeat || !/^Key[CVZ]$/.test(e.code)) return null; const x = 640, y = 330;
       if (!e.mod) { S.note(st, x, y, T.withCtrl); st.lack = st.t; return 'miss'; }
       if (e.code === 'KeyZ') { const t = k.log.pop(); if (!t || t.done) { S.note(st, x, y, T.noUndo); return null; } delete t.grown; Hint.hit(); return null; }
       if (bad) { S.note(st, x, y, T.undoFirst); return 'miss'; }
-      if (e.code === 'KeyC') { if (!k.seeds.includes(k.sel)) { S.note(st, x, y, T.seedFirst); return 'miss'; } k.clip = k.sel.k; k.clipAt = st.t; Hint.hit();
+      if (e.code === 'KeyC') { if (!k.seeds.includes(k.sel)) { S.note(st, x, y, say(st).seedFirst); return 'miss'; } k.clip = k.sel.k; k.clipAt = st.t;
+        Hint.hit();
         return null; }
-      if (k.clip === null) { S.note(st, x, y, T.copyFirst); return 'miss'; } if (!st.targets.includes(k.sel) || k.sel.done) { S.note(st, x, y, T.potFirst);
+      if (k.clip === null) { S.note(st, x, y, T.copyFirst); return 'miss'; } if (!st.targets.includes(k.sel) || k.sel.done) { S.note(st, x, y,
+        say(st).potFirst);
         return 'miss'; }
       const t = k.sel; paste(st, t); return t.grown === t.need ? t : 'miss'; },
     draw: (c, st) => { const k = st.kit, ring = (o, h) => S.ring(c, o.x, o.y - 6, 116, h, '#ffe07a');
@@ -7447,6 +7496,419 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
           t.born + 0.2), t.y - 88 + (1 - s) * 50, 0.8 * s);
         pot(c, t.x, t.y, !t.done && k.sel === t); if (k.sel === t && !t.done) ring({ x: t.x, y: t.y + 4 }, 104); }); },
     front: (c, st) => { if (st.lack && st.t - st.lack < 1.6) Game.duo.cap(c, 'ControlLeft', 640, 390, st.t); } };
+})();
+</script>
+<script>
+// วิธีเล่นซ้ำด่าน 6 ครึ่งแรก: bill ตามใบสั่ง guess คิดเองแล้วทาย (s6z1) drift เมฆขยับ recall จำว่าใบไหนไม่บันทึก (s6z2)
+// serve หยิบให้เพื่อน stash จำที่เก็บ (s6z3)  ช่องของกติกาดูหัวไฟล์ js/store.js
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, T = Game.text.store, C = Game.config, V = Art.view, U = Art.board, Hint = Game.hint,
+    R = Game.rounds, P = V.piece, two = () => Game.players.two(), cfg = (st) => C.zones[st.id], RED = '#a8583c', DARK = { t: 0 },
+    row = (n, gap, mid) => Array.from({ length: n }, (_, i) => (mid || 640) + (i - (n - 1) / 2) * gap);
+  const pop = (st, at) => (at && st.t - at < 0.35 && !Game.scene.lite ? 1 + Math.sin((st.t - at) * 9) * 0.14 : 1);
+  const press = (x, y, code) => ({ how: 'key', code: [code], x, y, r: 60 });
+  S.one = (n, need, kit, x, y) => ({ list: [{ s: 100, x: x || 640, y: y || 330, need }], kit }); // ฉากที่มีเป้าเดียว
+
+  // ---- ใส่กล่อง ตามใบสั่ง: ลากสองรูปไปแปะ พิมพ์ชื่อให้ตรง แล้วบันทึก  สองคน: คนแป้นเปิดใบสั่งก่อน
+  const PAPER = [576, 262], SLOT = [500, 652], NAME = [768, 172, 330, 92], SAVE = [932, 334], TRAY = [[842, 186], [968, 186], [842, 292], [968, 292], [842,
+    398],
+    [968, 398]];
+  S.billing = (n, rnd, st) => { const list = T.bills, pair = list[(st.set * 3 + n) % list.length], rest = R.shuffle(T.stickers.filter((w) => !pair.includes(w)),
+    rnd).slice(0, 4), tray = R.shuffle([...pair, ...rest], rnd); return S.one(n, tray.join(), { rule: 'bill', pair, tray, got: [] }, PAPER[0], PAPER[1]); };
+  const full = (k) => k.got.length === 2, typed = (st) => st.w.i >= st.w.ch.length;
+  // เพื่อนออกกลางเกม ใบสั่งต้องเปิดให้เลย
+  const shown = (st) => st.open === true || st.seen || !two();
+  S.rules.bill = { duo: 'bill', keys: () => ['Space'],
+    warm: (c, kit) => { S.box(c, kit.pair.join(''), null, 'glow', 0, 0, 1); ['th', 'en'].forEach((lang) => Game.typing.keys(c, { hot: [], lang, slide: 1,
+      t: 0 })); },
+    begin: (st) => { st.w = Game.typing.word(st.kit.pair.join('')); st.open = !two();
+      S.goal(st, Game.text.play.s6z1.order); },
+    wab: (st) => (shown(st) ? [398, 300, 74] : null),
+    focus: (st) => { const k = st.kit, w = k.pair.find((q) => !k.got.includes(q)); if (two() && !shown(st)) return press(300, 262, 'Space');
+      if (w) { const at = TRAY[k.tray.indexOf(w)], to = [SLOT[k.pair.indexOf(w)], PAPER[1]]; return { x: at[0], y: at[1], r: 58, word: T.paste, how: 'hold',
+        path: [at, to] }; } if (typed(st)) return { x: SAVE[0], y: SAVE[1], r: 80, word: T.save };
+      const ch = st.w.ch[st.w.i]; return { how: 'key', x: SAVE[0], y: 300, r: 60, bot: [{ do: 'char', code: Game.input.find(ch).code, key: ch }] }; },
+    down: (st, e) => { const k = st.kit, i = full(k) ? -1 : TRAY.findIndex(([x, y]) => S.near(e, x, y, 112, 100));
+      if (S.near(e, SAVE[0], SAVE[1], 176, 84) && full(k)) return typed(st) ? st.targets[0] : S.field(st, T.more, NAME);
+      if (i < 0 || k.got.includes(k.tray[i])) return full(k) ? null : 'miss'; if (!shown(st)) { S.note(st, 300, 200, T.waitSlip); Hint.busy(); return null; }
+      st.held = k.tray[i]; st.hand = { x: e.x, y: e.y }; return null; },
+    move: (st, e) => { if (st.held) st.hand = { x: e.x, y: e.y }; return null; },
+    up: (st, e) => { const w = st.held, k = st.kit; st.held = null; if (!w || !e || !S.near(e, PAPER[0], PAPER[1], 340, 250)) return null;
+      if (!k.pair.includes(w)) { S.note(st, PAPER[0], 150, T.notBill); return 'miss'; } k.got.push(w); k.at = st.t; Hint.hit(); return null; },
+    key: (st, e) => { if (e.repeat) return null; if (!shown(st)) { if (e.code === 'Space') { st.open = true; Hint.hit(); } return null;
+      } if (!full(st.kit)) return null;
+      if (/Enter$/.test(e.code)) return typed(st) ? st.targets[0] : S.field(st, T.more, NAME); return S.typing(st, e, NAME); },
+    draw: (c, st) => { const k = st.kit, name = k.pair.join(''), play = st.phase === 'play', all = full(k);
+      S.slip(c, 'bill' + (shown(st) ? name : ''), 194, 142, 212, 226, T.bill, (d) => { if (!shown(st)) { U.text(d, '?', 106, 140, 80, RED); return; }
+        k.pair.forEach((w, i) => S.pic(d, w, 60 + i * 92, 82, 78)); U.text(d, T.name, 106, 158, 25, RED); const s = Math.min(1, 184 / U.width(d, name, 40));
+        d.translate(106, 200); d.scale(s, 1); U.text(d, name, 0, 0, 40); });
+      S.paste(c, 'sheet', 380, 290, (d) => { P(d, V.box2(-176, -130, 352, 260, 14), '#a8683c', 7); P(d, V.box2(-163, -117, 326, 234, 5), '#fff', 2); },
+        ...PAPER, 1);
+      k.pair.forEach((w, i) => { if (k.got.includes(w)) { S.pic(c, w, SLOT[i], PAPER[1], 140 * pop(st, w === k.got[k.got.length - 1] && k.at)); return; }
+        if (!play) return; c.save(); c.setLineDash([10, 9]); c.lineWidth = 4; c.strokeStyle = '#d8b8a0'; V.box2(SLOT[i] - 66, PAPER[1] - 70, 132, 140, 14)(c);
+        c.stroke(); c.restore(); });
+      if (!all) { S.card(c, 'tray', 782, 126, 246, 330, 'cream'); k.tray.forEach((w, i) => { if (w !== st.held && !k.got.includes(w)) S.pic(c, w, ...TRAY[i],
+        84);
+        }); } else { S.nameBox(c, st, NAME, st.w.ch.slice(0, st.w.i).join(''), st.w.w, play && !typed(st));
+        S.button(c, st, SAVE[0], SAVE[1], typed(st) && play); if (!play) S.box(c, name, null, 'glow', 700, 480, 0.94); }
+      if (st.held) S.pic(c, st.held, st.hand.x, st.hand.y, 110); },
+    front: (c, st) => S.keyboard(c, st, st.w, full(st.kit) && !typed(st)) };
+
+  // ---- ใส่กล่อง คิดเอง: ทำสามกล่องด้วยกติกา box แล้วปิดฝา ทายจากชื่อที่ตั้งเอง  สองคน: คนแป้นเปิดรูปที่ถาม
+  S.making = (n, rnd, st) => { const base = S.boxing(n, rnd, st); if (n < cfg(st).make - 1) return base; const xs = row(n, 216, 640);
+    return { list: R.shuffle([...xs.keys()], rnd).map((i) => ({ s: 100, x: xs[i], y: 420, need: i })), kit: { rule: 'guess', own: true, stick: base.kit.stick,
+      old: base.kit.old } }; };
+  S.rules.guess = { duo: 'flip', keys: () => ['Space'], warm: (c, kit) => kit.old.forEach((b) => S.box(c, b.name, null, 'open', 0, 0, 1)),
+    begin: (st) => { st.card = -1; st.peek = null; S.goal(st, T.which); }, wab: (st) => (st.card === st.next ? [786, 262, 74] : null),
+    focus: (st, t) => (two() && st.card !== st.next ? press(640, 226, 'Space') : { x: t.x, y: t.y, r: 76, word: T.inBox, secret: true }),
+    key: (st, e) => { if (two() && e.code === 'Space' && !e.repeat && st.card !== st.next) { st.card = st.next; Hint.hit(); } return null; },
+    down: (st, e) => { const t = st.targets.find((q) => S.near(e, q.x, q.y, 170, 170)); if (!t) return 'miss'; if (t.done) return null;
+      if (t === st.targets[st.next]) return t; st.peek = { t, at: st.t }; S.note(st, t.x, t.y - 92, T.isNot(S.saved(st)[t.need].name)); return 'miss'; },
+    draw: (c, st) => { const kept = S.saved(st), t = st.targets[st.next], up = !two() || st.card === st.next;
+      st.targets.forEach((q) => { const b = kept[q.need], open = q.done || (st.peek && st.peek.t === q && st.t - st.peek.at < 1.6);
+        S.box(c, b.name, open ? b.word : null, q.done ? 'glow' : 'open', q.x, q.y, 1.1 * pop(st, q.done && q.at)); });
+      if (st.phase !== 'play' || !t) { S.say(c, T.good, 640, 230, 32); return; } S.card(c, 'ask', 520, 122, 240, 186, 'cream');
+      const b = kept[t.need].word; if (!up) { U.put(c, 'q?', 120, 120, 640, 200, 1, (d) => U.text(d, '?', 0, 30, 80, RED)); return; }
+      if (b && b.fn) { c.save(); c.translate(640, 215); c.scale(1.35, 1.35); b.fn(c); c.restore(); } else S.pic(c, b, 640, 215, 140); } };
+
+  // ---- พายุมา ของขยับ: ทำหนึ่งอย่าง เมฆขยับหนึ่งช่อง ต้องเลือกบันทึกใบที่เมฆใกล้ก่อน
+  // สองคน เมฆมาทีละสองช่อง คนแป้นเป่าถอยหนึ่งช่องทุกครั้ง  at = ช่องที่เมฆอยู่ due = เวลาที่ฟ้าจะผ่า gust = รอเป่า
+  const Y = 436, PRESS = [590, 566];
+  const words = (rnd, n) => R.shuffle(Object.values(T.kinds).flat(), rnd).slice(0, n);
+  S.drift = (n, rnd, st) => { const [all, left] = cfg(st).move[n], xs = row(all, 160, 590), one = 1 + Math.floor(rnd() * (all - left)),
+    rest = R.shuffle(Array.from({ length: all - one - 1 }, (_, i) => one + 1 + i), rnd).slice(0, left - 1), boxes = words(rnd, all).map((name, i) => ({ name,
+      x: xs[i], safe: i !== one && !rest.includes(i) })); return S.one(n, boxes.map((b) => b.name + +b.safe).join(), { rule: 'drift', boxes, at: one - 1 },
+        590, Y); };
+  const cloudX = (k) => k.boxes[0].x + (k.gust ? k.at + 1 : k.at) * 160;
+  const strike = (st) => { const k = st.kit, b = k.boxes[k.at]; k.due = 0; k.bolt = st.t; if (!b || b.safe) return; b.gone = true; k.sel = null;
+    S.note(st, b.x, Y - 84, T.lost); st.miss(false); };
+  const step = (st) => { const k = st.kit; k.at++; if (two()) { k.gust = true; return; } k.due = st.t + 0.55; };
+  S.rules.drift = { duo: 'blow', keys: () => ['ArrowLeft'],
+    warm: (c, kit) => { kit.boxes.forEach((b) => (b.safe ? ['glow'] : ['open', 'glow', 'ghost']).forEach((m) => S.box(c, b.name, b.name, m, 0, 0, 1)));
+      [true, false].forEach((v) => S.cloud(c, DARK, 0, 0, v)); S.button(c, DARK, 0, 0, true); },
+    begin: (st) => { st.cx = 0; S.goal(st, Game.text.play.s6z2.move); }, wab: (st) => [Math.min(1040, cloudX(st.kit) + 150), 250, 74],
+    focus: (st) => { const k = st.kit, b = k.boxes.find((q) => !q.safe); if (k.gust) return press(cloudX(k), 300, 'ArrowLeft'); if (!b) return null;
+      if (b.gone) return { x: b.x, y: Y, r: 62, word: T.redraw }; return k.sel === b ? { x: PRESS[0], y: PRESS[1], r: 80, word: T.save } : { x: b.x, y: Y,
+        r: 62,
+        word: T.unsaved }; },
+    key: (st, e) => { const k = st.kit; if (k.gust && !e.repeat && S.dir(e.code) < 0) { k.gust = false; k.due = st.t + 0.45; Hint.hit(); S.note(st,
+      cloudX(k) + 150,
+      180, T.blown); } return null; },
+    down: (st, e) => { const k = st.kit, b = k.boxes.find((q) => S.near(e, q.x, Y, 130, 132)); if (k.gust) { S.note(st, cloudX(k), 170, T.waitBlow);
+      return null; }
+      if (k.due) strike(st); if (b) { if (b.safe) { S.note(st, b.x, Y - 66, T.already); return null; } if (b.gone) b.gone = false; k.sel = b; Hint.hit();
+        return null; }
+      if (!S.near(e, PRESS[0], PRESS[1], 176, 84)) return 'miss'; if (!k.sel) { S.note(st, PRESS[0], PRESS[1] - 40, T.boxFirst); return 'miss'; }
+      k.sel.safe = true; k.sel.at = st.t; k.sel = null; Hint.hit(); step(st); return null; },
+    tick: (st) => { const k = st.kit; if (st.phase !== 'play') return []; if (k.due && st.t > k.due) strike(st);
+      return !k.due && !k.gust && k.boxes.every((b) => b.safe) ? [st.targets[0]] : []; },
+    draw: (c, st) => { const k = st.kit, play = st.phase === 'play'; S.say(c, T.steps, 590, 128); st.cx = st.cx ? S.ease(st, st.cx, cloudX(k), 6) : cloudX(k);
+      k.boxes.forEach((b, i) => { const wet = i <= k.at; S.paste(c, 'pad' + wet, 180, 50, (d) => P(d, V.box2(-72, -10, 144, 20, 9),
+        wet ? '#4a5a8a' : '#8f7cf0', 4),
+        b.x, Y + 86, 1); S.box(c, b.name, b.name, b.gone ? 'ghost' : b.safe ? 'glow' : 'open', b.x, Y, 0.86 * pop(st, b.at));
+      if (k.sel === b) S.ring(c, b.x, Y + 2, 142, 150, '#ffe07a'); });
+      S.cloud(c, st, st.cx, 222, !!k.bolt && st.t - k.bolt < 0.5); if (play) S.button(c, st, PRESS[0], PRESS[1], !!k.sel); } };
+
+  // ---- พายุมา จำ: ดูว่าใบไหนบันทึกแล้ว เครื่องหมายหายไป ต้องคลิกใบที่ยังไม่บันทึก  สองคน: คนแป้นจำแถวล่าง กดเลข
+  const AGAIN = [590, 552], ROWS = [212, 398];
+  S.recall = (n, rnd, st) => { const [all, left] = cfg(st).memo[n], cols = all / 2, xs = row(cols, 210, 590), at = [0, 1].map((r) => r * cols
+    + Math.floor(rnd() * cols)), rest = R.shuffle(Array.from({ length: all }, (_, i) => i).filter((i) => !at.includes(i)), rnd), lose = [...at,
+      ...rest].slice(0, left);
+  const boxes = words(rnd, all).map((name, i) => ({ name, safe: !lose.includes(i), low: i >= cols, no: (i % cols) + 1, x: xs[i % cols],
+    y: ROWS[+(i >= cols)] }));
+  return S.one(n, boxes.map((b) => b.name + +b.safe).join(), { rule: 'recall', boxes }, 590, 300); };
+  const show = (st) => { st.kit.look = cfg(st).look[R.level(st.id)]; S.goal(st, T.keep); }, theirs = (b) => two() && b.low;
+  const guess = (st, b) => { if (b.safe) { b.peek = st.t; S.note(st, b.x, b.y - 66, T.already); return 'miss'; } b.safe = b.found = true; b.at = st.t;
+    Hint.hit();
+    return st.kit.boxes.every((q) => q.safe) ? st.targets[0] : null; };
+  S.rules.recall = { duo: 'number', keys: (st) => ['Digit1', 'Digit2', 'Digit3'].slice(0, st.kit ? st.kit.boxes.length / 2 : 3),
+    warm: (c, kit) => { kit.boxes.forEach((b) => ['open', 'glow'].forEach((m) => S.box(c, b.name, b.name, m, 0, 0, 1))); [1, 2, 3].forEach((i) => S.badge(c,
+      i, 0,
+      0)); }, begin: show, wab: () => [230, 398, 74],
+    focus: (st) => { const k = st.kit, b = k.boxes.find((q) => !q.safe); if (k.look > 0 || !b) return null; return theirs(b) ? { ...press(b.x, b.y - 96,
+      'Digit' + b.no), secret: true, both: true } : { x: b.x, y: b.y, r: 66, word: T.unsaved, secret: true }; },
+    key: (st, e) => { const k = st.kit, b = two() && k.look <= 0 && !e.repeat && k.boxes.find((q) => q.low && q.no === S.digit(e));
+      return b && !b.found ? guess(st, b)
+      : null; },
+    down: (st, e) => { const k = st.kit, b = k.boxes.find((q) => S.near(e, q.x, q.y, 140, 146)); if (k.look > 0) return null;
+      if (S.near(e, AGAIN[0], AGAIN[1], 220, 64)) { show(st); return null; } if (!b) return 'miss'; if (theirs(b)) { S.note(st, b.x, b.y - 66, T.his);
+        Hint.busy();
+        return null; } return b.found ? null : guess(st, b); },
+    tick: (st, dt) => { const k = st.kit; if (k.look > 0) { Hint.busy(); k.look -= dt; if (k.look <= 0) { st.fresh = true; S.goal(st,
+      Game.text.play.s6z2.memo); } }
+      return []; },
+    draw: (c, st) => { const k = st.kit, see = k.look > 0 || st.phase !== 'play'; k.boxes.forEach((b) => { const ok = b.safe && (see || b.found || (b.peek
+      && st.t - b.peek < 1.6)); S.box(c, b.name, b.name, ok ? 'glow' : 'open', b.x, b.y, 0.9 * pop(st, b.at)); if (theirs(b)) S.badge(c, b.no, b.x - 66,
+        b.y - 62);
+    }); if (!see) S.btn(c, st, T.again, AGAIN[0], AGAIN[1], 210, 'cream'); } };
+
+  // ---- จัดเข้าแฟ้ม ตามใบสั่ง: เพื่อนขอกล่อง เปิดแฟ้ม อ่านชื่อ แล้วลากไปให้  สองคน: คนแป้นเปิดใบขอ
+  const FY = [204, 336, 468], BX = [[486, 246], [686, 246], [486, 436], [686, 436]], MATE = [990, 520], ASK = [856, 146, 232, 148];
+  S.serve = (n, rnd, st) => { const r = R.rng(st.id, st.set, 71), names = Object.keys(T.files), folds = [0, 1, 2].map((i) => names[(st.set + i) % 4]),
+    ins = folds[(n + (st.set >> 2)) % 3], who = ['chick', 'worm', 'mole', 'owl', 'snail'][(n + st.set) % 5], stock = {};
+  folds.forEach((f) => { stock[f] = R.shuffle(T.files[f], r).slice(0, 4); }); const want = stock[ins][(n + Math.floor(rnd() * 3)) % 4];
+  return S.one(n, [want, ...folds, ...stock[ins]].join(), { rule: 'serve', folds, stock, want, ins, who }, MATE[0], MATE[1]); };
+  const inside = (st) => st.kit.stock[st.kit.folds[st.open]];
+  S.rules.serve = { duo: 'read', keys: () => ['Space'],
+    warm: (c, kit) => kit.folds.forEach((f) => { [0, 1].forEach((on) => S.folder(c, f, 0, 0, 1, { on })); kit.stock[f].forEach((b) => S.box(c, b, null,
+      'open', 0,
+      0, 1)); }),
+    begin: (st) => { st.open = (st.kit.folds.indexOf(st.kit.ins) + 1) % 3; st.seen = !two(); S.goal(st, Game.text.play.s6z3.order); }, wab: () => [820, 336,
+      74],
+    focus: (st) => { const k = st.kit, i = k.folds.indexOf(k.ins); if (!shown(st)) return press(972, 216, 'Space');
+      if (st.open !== i && !st.held) return { x: 262, y: FY[i],
+      r: 68, word: T.openIt, secret: st.n > 1 }; const at = BX[k.stock[k.ins].indexOf(k.want)]; return { x: at[0], y: at[1], r: 72, word: T.handIt, how: 'hold',
+        path: [at, MATE], secret: st.n > 1 }; },
+    key: (st, e) => { if (!shown(st) && e.code === 'Space' && !e.repeat) { st.seen = true; Hint.hit(); } return null; },
+    down: (st, e) => { const f = FY.findIndex((y) => S.near(e, 262, y, 160, 122)), i = BX.findIndex(([x, y]) => S.near(e, x, y, 146, 150));
+      if (f >= 0) { st.open = f;
+      Hint.hit(); return null; } if (i < 0) return 'miss'; st.held = inside(st)[i]; st.off = [e.x - BX[i][0], e.y - BX[i][1]]; st.hand = { x: BX[i][0],
+        y: BX[i][1] };
+    return null; },
+    move: (st, e) => { if (st.held) st.hand = { x: Math.max(210, Math.min(1070, e.x - st.off[0])), y: Math.max(140, Math.min(580, e.y - st.off[1])) };
+      return null; },
+    up: (st, e) => { const w = st.held; st.held = null; if (!w || !e || !S.near(st.hand, MATE[0], MATE[1], 270, 260)) return null; if (w === st.kit.want)
+      return st.targets[0]; S.note(st, MATE[0] - 40, MATE[1] - 100, T.notMine(w)); return 'miss'; },
+    draw: (c, st) => { const k = st.kit, given = st.phase !== 'play'; k.folds.forEach((f, i) => S.folder(c, f, 262, FY[i], 0.8, { on: st.open === i }));
+      S.card(c, 'shelf', 384, 142, 404, 398, 'cream'); inside(st).forEach((b, i) => { if (b !== st.held && !(given && b === k.want)) S.box(c, b, null, 'open',
+        ...BX[i],
+        0.94); });
+      S.slip(c, 'ask' + (shown(st) ? k.want : '') + (st.n < 2), ...ASK, T.please, (d) => { if (!shown(st)) { U.text(d, '?', 116, 100, 70, RED); return; }
+        U.text(d, k.want, 116, st.n < 2 ? 78 : 92, 40); if (st.n < 2) U.text(d, T.inFold(k.ins), 116, 118, 26, RED); });
+      if (given) S.box(c, k.want, null, 'glow', MATE[0] - 118, MATE[1] + 26, 0.66); }, // กล่องที่ถืออยู่เห็นทับตัวเพื่อน
+    front: (c, st) => { if (st.held) S.box(c, st.held, null, 'open', st.hand.x, st.hand.y, 1); } };
+
+  // ---- จัดเข้าแฟ้ม จำ: เก็บแฟ้มไหนก็ได้ แล้วจำให้ได้ตอนถูกถาม  สองคน: ผลัดกันคนละกล่อง คนแป้นกดเลขแฟ้ม
+  const HX = [412, 640, 868], HY = 446, TOP = [640, 226];
+  S.stash = (n, rnd, st) => { const r = R.rng(st.id, st.set, 60), num = cfg(st).memo[n], skip = n ? cfg(st).memo[0] : 0, items = R.shuffle(T.stickers,
+    r).slice(skip,
+    skip + num); return { list: R.shuffle(items, rnd).map((need, i) => ({ s: 100, x: TOP[0] + (i - (num - 1) / 2) * 112, y: TOP[1],
+    need })), // ใบถามเลื่อนที่ทุกข้อ เด็กจะเห็นว่าเป็นข้อใหม่
+    kit: { rule: 'stash', items, at: 0, where: {},
+      folds: T.homes[(st.set + n) % T.homes.length] } }; };
+  const saving = (k) => k.at < k.items.length, blue = (st) => two() && (saving(st.kit) ? st.kit.at : st.next) % 2 === 1;
+  const put = (st, i) => { const k = st.kit; k.where[k.items[k.at]] = i; k.gulp = [i, st.t]; k.at++; Hint.hit(); if (!saving(k)) S.goal(st,
+    Game.text.play.s6z3.memo); st.fresh = true; return null; };
+  const seek = (st, i) => { const k = st.kit, t = st.targets[st.next]; k.peek = [i, st.t]; if (k.where[t.need] === i) { t.x = HX[i]; t.y = HY; return t;
+    } S.note(st, HX[i], HY - 78,
+    T.has(k.items.filter((w) => k.where[w] === i && !st.targets.some((q) => q.done && q.need === w)))); return 'miss'; };
+  S.rules.stash = { duo: 'myTurn', keys: () => ['Digit1', 'Digit2', 'Digit3'],
+    warm: (c, kit) => { kit.items.forEach((w) => S.box(c, w, w, 'open', 0, 0, 1)); kit.folds.forEach((f) => [0, 1].forEach((on) => S.folder(c, f, 0, 0, 1,
+      { on }))); },
+    begin: (st) => S.goal(st, T.stash), wab: (st) => (blue(st) ? [(saving(st.kit) || !st.targets[st.next] ? TOP[0] : st.targets[st.next].x) - 170, 236,
+      74] : null),
+    focus: (st, t) => { const k = st.kit, i = saving(k) ? (k.at + (st.set || 0)) % 3 : k.where[t.need]; if (blue(st)) return { ...press(HX[i], HY - 112,
+      'Digit' + (i + 1)),
+      secret: !saving(k) }; return saving(k) ? { x: TOP[0], y: TOP[1], r: 70, word: T.anyFold, how: 'hold', path: [TOP, [HX[i], HY]] } : { x: HX[i], y: HY,
+        r: 84,
+      word: T.knock, how: 'double', secret: true }; },
+    key: (st, e) => { const i = S.digit(e) - 1; if (e.repeat || i < 0 || i > 2 || !blue(st)) return null; return saving(st.kit) ? put(st, i) : seek(st, i); },
+    down: (st, e) => { const i = HX.findIndex((x) => S.near(e, x, HY, 200, 160)); if (saving(st.kit)) { if (S.near(e, ...TOP, 140, 146)) { st.held = true;
+      st.hand = { x: e.x, y: e.y }; return null; } return i < 0 ? 'miss' : null; } if (i < 0) return 'miss'; return S.tap(st, 'f' + i) ? seek(st, i) : null; },
+    move: (st, e) => { if (st.held) st.hand = { x: e.x, y: e.y }; return null; },
+    up: (st, e) => { if (!st.held) return null; st.held = null; const i = e ? HX.findIndex((x) => S.near(e, x, HY, 220, 190)) : -1;
+      return i < 0 ? null : put(st, i); },
+    draw: (c, st) => { const k = st.kit, t = st.targets[st.next], peek = k.peek && st.t - k.peek[1] < 1.2 ? k.peek[0] : -1, drag = st.held
+      ? HX.findIndex((x) => S.near(st.hand, x, HY, 220, 190)) : -1, last = st.targets.filter((q) => q.done).pop();
+    k.folds.forEach((f, i) => { S.folder(c, f, HX[i], HY, 1.02 * pop(st, k.gulp && k.gulp[0] === i && k.gulp[1]), { on: i === peek || i === drag });
+      if (two()) S.badge(c, i + 1, HX[i] + 78, HY - 60); });
+    if (saving(k)) { const w = k.items[k.at], at = st.held ? [st.hand.x, st.hand.y] : TOP; S.box(c, w, w, 'open', ...at, 1); return; }
+    if (last && st.t - last.at < 1.1 && peek >= 0) S.box(c, last.need, last.need, 'glow', HX[peek], HY + 12, 0.8);
+    if (st.phase === 'play' && t) { S.card(c, 'where' + t.need, t.x - 140, 128, 280, 190, 'cream', (d) => { U.text(d, T.whereIs, 140, 42, 29, RED); S.pic(d,
+      t.need,
+      84, 116, 100);
+      U.text(d, t.need, 200, 128, 38); }); } } };
+})();
+</script>
+<script>
+// วิธีเล่นซ้ำด่าน 6 ครึ่งหลัง: grope เดินในที่มืด hide ซ่อนกล่องแล้วบอกที่อยู่ (s6z4) tiles ปูกระเบื้อง garden แต่งสวน (s6z5)
+// ช่องของกติกาดูหัวไฟล์ js/store.js  tiles ใช้กติกา clone ใน js/store-clone.js เปลี่ยนแค่ภาพ
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, T = Game.text.store, C = Game.config, V = Art.view, U = Art.board, Q = Art.paper,
+    Hint = Game.hint,
+    R = Game.rounds, In = Game.input, P = V.piece, two = () => Game.players.two(), cfg = (st) => C.zones[st.id], { LR, ALL } = Game.duo.kit,
+    KEYS = ['ControlLeft', 'KeyC', 'KeyV', 'KeyZ'], TOPS = Object.keys(T.tree), boxesOf = (top) => Object.values(T.tree[top]).flat(),
+    press = (x, y, ...code) => ({ how: 'key', code, x, y, r: 60 });
+  const bar = (c, list) => S.address(c, 236, 118, 808, [[T.root, 1], ...list], T.addr);
+
+  // ---- ที่อยู่กล่อง หาในที่มืด: แถบที่อยู่บอกชื่อ ไฟตามตัวชี้ เคาะแฟ้มที่ใช่ทีละชั้น  สองคน: คนแป้นเลื่อนไฟทีละช่อง
+  const GX = [380, 640, 900], GY = [304, 474], cell = (i) => [GX[i % 3], GY[Math.floor(i / 3)]], HOLE = 158;
+  S.grope = (n, rnd, st) => { const r = R.rng(st.id, st.set, 90), tops = R.shuffle(TOPS, r), top = tops[n % 4], subs = Object.keys(T.tree[top]),
+    way = st.set % 4,
+    mid = subs[way >> 1], name = T.tree[top][mid][way % 2], six = (yes, pool) => R.shuffle([yes, ...R.shuffle(pool.filter((w) => w !== yes), rnd).slice(0,
+      5)], rnd),
+    names = TOPS.flatMap(boxesOf), a = six(top, [...TOPS, ...Object.keys(T.kinds)].filter((w, i, all) => all.indexOf(w) === i)),
+    path = cfg(st).dark[n] === 2 ? [top, name] : [top, mid, name], rows = path.length === 2 ? [a, six(name, names)]
+      : [a, six(mid, TOPS.flatMap((k) => Object.keys(T.tree[k]))), six(name, names)];
+  return S.one(n, rows.map(String).join(), { rule: 'grope', path, rows, at: 0 }, 640, 390); };
+  const wanted = (k) => k.rows[k.at].indexOf(k.path[k.at]), far = (st) => { st.lamp = (wanted(st.kit) + 4) % 6; }, // ไฟเริ่มที่แฟ้มอื่นเสมอ
+    toward = (at, to) => (at % 3 !== to % 3 ? LR[+(to % 3 > at % 3)] : to > at ? 'ArrowDown' : 'ArrowUp');
+  let night = null; const dark = () => { if (night) return night; const [v, c] = Q.canvas(948, 536); night = v; c.fillStyle = 'rgba(16,8,48,.93)'; // ครึ่งขนาด
+    c.fillRect(0, 0, 948, 536); c.globalCompositeOperation = 'destination-out'; const g = c.createRadialGradient(474, 268, 20, 474, 268, HOLE / 2);
+    g.addColorStop(0, '#000'); g.addColorStop(0.72, 'rgba(0,0,0,.94)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 948, 536);
+      return v; };
+  S.rules.grope = { duo: 'light', keys: () => ALL,
+    warm: (c, kit) => { dark(); const end = kit.path.length - 1; kit.rows.forEach((r, i) => r.forEach((w) => (i < end ? S.folder(c, w, 0, 0, 1) : S.box(c, w,
+      null,
+      'open', 0, 0, 1)))); },
+    begin: (st) => { far(st); S.goal(st, T.grope(st.kit.path[st.kit.path.length - 1])); },
+    wab: (st) => { const [x, y] = cell(st.lamp); return [x - 104, y + 62, 66]; },
+    focus: (st) => { const k = st.kit, i = wanted(k), [x, y] = cell(i), [a, b] = cell(st.lamp); return two() && st.lamp !== i ? { ...press(a, b + 84,
+      toward(st.lamp, i)), secret: true, both: true } : { x, y, r: 76, word: T.knock, how: 'double', secret: true }; },
+    key: (st, e) => { const i = st.lamp, x = i % 3, d = S.dir(e.code); if (!two()) return null; if (d) st.lamp = i - x + Math.max(0, Math.min(2, x + d));
+      if (e.code === 'ArrowDown' && i < 3) st.lamp = i + 3; if (e.code === 'ArrowUp' && i > 2) st.lamp = i - 3; return null; },
+    down: (st, e) => { const k = st.kit, i = k.rows[0].findIndex((_, j) => S.near(e, ...cell(j), 200, 150)); if (i < 0) return 'miss'; const [x, y] = cell(i);
+      if (two() && i !== st.lamp) { S.note(st, x, y - 60, T.waitLight); Hint.busy(); return null; } if (!S.tap(st, k.at + '.' + i)) return null;
+      if (i !== wanted(k)) { S.note(st, x, y - 60, T.isIt(k.rows[k.at][i])); return 'miss'; } if (k.at === k.path.length - 1) { st.lamp = i;
+        return st.targets[0]; }
+      k.at++; far(st); Hint.hit(); return null; },
+    draw: (c, st) => { const k = st.kit, end = k.path.length - 1, fin = st.phase !== 'play', [a, b] = two() ? cell(st.lamp) : [In.tip.x, In.tip.y];
+      k.rows[k.at].forEach((w, i) => { const [x, y] = cell(i); if (k.at < end) S.folder(c, w, x, y, 0.94); else if (!fin) S.box(c, w, null, 'open', x, y, 0.9);
+        else if (w === k.path[end]) S.box(c, w, w, 'glow', x, y, 1); });
+      if (!fin) { const x = Math.max(166, Math.min(1114, a)), y = Math.max(94, Math.min(630, b)); st.lx = S.ease(st, st.lx === undefined ? x : st.lx, x, 14);
+        st.ly = S.ease(st, st.ly === undefined ? y : st.ly, y, 14); c.drawImage(dark(), (948 - (st.lx - 166)) / 2, (536 - (st.ly - 94)) / 2, 474, 268, 166,
+          94, 948, 536); }
+      bar(c, k.path.map((w, i) => [w, fin || i < k.at ? 1 : i === k.at ? 2 : 0])); } };
+
+  // ---- ที่อยู่กล่อง คิดเอง: ซ่อนกล่องในแฟ้มซ้อนแฟ้ม แล้วเรียงที่อยู่ให้ตุ้ยเดินไปหา  สองคน: คนเมาส์ซ่อน คนแป้นบอก
+  // mode: hide เปิดแฟ้มแล้วลากไปซ่อน tell เรียงที่อยู่ go ตุ้ยเดิน
+  const OX = [410, 640, 870], OY = 206, NX = [525, 755], NY = 372, BOX = [640, 552], CY = 262, WAY = [425, 650, 875];
+  S.hide = (n, rnd, st) => { const i = st.set * 3 + n, all = T.stickers.length, q = i + Math.floor(i / all), name = T.stickers[i % all],
+    outs = [0, 1, 2].map((j) => TOPS[(j + q) % 4]);
+    return S.one(n, [name, ...outs].join(), { rule: 'hide', mode: 'hide', name, outs, out: '', path: [], got: 0, cards: [] }, 640, 380); };
+  const subs = (k) => Object.keys(T.tree[k.out]), CX = (i) => 640 + (i - 2) * 162;
+  const hidden = (st, j) => { const k = st.kit, mid = subs(k)[j]; k.path = [k.out, mid, k.name]; k.mode = 'tell'; k.cards = R.shuffle([...k.path,
+    subs(k)[1 - j],
+    k.outs.find((o) => o !== k.out)], R.rng(st.id, st.set, 40 + st.n)); st.sel = (k.cards.indexOf(k.path[0]) + 2) % 5; S.goal(st, T.guide); Hint.hit();
+      st.fresh = true;
+  return null; };
+  const tell = (st, i) => { const k = st.kit, w = k.cards[i]; if (k.path.slice(0, k.got).includes(w)) return null; if (w !== k.path[k.got]) { S.note(st,
+    CX(i), CY - 24,
+    k.got ? T.inner : T.outer); return 'miss'; } k.got++; Hint.hit(); if (k.got === 3) { k.mode = 'go'; k.t0 = st.t; S.goal(st, T.going); } return null; };
+  S.rules.hide = { duo: 'tellIt', keys: () => [...LR, 'Space'],
+    warm: (c, kit) => { ['open', 'glow'].forEach((m) => S.box(c, kit.name, kit.name, m, 0, 0, 1)); kit.outs.flatMap((o) => [o,
+      ...Object.keys(T.tree[o])]).forEach((f) =>
+      [0, 1].forEach((on) => S.folder(c, f, 0, 0, 1, { on }))); },
+    begin: (st) => S.goal(st, T.hideIt(st.kit.name)), wab: (st) => (st.kit.mode === 'tell' ? [CX(st.sel), CY + 76, 66] : null),
+    focus: (st) => { const k = st.kit, j = (st.set + st.n) % 2; if (k.mode === 'go') return null; if (k.mode === 'hide') return k.out ? { x: BOX[0],
+      y: BOX[1], r: 56,
+      word: T.dropIn, how: 'hold', path: [BOX, [NX[j], NY]] } : { x: OX[(st.set + st.n) % 3], y: OY, r: 74, word: T.openAny, how: 'double' };
+      const i = k.cards.indexOf(k.path[k.got]), x = CX(i); if (!two()) return { x, y: CY, r: 60, word: T.pickIt, secret: true };
+      return { ...(i === st.sel ? press(x, CY - 62, 'Space') : press(CX(st.sel), CY - 62, LR[+(i > st.sel)])), secret: true }; },
+    key: (st, e) => { if (!two() || st.kit.mode !== 'tell') return null; st.sel = (st.sel + S.dir(e.code) + 5) % 5;
+      return e.code === 'Space' && !e.repeat ? tell(st, st.sel)
+      : null; },
+    down: (st, e) => { const k = st.kit; if (k.mode === 'go') return null; if (k.mode === 'tell') { const i = k.cards.findIndex((_, j) => S.near(e, CX(j), CY,
+      150, 70));
+      return i < 0 ? 'miss' : two() ? null : tell(st, i); } const i = OX.findIndex((x) => S.near(e, x, OY, 176, 130)); if (i >= 0) { if (S.tap(st,
+        'o' + i)) { k.out = k.outs[i];
+      Hint.hit(); } return null; } if (!S.near(e, ...BOX, 116, 120)) return k.out ? null : 'miss'; st.held = true; st.hand = { x: e.x, y: e.y }; return null; },
+    move: (st, e) => { if (st.held) st.hand = { x: e.x, y: e.y }; return null; },
+    up: (st, e) => { if (!st.held) return null; st.held = null; const k = st.kit, j = e && k.out ? NX.findIndex((x) => S.near(e, x, NY, 200, 160)) : -1;
+      return j < 0 ? null
+      : hidden(st, j); },
+    tick: (st) => (st.kit.mode === 'go' && st.t - st.kit.t0 > 1.7 ? [st.targets[0]] : []),
+    draw: (c, st) => { const k = st.kit, fin = st.phase !== 'play'; if (k.mode === 'hide') { k.outs.forEach((o, i) => S.folder(c, o, OX[i], OY, 0.92,
+      { on: k.out === o,
+      dim: k.out && k.out !== o ? 0.3 : 0 })); if (k.out) subs(k).forEach((m, j) => S.folder(c, m, NX[j], NY, 0.92, { on: !!st.held
+        && S.near(st.hand, NX[j], NY, 200, 160) })); S.box(c, k.name, k.name, 'open', ...(st.held ? [st.hand.x, st.hand.y] : BOX), 0.66); return; }
+    bar(c, k.path.map((w, i) => (i < k.got ? [w, 1] : ['', 3])));
+    if (k.mode === 'tell') k.cards.forEach((w, i) => { const used = k.path.slice(0, k.got).includes(w); S.btn(c, st, w, CX(i), CY, 150, used ? 'go' : 'cream');
+      if (two() && st.sel === i) S.ring(c, CX(i), CY, 162, 78); });
+    // แฟ้มโผล่ทีละชั้นตามที่อยู่ที่เรียงแล้ว ตอนตุ้ยเดิน กรอบทองเลื่อนไปทีละชั้น
+    const now = k.mode === 'go' ? Math.floor((st.t - k.t0) / 0.5) : -1; k.path.slice(0, k.got).forEach((w, i) => { if (i < 2) { S.folder(c, w, WAY[i], 460,
+      0.94, { on: true });
+      if (now === i && !fin) S.ring(c, WAY[i], 462, 196, 150, '#ffe07a'); } else S.box(c, w, w, fin || now > 2 ? 'glow' : 'open', WAY[2], 458, 0.94);
+    if (i < k.got - 1) S.paste(c, 'next', 60, 60, (d) => P(d, V.poly([[-14, -18], [16, 0], [-14, 18]]), '#ffe07a', 5), WAY[i] + 120, 464, 1); }); } };
+
+  // ---- แผ่นปุ่มลัดข้างเวที ปุ่มที่ต้องกดตอนนี้เป็นสีทอง
+  const HOT = [['KeyC', 'copy'], ['KeyV', 'pasteKey'], ['KeyZ', 'undo']];
+  const panel = (c, st) => { const f = st && st.phase === 'play' && S.lit(st), hot = f && f.how === 'key' ? f.code[1] : ''; HOT.forEach(([k, t], i) => (st
+    && hot !== k) || S.card(c, // ไม่ส่ง st = ทั้งสามแผ่นแบบนิ่ง ส่ง st = เฉพาะแผ่นที่ต้องกด
+    'hot' + k
+    + (hot === k), 872, 122 + i * 106, 210, 98, 'nav', (d) => { U.text(d, T[t], 105, 31, 25, '#ffe9a0'); const on = hot === k ? 'hot' : 'on'; U.key(d, 14, 39,
+      86, 50, 'Ctrl', null, on);
+    U.text(d, '+', 114, 74, 28, '#ffe9a0'); U.key(d, 130, 39, 62, 50, k.slice(-1), null, on); })); };
+  const lack = (c, st) => { if (st.lack && st.t - st.lack < 1.6) Game.duo.cap(c, 'ControlLeft', 640, 390, st.t); };
+
+  // ---- แท่นโคลน ต่อเป็นภาพ: คัดลอกแผ่นที่ปูแล้วไปวางช่องว่างให้ครบลาย  k = สี * 4 + มุม
+  const PAIR = [['#ffc83a', '#e8604a'], ['#6ad0e8', '#3a78c8'], ['#ffb0c8', '#8f5ac8'], ['#a8e07a', '#2f9a6a']], X0 = 482, Y0 = 174, STEP = 98,
+    LOOK = [(i, j) => 3 - (i % 2) - (j % 2) * 2, (i, j) => ((i + j) % 2) * 4, (i, j) => (j % 2) * 4 + (i % 2), (i,
+      j) => ((i + j) % 2) * 4 + 3 - (i % 2) - (j % 2) * 2];
+  const tile = (d, x, y, s, k, set) => { const [a, b] = PAIR[(set + (k >> 2)) % 4], q = k % 4; P(d, V.box2(x, y, s, s, s * 0.08), a, 0); d.save(); V.box2(x,
+    y, s, s, s * 0.08)(d);
+    d.clip(); d.fillStyle = b; d.beginPath(); d.arc(x + (q % 2 ? s : 0), y + (q > 1 ? s : 0), s * 0.62, 0, 7); d.fill(); d.restore(); };
+  S.tileArt = (c, x, y, s, k) => tile(c, x, y, s, k, 0);
+  const lay = (c, st, k, x, y, s) => S.paste(c, 'tile' + k, 100, 100, (d) => tile(d, -46, -46, 92, k, st.kit.hue), x, y, s, 0, 3);
+  S.tiles = (n, rnd, st) => { const [types, holes] = cfg(st).pic[n], f = LOOK[(st.set + n) % 4], all = Array.from({ length: 16 }, (_, i) => ({ k: f(i % 4,
+    i >> 2),
+    x: X0 + (i % 4) * STEP, y: Y0 + (i >> 2) * STEP, i })), kinds = R.shuffle([...new Set(all.map((o) => o.k))], rnd).slice(0, types);
+  const gone = Array.from({ length: holes }, (_, i) => kinds[i % kinds.length]).map((k, i, a) => R.shuffle(all.filter((o) => o.k === k), R.rng(st.id, st.set,
+    50 + n * 9
+    + kinds.indexOf(k)))[a.slice(0, i).filter((q) => q === k).length]); // หยิบออกทีละแผ่น เหลือลายเดียวกันไว้ให้คัดลอกเสมอ
+  return { list: gone.sort((a, b) => a.k - b.k || a.i - b.i).map((o) => ({ s: 86, need: o.k, x: o.x, y: o.y })), kit: { rule: 'tiles', tile: true,
+    hue: st.set, all,
+    seeds: all.filter((o) => !gone.includes(o)), clip: null, sel: null, log: [] } }; };
+  const clone = S.rules.clone;
+  S.rules.tiles = { ...clone, wab: () => [232, 556, 74],
+    warm: (c, kit) => { KEYS.forEach((k) => Game.duo.cap(c, k, 0, 0, 0)); [...new Set(kit.all.map((o) => o.k))].forEach((k) => lay(c, { kit }, k, 0, 0, 1)); },
+    // แผ่นที่เพิ่งปูก็คัดลอกได้
+    key: (st, e) => { const r = clone.key(st, e); if (r && r !== 'miss') st.kit.seeds.push({ k: r.need, x: r.x, y: r.y }); return r; },
+    still: (c, st) => { const k = st.kit; S.card(c, 'like' + k.hue + k.all.map((o) => o.k).join(''), 196, 122, 196, 232, 'cream', (d) => { U.text(d,
+      T.tile.like, 98, 38, 27, '#a8583c');
+      k.all.forEach((o, i) => tile(d, 17 + (i % 4) * 41, 54 + (i >> 2) * 41, 39, o.k, k.hue)); });
+    S.card(c, 'tray', 424, 116, 410, 410, 'nav'); k.seeds.forEach((o) => { if (!o.i && o.i !== 0) return; lay(c, st, o.k, o.x, o.y, 1); });
+    st.targets.forEach((t) => S.paste(c, 'hole', 100, 100, (d) => P(d, V.box2(-45, -45, 90, 90, 8), '#1d5a62', 0), t.x, t.y, 1, 0, 0));
+    S.say(c, T.clip, 294, 392, 27); panel(c); },
+    draw: (c, st) => { const k = st.kit; st.targets.forEach((t) => { if (t.grown === undefined) return;
+      const up = Game.scene.lite ? 1 : Math.min(1, 0.6 + (st.t - t.born) * 3); lay(c, st, t.grown, t.x + S.wag(st, t.grown === t.need ? 0 : t.born + 0.2),
+        t.y, up); });
+    if (k.sel) S.ring(c, k.sel.x, k.sel.y, 92, 92, '#fff3a8');
+    if (k.clip !== null) lay(c, st, k.clip, 294, 462, st.t - (k.clipAt || 0) < 0.4 && !Game.scene.lite ? 1.15 : 1); panel(c, st); }, front: lack };
+
+  // ---- แท่นโคลน คิดเอง: คลิกของ Ctrl+C คลิกที่ว่างในสวน Ctrl+V กี่ชิ้นก็ได้ แล้วกดเสร็จแล้ว
+  const LAWN = [570, 392, 272, 132], DONE = [580, 578], SRC = (i) => [442 + i * 92, 168], SPOTS = [[400, 380], [500, 330], [600, 420], [700, 350], [765, 400],
+    [480, 450], [680, 470],
+    [600, 310], [390, 440], [580, 490]];
+  const THINGS = ['ต้นไม้', 'ดอกไม้', 'บ้าน', 'ไก่', 'แมว', 'หมา', 'รถ', 'ช้าง', 'วัว', 'ลิง'];
+  S.garden = (n, rnd, st) => { const src = [THINGS[st.set % 3], ...R.shuffle(THINGS.filter((w, i) => i !== st.set % 3), rnd).slice(0, 3)];
+    return S.one(n, src.join(), { rule: 'garden', src, items: [], clip: null, sel: null }, LAWN[0], LAWN[1]); };
+  const taken = (k, x, y) => k.items.some((o) => Math.hypot(o.x - x, o.y - y) < 52), lawn = (e) => Math.hypot((e.x - LAWN[0]) / LAWN[2],
+    (e.y - LAWN[1]) / LAWN[3]) < 0.95,
+    enough = (st) => st.kit.items.length >= cfg(st).make;
+  S.rules.garden = { duo: 'clone', keys: () => KEYS, wab: () => null,
+    warm: () => KEYS.forEach((k) => Game.duo.cap(Q.canvas(4, 4)[1], k, 0, 0, 0)), begin: (st) => S.goal(st, T.garden),
+    focus: (st) => { const k = st.kit, n = k.items.length, w = k.src[(n >> 1) % 4], [x, y] = SRC(k.src.indexOf(w)); if (enough(st)) return { x: DONE[0],
+      y: DONE[1], r: 80,
+      word: T.done, secret: true }; if (k.clip !== w) return k.sel && k.sel.w === w ? { ...press(x - 70, y + 82, 'ControlLeft', 'KeyC') } : { x, y, r: 46,
+        word: T.source };
+      if (k.sel && !k.sel.w && !taken(k, k.sel.x, k.sel.y)) return press(k.sel.x, k.sel.y - 90, 'ControlLeft', 'KeyV'); const p = SPOTS.find((q) => !taken(k,
+        ...q));
+      return p ? { x: p[0], y: p[1], r: 48, word: T.spot } : null; },
+    down: (st, e) => { const k = st.kit, i = k.src.findIndex((_, j) => S.near(e, ...SRC(j), 84, 88)); if (enough(st) && S.near(e, ...DONE, 200,
+      64)) return st.targets[0];
+      const o = k.items.slice().sort((a, b) => b.y - a.y).find((q) => S.near(e, q.x, q.y - 14, 56, 60));
+      if (i >= 0) k.sel = { w: k.src[i], x: SRC(i)[0], y: SRC(i)[1] }; else if (o) k.sel = { w: o.w, x: o.x, y: o.y - 20 };
+        else if (lawn(e)) k.sel = { x: e.x, y: e.y };
+      else return null; Hint.hit(); return null; },
+    key: (st, e) => { const k = st.kit, note = (t) => { S.note(st, 580, 300, t); return 'miss'; }; if (e.repeat || !/^Key[CVZ]$/.test(e.code)) return null;
+      if (!e.mod) { st.lack = st.t; return note(T.withCtrl); } if (e.code === 'KeyZ') { if (k.items.length) { k.items.pop(); Hint.hit();
+        } else note(T.noUndo); return null; }
+      if (e.code === 'KeyC') { if (!k.sel || !k.sel.w) return note(T.thingFirst); k.clip = k.sel.w; k.clipAt = st.t; Hint.hit(); return null; }
+      if (!k.clip) return note(T.copyFirst); if (!k.sel || k.sel.w) return note(T.spotFirst); const { x, y } = k.sel; if (taken(k, x, y)) { S.note(st, x,
+        y - 60, T.full); return null; }
+      k.items.push({ w: k.clip, x, y, at: st.t }); Hint.hit(); return null; },
+    still: (c, st) => { S.paste(c, 'lawn', 640, 320, (d) => { P(d, V.disc(0, 12, LAWN[2] + 22, LAWN[3] + 16), '#8a5a3c', 8); P(d, V.disc(0, 0, LAWN[2],
+      LAWN[3]), '#6fbf5e', 4);
+        }, LAWN[0], LAWN[1], 1);
+      S.card(c, 'src', 390, 116, 380, 104, 'cream'); st.kit.src.forEach((w, i) => S.pic(c, w, ...SRC(i), 76)); S.say(c, T.clip, 262, 142, 26); panel(c); },
+    draw: (c, st) => { const k = st.kit, play = st.phase === 'play', hop = (i) => (play || Game.scene.lite ? 0 : Math.abs(Math.sin(st.t * 5 + i)) * 20);
+      k.items.map((o, i) => [o, i]).sort((a, b) => a[0].y - b[0].y).forEach(([o, i]) => { const g = Game.scene.lite ? 1 : Math.min(1, 0.4 + (st.t - o.at) * 3);
+        S.pic(c, o.w, o.x, o.y - 24 - hop(i), 96 * g); });
+      if (play && k.sel) { const s = k.sel; if (s.w) S.ring(c, s.x, s.y, 84, 90, '#ffb03a'); else { c.setLineDash([12, 9]); S.ring(c, s.x, s.y, 76, 60,
+        '#fff3a8'); c.setLineDash([]); } }
+      if (k.clip) S.pic(c, k.clip, 262, 204, 80); panel(c, st);
+      if (enough(st) && play) S.btn(c, st, T.done, ...DONE, 190, 'go', true); }, front: lack };
 })();
 </script>
 <script>
@@ -7492,20 +7954,52 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     t.how = how; t.bot = () => { const id = now(), p = id && Desk.at(id); return p && [{ do: how() === 'double' ? 'dblclick' : 'click', x: p.x, y: p.y },
       ...(id === 'paper' ? [{ do: 'type', text: word }] : id === 'd:name' ? [{ do: 'type', text: jobs[k][1] }] : [])]; }; return t; }); };
 
+  // วิธีเล่นซ้ำ กติกาอยู่ js/store-more.js js/store-more2.js  ภาพ card ขึ้นบนการ์ดแบบฝึก
+  const cfg = Game.config.zones, way = (z, k, layout, card, more) => ({ ...main, duo: 'store', layout, card, each: true,
+    count: [cfg['s6z' + z][k]].map((v) => (v.length || v))[0], ...more });
+  const happy = (s) => (s.fin || s.clear ? 'happy' : 'awake'), alone = (c, A, s) => S.friend(c, s, 1030), none = (c, A, s) => { if (s.fin) S.friend(c, s,
+    1030); };
+  const guest = (c, A, s) => { const st = Game.stage.now; if (st && st.kit) A.friend(c, st.kit.who, happy(s), 190, 990, 1.14, s.hop(0)); };
+  const pic = (c, w, x, y, s) => S.pic(c, w, x, y, s), cap = (c, k, x, y) => Game.duo.cap(c, k, x, y, 0), U = window.Art.board, Vw = window.Art.view;
+  const paper = (c, x, y, w, h) => U.card(c, x - w / 2, y - h / 2, w, h, 'cream', 12), say = (c, t, x, y, s) => U.text(c, t, x, y, s || 26);
+  const C1 = { // ภาพบนการ์ดของแต่ละวิธี
+    bill: (c) => { paper(c, 0, -6, 200, 150); pic(c, 'ปลา', -46, -30, 84); pic(c, 'ดาว', 46, -30, 84); say(c, 'ปลาดาว', 0, 50, 34); },
+    guess: (c) => { box(c, 'ยิ้มแฉ่ง', null, 'open', 0, 34, 0.86); pic(c, 'แมว', 0, -78, 82); say(c, '?', 64, -58, 54); },
+    drift: (c) => { box(c, 'รถ', 'รถ', 'glow', -58, 42, 0.68); box(c, 'บ้าน', 'บ้าน', 'open', 58, 42, 0.68); S.cloud(c, { t: 0 }, -46, -66, true); },
+    recall: (c) => [['ปลา', -58, -52], ['ว่าว', 58, -52], ['ไก่', -58, 56], ['เรือ', 58, 56]].forEach(([w, x, y], i) => box(c, w, w, i % 3 ? 'glow' : 'open',
+      x, y, 0.6)),
+    serve: (c) => { at(c, -48, 72, 0.74, (d) => d.drawImage(window.Art.friend('chick', 'happy').img, -110, -190, 220, 220)); box(c, 'แมวส้ม', null, 'open',
+      52, 34, 0.7); },
+    stash: (c) => { S.folder(c, T.store.homes[0][0], -50, 32, 0.6); S.folder(c, T.store.homes[0][1], 62, 32, 0.6); pic(c, 'ว่าว', 0, -62, 80); say(c, '?', 58,
+      -46, 50); },
+    grope: (c) => { c.fillStyle = 'rgba(24,14,60,.86)'; Vw.box2(-124, -98, 248, 200, 18)(c); c.fill(); const g = c.createRadialGradient(0, 4, 10, 0, 4, 96);
+      g.addColorStop(0, 'rgba(255,240,180,.95)'); g.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = g; c.fillRect(-120, -94, 240, 192); S.folder(c,
+        'สวน', 0, 6, 0.8); },
+    hide: (c) => { S.folder(c, 'สวน', -52, -34, 0.6, { on: true }); S.folder(c, 'ลานดิน', 44, -4, 0.6, { on: true }); box(c, 'ไข่', 'ไข่', 'open', 44, 70,
+      0.44); },
+    tiles: (c) => { for (let i = 0; i < 9; i++) if (i !== 8) S.tileArt(c, -90 + (i % 3) * 61, -92 + Math.floor(i / 3) * 61, 58,
+      3 - (i % 2 ? 1 : 0) - (Math.floor(i / 3) % 2) * 2); },
+    garden: (c) => { Vw.piece(c, Vw.disc(0, 50, 116, 40), '#6fbf5e', 5); pic(c, 'ต้นไม้', -62, 4, 92); pic(c, 'ต้นไม้', 66, 4, 92); pic(c, 'บ้าน', 0, 16, 84);
+      } };
+  const TILE = (c, on) => { S.tileArt(c, -32, -32, 64, on ? 3 : 0); };
+
   Game.stage.add('s6', {
     set: 's6',
     zones: {
-      z1: zone({ layout: S.boxing, each: true, look: (c) => { at(c, -26, 88, 0.62, D.easel); at(c, -26, -8, 0.95, D.catDraw); at(c, 58, 58, 0.7, D.saveBtn);
-        } }),
-      z2: zone({ layout: S.storm, each: true, look: (c) => { box(c, T.store.star, T.store.star, 'glow', -46, 34, 0.72); box(c, '', T.store.star, 'ghost', 56,
-        34, 0.72);
+      z1: zone({ layout: S.boxing, each: true, ways: { main, order: way(1, 'order', S.billing, C1.bill), make: way(1, 'make', S.making, C1.guess) },
+        look: (c) => { at(c, -26, 88, 0.62, D.easel); at(c, -26, -8, 0.95, D.catDraw); at(c, 58, 58, 0.7, D.saveBtn); } }),
+      z2: zone({ layout: S.storm, each: true, ways: { main, move: way(2, 'move', S.drift, C1.drift, { cast: alone }), memo: way(2, 'memo', S.recall, C1.recall,
+        { cast: alone }) }, look: (c) => { box(c, T.store.star, T.store.star, 'glow', -46, 34, 0.72); box(c, '', T.store.star, 'ghost', 56, 34, 0.72);
         S.cloud(c, { t: 0 }, 0, -64, true); } }),
-      z3: zone({ layout: S.sort, look: (c) => { S.folder(c, Object.keys(T.store.kinds)[0], -14, -14, 0.92); box(c, 'แมว', 'แมว', 'open', 52, 62, 0.62); } }),
-      z4: zone({ layout: S.walk, each: true, look: (c) => { S.folder(c, 'สวน', -38, -52, 0.6, { on: true }); S.folder(c, 'บ่อน้ำ', 14, 8, 0.6, { on: true });
-        box(c, 'ปลา', 'ปลา', 'open', 62, 70, 0.5); } }),
-      z5: zone({ layout: S.clone, icon: (c, on) => { c.scale(0.9, 0.9); D.bloom(on, 1)(c); }, look: (c) => { S.flower(c, 1, -48, 0, 0.9); S.flower(c, 1, 48,
-        0, 0.9);
-        Game.duo.cap(c, 'KeyC', -48, 92, 0); Game.duo.cap(c, 'KeyV', 48, 92, 0); } }),
+      z3: zone({ layout: S.sort, ways: { main, order: way(3, 'order', S.serve, C1.serve, { cast: guest, clear: 1.3 }), memo: way(3, 'memo', S.stash, C1.stash,
+        { each: false }) }, look: (c) => { S.folder(c, Object.keys(T.store.kinds)[0], -14, -14, 0.92); box(c, 'แมว', 'แมว', 'open', 52, 62, 0.62); } }),
+      z4: zone({ layout: S.walk, each: true, ways: { main, dark: way(4, 'dark', S.grope, C1.grope, { cast: none }), make: way(4, 'make', S.hide, C1.hide) },
+        look: (c) => { S.folder(c, 'สวน', -38, -52, 0.6, { on: true }); S.folder(c, 'บ่อน้ำ', 14, 8, 0.6, { on: true }); box(c, 'ปลา', 'ปลา', 'open', 62, 70,
+          0.5); } }),
+      z5: zone({ layout: S.clone, icon: (c, on) => { c.scale(0.9, 0.9); D.bloom(on, 1)(c); }, ways: { main, pic: way(5, 'pic', S.tiles, C1.tiles, { each: false,
+        icon: TILE, cast: alone }), make: way(5, 'make', S.garden, C1.garden, { count: 1, tally: false }) }, look: (c) => { S.flower(c, 1, -48, 0, 0.9);
+          S.flower(c, 1, 48,
+        0, 0.9); cap(c, 'KeyC', -48, 92); cap(c, 'KeyV', 48, 92); } }),
       z6: { ways: { main: {} }, keep: true, props: [], desk: { files: true, icons: ['pc', 'bin', 'folder'], pins: ['explorer', 'web', 'note', 'paint'],
         place: Game.config.zones.s6z6.place }, tasks: files,  cast: (c, A, s) => { cast(c, A, s); if (s.fin) window.Art.board.putSign(c, 960, 440, 'up',
           V.tip, 'key'); } }

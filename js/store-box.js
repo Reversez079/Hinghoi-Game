@@ -8,15 +8,18 @@
   const X = 440, Y = 318, BW = 126, BH = 84, SAVE = [836, 372], NAME = [636, 196, 366, 92], REDO = [282, 186], INK = ['#4a2f52', '#e8483f', '#3a8fd0',
     '#3fa563'],
     ink = (i) => [282, 240 + i * 52];
-  S.boxing = (n, rnd, st) => { const cfg = C.zones[st.id], words = R.shuffle(T.stickers, R.rng(st.id, st.set, 90)), own = n === cfg.count - 1;
+  S.boxing = (n, rnd, st) => { const cfg = C.zones[st.id], words = R.shuffle(T.stickers, R.rng(st.id, st.set, 90)),
+    own = st.way === 'make' || n === cfg.count - 1;
     return { list: [{ s: 100, x: X, y: Y, need: words.slice(n * 3, n * 3 + 3).join() }], kit: { rule: 'box', own, stick: words.slice(n * 3, n * 3 + 3),
       old: Array.from({ length: n }, (_, i) => ({ name: words[i * 3], word: words[i * 3] })) } }; };
   const saved = (st) => (st.saved && st.saved.length >= st.n ? st.saved.slice(0, st.n) : st.kit.old), has = (st) => !!st.pic || st.pen.length > 0,
     free = (st) => has(st) && !st.w, spell = (st) => (st.w ? st.w.ch.slice(0, st.w.i).join('') : st.name), ready = (st) => (st.w ? st.w.i >= st.w.ch.length
       : !!st.name.trim()), stick = (i) => [700 + i * 122, 372];
+  S.saved = saved; const mine = (st) => T.owns[st.n] || T.own; // ชื่อที่บอตตั้ง ไม่ซ้ำกันในโซน
   const lines = (pen) => (c) => { c.lineCap = c.lineJoin = 'round'; pen.forEach(([col, ...p]) => { c.strokeStyle = col; c.lineWidth = 10; c.beginPath();
     p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); if (p.length === 1) c.lineTo(p[0][0] + 0.1, p[0][1]); c.stroke(); }); };
-  const field = (st, why) => { st.bad = st.t; S.note(st, NAME[0] + NAME[2] / 2, NAME[1] - 2, why); return 'miss'; };
+  const field = (st, why, at) => { const b = at || NAME; st.bad = st.t; S.note(st, b[0] + b[2] / 2, b[1] - 2, why); return 'miss'; };
+  S.field = field;
   const save = (st) => { if (!has(st)) { S.note(st, X, Y - 90, T.noPic); return 'miss'; } if (!spell(st).trim()) return field(st, T.noName);
     if (!ready(st)) return field(st, T.more); const name = spell(st).trim(); if (saved(st).some((b) => b.name === name)) return field(st, T.twin);
     const pen = st.pen.slice(), pic = st.pic; st.saved = [...saved(st), { name, word: pen.length ? { id: 'pen' + st.set + st.n + name, fn: (c) => {
@@ -25,6 +28,15 @@
   const typed = (st, e) => { if (e.code === 'Backspace') { st.name = [...st.name].slice(0, -1).join(''); return null; }
     if (e.mod || [...e.key].length !== 1) return null; if (/[\\/:*?"<>|]/.test(e.key)) return field(st, T.badSign(e.key));
     if ([...st.name].length >= 12) return field(st, T.long); st.name += e.key; Hint.touch(); return null; };
+  // พิมพ์คำที่กำหนด บอกเหตุผลเมื่อลืม Shift หรือติด Caps
+  S.typing = (st, e, at) => { if (st.w.i >= st.w.ch.length) return null; const why = Game.typing.press(st.w, e); if (why === null) return null;
+    if (why === 'hit' || why === 'word') { Hint.hit(); return null; } if (why === 'caps') field(st, Game.text.type.caps, at);
+      else if (why === 'shift') field(st, Game.text.type.noShift, at); return 'miss'; };
+  // ช่องชื่อ at = [x, y, กว้าง, สูง] ghost = คำจาง ๆ ให้พิมพ์ตาม
+  S.nameBox = (c, st, at, name, ghost, caret) => { const [x, y, w, h] = at, q = S.wag(st, st.bad), px = 34; S.card(c, 'name', x + q, y, w, h, 'cream', (d) => {
+    U.text(d, T.name, 22, 58, 30, U.PLUM, 'left'); P(d, V.box2(80, 16, w - 100, 60, 10), '#fff', 3); });
+  if (ghost) U.text(c, ghost, x + q + 98, y + 60, px, 'rgba(107,47,60,.3)', 'left'); U.text(c, name, x + q + 98, y + 60, px, U.PLUM, 'left');
+  if (caret && (Scene.lite || st.t % 1 < 0.6)) { c.fillStyle = '#d9493d'; c.fillRect(x + q + 100 + (name ? U.width(c, name, px) : 0), y + 26, 4, 40); } };
   S.rules.box = { duo: 'name', keys: () => [],
     // แป้นพิมพ์ใหญ่สองภาษา และกล่องของรูปที่เลือกได้
     warm: (c, kit) => { kit.stick.forEach((w) => S.box(c, w, w, 'glow', 0, 0, 1)); ['th', 'en'].forEach((lang) => Game.typing.keys(c, { hot: [], lang,
@@ -32,7 +44,7 @@
     begin: (st) => { st.pic = st.w = null; st.pen = []; st.name = ''; st.ink = 0; S.goal(st, st.kit.own ? T.boxOwn : T.box); },
     wab: (st) => (has(st) ? [990, 338, 74] : null),
     focus: (st) => { if (!has(st)) { const p = stick(1); return { x: p[0], y: p[1], r: 58, word: T.stick }; }
-      if (ready(st)) return { x: SAVE[0], y: SAVE[1], r: 80, word: T.save }; const ch = st.w ? st.w.ch[st.w.i] : [...T.own][[...st.name].length],
+      if (ready(st)) return { x: SAVE[0], y: SAVE[1], r: 80, word: T.save }; const ch = st.w ? st.w.ch[st.w.i] : [...mine(st)][[...st.name].length],
         k = In.find(ch);
       return { how: 'key', x: SAVE[0], y: 300, r: 60, bot: [{ do: 'char', code: k.code, key: ch }] }; },
     down: (st, e) => { const i = has(st) ? -1 : [0, 1, 2].findIndex((q) => S.near(e, ...stick(q), 112, 116)), q = INK.findIndex((_, j) => S.near(e, ...ink(j),
@@ -46,24 +58,17 @@
       p = h[h.length - 1]; if (Math.hypot(p[0] - x, p[1] - y) > 4 && h.length < 500) h.push([Math.round(x), Math.round(y)]); return null; },
     up: (st) => { st.held = null; return null; },
     key: (st, e) => { if (e.repeat && e.code !== 'Backspace') return null; if (/Enter$/.test(e.code)) return save(st); if (!has(st)) return null;
-      if (free(st)) return typed(st, e); if (st.w.i >= st.w.ch.length) return null; const why = Game.typing.press(st.w, e); if (why === null) return null;
-      if (why === 'hit' || why === 'word') { Hint.hit(); return null; } if (why === 'caps') field(st, Game.text.type.caps); else if (why === 'shift') field(st,
-        Game.text.type.noShift); return 'miss'; },
-    draw: (c, st) => { const done = st.phase !== 'play', mine = saved(st), name = spell(st);
+      return free(st) ? typed(st, e) : S.typing(st, e); },
+    draw: (c, st) => { const done = st.phase !== 'play', kept = saved(st), name = spell(st);
       S.paste(c, 'easel', 340, 320, (d) => { d.translate(0, 150); D.easel(d); }, X, Y + 11, 1.12); if (st.pic) S.pic(c, st.pic, X, Y, 140);
       if (st.pen.length) { c.save(); c.translate(X, Y); lines(st.pen)(c); c.restore(); }
       INK.forEach((col, i) => { const [x, y] = ink(i); S.paste(c, 'ink' + i + (st.ink === i), 64, 64, (d) => { P(d, V.disc(0, 0, st.ink === i ? 20 : 15), col,
         6); },
         x, y, 1); });
       if (!has(st)) st.kit.stick.forEach((w, i) => { const [x, y] = stick(i); S.card(c, 'stick', x - 54, y - 56, 108, 112, 'cream'); S.pic(c, w, x, y, 86); });
-      else { const [x, y, w, h] = NAME, q = S.wag(st, st.bad), px = 34; S.card(c, 'name', x + q, y, w, h, 'cream', (d) => { U.text(d, T.name, 22, 58, 30,
-        U.PLUM,
-        'left'); P(d, V.box2(80, 16, w - 100, 60, 10), '#fff', 3); });
-      if (st.w) U.text(c, st.w.w, x + q + 98, y + 60, px, 'rgba(107,47,60,.3)', 'left'); U.text(c, name, x + q + 98, y + 60, px, U.PLUM, 'left');
-      if (!done && !ready(st) && (Scene.lite || st.t % 1 < 0.6)) { c.fillStyle = '#d9493d'; c.fillRect(x + q + 100 + (name ? U.width(c, name, px) : 0),
-        y + 26, 4, 40); }
+      else { S.nameBox(c, st, NAME, name, st.w && st.w.w, !done && !ready(st));
       S.button(c, st, SAVE[0], SAVE[1], ready(st) && !done); if (!done) S.back(c, st, REDO[0], REDO[1], false, 0.5); }
-      mine.forEach((b, i) => S.box(c, b.name, b.word, 'glow', 1050, 184 + i * 104, 0.52)); if (done && st.saved) { const b = st.saved[st.n];
+      kept.forEach((b, i) => S.box(c, b.name, b.word, 'glow', 1050, 184 + i * 104, 0.52)); if (done && st.saved) { const b = st.saved[st.n];
         if (b) S.box(c, b.name, b.word, 'glow', 836, 484, 0.9); } },
     front: (c, st) => S.keyboard(c, st, st.w, has(st) && !ready(st)) };
 
