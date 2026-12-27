@@ -51,6 +51,8 @@
     const s = H.state(); if (s.trail && Game.input.touched && !o.near) G.trail(c, o.tip, o.p, o.r, o.t);
     if (s.demo) { show(c, o.p, o.r, o.how, o.t); return; }
     // ป้ายอยู่ซ้ายของเป้าเสมอ เพราะวิบยืนทางขวาล่าง ยกเว้นชิดม่านซ้าย
+    if ((o.sign || s.trail) && /left|right/.test(o.side)) { const e = o.side === 'right' ? 1 : -1; // บังคับข้าง
+      B.putSign(c, o.p.x + e * (o.r + 6 + Math.abs(Math.sin(o.t * 2.6)) * 9), o.p.y, o.side, o.word, o.how); return; }
     if ((o.sign || s.trail) && o.side) { const gap = o.r + 6 + Math.abs(Math.sin(o.t * 2.6)) * 9; // side: up ป้ายอยู่เหนือเป้า down อยู่ใต้
       B.putSign(c, o.p.x, o.p.y + (o.side === 'up' ? -gap : gap), o.side, o.word, o.how); return; }
     if (o.sign || s.trail) { const left = o.p.x - o.r - 200 > 172, gap = o.r + 8 + Math.abs(Math.sin(o.t * 2.6)) * 9;

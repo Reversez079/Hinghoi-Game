@@ -346,6 +346,25 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .win.page textarea::selection { background: #0f6cbd; color: #fff; }
 .line { position: absolute; left: 40px; height: 62px; display: flex; align-items: center; pointer-events: none; }
 .line span { color: transparent; font: 36px/1.3 'Leelawadee UI', 'Noto Sans Thai Looped', sans-serif; white-space: pre; }
+
+/* ดึงขอบปรับขนาดหน้าต่าง และโปรแกรมระบายสี (ด่าน 5) */
+.rim { position: absolute; z-index: 3; touch-action: none; }
+.rim.e { right: 0; top: 52px; bottom: 16px; width: 9px; cursor: ew-resize; }
+.rim.s { bottom: 0; left: 0; right: 16px; height: 9px; cursor: ns-resize; }
+.rim.se { right: 0; bottom: 0; width: 20px; height: 20px; cursor: nwse-resize; }
+.win.max .rim { display: none; }
+.inks { flex: none; height: 72px; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: #f3f5fa; border-bottom: 1px solid #dfe2ea; }
+.inks button { flex: 1; min-width: 0; height: 60px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 9px;
+  border: 3px solid transparent; white-space: nowrap; }
+.inks button:hover { background: #e4ebf7; }
+.inks button[aria-pressed=true] { background: #fff; border-color: #1b1b1f; }
+.inks i { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #3a3350; }
+.sheet { flex: 1; min-height: 0; position: relative; overflow: hidden; background: linear-gradient(#eef6ff 0 72%, #e6f3dc 72%); }
+.scene { position: absolute; left: 0; top: 0; width: 926px; height: 250px; transform-origin: 0 0; }
+.shape { position: absolute; border-radius: 14px; }
+.shape svg { width: 100%; height: 100%; }
+.shape g { transition: fill .25s; }
+.shape:hover { background: rgba(74, 159, 240, .16); }
 </style>
 </head>
 <body>
@@ -383,6 +402,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     drag: { pull: 124 }, // ปล่อยห่างรถไม่เกินกี่พิกเซล รถดูดเข้าไปเอง
     // ลากตามทาง: เผื่อขอบทางให้กี่พิกเซล จับรถได้ห่างแค่ไหน และออกนอกทางกี่วินาทีจึงนับว่าพลาด
     road: { slack: 10, grab: 84, wait: 0.4 },
+    // หน้าต่างกระดาษ: ฮูกเดินกี่วินาที คนเดียวและสองคน fit = ปล่อยห่างจากกรอบได้กี่พิกเซลแล้วเข้าที่เอง
+    pane: { walk: 1.1, pull: 1.3, fit: 34 },
     still: { slack: 14, settle: 0.12 }, // ท่าหยุดนิ่ง: มือสั่นได้กี่พิกเซล และต้องนิ่งกี่วินาทีจึงเริ่มนับ
     // โซนพิมพ์: พักหลังจบคำ (ประตู) และระหว่างคำ, ให้ดูคำกี่วินาที, ช้ากว่ากี่วินาทีถือว่าหาปุ่มไม่เจอ, คำที่ใช้แต่ละระดับ
     // ลานซ้อม: round คำต่อรอบ easy ใช้กี่คำแรกจนกว่าจะแม่น fastAt แม่นกี่ % จึงโชว์ความเร็ว
@@ -444,6 +465,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       // ตู้ละ 3 รหัส ใบสั่งละ 3 ผล  lens = จำกี่หลักในแต่ละตู้ ที่ระดับ 0 1 2  find = ส่องไฟค้างบนโจทย์กี่วินาที
       s4z5: { words: { main: 5, pic: 5, make: 4 } }, // main ต่อด้วยหนึ่งประโยค  make = แต่งกี่ประโยค
       s4z2: { words: { main: 6, order: 6, memo: 5 } }, // กี่คำต่อรอบ
+      // ด่าน 5: ตัวเลขใน scenes คือขนาดปุ่มและแถบบนของหน้าต่าง (100 = ปุ่ม 42 พิกเซล) หนึ่งเลข = ฮูกหนึ่งตัว
+      s5z1: { scenes: [[124], [114, 114, 114], [106, 106, 106, 106], [96, 96, 96, 96]] },
+      // plan = drag ลากหนึ่งบาน two สองบานซ้อน min ใหญ่จนต้องย่อ max เต็มจออยู่ต้องย่อขนาดก่อน
+      s5z2: { scenes: [[124], [112, 112, 112], [106, 106, 106], [98, 98, 98, 98]],
+        plan: [['drag'], ['drag', 'drag', 'drag'], ['two', 'min', 'two'], ['max', 'two', 'min', 'max']] },
+      // plan = ต้องดึงตรงไหน se มุม e ขอบข้าง s ขอบล่าง max ปุ่มขยาย  grip = จุดจับกว้างกี่พิกเซล
+      s5z3: { scenes: [[120], [112, 112, 112], [106, 106, 106], [100, 100, 100, 100]], grip: [48, 36, 24, 16],
+        plan: [['se'], ['se', 'se', 'se'], ['e', 's', 'max'], ['e', 'se', 's', 'max']] },
+      // rooms = กี่ห้อง (ห้องที่เกินจำนวนฮูกคือห้องว่าง) shut = กี่ห้องที่ปิดไปแล้ว ไม่อยู่ในแถบล่าง
+      s5z4: { scenes: [[120], [112, 112], [108, 108], [104, 104, 104], [100, 100, 100, 100]], rooms: [1, 3, 3, 4, 4], shut: [0, 0, 1, 1, 1] },
+      // ระบายกี่รูป  ระบายสีบังชื่อสีในบันทึกตั้งแต่บรรทัดที่ 2
+      s5z5: { tasks: 5, next: 1.1, place: { note: [160, 12, 560, 500], paint: [330, 194, 936, 378] } },
       s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
       // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขใน scenes คือขนาดเป้า
       s1z3: { scenes: [[130], [100, 96, 92, 88, 84], [84, 80, 76, 72, 68], [70, 66, 62, 58, 54], [58, 54, 50, 47, 44]] }
@@ -470,6 +503,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       gear: 'เลือกของให้ช่างถือ', place: 'เลือกตะกร้า แล้ววาง', ship: 'เลื่อนรถ ครบแล้วกดส่ง', spin: 'หมุนชิ้นที่เพื่อนอุ้ม',
       quack: 'กดค้าง ให้เป็ดรอ', drive: 'ขับรถไปตามทาง', deck: 'ติดของแต่งบ้าน', warm: 'กดค้าง ให้รังอุ่น', hush: 'กดค้าง ให้หยุดบิน',
       torch: 'เลื่อนไฟฉาย', pick: 'เลือก แล้วกด', steer: 'พาแสงไปโคมถัดไป',
+      wave: 'ให้ฮูกโบกมือตอบ', down: 'กดค้าง พาฮูกลงบันได', enter: 'กดค้าง พาฮูกเข้าห้อง', out: 'กดค้าง พาฮูกออกจากห้อง',
       who: (n, what) => `คนที่ ${n} ${what}`, man: (n) => `คนที่ ${n}`, sign: 'เปิดป้าย', again: 'รอบหน้าสลับที่',
       keysTurn: 'ตาคนแป้น', mouseTurn: 'ตาคนเมาส์' },
     swapGoal: 'พร้อมทั้งคู่ แล้วไปต่อ', swap: 'ลุกสลับที่กัน', readyMouse: 'คนเมาส์ คลิก', readyKeys: 'คนแป้น กด', cleared: 'พร้อมเล่นใหม่แล้ว',
@@ -537,8 +571,17 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         write: 'พิมพ์ประโยคที่แต่ง', ask: ['ใคร', 'ทำอะไร', 'อะไร'], place: 'ลากแผ่นมาเรียง', can: 'พิมพ์สระและวรรณยุกต์' },
       s4z2: { n: 'เปิดประตู', order: 'ส่งจดหมายให้ครบ', memo: 'เมื่อกี้คำว่าอะไร', which: 'คำนี้ภาษาอะไร', can: 'เปลี่ยนภาษาแป้น',
         goal: (sign, w) => `ประตูขอ ${sign} พิมพ์ ${w}` },
+      s5z1: { n: 'เปิดห้องหาฮูก', goal: 'เปิดห้อง ทักฮูก แล้วปิด', word: (t, st) => st.ask, can: 'เปิดและปิดหน้าต่าง' },
+      s5z2: { n: 'เปิดทางให้ฮูก', goal: 'เปิดทางให้ฮูกลงบันได', word: (t, st) => st.ask, can: 'ย้าย ย่อ และขยายหน้าต่าง' },
+      s5z3: { n: 'ยืดห้อง', goal: 'ยืดห้องให้ฮูกอยู่ได้ครบ', word: (t, st) => st.ask, can: 'ปรับขนาดหน้าต่าง' },
+      s5z4: { n: 'ปลุกห้อง', goal: 'หาฮูกที่ซ่อนอยู่', word: (t, st) => st.ask, can: 'เรียกหน้าต่างที่ย่อไว้กลับมา' },
+      s5z5: { goal: 'ระบายสีตามรายการ', can: 'สลับสองโปรแกรม' },
       s1z4: { goal: 'คลิกรูปนี้', can: 'คลิกรูปบนจอคอม' }
     },
+    // หน้าต่างกระดาษในด่าน 5: ชื่อห้อง และคำบนป้ายที่เป้า
+    pane: { rooms: ['ห้องดาว', 'ห้องเดือน', 'ห้องใบไม้', 'ห้องเก็บฝน'], open: 'เปิด', hi: 'ทักฮูก', close: 'ปิด', bar: 'จับแถบบน ลากไป', min: 'ย่อ',
+      small: 'กดให้เล็กลง', max: 'กดขยายเต็มจอ', se: 'จับมุม ดึงออก', e: 'จับขอบข้าง ดึงออก', s: 'จับขอบล่าง ดึงลง', wake: 'ปลุก', hello: 'ฮูก ฮูก!',
+      ring: 'เหง่งหง่าง!' },
     follow: 'บินตามไป', knock: 'ก๊อก!', ring: 'กริ๊ง!', tools: { paint: 'ทาสี', fix: 'ซ่อม', wash: 'ล้าง', red: 'สีแดง', blue: 'สีฟ้า', yellow: 'สีเหลือง',
       green: 'สีเขียว', pink: 'สีชมพู' },
     // ใบสั่งของแต่ละโซน และวิธีคิดเอง
@@ -628,6 +671,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         note: 'รายการซื้อ', list: [['orange', 'ส้ม 3 ผล'], ['mango', 'มะม่วง 2 ผล'], ['melon', 'แตงโม 1 ผล'], ['banana', 'กล้วย 5 หวี'], ['grape',
           'องุ่น 4 พวง'], ['apple', 'แอปเปิล 6 ผล']], open: (n) => `เปิดไฟล์ ${n}`,
         drag: (n, f) => `ลากรูป ${n} ใส่แฟ้ม ${f}`, mark: (t) => `ลากคลุมคำว่า ${t}` },
+      // โปรแกรมระบายสีและงานใน s5z5  shapes = ชื่อรูป (วาดใน js/desk-paint.js)
+      inks: { red: 'แดง', yellow: 'เหลือง', green: 'เขียว', blue: 'ฟ้า', purple: 'ม่วง', orange: 'ส้ม' },
+      paint: { note: 'รายการสี', shapes: { star: 'ดาว', moon: 'พระจันทร์', kite: 'ว่าว', house: 'บ้าน', tree: 'ต้นไม้', boat: 'เรือ', bell: 'ระฆัง',
+        leaf: 'ใบไม้' },
+        line: (n, c) => `${n} = สี${c}`, open: (f) => `เปิดบันทึกชื่อ ${f}`, app: 'เปิดโปรแกรมระบายสี', fill: (n) => `ระบายสี${n} ตามบันทึก` },
       side: { docs: 'เอกสาร', photo: 'รูปภาพ', down: 'ดาวน์โหลด', song: 'เพลง' }
     }
   };
@@ -2100,6 +2148,37 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   D.roomIn = (k) => (c, w, h) => { c.fillStyle = g(c, 0, -h / 2, 0, h / 2, ...k); c.fillRect(-w / 2, -h / 2, w, h); c.fillStyle = '#c98a58';
     c.fillRect(-w / 2, h / 2 - 40, w, 40); P(c, B(-w / 2 + 24, -h / 2 + 22, 64, 58, 6), '#fff0d0', 4); c.fillStyle = '#ffd86a'; B(-w / 2 + 31,
       -h / 2 + 29, 50, 44, 3)(c); c.fill(); };
+
+  // ---- ของที่ใช้ในเกมจริง (js/panes.js)
+  // ห้องทั้งสี่: สีแถบบน สีผนัง และรูปประจำห้อง ชื่อห้องอยู่ใน text.pane.rooms
+  const star = (c) => { const p = []; for (let i = 0; i < 10; i++) { const q = i % 2 ? 13 : 26; p.push([Math.sin(i * 0.628) * q, -Math.cos(i * 0.628) * q]); }
+    P(c, Y(p), '#fff6d0', 3); };
+  const moon = (c) => P(c, (d) => { d.beginPath(); d.arc(0, 0, 23, 0.5, 4.9); d.quadraticCurveTo(-14, 2, 20, 11); d.closePath(); }, '#fff6d0', 3);
+  const leaf = (c) => { P(c, (d) => { d.beginPath(); d.moveTo(-22, 20); d.quadraticCurveTo(-20, -22, 24, -24); d.quadraticCurveTo(22, 20, -22, 20);
+    d.closePath(); }, '#eaffd0', 3); Q.line(c, [[-18, 17], [10, -11]], 3, '#8fc870'); };
+  const drop = (c) => P(c, (d) => { d.beginPath(); d.moveTo(0, -28); d.quadraticCurveTo(26, 4, 0, 24); d.quadraticCurveTo(-26, 4, 0, -28); d.closePath(); },
+    '#e8f8ff', 3);
+  D.ROOM = [{ bar: ['#ff936a', '#cf4038'], wall: ['#ffd9b0', '#ff9a8a'], art: star }, { bar: ['#8f7cf0', '#5a46b8'], wall: ['#d8d0ff', '#a898e8'], art: moon },
+    { bar: ['#8fdc7a', '#3f9a5c'], wall: ['#e2f8c8', '#a8d890'], art: leaf }, { bar: ['#7cc8ff', '#3a84c8'], wall: ['#c8e8ff', '#8ab8e8'], art: drop }];
+  // กรอบหน้าต่างไม่มีชื่อและปุ่ม ยืดได้ด้วยการตัดเป็น 9 ชิ้น  0,0 อยู่มุมซ้ายบน  hot = แถบบนสว่างบอกที่จับ
+  D.pane = (k, w, h, hot) => (c) => { const r = D.ROOM[k]; P(c, B(-7, -7, w + 14, h + 14, 20), CR, 6); c.save(); B(0, 0, w, h, 14)(c); c.clip();
+    c.translate(w / 2, 25 + h / 2); D.roomIn(r.wall)(c, w, h - 50); c.restore();
+    P(c, B(0, 0, w, 50, [14, 14, 0, 0]), hot ? g(c, 0, 0, 0, 50, '#ffe07a', '#ffa62e') : g(c, 0, 0, 0, 50, ...r.bar), 5); };
+  // ปุ่มสามปุ่ม  hot = ปุ่มที่ต้องกด  off = ปุ่มที่กดไม่ได้  big = หน้าต่างเต็มจออยู่ ปุ่มกลางเป็นสี่เหลี่ยมซ้อน  0,0 = กลางปุ่มกลาง
+  D.paneBtns = (hot, off, big) => (c) => { for (let i = 0; i < 3; i++) { const u = -59.5 + i * 42, q = i === hot, z = q ? '#fff' : PL; c.save();
+    if (off.includes(i)) c.globalAlpha = 0.4; P(c, B(u, -17, 35, 34, 8), q ? '#d9493d' : 'rgba(255,248,230,.95)', q ? 5 : 2); c.lineWidth = 3.4;
+    c.strokeStyle = z;
+    if (i === 0) Q.line(c, [[u + 10, 3], [u + 25, 3]], 4, z); else if (i === 2) { Q.line(c, [[u + 11, -7], [u + 24, 7]], 4, z);
+      Q.line(c, [[u + 24, -7], [u + 11, 7]], 4, z); } else if (big) { c.strokeRect(u + 9, -3, 11, 11);
+        Q.line(c, [[u + 14, -8], [u + 26, -8], [u + 26, 4]], 3.4, z);
+    } else c.strokeRect(u + 11, -7, 13, 13); c.restore(); } };
+  // ปุ่มกลมสีทองตรงขอบที่จับดึงได้ ลูกศรชี้ตามทิศของขอบ
+  D.grip = (dir) => (c) => { P(c, O(0, 0, 25), '#ffb93e', 7); c.rotate({ e: 0, w: 0, s: 1.571, n: 1.571, se: 0.7, nw: 0.7, sw: -0.7, ne: -0.7 }[dir]);
+    for (const e of [-1, 1]) { Y([[e * 19, 0], [e * 8, -9], [e * 8, 9]])(c); c.fillStyle = PL; c.fill(); } Q.line(c, [[-10, 0], [10, 0]], 5, PL); };
+  // ระฆังหอนาฬิกา จุดหมุนอยู่ที่ 0,0
+  D.bell = (c) => { Q.line(c, [[0, -60], [0, 6]], 9, '#8a5430'); P(c, O(0, 118, 17), '#a8583c', 5); P(c, (d) => { d.beginPath(); d.moveTo(-26, 12);
+    d.quadraticCurveTo(0, -10, 26, 12); d.quadraticCurveTo(40, 66, 66, 98); d.lineTo(-66, 98); d.quadraticCurveTo(-40, 66, -26, 12); d.closePath(); },
+  g(c, 0, 0, 0, 100, '#ffe28a', '#e09a2a'), 8); P(c, B(-72, 92, 144, 18, 9), g(c, 0, 92, 0, 110, '#ffd46a', '#c87a20'), 5); };
 })();
 </script>
 <script>
@@ -2577,6 +2656,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const s = H.state(); if (s.trail && Game.input.touched && !o.near) G.trail(c, o.tip, o.p, o.r, o.t);
     if (s.demo) { show(c, o.p, o.r, o.how, o.t); return; }
     // ป้ายอยู่ซ้ายของเป้าเสมอ เพราะวิบยืนทางขวาล่าง ยกเว้นชิดม่านซ้าย
+    if ((o.sign || s.trail) && /left|right/.test(o.side)) { const e = o.side === 'right' ? 1 : -1; // บังคับข้าง
+      B.putSign(c, o.p.x + e * (o.r + 6 + Math.abs(Math.sin(o.t * 2.6)) * 9), o.p.y, o.side, o.word, o.how); return; }
     if ((o.sign || s.trail) && o.side) { const gap = o.r + 6 + Math.abs(Math.sin(o.t * 2.6)) * 9; // side: up ป้ายอยู่เหนือเป้า down อยู่ใต้
       B.putSign(c, o.p.x, o.p.y + (o.side === 'up' ? -gap : gap), o.side, o.word, o.how); return; }
     if (o.sign || s.trail) { const left = o.p.x - o.r - 200 > 172, gap = o.r + 8 + Math.abs(Math.sin(o.t * 2.6)) * 9;
@@ -3134,6 +3215,31 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     at: () => { const b = acts().road.body(st); return [b.x - 4, b.y - 78, 82]; },
     front: (c) => { const b = acts().road.body(st); if (can() && !ALL.some((k) => held(k) && dot(k) > 0.38)) Duo.cap(c, best(), b.x + 74, b.y - 70, st.t); },
     bot: () => (can() && st.kit.full ? [{ do: 'tap', key: best(), ms: 110 }] : null) }; };
+})();
+</script>
+<script>
+// งานของคนแป้นในด่านหน้าต่าง: wave กด Space ให้ฮูกโบกมือตอบ, lead กดลูกศรค้างพาฮูกเดิน (ลงบันได เข้าห้อง ออกจากห้อง)
+// ช่องของงานดูหัวไฟล์ js/duo.js  ฮูกที่รอเดินอยู่ใน st.lead ทิศอยู่ใน st.kit.dir (js/panes.js)
+(function () {
+  const Game = window.Game, T = Game.text, Duo = Game.duo, { LR, held } = Duo.kit;
+  Duo.jobs.wave = (st) => { const wait = () => (st.phase === 'play' ? st.targets.find((t) => t.step === 2 && !t.done) : null), at = (t) => {
+    const o = t.W.owls[0],
+    p = Game.panes.owlAt(st, t.W, o); return [p.x, p.y - o.size, o]; };
+  return { word: T.duo.wave, keys: ['Space'], ok: (t) => t.step !== 2, hot: () => (wait() ? ['Space'] : []), key: (code) => { const t = wait();
+    if (code !== 'Space') return;
+    // กดเล่นตอนห้องเปิดอยู่ ฮูกก็โบกให้
+    const top = Game.panes.top(st); if (top) top.owls[0].wave = st.t; if (t) { t.step = 3; Game.hint.hit(); } },
+  // วับกับปุ่มอยู่ข้างฮูกฝั่งกลางห้อง ไม่บังแถบบนของหน้าต่าง
+  at: () => { const t = wait(); if (!t) return [1030, 506, 104]; const [x, y, o] = at(t); return [x + (o.x > 0 ? -116 : 116), y + 132, 84]; },
+  front: (c) => { const t = wait(); if (t) { const [x, y, o] = at(t); Duo.cap(c, 'Space', x + (o.x > 0 ? -116 : 116), y + 38, st.t); } },
+  bot: () => (wait() ? [{ do: 'key', key: 'Space' }] : null) }; };
+  const lead = (word) => (st) => { const need = () => LR[+(st.kit.dir > 0)], on = () => !!st.lead && held(need()) && !held(LR[+(st.kit.dir < 0)]),
+    who = () => (st.lead ? Game.panes.rules[st.kit.rule].walker(st, st.lead) : null);
+  return { word: T.duo[word], keys: LR, ok: () => true, on, hot: () => (st.lead && !on() ? [need()] : []), at: () => { const p = who();
+    return p ? [p.x + st.kit.dir * 64, p.y - 116, 84] : [st.kit.wab || 1040, 506, 104]; },
+  front: (c) => { const p = who(); if (p && !on()) Duo.cap(c, need(), p.x, p.y - 132, st.t); },
+  bot: () => (st.lead ? on() ? null : [{ do: 'free' }, { do: 'hold', key: need() }] : null) }; };
+  ['down', 'enter', 'out'].forEach((k) => { Duo.jobs[k] = lead(k); });
 })();
 </script>
 <script>
@@ -3807,10 +3913,320 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 })();
 </script>
 <script>
+// หน้าต่างกระดาษบนเวที (ท่า pane) ใช้ในด่าน 5 และด่านต่อไป: เปิด ปิด ย่อ ขยาย ย้าย ปรับขนาด ทุกปุ่มทำงานจริงเหมือน Windows
+// ด่านส่ง layout ที่คืน { list, kit }  kit: { rule: ชื่อกติกาใน Pane.rules, wins: [หน้าต่าง], icons: [{ x, y, W }], dock: ปุ่มบนแถบล่าง [W], dir:
+//     ฮูกเดินไปทางไหน }
+//   หน้าต่าง = Pane.win({ app ห้องที่เท่าไร 0-3, x, y, w, h (มุมซ้ายบน), k ขนาดปุ่ม, off: [ปุ่มที่กดไม่ได้ 0 ย่อ 1 ขยาย 2 ปิด], grip จุดจับขอบกี่พิกเซล (0 =
+//     ยืดไม่ได้),
+//     owls: [{ x, y จากกลางล่างของห้อง, size, mood }], min ย่ออยู่ max เต็มจอ gone ปิดอยู่, from: [x, y] ลอยออกมาจากไหน })
+// กติกา (js/pane-rooms.js): { on(st, e) เด็กทำอะไรไป คืนเป้าที่สำเร็จ 'miss' หรือ null, focus(st, t) => จุดที่ต้องทำตอนนี้, tick(st, dt) => [เป้าที่สำเร็จ],
+//     may(st, e) false = ยังทำไม่ได้, sync(st, t) เปลี่ยนเป้า, back(c, st) วาดหลังหน้าต่าง front(c, st) วาดหน้าหน้าต่าง }
+//   e = { do: icon dock owl body bar min max close dead (ปุ่มที่กดไม่ได้) move size none, W, it, moved }
+//   focus คืน { part: icon dock owl bar edge หรือเลขปุ่ม 0-2, W, x, y, r, side, word, how, path เส้นที่ต้องลาก } ไม่คืน = กำลังรอฮูกหรือเพื่อน
+(function () {
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, V = Art.view, U = Art.board, Q = Art.paper, C = Game.config, T = Game.text,
+    Hint = Game.hint, Scene = Game.scene, In = Game.input, A = Game.stage.acts, { two, cut, paste, slide, left, teach, timed } = Game.drag;
+  // SHOW = ลากเข้าหลังม่านแล้วต้องเหลือให้เห็น
+  const Pane = (Game.panes = { rules: {}, AREA: [184, 122, 912, 478] }), rule = (st) => Pane.rules[st.kit.rule], SHOW = 150;
+  Pane.win = (o) => ({ k: 1, off: [], grip: 0, owls: [], min: false, max: false, gone: false, v: 0, ...o });
+  // ที่ของหน้าต่างตอนนี้ [x, y, กว้าง, สูง]  เต็มจอแล้วเว้นแถบล่างไว้ให้กดได้
+  Pane.rect = (st, W) => { const [x, y, w, h] = Pane.AREA; return W.max ? [x, y, w, st.kit.dock ? h - 72 : h] : [W.x, W.y, W.w, W.h]; };
+  Pane.up = (W) => !W.gone && !W.min;
+  Pane.front = (st, W) => { const a = st.kit.wins, i = a.indexOf(W); if (i >= 0) a.push(a.splice(i, 1)[0]); };
+  Pane.top = (st) => st.kit.wins.filter(Pane.up).pop() || null;
+  const slot = (Pane.slot = (st, i) => ({ x: 640 + (i - (st.kit.dock.length - 1) / 2) * 118, y: 572 }));
+  // จุดกลางของปุ่ม และจุดที่ควรจับบนแถบบน
+  Pane.btn = (st, W, i) => { const [x, y, w] = Pane.rect(st, W); return { x: x + w - (110.5 - i * 42) * W.k, y: y + 25 * W.k }; };
+  Pane.bar = (st, W) => { const [x, y, w] = Pane.rect(st, W); return { x: x + (w - 128 * W.k) * 0.6, y: y + 25 * W.k }; };
+  Pane.edge = (st, W, dir) => { const [x, y, w, h] = Pane.rect(st, W); return { x: x + (/e/.test(dir) ? w + 3 : /w/.test(dir) ? -3 : w / 2), y: y
+    + (/s/.test(dir) ? h + 3 : /n/.test(dir) ? -3 : h * 0.6) }; };
+  const owlAt = (Pane.owlAt = (st, W, o) => { const [x, y, w, h] = Pane.rect(st, W); return { x: x + w / 2 + o.x, y: y + h - 24 + (o.y || 0) }; }); // เท้า
+
+  // คลิกตรงนี้โดนอะไร บานบนสุดก่อน
+  Pane.hit = (st, x, y) => {
+    const kit = st.kit; if (kit.dock) for (let i = 0; i < kit.dock.length; i++) { const p = slot(st, i); if (Math.abs(x - p.x) < 52 && Math.abs(y - p.y) < 46)
+      return { part: 'dock', W: kit.dock[i] }; }
+    for (const W of kit.wins.slice().reverse()) {
+      if (!Pane.up(W) || W.v < 0.6) continue; const [a, b, w, h] = Pane.rect(st, W), k = W.k, g = W.grip / 2 + 2;
+      if (W.grip && !W.max && x > a - g - 6 && x < a + w + g + 6 && y > b && y < b + h + g + 6) {
+        const e = Math.abs(x - a - w) < g ? 'e' : Math.abs(x - a) < g ? 'w' : '', s = Math.abs(y - b - h) < g ? 's' : '', near = Math.hypot(x - a - w - 3,
+          y - b - h - 3) < g + 8; if (near) return { part: 'edge', dir: 'se', W }; if (s || (e && y > b + 52 * k)) return { part: 'edge', dir: s + e, W }; }
+      if (x < a - 7 || x > a + w + 7 || y < b - 7 || y > b + h + 7) continue;
+      if (y < b + 52 * k) { const i = Math.floor((x - (a + w - 131.5 * k)) / (42 * k)); return i >= 0 ? { part: 'btn', i: Math.min(2, i), W } : {
+        part: 'bar', W }; }
+      const o = W.owls.find((q) => { const p = owlAt(st, W, q); return Math.abs(x - p.x) < q.size * 0.42 && y > p.y - q.size * 0.95 && y < p.y + 10; });
+      return { part: o ? 'owl' : 'body', o, W };
+    }
+    const it = (kit.icons || []).find((q) => Math.hypot(q.x - x, q.y - y) < 54); return it ? { part: 'icon', it, W: it.W } : null;
+  };
+
+  // ---- ลากแถบบน และดึงขอบ
+  const limit = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), [X0, Y0, AW, AH] = Pane.AREA;
+  const pull = (st, x, y) => {
+    const g = st.grip, W = g.W, dx = x - g.x, dy = y - g.y; if (!g.moved && Math.hypot(dx, dy) < 8) return; g.moved = true;
+    if (g.dir) { const [a, b, w, h] = g.r; if (/e/.test(g.dir)) W.w = limit(w + dx, 236 * W.k, X0 + AW - a); if (/s/.test(g.dir)) W.h = limit(h + dy, 196 * W.k,
+      Y0 + AH - b); if (/w/.test(g.dir)) { W.w = limit(w - dx, 236 * W.k, a + w - X0); W.x = a + w - W.w; } return; }
+    // ลากตอนเต็มจอ กลับเป็นขนาดเดิมเหมือนเครื่องจริง
+    if (W.max) { W.max = false; W.x = x - W.w * 0.45; W.y = Math.max(Y0, y - 25); g.r = [W.x, W.y]; g.x = x; g.y = y; return; }
+    const room = W.keep || [X0 - W.w + SHOW, X0 + AW - SHOW, Y0 + AH - 70]; W.x = limit(g.r[0] + dx, room[0], room[1]); W.y = limit(g.r[1] + dy, Y0, room[2]);
+  };
+  const drop = (st) => { const g = st.grip; st.grip = null; st.busy = false; return rule(st).on(st, { do: g.dir ? 'size' : 'move', W: g.W, moved: !!g.moved,
+    dir: g.dir }); };
+
+  // จุดที่ต้องทำตอนนี้ คำนวณเฟรมละครั้ง
+  const look = (st) => { const t = st.targets[st.next]; st.at = t && !st.grip && st.phase === 'play' ? rule(st).focus(st, t) || null : null; if (st.at) {
+    st.ask = st.at.word; t.x = st.at.x; t.y = st.at.y; } };
+  A.pane = {
+    how: (t, st) => { if (st.cur !== t) { st.cur = t; if (rule(st).sync) rule(st).sync(st, t); } look(st);
+      return (st.at && st.at.how) || (st.grip ? 'hold' : 'left'); },
+    begin: (st) => { st.grip = st.cur = st.at = null; st.lead = null; st.old = []; st.ask = ''; Scene.spots[1] = null; Scene.spots.length = 1; },
+    down: (e, st) => {
+      if (!left(e)) return null; const h = Pane.hit(st, e.x, e.y), R = rule(st), W = h && h.W; if (!h) return R.on(st, { do: 'none' });
+      const ev = { ...h, do: h.part === 'btn' ? (W.off.includes(h.i) ? 'dead' : ['min', 'max', 'close'][h.i]) : h.part };
+        if (R.may && !R.may(st, ev)) return null;
+      if (h.part !== 'dock' && h.part !== 'icon') Pane.front(st, W);
+      if (h.part === 'bar' || h.part === 'edge') { st.grip = { W, dir: h.dir, x: e.x, y: e.y, r: [W.x, W.y, W.w, W.h] }; st.busy = true; Hint.busy();
+        return null; }
+      if (ev.do === 'dead') W.no = st.t; if (ev.do === 'min') W.min = true; if (ev.do === 'max') W.max = !W.max; if (ev.do === 'close') W.gone = true;
+      return R.on(st, ev);
+    },
+    move: (e, st) => { if (st.grip) pull(st, e.x, e.y); return null; },
+    up: (e, st) => (st.grip ? drop(st) : null),
+    tick: (st, dt) => { if (st.grip && In.button !== 'left') drop(st); if (st.grip) Hint.busy(); st.lead = null;
+      return rule(st).tick ? rule(st).tick(st, dt) : []; },
+    point: (st) => st.at, above: (c, st) => stage(c, st),
+    front: (c, st) => { // ลูกศรสองหัวที่ปลายไม้ เมื่ออยู่บนขอบที่ดึงได้
+      const h = st.grip || Pane.hit(st, In.tip.x, In.tip.y); if (h && h.dir) U.put(c, 'grip' + h.dir, 70, 70, In.tip.x, In.tip.y, 1.1, D.grip(h.dir)); },
+    bot: (st) => { look(st); const f = st.at; if (!f || st.kit.wins.some((W) => W.v > 0 && W.v < 1)) return null;
+      return f.path ? [{ do: 'drag', x: f.path[0][0],
+      y: f.path[0][1], to: f.path.slice(1) }] : [{ do: 'click', x: f.x, y: f.y }]; }
+  };
+  // ฮูกเดินเมื่อทางเปิดแล้ว  คนเดียวเดินเอง สองคนคนแป้นกดลูกศรค้าง (งาน lead) คืน true เมื่อถึงที่
+  Pane.walk = (st, t, dt) => { st.lead = t; Hint.busy(); if (two() && !st.hush) return false; t.go = Math.min(1, (t.go || 0) + dt / (two() ? C.pane.pull
+    : C.pane.walk)); return t.go >= 1; };
+
+  // ---- วาด: กรอบเก็บเป็นภาพเดียวแล้วยืดเป็น 9 ชิ้น จึงเปลี่ยนขนาดทุกเฟรมได้โดยไม่ต้องวาดเงาใหม่
+  const M = { w: 300, h: 290, g: 26, l: 100, r: 40, t: 140, b: 62, q: 1.5 }, skins = {};
+  const skin = (app, hot) => skins[app + hot] || (skins[app + hot] = (() => { const s = V.cutout(M.w + M.g * 2, M.h + M.g * 2, M.g, M.g, D.pane(app, M.w,
+    M.h, hot === 1),
+    M.q); V.paste(Q.canvas(4, 4)[1], s, 0, 0, M.w + M.g * 2, M.h + M.g * 2, 8); return s.both; })());
+  const nine = (c, img, x, y, w, h, k) => { const g = M.g, sx = [0, g + M.l, g + M.w - M.r, M.w + g * 2], sy = [0, g + M.t, g + M.h - M.b, M.h + g * 2],
+    dx = [x - g * k, x + M.l * k, x + w - M.r * k, x + w + g * k], dy = [y - g * k, y + M.t * k, y + h - M.b * k, y + h + g * k].map(Math.round), q = M.q;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const a = Math.round(dx[i]), b = Math.round(dx[i + 1]); if (b > a && dy[j + 1] > dy[j])
+      c.drawImage(img, sx[i] * q, sy[j] * q, (sx[i + 1] - sx[i]) * q, (sy[j + 1] - sy[j]) * q, a, dy[j], b - a, dy[j + 1] - dy[j]); } };
+  const BITS = [[-0.2, 0.16], [0.36, 0.1], [0.12, 0.34], [-0.36, 0.5], [0.4, 0.52]]; // รูปประจำห้องลอยบนผนัง
+  // ฮูกหนึ่งตัว เท้าอยู่ที่ x, y  wave = เวลาที่เริ่มโบกมือ (โยกตัว)
+  Pane.owl = (c, st, x, y, size, mood, wave, hop) => { const u = wave ? st.t - wave : 9, a = u < 1.1 && !Scene.lite ? Math.sin(u * 17) * 0.16 * (1.1 - u) : 0;
+    c.save(); c.translate(x, y - (hop || 0)); if (a) c.rotate(a); c.drawImage(Art.friend('owl', mood || 'awake').img, -size / 2, -size * 0.864, size, size);
+      c.restore(); };
+  // ปุ่มไอคอนของห้อง zz = ย่ออยู่ done = ทักแล้ว
+  Pane.icon = (c, app, x, y, s, dim) => paste(c, cut('app' + app, 130, 130, D.appIcon(D.ROOM[app].bar, D.ROOM[app].art)), x, y, 130 * s, 130 * s, dim);
+  const zzz = (c, x, y, st) => { c.globalAlpha = 0.75 + Math.sin(st.t * 3) * 0.25; U.put(c, 'zz', 70, 50, x, y, 1, (d) => { d.lineWidth = 6;
+    d.strokeStyle = '#fff6e2';
+    d.lineJoin = 'round'; d.font = `700 28px ${U.FONT}`; d.textAlign = 'center'; d.strokeText('z z', 0, 9); U.text(d, 'z z', 0, 9, 28, '#7a5a98'); });
+    c.globalAlpha = 1; };
+  const from = (st, W) => { const i = st.kit.dock ? st.kit.dock.indexOf(W) : -1; return i >= 0 ? slot(st, i) : W.from ? { x: W.from[0],
+    y: W.from[1] } : null; };
+  function pane(c, st, W, dt) {
+    const goal = Pane.up(W) ? 1 : 0, r = Pane.rect(st, W); W.v = Scene.lite ? goal : limit(W.v + (goal ? 1 : -1) * dt * 4.5, 0, 1); if (!W.v) { W.d = null;
+      return; }
+    const free = st.grip && st.grip.W === W ? 1 : Math.min(1, dt * 16); // ที่วาดค่อย ๆ ตามที่จริง (ขยาย คืนขนาด) ตอนลากตรงมือเสมอ
+    W.d = !W.d || Scene.lite ? r.slice() : W.d.map((v, i) => (Math.abs(r[i] - v) < 1 ? r[i] : v + (r[i] - v) * free));
+    const [x, y, w, h] = W.d, k = W.k, e = 1 - Math.pow(1 - W.v, 3), f = st.at && st.at.W === W && st.phase === 'play' ? st.at.part : null, p = from(st, W),
+      cx = x + w / 2,
+      cy = y + h / 2; c.save();
+    if (e < 1) { const o = p || { x: cx, y: cy }; c.globalAlpha = Math.min(1, e * 1.6); c.translate(o.x + (cx - o.x) * e, o.y + (cy - o.y) * e);
+      c.scale(0.12 + 0.88 * e, 0.12 + 0.88 * e); c.translate(-cx, -cy); }
+    if (W.no && st.t - W.no < 0.5 && !Scene.lite) c.translate(Math.sin((st.t - W.no) * 50) * 6, 0);
+    nine(c, skin(W.app, f === 'bar' || (W.glow && st.t - W.glow < 1.4) ? 1 : 0), x, y, w, h, k);
+    U.put(c, ['btns', typeof f === 'number' ? f : -1, W.off.join(''), W.max].join(), 170, 60, x + w - 68.5 * k, y + 25 * k, k, D.paneBtns(f, W.off, W.max));
+    c.save(); c.beginPath(); c.rect(x, y, w - 134 * k, 50 * k); c.clip(); const name = T.pane.rooms[W.app], hot = f === 'bar';
+    // แถบแคบเกินชื่อห้อง ใช้รูปประจำห้องแทนชื่อที่ขาดครึ่ง
+    if (w < 262 * k) U.put(c, 'pmark' + W.app, 80, 80, x + 32 * k, y + 25 * k, 0.8 * k, D.ROOM[W.app].art);
+    else U.put(c, 'pname' + name + hot, 220, 60, x + 126 * k, y + 25 * k, k, (d) => U.text(d, name, -110, 9, 26, hot ? U.PLUM : '#fff8e6', 'left'));
+      c.restore();
+    c.beginPath(); c.rect(x, y + 50 * k, w, h - 50 * k); c.clip(); c.globalAlpha *= 0.8; BITS.forEach(([a, b]) => { if (Math.abs(a) * w > w / 2 - 20) return;
+      U.put(c, 'bit' + W.app, 80, 80, cx + a * w, y + 66 * k + b * (h - 66 * k), 0.72, D.ROOM[W.app].art); }); c.globalAlpha /= 0.8;
+    W.owls.forEach((o) => { if (!o.off) Pane.owl(c, st, x + w / 2 + o.x, y + h - 24 + (o.y || 0), o.size, o.mood, o.wave, o.hop); }); c.restore();
+    if (e >= 1 && W.grip && st.phase === 'play') rim(c, st, W);
+  }
+  // ขอบที่จับได้: จุดกลมสีทองตรงที่ต้องจับ จับไม่โดนแล้วขอบทั้งเส้นสว่าง
+  const rim = (c, st, W) => { const f = st.at && st.at.W === W && st.at.part === 'edge' ? st.at : null;
+    if (W.rim && st.t - W.rim < 1.8) { const [x, y, w, h] = W.d;
+    c.strokeStyle = '#ffe07a'; c.lineWidth = 9; c.globalAlpha = 0.6 + Math.sin(st.t * 9) * 0.4; V.box2(x - 4, y - 4, w + 8, h + 8, 18)(c); c.stroke();
+      c.globalAlpha = 1; }
+  if (f) { const s = Math.max(0.62, W.grip / 46) * (Scene.lite ? 1 : 1 + Math.sin(st.t * 5) * 0.06);
+    U.put(c, 'grip' + f.dir, 70, 70, f.x, f.y, s, D.grip(f.dir)); } };
+  // ทั้งเวที: ของหลังหน้าต่าง ไอคอน หน้าต่าง แถบล่าง แล้วฮูกที่กำลังเดิน
+  function stage(c, st) {
+    const kit = st.kit, dt = limit(st.t - (st.drew || 0), 0, 0.1), R = rule(st), y = slide(st) * (st.def.leave === 'down' ? 1 : -1), show = st.targets[0].show;
+    c.save(); c.translate(0, y); c.globalAlpha = show; if (R.back) R.back(c, st);
+    (kit.icons || []).forEach((q) => { const on = st.at && st.at.part === 'icon' && st.at.W === q.W,
+      s = (on && !Scene.lite ? 1.04 + Math.sin(st.t * 5) * 0.05 : 1) * 0.92;
+      Pane.icon(c, q.W.app, q.x, q.y, s, on || Pane.up(q.W) ? 0 : 0.25); if (q.W.min && !kit.dock) zzz(c, q.x + 34, q.y - 40, st);
+      if (q.done) U.put(c, 'owlok', 70, 70, q.x + 38, q.y + 30, 1, (d) => { V.piece(d, V.disc(0, 0, 24), '#fff6e2', 5);
+        d.drawImage(Art.friend('owl', 'awake').img, -25, -29,
+        50, 50); }); });
+    st.old = (st.old || []).filter((W) => W.v > 0); st.old.forEach((W) => pane(c, st, W, dt)); kit.wins.forEach((W) => pane(c, st, W, dt));
+    if (kit.dock) { const n = kit.dock.length, w = n * 118 + 40; U.put(c, 'dock' + n, w + 60, 150, 640, 572, 1, (d) => U.card(d, -w / 2, -46, w, 92, 'cream',
+      22));
+      kit.dock.forEach((W, i) => { const p = slot(st, i), on = st.at && st.at.part === 'dock' && st.at.W === W; Pane.icon(c, W.app, p.x, p.y - 2,
+        on && !Scene.lite ? 0.82 + Math.sin(st.t * 5) * 0.05 : 0.78, 0); if (W.min) { zzz(c, p.x + 34, p.y - 42, st); return;
+          } c.fillStyle = Pane.top(st) === W ? '#3f9a5c'
+        : '#b08a9a'; V.box2(p.x - (Pane.top(st) === W ? 22 : 8), p.y + 37, Pane.top(st) === W ? 44 : 16, 6, 3)(c); c.fill(); }); }
+    if (R.front) R.front(c, st); c.globalAlpha = 1; c.restore();
+  }
+  // เตรียมภาพไว้ตั้งแต่ม่านยังปิด
+  Pane.warm = (apps) => apps.forEach((a) => { skin(a, 0); skin(a, 1); });
+  Pane.teach = (st) => teach(st, Hint.state()); timed('pane');
+})();
+</script>
+<script>
+// กติกาของหน้าต่างกระดาษในด่าน 5: visit เปิด ทัก ปิด, clear ย้ายให้พ้นบันได, fit ยืดให้พอดีฮูก, wake เรียกจากแถบล่าง
+// ช่องของกติกาดูหัวไฟล์ js/panes.js
+(function () {
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, V = Art.view, U = Art.board, C = Game.config, T = Game.text, Hint = Game.hint,
+    Scene = Game.scene, Pane = Game.panes, R = Pane.rules, { two, cut, paste } = Game.drag;
+  const of = (st, W) => st.targets.find((t) => t.W === W), go = (st, t) => { st.next = st.targets.indexOf(t); }, soft = (u) => u * u * (3 - 2 * u);
+  const FLOOR = 566, hopping = (st, i) => (Scene.lite ? 0 : Math.abs(Math.sin(st.t * 5 + (i || 0))) * 12);
+  // ปุ่มบนหน้าต่าง: ป้ายอยู่ขวา ถ้าชิดม่านขวาอยู่เหนือหรือใต้ปุ่ม
+  const btn = (st, W, i, word) => { const p = Pane.btn(st, W, i); return { part: i, W, ...p, r: 23 * W.k, word,
+    side: p.x < 850 ? 'right' : p.y > 235 ? 'up' : 'down' }; };
+  const cry = (c, st, x, y, at) => { const a = (st.t - at) / 1.2; if (a < 0 || a >= 1) return; const was = c.globalAlpha;
+    c.globalAlpha = was * Math.min(1, 2.6 - a * 2.6);
+    U.put(c, 'hoot', 260, 80, x, y - (Scene.lite ? 0 : a * 22), 1, (d) => { d.lineWidth = 9; d.lineJoin = 'round'; d.strokeStyle = '#4a2350';
+      d.font = `700 34px ${U.FONT}`; d.textAlign = 'center'; d.strokeText(T.pane.hello, 0, 12); U.text(d, T.pane.hello, 0, 12, 34, '#ffe9a0'); });
+        c.globalAlpha = was; };
+
+  // ---- เปิดห้อง ทักฮูก แล้วปิด  t.step: 0 ยังไม่เปิด 1 รอทัก 2 รอเพื่อนกดให้ฮูกโบกมือ (สองคน) 3 ปิดได้
+  R.visit = {
+    may: (st, e) => { const t = e.W && of(st, e.W); return e.do !== 'close' || !t || st.free(t); },
+    on: (st, e) => {
+      const W = e.W, t = W && of(st, W); if (e.do === 'icon') { if (t.done) return null; if (!Pane.up(W)) { W.gone = W.min = false; t.step = t.step || 1;
+        Hint.hit(); }
+        Pane.front(st, W); go(st, t); return null; }
+      if (e.do === 'owl') { e.o.wave = st.t; if (t.step === 1) { t.step = two() ? 2 : 3; Hint.hit(); } return null; }
+      // ปิดก่อนทัก ต้องเปิดใหม่
+      if (e.do === 'close') { if (t.step === 3) { t.ic.done = true; t.x = t.ic.x; t.y = t.ic.y; return t; } t.step = 0; return 'miss'; }
+      return /body|bar|move/.test(e.do) ? null : 'miss'; },
+    focus: (st, t) => { const top = Pane.top(st), u = top && of(st, top); if (u && u !== t && !u.done) { go(st, u); t = u; } const W = t.W;
+      if (t.step === 2 && !two()) t.step = 3; // เพื่อนลุกไป เล่นต่อคนเดียวได้
+      if (!Pane.up(W)) return { part: 'icon', W, x: t.ic.x, y: t.ic.y, r: 46, word: T.pane.open };
+      if (t.step === 3) return btn(st, W, 2, T.pane.close); if (t.step !== 1) return null; const o = W.owls[0], p = Pane.owlAt(st, W, o);
+      return { part: 'owl', W, x: p.x, y: p.y - o.size * 0.42, r: o.size * 0.44, word: T.pane.hi }; },
+    front: (c, st) => st.targets.forEach((t) => { const o = t.W.owls[0]; if (!o.wave || !Pane.up(t.W)) return; const p = Pane.owlAt(st, t.W, o);
+      cry(c, st, p.x, p.y - o.size * 0.95, o.wave); })
+  };
+
+  // ---- บันไดโดนบัง  kit.stairs = { x, dir ลงไปทางไหน }  t.wins = หน้าต่างของรอบนั้น บานล่างก่อน
+  const STEP = [[-125, -264], [-75, -220], [-25, -176], [25, -132], [75, -88], [125, -44], [185, 0]];
+  const zone = (st) => { const { x, dir } = st.kit.stairs; return dir > 0 ? [x - 150, x + 200] : [x - 200, x + 150]; };
+  const covers = (st, W) => { if (!Pane.up(W)) return false; const [x, y, w, h] = Pane.rect(st, W), [a, b] = zone(st);
+    return Math.min(b, x + w) - Math.max(a, x) > 14 && y < FLOOR - 10 && y + h > 250; };
+  const crew = (st, i) => ({ x: st.kit.stairs.x + st.kit.stairs.dir * (250 + i * 60), y: FLOOR });
+  const down = (st, t) => { const { x, dir } = st.kit.stairs, i = st.targets.indexOf(t), end = crew(st, i), u = (t.go || 0) * STEP.length,
+    k = Math.min(STEP.length - 1,
+    Math.floor(u)), a = STEP[k], b = STEP[k + 1] || [dir * (end.x - x), 0], f = Math.min(1, u - k), hop = f > 0 && f < 1 ? Math.sin(f * 3.14) * 24 : 0;
+  return { x: x + dir * (a[0] + (b[0] - a[0]) * f), y: FLOOR + a[1] + (b[1] - a[1]) * f - hop }; };
+  // เปลี่ยนรอบ: หน้าต่างรอบก่อนหุบหายไป หน้าต่างรอบใหม่โผล่มาบัง
+  const swap = (st, wins) => { st.old = [...(st.old || []), ...st.kit.wins.filter((W) => !wins.includes(W))]; st.old.forEach((W) => { W.gone = true; });
+    st.kit.wins = wins; };
+  R.clear = {
+    sync: (st, t) => { swap(st, t.wins); st.kit.dir = st.kit.stairs.dir; },
+    on: (st, e) => { const W = e.W; if (e.do === 'body') W.glow = st.t; if (/none|body|dead/.test(e.do)) return 'miss';
+      if (e.do === 'move' && !e.moved) { W.glow = st.t;
+      return 'miss'; } if (e.do === 'max' && W.max) return 'miss'; if (!covers(st, W) || e.do === 'max') Hint.hit(); return null; },
+    // บานสุดท้ายที่ยังบังอยู่ ลากไปข้างที่ใกล้กว่าและยังเห็นได้มากกว่า
+    away: (st, W) => { const [a, b] = zone(st), [x0, , aw] = Pane.AREA, out = (x) => Math.max(0, x0 - x) + Math.max(0, x + W.w - x0 - aw), L = a - W.w - 4,
+      G = b + 4;
+      return out(L) * 3 + Math.abs(L - W.x) < out(G) * 3 + Math.abs(G - W.x) ? L : G; },
+    focus: (st, t) => { const W = st.kit.wins.slice().reverse().find((o) => covers(st, o)); if (!W) return null; if (W.max) return btn(st, W, 1, T.pane.small);
+      if (W.big) return btn(st, W, 0, T.pane.min); const p = Pane.bar(st, W), dx = R.clear.away(st, W) - W.x, [x0, , aw] = Pane.AREA, 
+        x = Math.max(x0 + 24, Math.min(x0 + aw - 24, p.x)), y = p.y;
+      return { part: 'bar', W, x, y, r: 26, word: T.pane.bar, how: 'hold', side: y > 220 ? 'up' : 'down', path: [[x, y], [x + dx / 2, y - 16], [x + dx,
+        y]] }; },
+    tick: (st, dt) => { const t = st.targets[st.next]; if (!t || t !== st.cur || st.grip || st.kit.wins.some((W) => covers(st, W))) return [];
+      if (!Pane.walk(st, t, dt)) return []; const p = down(st, t); t.x = p.x; t.y = p.y - 50; return [t]; },
+    walker: down,
+    back: (c, st) => { const { x, dir } = st.kit.stairs; c.save(); c.translate(x, FLOOR - 165); c.scale(dir, 1);
+      paste(c, cut('stairs', 380, 440, (d) => { d.translate(0, 165);
+      D.stairs(d); }), 0, 0, 380, 440, 0.12); c.restore();
+      const free = !st.kit.wins.some((W) => covers(st, W)); st.targets.forEach((t, i) => { if (!t.done && t !== st.cur) return;
+        const p = t.done ? crew(st, i) : down(st, t);
+        Pane.owl(c, st, p.x, p.y, 104, 'awake', 0, (t.done ? st.phase !== 'play' : free && !t.go) ? hopping(st, i) : 0); }); }
+  };
+
+  // ---- ยืดห้องให้พอดี  t: { mode se e s max, n กี่ตัวต่อแถว, m กี่แถว, gw gh ขนาดที่พอดี, W }
+  const fits = (t) => (t.mode === 'max' ? t.W.max : !t.W.max && t.W.w === t.gw && t.W.h === t.gh);
+  const spots = (st, t) => { const out = [], u = soft(t.go || 0), big = t.mode === 'max', gap = big ? 128 : 100, q = big ? 44 : 60, [x, y, w,
+    h] = Pane.rect(st, t.W);
+    for (let j = 0; j < t.m; j++) for (let i = 0; i < t.n; i++) { const k = i - (t.n - 1) / 2, a = [972 + k * q, FLOOR - j * 86], b = [x + w / 2 + k * gap,
+      y + h - 24 - j * 90];
+      out.push({ x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u - Math.sin(u * 3.14) * 40 }); } return out; };
+  R.fit = {
+    sync: (st, t) => { swap(st, [t.W]); st.kit.dir = -1; },
+    on: (st, e) => { const t = st.cur, W = e.W; if (e.do === 'size' && e.moved) { [['w', 'gw'], ['h', 'gh']].forEach(([a, g]) => { const d = t[g] - W[a];
+      if (Math.abs(d) <= C.pane.fit) { if (a === 'w' && /w/.test(e.dir)) W.x -= d; W[a] = t[g]; } }); if (fits(t)) Hint.hit(); return null; }
+    if (e.do === 'max') { if ((t.mode === 'max') === W.max) { Hint.hit(); return null; } return 'miss'; } if (e.do === 'move' && e.moved) return null;
+    t.W.rim = st.t; return 'miss'; },
+    focus: (st, t) => { const W = t.W; if (fits(t)) return null; if (t.mode === 'max') return btn(st, W, 1, T.pane.max);
+      if (W.max) return btn(st, W, 1, T.pane.small);
+      const dir = (W.h !== t.gh ? 's' : '') + (W.w !== t.gw ? 'e' : ''), p = Pane.edge(st, W, dir), to = [p.x + (/e/.test(dir) ? t.gw - W.w : 0), p.y
+        + (/s/.test(dir) ? t.gh - W.h : 0)];
+      return { part: 'edge', dir, W, ...p, r: Math.max(20, W.grip / 2 + 6), word: T.pane[dir], how: 'hold', side: dir === 's' ? 'up' : 'right', path: [[p.x,
+        p.y], to] }; },
+    tick: (st, dt) => { const t = st.cur; if (!t || t.done || st.grip || !fits(t) || !Pane.walk(st, t, dt)) return []; const [x, y, w, h] = Pane.rect(st, t.W);
+      t.W.owls = spots(st, t).map((p) => ({ x: p.x - x - w / 2, y: p.y - y - h + 24, size: 104 })); t.x = x + w / 2; t.y = y + h * 0.6; return [t]; },
+    walker: (st, t) => { const s = spots(st, t); return s[s.length - 1]; },
+    // กรอบประ = ขนาดที่พอดี
+    front: (c, st) => { const t = st.cur, W = t && t.W; if (!t || t.done) return; if (t.mode !== 'max' && !W.max && !fits(t) && W.v > 0.9) {
+      c.save(); c.setLineDash([16, 12]); c.lineDashOffset = Scene.lite ? 0 : -st.t * 24; c.lineWidth = 6; c.strokeStyle = '#ffe07a';
+        V.box2(W.x - 5, W.y - 5, t.gw + 10, t.gh + 10,
+        18)(c); c.stroke(); c.restore(); } spots(st, t).forEach((p, i) => Pane.owl(c, st, p.x, p.y, 104, 'awake', 0, fits(t) && !t.go ? hopping(st, i) : 0)); }
+  };
+
+  // ---- ห้องที่หลับ  kit.wins = ทุกห้อง kit.dock = ห้องที่อยู่ในแถบ kit.icons = ห้องที่ปิดไปแล้ว  t.W = ห้องที่มีฮูก
+  const nest = (st, i) => ({ x: st.kit.dir > 0 ? 1066 - i * 52 : 214 + i * 52, y: FLOOR + 14 }), order = (st,
+    t) => (t.rank === undefined ? st.targets.filter((o) =>
+    o.rank !== undefined).length : t.rank);
+  const flight = (st, t) => { const o = t.W.owls[0], a = Pane.owlAt(st, t.W, o), b = nest(st, order(st, t)), u = soft(t.go || 0);
+    return { x: a.x + (b.x - a.x) * u,
+    y: a.y + (b.y - a.y) * u - Math.sin(u * 3.14) * 70, size: o.size + (92 - o.size) * u }; };
+  const left = (st) => { const used = st.kit.icons.map((q) => q.y); return [186, 298, 410].find((y) => !used.includes(y)) || 186; };
+  R.wake = {
+    on: (st, e) => { const W = e.W, kit = st.kit, t = W && of(st, W); if (e.do === 'icon') { kit.icons = kit.icons.filter((q) => q !== e.it);
+      W.from = [e.it.x, e.it.y];
+      // กดซ้ำ ห้องหลับกลับไป
+      W.gone = W.min = false; kit.dock.push(W); } else if (e.do === 'dock') { if (Pane.top(st) === W) { W.min = true; return null; } W.min = false; }
+    else if (e.do === 'close') { kit.dock = kit.dock.filter((o) => o !== W); if (!t || t.done) return null; const y = left(st); W.from = [232, y];
+      W.seen = false;
+      kit.icons.push({ x: 232, y, W }); return 'miss'; } // ปิดห้องที่ยังมีฮูก ต้องเปิดใหม่จากไอคอน
+    else { if (e.do === 'owl') e.o.wave = st.t; return e.do === 'none' ? 'miss' : null; }
+    Pane.front(st, W); W.seen = true; Hint.hit(); return null; },
+    focus: (st) => { const top = Pane.top(st), t = top && of(st, top); if (t && !t.done) return null;
+      const { dock, icons, wins } = st.kit, need = (W) => { const q = of(st, W);
+      return q && !q.done; };
+    const W = dock.find((o) => !o.seen) || wins.find((o) => o.gone && !o.seen) || dock.find(need) || wins.find((o) => o.gone && need(o)); if (!W) return null;
+    const i = dock.indexOf(W); if (i >= 0) { const p = Pane.slot(st, i); return { part: 'dock', W, x: p.x, y: p.y, r: 42, word: T.pane.wake, side: 'up' }; }
+    const q = icons.find((o) => o.W === W); return { part: 'icon', W, x: q.x, y: q.y, r: 46, word: T.pane.open }; },
+    tick: (st, dt) => { const W = Pane.top(st), t = W && of(st, W); if (!t || t.done || st.grip || W.v < 1) return []; go(st, t);
+      if (!Pane.walk(st, t, dt)) return []; const p = flight(st, t); t.rank = order(st, t); W.owls[0].off = true; t.x = p.x; t.y = p.y - 40; return [t]; },
+    walker: flight,
+    front: (c, st) => { if (st.phase === 'end' || st.phase === 'over') { st.kit.wins.forEach((W) => { W.min = true; }); c.save(); c.translate(640, 150);
+      c.rotate(Scene.lite ? 0 : Math.sin(st.t * 6) * 0.3);
+      paste(c, cut('bell', 200, 260, (d) => { d.translate(0, -40); D.bell(d); }), 0, 90, 260, 338); c.restore(); } // จบด่าน ฮูกตีระฆัง
+    st.targets.forEach((t) => { const o = t.W.owls[0]; if (t.done) { const p = nest(st, t.rank); Pane.owl(c, st, p.x, p.y, 92, 'awake', 0,
+      st.phase !== 'play' ? hopping(st, t.rank) : 0); return; } o.off = !!t.go; if (t.go) { const p = flight(st, t);
+        Pane.owl(c, st, p.x, p.y, p.size, 'awake'); } }); }
+  };
+})();
+</script>
+<script>
 // จอคอมจำลองแบบ Windows 11 ใช้ร่วมทุกด่าน: ไอคอนบนจอ แถบงาน เมนูเริ่ม หน้าต่าง คลิกขวา
 // Desk.open({ icons, pins, menu }) แล้วรับทุกอย่างที่เด็กทำทาง Desk.on(e)  e = { do, art, id }
 //   do: click ไอคอนหรือพื้นจอ (art เป็น null), start เปิดเมนูเริ่ม, open close min max move front หน้าต่าง (open: id = ชื่อแฟ้มหรือไฟล์), type พิมพ์ (e.text),
 //   menu เลือกเมนูคลิกขวาที่พื้นจอ, file เลือกเมนูคลิกขวาที่ไฟล์ (id = ชื่อไฟล์ act = open copy del name), right คลิกขวา,
+//   size ดึงขอบปรับขนาดหน้าต่าง (id = โปรแกรม), ink fill โปรแกรมระบายสี (js/desk-paint.js),
 //   drop ลากไอคอนไปปล่อย (id = ของที่ลาก to = แฟ้มที่ปล่อยใส่ หรือ null) ต้องใส่ตัวเลือก drag: true, select ลากคลุมข้อความในบันทึก (e.text)
 (function () {
   const Game = window.Game, Art = window.Art, T = Game.text.desk, I = Art.deskIcons, S = Art.deskSvg, W = 1280, H = 636, FLOOR = 572; // FLOOR = ขอบบนของแถบงาน
@@ -3823,7 +4239,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
   // o: { icons: [ชื่อไอคอน หรือ { art, name, id, slot ช่องที่ (ลงล่างก่อน คอลัมน์ละ 4) }], pins: [โปรแกรมบนแถบงาน],
   //   menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ,
-  //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files }
+  //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files,
+  //   place: { โปรแกรม: [x, y, กว้าง, สูง] } หน้าต่างเปิดครั้งแรกตรงไหน (ไม่ใส่ = เยื้องกันไปทีละบาน) }
   Desk.open = (o) => {
     Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
       pose = '';
@@ -3948,17 +4365,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   Desk.run = (k, arg) => {
     if (wins[k]) { Desk.front(k); if (arg && wins[k].dataset.dir !== arg) Desk.apps[k](wins[k], arg); if (arg) tell('open', k, { id: arg }); return wins[k];
       } if (!apps[k]) { pin(k); bar.append(tray); }
-    const w = (wins[k] = add(pc, 'section', 'win')), n = count++ % 4, big = k === 'explorer'; w.setAttribute('aria-label', title(k));
+    const w = (wins[k] = add(pc, 'section', 'win')), n = count++ % 4, big = k === 'explorer'; w.setAttribute('aria-label', title(k)); w.dataset.app = k;
     w.innerHTML = `<div class="wtop"><div class="wtab">${I[k]}<span>${k === 'note' ? T.blank : title(k)}</span></div><div class="wctl">
       <button aria-label="${T.min}">${svg('<path d="M4 10h12"/>')}</button>
       <button aria-label="${T.max}">${svg('<rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/>')}</button>
       <button class="x" aria-label="${T.close}">${svg('<path d="M4 4l12 12M16 4L4 16"/>')}</button></div></div>`;
-    place(w, 330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400); const [mi, ma, x] = w.querySelectorAll('.wctl button'),
+    place(w, ...((opt.place || {})[k] || [330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400]));
+      const [mi, ma, x] = w.querySelectorAll('.wctl button'),
       head = w.querySelector('.wtop');
     const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
     mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { shut(k); tell('close', k); };
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
-    head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k);
+    head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k); stretch(w, k);
     (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k, { id: arg }); return w;
   };
   // ลากแถบบน ชนขอบบนเต็มจอ ชนขอบข้างครึ่งจอ
@@ -3976,6 +4394,16 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (ghost) ghost.remove(); if (zone) { if (zone[2] === W) { w.old = [300, 60, 660, 400]; w.classList.add('max'); } place(w, ...zone); }
       if (from && moved) tell('move', k); from = zone = ghost = null; moved = false;
     };
+  }
+
+  // ดึงขอบขวา ขอบล่าง หรือมุม เพื่อปรับขนาด
+  function stretch(w, k) {
+    ['e', 's', 'se'].forEach((d) => { const h = add(w, 'i', 'rim ' + d); let from = null; h.onpointerdown = (e) => { if (e.button) return;
+      h.setPointerCapture(e.pointerId); from = [...spot(e), ...w.box]; };
+    h.onpointermove = (e) => { if (!from) return; const [x, y] = spot(e), [a, b, l, t, wide, high] = from;
+      place(w, l, t, /e/.test(d) ? Math.max(360, Math.min(W - l,
+      wide + x - a)) : wide, /s/.test(d) ? Math.max(260, Math.min(FLOOR - t, high + y - b)) : high); };
+    h.onpointerup = h.onpointercancel = () => { if (from && (from[4] !== w.box[2] || from[5] !== w.box[3])) tell('size', k); from = null; }; });
   }
 
   // โปรแกรมพื้นฐาน
@@ -4014,6 +4442,47 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     Object.keys(SIDE).forEach((k) => { add(s, 'div', T.side[k] === name ? 'on' : '', I[SIDE[k]] + T.side[k]).onclick = () => list(w, T.side[k]); });
     items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(kind(art), n))));
     if (!items.length) add(f, 'div', 'empty', T.empty); add(w, 'div', 'wfoot', `<span>${T.items(items.length)}</span>`);
+  };
+})();
+</script>
+<script>
+// โปรแกรมระบายสีในจอคอมจำลอง (s5z5 และ s6): จานสีบนแถบ คลิกสีแล้วคลิกรูปที่จะเติม
+// Desk.pics = [{ id ชื่อรูป, art ชื่อใน Desk.SHAPES, x, y, s ขนาด, col สีที่เติมแล้ว }] ด่านใส่ก่อนเปิดโปรแกรม  Desk.ink = สีที่เลือกอยู่
+// แจ้งด่านทาง Desk.on: { do: 'ink', id: สี } และ { do: 'fill', id: ชื่อรูป, ink: สี }  id ของปุ่มสีคือ 'ink:' + สี
+// พื้นที่วาดกว้าง 926 สูง 250 หน้าต่างเล็กหรือใหญ่กว่านั้นภาพย่อขยายตาม
+(function () {
+  const Game = window.Game, S = window.Art.deskSvg, T = Game.text.desk, Desk = Game.desktop;
+  Desk.INKS = { red: '#e8483f', yellow: '#ffcf33', green: '#4fae4c', blue: '#4a9ff0', purple: '#9a63d8', orange: '#ff9138' }; // ชื่อสีอยู่ใน text.desk.inks
+  // รูปหนึ่งรูป = [ส่วนที่เติมสี, เส้นรายละเอียด] กรอบ 100 x 100
+  Desk.SHAPES = {
+    star: ['<path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z"/>', ''],
+    moon: ['<path d="M62 8A43 43 0 1 0 92 70 36 36 0 0 1 62 8z"/>', ''],
+    kite: ['<path d="M50 4l34 38-34 44-34-44z"/>', '<path d="M50 4v82M16 42h68M50 86q12 6 2 12"/>'],
+    house: ['<path d="M50 6L4 46h10v48h72V46h10z"/>', '<path d="M40 94V64h20v30M26 48h13v11H26zM61 48h13v11H61z"/>'],
+    tree: ['<path d="M50 4C28 4 22 20 24 30 8 34 6 60 26 66h48c20-6 18-32 2-36C78 20 72 4 50 4z"/>', '<path d="M43 66v29h14V66M50 66V46M50 56l10-9"/>'],
+    boat: ['<path d="M6 66h88L80 92H20z"/>', '<path d="M50 66V8l32 48H50M50 18L24 56h26"/>'],
+    bell: ['<path d="M50 10c-22 0-26 18-27 36-1 16-6 22-13 30h80c-7-8-12-14-13-30-1-18-5-36-27-36z"/>', '<path d="M42 76a8 9 0 0 0 16 0M50 10V3"/>'],
+    leaf: ['<path d="M12 88C2 40 34 8 92 10 94 68 60 98 12 88z"/>', '<path d="M12 88L64 38M34 67V44M46 55h22"/>']
+  };
+  Desk.pics = []; Desk.ink = null;
+  Desk.shape = (art, col) => { const [a, b] = Desk.SHAPES[art]; return S(`<g fill="${col || '#fff'}" stroke="#3a3350" stroke-width="4" stroke-linejoin="round"
+    stroke-linecap="round">${a}<g fill="none" pointer-events="none">${b}</g></g>`, '100 100'); };
+  Desk.apps.paint = (w) => {
+    w.classList.add('paint'); const el = (p, tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || '';
+      return p.appendChild(e); },
+      top = el(w, 'div', 'inks'), view = el(w, 'div', 'sheet'), page = el(view, 'div', 'scene');
+    const pick = () => top.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === 'ink:' + Desk.ink));
+    Object.keys(Desk.INKS).forEach((k) => { const b = el(top, 'button', '', `<i style="background:${Desk.INKS[k]}"></i>${T.inks[k]}`);
+      b.dataset.id = 'ink:' + k;
+      b.dataset.art = 'ink'; b.onclick = () => { Desk.ink = k; pick(); Desk.on({ do: 'ink', id: k }); }; }); pick();
+    Desk.pics.forEach((q) => { const b = el(page, 'button', 'shape', Desk.shape(q.art, Desk.INKS[q.col])), g = b.querySelector('g'); b.dataset.id = q.id;
+      b.setAttribute('aria-label', q.id); b.dataset.art = 'shape'; Object.assign(b.style, { left: q.x - q.s / 2 + 'px', top: q.y - q.s / 2 + 'px',
+        width: q.s + 'px',
+        height: q.s + 'px' }); b.onclick = () => { if (Desk.ink) { q.col = Desk.ink; g.setAttribute('fill', Desk.INKS[q.col]); } Desk.on({ do: 'fill', id: q.id,
+        ink: Desk.ink }); }; });
+    const fit = () => { const k = Math.min(view.clientWidth / 926, view.clientHeight / 250);
+      page.style.transform = `translate(${(view.clientWidth - 926 * k) / 2}px,
+      ${(view.clientHeight - 250 * k) / 2}px) scale(${k})`; }; new ResizeObserver(fit).observe(view); fit();
   };
 })();
 </script>
@@ -5737,6 +6206,121 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         pause: 3.4,
         words: sets.map((s) => s.map((l) => l[0]).join('')), goal: (st) => (st.locked() ? T.play.s4z5.make : T.play.s4z5.write) }; } } } }
   } });
+})();
+</script>
+<script>
+// ด่าน 5 หอหน้าต่าง: เปิดปิดห้อง บันไดโดนบัง ห้องแคบไป ห้องที่หลับ จอจริง  หน้าต่างอยู่ js/panes.js กติกาแต่ละโซนอยู่ js/pane-rooms.js
+(function () {
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, C = Game.config, Z = C.zones, T = Game.text, Pane = Game.panes, shuffle = Game.rounds.shuffle;
+  const own = { bare: true, kinds: 1, look: () => 0 }, APPS = [0, 1, 2, 3], pick = (rnd, a, b) => Math.round(a + rnd() * (b - a)); // own = ท่าวาดของเองทั้งหมด
+  const now = () => Game.stage.now, mood = (s) => (s.fin || s.clear ? 'happy' : 'normal');
+  const wab = (S, c, s, x, z) => { if (!s.duo) S.actor(c, 'wab', mood(s), 104, x, z || 1.18, s.hop(1)); };
+  const icon = (c, on) => { c.translate(0, 52); c.drawImage(Art.friend('owl', on ? 'awake' : 'sleep').img, -70, -121, 140, 140); };
+  // สุ่มใหม่จนจุดเริ่มของทุกเป้าห่างกันพอ (เป้าของแต่ละรอบไม่ได้อยู่บนเวทีพร้อมกัน แต่ต้องไม่ซ้ำที่เดิม)
+  const apart = (n, make) => { const out = []; for (let i = 0; i < n; i++) { let best = null, far = -1;
+    for (let k = 0; k < 200 && far < 50; k++) { const t = make(i), d = Math.min(99, ...out.map((o) => Math.hypot(o.x - t.x, o.y - t.y))); if (d > far) {
+      far = d; best = t; } } out.push(best); } return out; };
+
+  // z1: ไอคอนเรียงซ้าย ห้องเปิดคนละที่ ปุ่มกากบาทจึงย้าย
+  const visit = (sizes, avoid, rnd, n, set) => { const apps = shuffle(APPS, rnd).slice(0, sizes.length), y0 = 344 - (sizes.length - 1) * 56, icons = [];
+    const list = sizes.map((s, i) => { const k = s / 100, w = pick(rnd, 390, 440), h = pick(rnd, 270, 310), x = pick(rnd, 330, 1086 - w), y = pick(rnd, 138,
+      585 - h),
+      W = Pane.win({ app: apps[i], x, y, w, h, k, gone: true, from: [232, y0 + i * 112], owls: [{ x: pick(rnd, -110, 110), size: 170 }] });
+    icons.push({ x: 232, y: y0 + i * 112, W }); return { s: 84, need: apps[i], ask: [x, y].join(), x: 232, y: y0 + i * 112, W, ic: icons[i], step: 0 }; });
+    return { list, kit: { rule: 'visit', wins: list.map((t) => t.W), icons } }; };
+
+  // z2: บันไดซ้าย กลาง หรือขวา หน้าต่างของแต่ละรอบโผล่มาบัง
+  const PLACE = [[350, 1], [640, 1], [930, -1], [640, -1]];
+  const block = (sizes, avoid, rnd, n, set) => { const [x, dir] = PLACE[(set + n * 3) % 4], plan = Z.s5z2.plan[n];
+    const list = apart(sizes.length, (i) => { const k = sizes[i] / 100, how = plan[i], apps = shuffle(APPS, rnd), one = (j, o) => { const w = pick(rnd, 320,
+      380), h = pick(rnd, 236,
+      262); return Pane.win({ app: apps[j], k, w, h, x: Math.max(200, Math.min(1080 - w, x - w / 2 + dir * 44 + pick(rnd, -62, 62))), y: pick(rnd, 270,
+        334) + (j ? -56 : 0),
+        off: [0, 1, 2], ...o }); };
+    const wins = how === 'min' ? [one(0, { x: pick(rnd, 230, 300), y: pick(rnd, 200, 236), w: 740, h: 340, off: [1, 2], big: true })] : how === 'max' ? [one(0,
+      { max: true, off: [0, 2] })] : how === 'two' ? [one(0), one(1)] : [one(0)], W = wins[wins.length - 1];
+    if (how === 'two') W.x = Math.max(200, Math.min(1080 - W.w, wins[0].x + (rnd() > 0.5 ? 62 : -62)));
+    return { s: 40, need: how, ask: W.app, wins, x: Math.round(W.x + W.w * 0.4), y: W.y + 25 }; });
+    return { list, kit: { rule: 'clear', wins: [], stairs: { x, dir }, wab: x > 640 ? 262 : 1040 } }; };
+
+  // z3: ห้องเล็กอยู่ซ้าย ฮูกรอทางขวา กรอบประคือขนาดที่พอดี
+  const narrow = (sizes, avoid, rnd, n, set) => { const plan = Z.s5z3.plan[n], apps = shuffle(APPS, rnd), many = shuffle([2, 3, 4], rnd);
+    const list = apart(sizes.length, (i) => { const k = sizes[i] / 100, mode = plan[i], big = mode === 'max',
+      cols = big ? 6 : mode === 's' ? 1 + (i + set) % 2 : mode === 'e' ? 3 + (i + set) % 2 : many[i % 3],
+      rows = mode === 's' ? 3 : mode === 'se' ? 2 : 1, gw = Math.max(256, 90 + cols * 100), gh = Math.round(50 * k) + 50 + rows * 92,
+      w = mode === 's' ? gw : pick(rnd, 240, 256) + (big ? 60 : 0), h = mode === 'e' ? gh : pick(rnd, 200, 214), x = pick(rnd, 206, 262), y = pick(rnd, 138,
+        big ? 220 : 600 - gh),
+      W = Pane.win({ app: apps[i % 4], k, x, y, w, h, grip: big ? 0 : Z.s5z3.grip[n], off: [0, 2], keep: [184, 1090 - gw, 600 - gh] }),
+      p = big ? Pane.btn({ kit: {} }, W, 1) : Pane.edge({ kit: {} }, W, mode);
+    return { s: 44, need: mode, ask: cols * 10 + rows, mode, n: cols, m: rows, gw, gh, W, x: Math.round(p.x), y: Math.round(p.y) }; });
+    return { list, kit: { rule: 'fit', wins: [], wab: 800 } }; };
+
+  // z4: ห้องย่ออยู่ในแถบล่าง บางห้องว่าง บางห้องปิดไปแล้วเหลือแต่ไอคอน
+  const sleepy = (sizes, avoid, rnd, n, set) => { const m = Z.s5z4.rooms[n], shut = Z.s5z4.shut[n], apps = shuffle(APPS, rnd).slice(0, m),
+    full = shuffle([...apps.keys()],
+    rnd), has = [...full.slice(0, sizes.length)], gone = shut ? [has[0]] : [], dir = (set + n) % 2 ? 1 : -1; // ห้องที่ปิดอยู่มีฮูกเสมอ
+  const rooms = apps.map((app, i) => { const w = pick(rnd, 330, 390), h = pick(rnd, 236, 270);
+    return Pane.win({ app, k: sizes[0] / 100, w, h, x: pick(rnd, 320, 960 - w), y: pick(rnd,
+    134, 506 - h), min: !gone.includes(i), gone: gone.includes(i), from: gone.includes(i) ? [232, 186] : null, owls: has.includes(i) ? [{ x: pick(rnd, -90, 90),
+      size: 140 }] : [] }); });
+  const dock = rooms.filter((W) => W.min), kit = { rule: 'wake', wins: rooms.slice(), dock, dir, icons: gone.map((i) => ({ x: 232, y: 186, W: rooms[i] })),
+    wab: dir > 0 ? 262 : 1040 };
+  const list = has.map((i) => { const W = rooms[i], j = dock.indexOf(W), p = j < 0 ? { x: 232, y: 186 } : Pane.slot({ kit }, j);
+    return { s: 60, need: W.app, ask: [W.x, W.y].join(), W,
+    ...p }; }); return { list, kit }; };
+
+  // ภาพหน้าโซน: หน้าต่างเล็กหนึ่งบาน fn วาดเพิ่ม
+  const mini = (app, w, h, hot, fn) => (c) => { c.scale(0.62, 0.62); c.save(); c.translate(-w / 2, -h / 2); D.pane(app, w, h, hot === 3)(c); c.restore();
+    c.save();
+    c.translate(w / 2 - 68, -h / 2 + 25); D.paneBtns(hot, [], false)(c); c.restore(); fn(c); };
+  const owl = (c, x, y, s, m) => c.drawImage(Art.friend('owl', m || 'awake').img, x - s / 2, y - s * 0.864, s, s);
+
+  // z5 จอจริง: อ่านสีในบันทึก แล้วระบายในอีกโปรแกรม ระบายรูปไหนก่อนก็ได้ สีผิดเห็นผลจริงและระบายทับได้
+  const Desk = Game.desktop, J = T.desk.paint, SKY = ['star', 'moon', 'kite'], LAND = ['house', 'tree', 'boat', 'bell', 'leaf'];
+  const paint = (cfg, rnd) => { const sky = shuffle(SKY, rnd).slice(0, 2), land = shuffle(LAND, rnd).slice(0, 3), inks = shuffle(Object.keys(Desk.INKS), rnd),
+    all = shuffle([...sky, ...land], rnd), want = {}, name = (k) => J.shapes[k]; all.forEach((k, i) => { want[name(k)] = inks[i]; });
+  Desk.ink = null; Desk.pics = [...land.map((k, i) => ({ id: name(k), art: k, x: 140 + i * 322, y: 160, s: 170 })), ...sky.map((k, i) => ({ id: name(k), art: k,
+    x: 300 + i * 322, y: 66, s: 116 }))];
+  Desk.notes[J.note] = all.map((k) => J.line(name(k), T.desk.inks[want[name(k)]]));
+  const pic = (id) => Desk.pics.find((q) => q.id === id), done = {}, rest = () => all.map(name).find((n) => !done[n]); let read = false;
+  const win = (k) => Desk.pc && Desk.pc.querySelector(`.win[data-app=${k}]`),
+    up = (k) => { const w = win(k); return !!w && w.classList.contains('act') && (k !== 'note' || w.dataset.dir === J.note); },
+    open = () => { const w = win('note'); return !!w && w.dataset.dir === J.note; };
+  return Array.from({ length: cfg.tasks }, (_, i) => { const t = { pic: 'paint', at: name(all[i]),
+    // เล่นต่อจากเดิม
+    begin: () => { read = up('note'); for (let k = 0; Object.keys(done).length < i; k++) { const n = name(all[k]); done[n] = true; pic(n).col = want[n]; } },
+    now: () => { const n = rest(); if (!n) return null;
+      if (!read) return open() ? 'note' : win('paint') && win('paint').classList.contains('max') ? 'x:paint' : J.note; if (!up('paint')) return 'paint';
+      return Desk.ink === want[n] ? n : 'ink:' + want[n]; },
+    how: () => (t.now() === J.note ? 'double' : 'left'),
+    ask: () => { const n = rest(); if (up('note')) read = true; return !read && !open() ? J.open(J.note) : win('paint') ? J.fill(n) : J.app; },
+    ok: (e) => { if (e.do !== 'fill') return e.do === 'open' && !/note|paint/.test(e.art) ? false : null;
+      if (done[e.id]) return want[e.id] === e.ink ? null : false;
+      if (want[e.id] !== e.ink) return false; done[e.id] = true; return true; },
+    bot: () => { const k = t.now(), p = k && Desk.at(k); return p && [{ do: t.how() === 'double' ? 'dblclick' : 'click', x: p.x, y: p.y }]; } };
+  return i === cfg.tasks - 1 ? Desk.neat(t) : t; }); };
+
+  Game.stage.add('s5', {
+    set: 's5',
+    zones: {
+      z1: { act: 'pane', duo: 'wave', ways: { main: own }, keep: true, layout: visit, icon, props: [],
+        look: mini(0, 240, 190, 2, (c) => owl(c, 10, 84, 130)), cast: (c, S, s) => wab(S, c, s, 1030) },
+      z2: { act: 'pane', duo: 'down', ways: { main: own }, keep: true, layout: block, icon, props: [],
+        look: mini(3, 240, 190, 3, (c) => { c.save(); c.translate(-10, 84); c.scale(0.32, 0.32); D.stairs(c); c.restore(); owl(c, 66, 84, 90); }),
+        cast: (c, S, s) => wab(S, c, s, now().kit.wab) },
+      z3: { act: 'pane', duo: 'enter', ways: { main: own }, keep: true, layout: narrow, icon, props: [],
+        look: mini(0, 240, 190, 1, (c) => { owl(c, -44, 84, 110); owl(c, 44, 84, 110); c.translate(122, 97); D.grip('se')(c); }), cast: (c, S, s) => {
+          if (s.fin || s.clear) wab(S, c, s, 1040); } },
+      z4: { act: 'pane', duo: 'out', ways: { main: own }, keep: true, layout: sleepy, icon, props: [],
+        look: mini(2, 240, 190, 0, (c) => { owl(c, 0, 84, 120, 'sleep'); }), cast: (c, S, s) => wab(S, c, s, now().kit.wab) },
+      z5: { ways: { main: {} }, keep: true, desk: { icons: ['pc', 'bin', 'folder', { art: 'note', name: J.note, id: J.note }], pins: ['explorer', 'web',
+        'note', 'paint'],
+        place: Z.s5z5.place }, tasks: (n, rnd) => paint(Z.s5z5, rnd), props: [], look: (c) => { c.save(); c.translate(-34, -26); c.scale(0.8, 0.8);
+          mini(1, 200, 160, -1, () => {})(c); c.restore();
+          c.translate(30, 24); c.scale(0.8, 0.8); mini(3, 200, 160, -1, () => {})(c); },
+      cast: (c, S, s) => { wab(S, c, s, 1000); } }
+    }
+  });
 })();
 </script>
 <script>

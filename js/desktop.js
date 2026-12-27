@@ -2,6 +2,7 @@
 // Desk.open({ icons, pins, menu }) แล้วรับทุกอย่างที่เด็กทำทาง Desk.on(e)  e = { do, art, id }
 //   do: click ไอคอนหรือพื้นจอ (art เป็น null), start เปิดเมนูเริ่ม, open close min max move front หน้าต่าง (open: id = ชื่อแฟ้มหรือไฟล์), type พิมพ์ (e.text),
 //   menu เลือกเมนูคลิกขวาที่พื้นจอ, file เลือกเมนูคลิกขวาที่ไฟล์ (id = ชื่อไฟล์ act = open copy del name), right คลิกขวา,
+//   size ดึงขอบปรับขนาดหน้าต่าง (id = โปรแกรม), ink fill โปรแกรมระบายสี (js/desk-paint.js),
 //   drop ลากไอคอนไปปล่อย (id = ของที่ลาก to = แฟ้มที่ปล่อยใส่ หรือ null) ต้องใส่ตัวเลือก drag: true, select ลากคลุมข้อความในบันทึก (e.text)
 (function () {
   const Game = window.Game, Art = window.Art, T = Game.text.desk, I = Art.deskIcons, S = Art.deskSvg, W = 1280, H = 636, FLOOR = 572; // FLOOR = ขอบบนของแถบงาน
@@ -14,7 +15,8 @@
 
   // o: { icons: [ชื่อไอคอน หรือ { art, name, id, slot ช่องที่ (ลงล่างก่อน คอลัมน์ละ 4) }], pins: [โปรแกรมบนแถบงาน],
   //   menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ,
-  //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files }
+  //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files,
+  //   place: { โปรแกรม: [x, y, กว้าง, สูง] } หน้าต่างเปิดครั้งแรกตรงไหน (ไม่ใส่ = เยื้องกันไปทีละบาน) }
   Desk.open = (o) => {
     Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
       pose = '';
@@ -139,17 +141,18 @@
   Desk.run = (k, arg) => {
     if (wins[k]) { Desk.front(k); if (arg && wins[k].dataset.dir !== arg) Desk.apps[k](wins[k], arg); if (arg) tell('open', k, { id: arg }); return wins[k];
       } if (!apps[k]) { pin(k); bar.append(tray); }
-    const w = (wins[k] = add(pc, 'section', 'win')), n = count++ % 4, big = k === 'explorer'; w.setAttribute('aria-label', title(k));
+    const w = (wins[k] = add(pc, 'section', 'win')), n = count++ % 4, big = k === 'explorer'; w.setAttribute('aria-label', title(k)); w.dataset.app = k;
     w.innerHTML = `<div class="wtop"><div class="wtab">${I[k]}<span>${k === 'note' ? T.blank : title(k)}</span></div><div class="wctl">
       <button aria-label="${T.min}">${svg('<path d="M4 10h12"/>')}</button>
       <button aria-label="${T.max}">${svg('<rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/>')}</button>
       <button class="x" aria-label="${T.close}">${svg('<path d="M4 4l12 12M16 4L4 16"/>')}</button></div></div>`;
-    place(w, 330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400); const [mi, ma, x] = w.querySelectorAll('.wctl button'),
+    place(w, ...((opt.place || {})[k] || [330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400]));
+      const [mi, ma, x] = w.querySelectorAll('.wctl button'),
       head = w.querySelector('.wtop');
     const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
     mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { shut(k); tell('close', k); };
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
-    head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k);
+    head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k); stretch(w, k);
     (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k, { id: arg }); return w;
   };
   // ลากแถบบน ชนขอบบนเต็มจอ ชนขอบข้างครึ่งจอ
@@ -167,6 +170,16 @@
       if (ghost) ghost.remove(); if (zone) { if (zone[2] === W) { w.old = [300, 60, 660, 400]; w.classList.add('max'); } place(w, ...zone); }
       if (from && moved) tell('move', k); from = zone = ghost = null; moved = false;
     };
+  }
+
+  // ดึงขอบขวา ขอบล่าง หรือมุม เพื่อปรับขนาด
+  function stretch(w, k) {
+    ['e', 's', 'se'].forEach((d) => { const h = add(w, 'i', 'rim ' + d); let from = null; h.onpointerdown = (e) => { if (e.button) return;
+      h.setPointerCapture(e.pointerId); from = [...spot(e), ...w.box]; };
+    h.onpointermove = (e) => { if (!from) return; const [x, y] = spot(e), [a, b, l, t, wide, high] = from;
+      place(w, l, t, /e/.test(d) ? Math.max(360, Math.min(W - l,
+      wide + x - a)) : wide, /s/.test(d) ? Math.max(260, Math.min(FLOOR - t, high + y - b)) : high); };
+    h.onpointerup = h.onpointercancel = () => { if (from && (from[4] !== w.box[2] || from[5] !== w.box[3])) tell('size', k); from = null; }; });
   }
 
   // โปรแกรมพื้นฐาน
