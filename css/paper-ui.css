@@ -9,7 +9,7 @@
 .in *, .in *::before { box-sizing: border-box; }
 .in canvas { display: block; }
 .base, .top { position: absolute; left: 0; top: 0; }
-.top { pointer-events: none; }
+.top { pointer-events: none; z-index: 9; } /* ตัวชี้อยู่ชั้นนี้ ต้องสูงกว่า z-index ทุกตัวใน #ui */
 .scr { position: absolute; inset: 0; }
 .scr[hidden] { display: none; }
 
