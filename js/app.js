@@ -29,7 +29,7 @@
   function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { open('book', sid); then(() => S.say(ui, T.soon)); return; }
     behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
-      Scene.load(Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
+      Scene.load(def.set || Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
       Scene.over = st.over; show('play'); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
@@ -42,7 +42,7 @@
       const id = `${sid}z${z}`, def = Stage.zone(sid, z), d = Game.save.data;
       if (!way && def && S.many(def) && (d.stars[id] || []).length && !d.at[id]) open('ways', { id, sid, z: +z, def }); else play(sid, +z, false, way); },
     // ลานซ้อม ไม่ใส่ชนิด = หน้าเลือก
-    yard: (kind) => { if (!/^(th|en|mix|check|.+-.+)$/.test(kind || '')) { open('yard', kind); return; } behind(() => { leave(); Scene.load('sl', [],
+    yard: (kind) => { if (!/^(th|en|mix|num|check|.+-.+)$/.test(kind || '')) { open('yard', kind); return; } behind(() => { leave(); Scene.load('sl', [],
       'play'); Scene.dark = 0.5;
       const st = Game.practice.start(kind); Scene.over = st.over; show('play'); }); },
     again: () => (Stage.now.yard ? GO.yard(Stage.now.yard) : play(Stage.now.sid, Stage.now.z, true, Stage.now.way)), look: () => Stage.now.look(),
@@ -105,7 +105,7 @@
     if (App.page === 'home') home(clock); else if (!live && App.page !== 'ask') Scene.spots = [];
     const card = live && st.above && /^(pause|ask|swap|done)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card) st.above(ct);
-    const cards = App.page === 'swap' || (App.page === 'done' && S.many(st.def)) || App.page === 'yardDone'; // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+    const cards = App.page === 'swap' || (App.page === 'done' && (st.type || S.many(st.def))) || App.page === 'yardDone'; // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
     if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, App.page === 'ask');
     if (!own && (In.touched || playing()) && !(live && App.page === 'play' && st.quiet && st.quiet()) && !(App.page === 'yardDone' &&
       In.moved < shown)) pointer(App.page !== 'play' ? C.wib.menu : live && st.menu ? C.wib.tiny : C.wib.play, live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',

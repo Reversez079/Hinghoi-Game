@@ -131,4 +131,27 @@
       6, NOW)); b.actor('wab', 'happy', -520, 1.75, 96); b.friend('worm', 'awake', 450, 1.72, 0.85, 46); b.keys({ hot: ['Space'], lang: 'en', fingers: 1 });
     b.sign(640, 642, 'up', 'เคาะ Space เว้นวรรค', 'key'); b.goal('พิมพ์ประโยคนี้', none, 0, 0);
   });
+
+  // ---- Numpad ในลานซ้อม (S8)
+  K.add('slz15', T, (b) => {
+    b.dark(0.4); lamps(b, 3, 10); b.top((c = b.c) => { const tile = (t, st, x, y, k) => K.small(c, D.tile(t, st), x, y, k), M = [['แป้นไทย', (x,
+      y) => tile('ก', 'now', x, y, 0.8)],
+      ['แป้นอังกฤษ', (x, y) => tile('A', 'now', x, y, 0.8)], ['สลับภาษา', (x, y) => { tile('ก', 'now', x - 38, y, 0.66); tile('A', 'wait', x + 38, y, 0.66);
+        }], ['แป้นตัวเลข', (x, y) => ['7', '8',
+        '9'].forEach((n, i) => K.key(c, x - 80 + i * 54, y - 28, 54, 56, n, null, i === 1 ? 'hot' : ''))], ['Shift / Caps', (x, y) => { tile('a', 'wait',
+          x - 50, y + 6, 0.58);
+        K.text(c, '+', x, y + 14, 36); tile('A', 'now', x + 50, y - 2, 0.74); }], ['พิมพ์ประโยค', (x, y) => { K.card(c, x - 92, y - 32, 184, 60, 'cream', 12);
+        K.text(c, 'แมว', x - 78, y + 10, 29, GREEN, 'left'); K.text(c, 'กินปลา', x - 78 + K.width(c, 'แมว', 29), y + 10, 29, PL, 'left');
+          }], ['เช็กฝีมือ', (x, y) => K.small(c, D.starDraw, x, y, 0.66)],
+      ['เล่นสองคน', (x, y) => { duo(c, 'wib', x - 36, y, 70); duo(c, 'wab', x + 36, y, 70); }]];
+    M.forEach(([t, pic], i) => { const x = 192 + (i % 4) * 226, y = 200 + Math.floor(i / 4) * 184;
+      K.card(c, x, y, 212, 164, i === 3 ? 'go' : i === 7 ? 'nav' : 'cream', 18); pic(x + 106, y + 60);
+      K.text(c, t, x + 106, y + 142, 30, i === 7 ? '#fff' : PL); }); });
+    b.goal('วันนี้ซ้อมอะไรดี', none, 0, 0);
+  });
+  K.add('slz16', T, (b) => {
+    b.dark(0.5); b.glow(500, 330, 560); lamps(b, 4, 10); row(b, [['4', 'done'], ['0', 'done'], ['7', 'now']], 318, 118, 366);
+      b.actor('wab', 'happy', -470, 1.3, 116); b.friend('worm', 'awake', 60, 1.3, 1);
+    b.pad({ hot: ['7'], x: 826, y: 236 }); b.sign(822, 336, 'left', 'กด 7', 'key'); b.goal('กดเลข 407', none, 0, 0);
+  });
 })();

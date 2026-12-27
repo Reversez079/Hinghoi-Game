@@ -64,16 +64,21 @@
   // ---- ลานซ้อม: พิมพ์หนึ่งคำ โคมสว่างหนึ่งดวง สองคนผลัดกันคนละคำ
   const pair = (st) => P.two() && !st.limit0;
   // สองคนบนเวที คนที่ถึงตา (0 1) ตัวใหญ่กว่า y = ความสูงของป้ายชื่อ
-  const both = (c, st, hop, two, y) => { ['wib', 'wab'].forEach((w, i) => Scene.actor(c, w, i === two ? st.mood : 'normal', i === two ? 116 : 90,
-    i ? 1000 : 280, 1.75, hop(i))); if (st.phase === 'end' || st.phase === 'over') return;
+  const both = (c, st, hop, two, y, at = [280, 1000]) => { ['wib', 'wab'].forEach((w, i) => Scene.actor(c, w, i === two ? st.mood : 'normal',
+    i === two ? 116 : 90,
+    at[i], 1.75, hop(i))); if (st.phase === 'end' || st.phase === 'over') return;
     ['#ffd86a', '#9adcf4'].forEach((k, i) => { const s = (i === two ? T.type.turn : '') + T.duo.man(i + 1); if (i !== two) c.globalAlpha = 0.6;
-      U.put(c, 'yt' + s, 240, 80, i ? 1000 : 280, y, 1, (d) => { const w = U.width(d, s, 27) + 34; V.piece(d, V.box2(-w / 2, -25, w, 50, 14), k, 6);
+      U.put(c, 'yt' + s, 240, 80, at[i], y, 1, (d) => { const w = U.width(d, s, 27) + 34; V.piece(d, V.box2(-w / 2, -25, w, 50, 14), k, 6);
         U.text(d, s, 0, 10, 27); }); c.globalAlpha = 1; }); };
   K.yard = { tiles: [GX, 338, 116, 620], card: [492, 160], icon: (c, on) => D.lamp(c, on),
     stamp: (st) => (st.limit0 ? Math.floor((st.limit0 - st.limit) / 6) : ''),
     over: (c, st) => { const on = st.limit0 ? Math.min(10, Math.floor((st.limit0 - st.limit) / 6)) : st.k + (st.phase !== 'play'); // เช็กฝีมือ: ดวงละ 6 วินาที
       D.lampRow(c, on, 10, pair(st) ? (i) => i % 2 : null); },
     cast: (c, st, hop) => { if (!pair(st)) { wab(c, st, hop, 380); worm(c, st, 930, hop); return; } both(c, st, hop, st.k % 2, 234); } };
+
+  // แป้นตัวเลขอยู่ทางขวา โคมและตัวละครจึงชิดซ้าย
+  K.yardNum = { ...K.yard, tiles: [492, 288, 108, 480], dark: (st) => (Game.typing.dim(st) ? 0.8 : 0.5), low: null,
+    cast: (c, st, hop) => { if (pair(st)) both(c, st, hop, st.k % 2, 508, [270, 700]); else { wab(c, st, hop, 300); worm(c, st, 660, hop); } } };
 
   // ประโยค: แถบบนโชว์ทั้งประโยค แผ่นใหญ่โชว์คำที่กำลังพิมพ์ จบหนึ่งประโยคโคมสว่าง 2 ดวง สองคนผลัดกันคนละประโยค
   const line = (st) => st.lines.findIndex((l) => st.k < l.to);
@@ -90,6 +95,10 @@
   // ---- เปิดโซนในด่าน: แจกคำไทยกับอังกฤษสลับกัน ไม่ซ้ำ 3 รอบ ยากตามระดับ
   const window3 = (list, lv) => { const n = C.typing.pool, k = Math.round(((list.length - n) * lv) / 2); return list.slice(k, k + n); };
   Game.stage.type = (id, sid, z, base, def, way, first, key) => {
+    const own = base.ways[way].run, old0 = Game.save.data.at[key], word0 = T.play[id]; if (own) { // โซนที่แจกคำเอง (js/stages/s4.js)
+      const deal = (tag, pool, n, o) => (old0 && Game.rounds.last(key + '@' + tag)) || Game.rounds.deal(key + '@' + tag, pool, n, o);
+      return Game.typing.run({ id, sid, z, def: base, way, first, key, can: word0.can, coach: 0, bare: false,
+        ...own({ id, way, first, key, lv: Game.rounds.level(id), n: C.zones[id].words[way], deal }) }); }
     const R = Game.rounds, all = C.zones[id].words[way], n = Math.ceil(all / 2), lv = R.level(id), old = Game.save.data.at[key],
       [th, en] = ['th', 'en'].map((l) => (old && R.last(key + '@' + l)) || R.deal(key + '@' + l, window3(T.words[l], lv), n)), flip = th[0].length % 2;
     const words = Array.from({ length: all }, (_, i) => ((i + flip) % 2 ? th : en)[Math.floor(i / 2)]), word = T.play[id];

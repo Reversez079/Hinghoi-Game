@@ -56,7 +56,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .low i { width: 50px; height: 50px; line-height: 50px; text-align: center; font-style: normal; font-size: 29px; border-radius: 50%; background: #e8d8e0;
   color: #8a6274; box-shadow: 0 3px 5px rgba(70, 20, 50, .3); }
 .low i.on { background: #ffcf4a; color: var(--plum); }
-.low.corner { left: 296px; top: 116px; padding: 6px; } .low.corner span:first-child { display: none; }
+.low.corner { left: 296px; top: 116px; padding: 6px; } .low.corner > span:first-child { display: none; }
 .low.corner .btn { margin: 0; min-height: 72px; font-size: 32px; }
 .low .btn { min-height: 56px; padding: 2px 20px 2px 12px; margin-left: 8px; font-size: 27px; }
 .low .btn:disabled { opacity: .45; }
@@ -93,11 +93,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .role.nag .open { animation: nag .5s; } @keyframes nag { 30%, 70% { transform: translateY(-9px); } 50% { transform: none; } }
 
 /* โซนพิมพ์และลานซ้อม */
-.low.side { left: 964px; top: 330px; padding: 6px; } .low.side span:first-child { display: none; } .low.side .btn { margin: 0; }
+.low.side { left: 964px; top: 330px; padding: 6px; } .low.side > span:first-child { display: none; } .low.side .btn { margin: 0; }
 .ways.yard { top: 200px; grid-template-columns: repeat(3, 272px); } .kind { height: 262px; padding: 12px; }
 .ways.yard .kind canvas { margin: 0 auto; }
-.ways.yard.six { top: 178px; gap: 16px 20px; } .six .kind { height: 164px; padding: 8px; } .six .kind b { margin-top: 0; font-size: 31px; }
-.six .kind canvas { width: 160px !important; height: 100px !important; }
+.ways.yard.eight { top: 196px; gap: 20px 14px; grid-template-columns: repeat(4, 214px); } .eight .kind { height: 170px; padding: 8px; }
+.eight .kind b { margin-top: 0; font-size: 29px; } .eight .kind canvas { width: 160px !important; height: 100px !important; }
 .ways.yard.langs { top: 196px; grid-template-columns: repeat(2, 380px); } .langs .kind { height: 290px; } .langs .kind em { font-size: 30px; }
 .ways.yard.low1 { top: 536px; grid-template-columns: 418px; } .low1 .btn { min-height: 76px; font-size: 32px; } .low1 canvas { width: 96px; height: 64px; }
 .ways.yard.score { top: 196px; grid-template-columns: repeat(2, 418px); }
