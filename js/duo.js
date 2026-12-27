@@ -1,4 +1,4 @@
-// งานของคนแป้น (วับ) ในโหมดสองคน ด่านบอกแค่ชื่องาน: duo: 'wind' ในโซน หรือใช้งานประจำวิธีเล่น (memo pic move dark)
+// งานของคนแป้น (วับ) ในโหมดสองคน ด่านบอกแค่ชื่องาน: duo: 'wind' ในโซน หรือใช้งานประจำวิธีเล่น (ดู Duo.BY) หรือ duo ของวิธีนั้นเอง
 // งานหนึ่งอย่าง: { word คำในแถบปุ่ม, keys ปุ่มในแถบ, hot() ปุ่มที่ต้องกดตอนนี้, ok(t) วิบลงมือกับเป้านี้ได้ไหม, turn() ตาของคนแป้นหรือยัง (งานผลัดกัน),
 //   begin() เริ่มฉาก, tick(dt), key(code), hit() มีเป้าสำเร็จ, at() => [x, y, ขนาด] วับบินไปไหน (null = ยืนที่เดิม), back(c) วาดก่อนวับ, front(c), bot(t) }
 (function () {
@@ -58,6 +58,14 @@
       : lean + (g - lean) * Math.min(1, dt * 9); if (lean !== st.lean) { st.lean = lean; st.live = true; } },
     front: (c) => { const e = t(); if (e && e.show >= 1 && !on() && st.phase === 'play') Duo.cap(c, need(), e.x + e.side * (e.s * 0.86 + 44), e.y, st.t); } };
       }); };
+  // ลิฟต์ในที่มืด: กดลูกศรส่องไฟซ้ายหรือขวา
+  Duo.jobs.beam = (st) => { const P = Game.stage.acts.liftAt, side = () => held(LR[1]) - held(LR[0]), t = () => st.targets[st.next],
+    tell = () => { const h = Game.hint.state(); return h.trail || h.demo; };
+    return { word: T.duo.beam, keys: LR, ok: (e) => side() === e.side,
+      hot: () => (t() && tell() && side() !== t().side ? [LR[+(t().side > 0)]] : LR.filter(held)),
+      tick: () => { const y = P.base[0] + (P.base[2] - P.base[0]) * (st.lift.y / 2) - 64, e = side(); st.torch = { x: P.x + e * 130, y, r: e ? 172 : 104 }; },
+      at: () => (side() ? [P.x - side() * 6, P.base[0] + (P.base[2] - P.base[0]) * (st.lift.y / 2) - 50, 80] : null),
+      bot: (e) => (side() === e.side ? null : [{ do: 'free' }, { do: 'hold', key: LR[+(e.side > 0)] }]) }; };
   Duo.jobs.torch = (st) => { // เลื่อนไฟฉายไปหาของที่ซ่อน
     const R = C.duo.torch, p = { x: 420, y: 420, r: R.r }, inside = (t) => Math.hypot(t.x - p.x, t.y - p.y) < R.r - 30;
     const toward = (t) => { const x = t.x - p.x, y = t.y - p.y; return Math.abs(x) > Math.abs(y) ? LR[+(x > 0)] : y > 0 ? 'ArrowDown' : 'ArrowUp'; };
@@ -73,21 +81,46 @@
         / C.speed) }]) };
   };
 
+  // แต่งบ้าน: เลือกที่ว่างแล้วกด Space เปลี่ยนของไปเรื่อย ๆ ทำพร้อมคนเมาส์ได้  ที่ว่างอยู่ใน st.kit.spots ของที่วางแล้วอยู่ใน st.deck
+  Duo.jobs.deck = (st) => { let at = 0; const n = () => st.kit.spots.length, bare = () => st.deck.findIndex((v) => !v); return {
+    word: T.duo.deck, keys: [...LR, 'Space'], ok: () => true, begin: () => { at = 0; st.deck = st.kit.spots.map(() => 0); },
+    hot: () => (st.deck[at] ? bare() < 0 ? [] : [LR[1]] : ['Space']),
+    key: (code) => { if (code === LR[0]) at = (at + n() - 1) % n(); if (code === LR[1]) at = (at + 1) % n();
+      if (code === 'Space') st.deck[at] = (st.deck[at] + 1)
+      % (st.own.decks + 1); },
+    at: () => { const [x, y] = st.kit.spots[at]; return [x + (x > 640 ? 70 : -70), y + 18, 80]; },
+    front: (c) => { if (st.phase !== 'play') return; st.kit.spots.forEach(([x, y], i) => { if (st.deck[i]) return; c.strokeStyle = '#bfeaff'; c.lineWidth = 6;
+      c.setLineDash([10, 9]); c.beginPath(); c.arc(x, y, 32, 0, 7); c.stroke(); c.setLineDash([]); });
+    const [x, y] = st.kit.spots[at], r = 48 + Math.sin(st.t * 6) * 2; c.strokeStyle = BLUE; c.lineWidth = 9; V.box2(x - r, y - r, r * 2, r * 2, 20)(c);
+      c.stroke(); },
+    bot: () => { const i = bare(); return i < 0 ? null : [{ do: 'key', key: i === at ? 'Space' : LR[1] }]; } }; };
+
   // ---- งานผลัดกัน ลำดับที่ 2 4 6 เป็นของคนแป้น เลขสีฟ้า
+  // ใบสั่งปิดอยู่ กด Space เปิดทีละข้อแล้วบอกเพื่อน ทำเสร็จข้อหนึ่งปิดเอง (ตัวใบสั่งวาดใน js/rounds-order.js)
+  Duo.jobs.slip = (st) => { let open = false; const turn = () => st.phase === 'play' && !open, shut = () => { open = false; }; return {
+    word: T.duo.slip, keys: ['Space'], turn, ok: () => open, begin: shut, hit: shut, hot: () => (turn() ? ['Space'] : []),
+    key: (code) => { if (code === 'Space' && turn()) { open = true; Game.hint.touch(); } },
+    front: (c) => { if (turn()) Duo.cap(c, 'Space', 424, 560, st.t); }, bot: () => (turn() ? [{ do: 'key', key: 'Space' }] : null) }; };
   const mine = (st) => st.phase === 'play' && st.order.indexOf(st.next) % 2 === 1;
-  Duo.jobs.pick = (st) => { // จำลำดับ: เลื่อนกรอบด้วยซ้ายขวา แล้วกด Space
-    let at = 0; const row = () => st.targets.map((_, i) => i).sort((a, b) => st.targets[a].x - st.targets[b].x), turn = () => mine(st);
-    return { word: T.duo.pick, keys: [...LR, 'Space'], turn, ok: () => !turn(), begin: () => { at = 0; },
-      hot: () => { if (!turn()) return []; const h = Game.hint.state(), k = row().indexOf(st.next) - at; return !(h.trail || h.demo) ? [...LR, 'Space']
+  // เลื่อนกรอบด้วยซ้ายขวา แล้วกด Space  turn ตาของคนแป้นไหม want เป้าลำดับที่เท่าไร good(t) เลือกถูก
+  const frame = (st, word, turn, want, good) => {
+    let at = 0; const row = () => st.targets.map((_, i) => i).sort((a, b) => st.targets[a].x - st.targets[b].x);
+    return { word, keys: [...LR, 'Space'], turn, ok: () => !turn(), begin: () => { at = 0; },
+      hot: () => { if (!turn()) return []; const h = Game.hint.state(), k = row().indexOf(want()) - at; return !(h.trail || h.demo) ? [...LR, 'Space']
         : k ? [LR[+(k > 0)]] : ['Space']; },
       key: (code) => { if (!turn()) return; const n = st.targets.length; Game.hint.touch(); if (code === 'ArrowLeft') at = (at + n - 1) % n;
         if (code === 'ArrowRight') at = (at + 1) % n; if (code !== 'Space') return; const t = st.targets[row()[at]]; if (t.done) t.jump = 1;
-        else if (t === st.targets[st.next]) st.hit(t); else st.miss(t); },
+        else if (t === st.targets[want()]) good(t); else st.miss(t); },
       at: () => { const t = turn() && st.targets[row()[at]]; return t ? [t.x - t.s * 0.6, t.y + t.s * 0.62, 58] : null; },
-      back: (c) => { if (!turn()) return; const t = st.targets[row()[at]], r = t.s * 0.68 + Math.sin(st.t * 6) * 2; c.strokeStyle = BLUE; c.lineWidth = 9;
-        V.box2(t.x - r, top(st, t) - r, r * 2, r * 2, 22)(c); c.stroke(); },
-      bot: () => { if (!turn()) return null; const k = row().indexOf(st.next) - at; return [{ do: 'key', key: k ? LR[+(k > 0)] : 'Space' }]; } };
+      back: (c) => { if (!turn()) return; const t = st.targets[row()[at]], q = Math.sin(st.t * 6) * 2, b = st.def.box,
+        [w, r] = b ? [(b[0] * t.s) / 200 + 9 + q, (b[1] * t.s) / 200 + 9 + q] : [t.s * 0.68 + q, t.s * 0.68 + q]; c.strokeStyle = BLUE; c.lineWidth = 9;
+        V.box2(t.x - w, top(st, t) - r, w * 2, r * 2, 22)(c); c.stroke(); },
+      bot: () => { if (!turn()) return null; const k = row().indexOf(want()) - at; return [{ do: 'key', key: k ? LR[+(k > 0)] : 'Space' }]; } };
   };
+  Duo.jobs.pick = (st) => frame(st, T.duo.pick, () => mine(st), () => st.next, (t) => st.hit(t)); // จำลำดับ
+  // เล่นตามที่เพื่อนแต่ง
+  Duo.jobs.echo = (st) => frame(st, T.duo.echo, () => st.phase === 'play' && !!st.echo && st.beat < st.made.length, () => st.made[st.beat],
+    (t) => st.plan.beat(t));
   Duo.jobs.steer = (st) => { // ต่อเป็นภาพ: กดลูกศรไปทางดวงถัดไป เส้นเฉียงรับทั้งสองทิศที่ใกล้
     const turn = () => mine(st), way = () => { const a = st.targets[st.next - 1], b = st.targets[st.next], x = b.x - a.x, y = b.y - a.y,
       s = [[Math.abs(x), LR[+(x > 0)]], [Math.abs(y), y > 0 ? 'ArrowDown' : 'ArrowUp']].sort((m, n) => n[0] - m[0]); return s[1][0] > s[0][0] * 0.4
@@ -99,7 +132,7 @@
         Duo.cap(c, way()[0], t.x + (t.x > 640 ? 1 : -1) * (t.s * 0.5 + 46), t.y, st.t); },
       bot: () => (turn() ? [{ do: 'key', key: way()[0] }] : null) };
   };
-  Duo.BY = { memo: 'pick', pic: 'steer', move: 'hush', dark: 'torch' }; // งานประจำวิธีเล่น
+  Duo.BY = { memo: 'pick', pic: 'steer', move: 'hush', dark: 'torch', order: 'slip', make: 'echo' }; // งานประจำวิธีเล่น
 
   // ---- ของที่ใช้ร่วม
   // ปุ่มใหญ่บนเวที เด้งบอกว่าต้องกดอะไร
@@ -107,6 +140,9 @@
     (d) => U.key(d, -w / 2, -29, w, 58, s, null, 'hot')); };
   Duo.tag = (c, x, who, what, col) => { const s = T.duo.who(who, what); U.put(c, 'tag' + s, 260, 80, x, 675, 1, (d) => { const w = U.width(d, s, 27) + 32;
     V.piece(d, V.box2(-w / 2, -25, w, 50, 14), col, 6); U.text(d, s, 0, 10, 27); }); };
+  // วับบินอยู่ที่ x, y
+  Duo.fly = (c, x, y, size, mood, t) => { const w = size * Art.PAPER_PAD; V.paste(c, Art.paperDuo('wab', mood, size > 80 ? 108 : 60, Scene.lite ? 0
+    : [0, 1, 2, 1][Math.floor(t * 11) % 4], false), x, y + Math.sin(t * 4) * 3, w, w, 6); };
   // ห่องานให้ stage.js ใช้: จำว่าเตือนเมื่อไร วับอยู่ไหน และวาดแถบล่างนอกเวที
   Duo.make = (st, name) => {
     if (!Duo.jobs[name]) return null; const j = Duo.jobs[name](st), home = [262, Scene.floor(1.16) - 59, 108], pos = home.slice(); let nag = -9, wide = 0;
@@ -114,9 +150,7 @@
     j.fly = (dt) => { const g = (st.phase === 'play' && j.at && j.at()) || home, k = Scene.lite ? 1 : Math.min(1, dt * 11); pos.forEach((v, i) => {
       pos[i] = Math.abs(g[i] - v) < 1 ? g[i] : v + (g[i] - v) * k; }); j.away = g !== home || pos[0] !== home[0] || pos[1] !== home[1]; };
     j.actor = (c, s) => { const happy = s.fin || s.clear || j.away, mood = happy ? 'happy' : j.nagged() ? 'oops' : 'normal';
-      if (!j.away) { Scene.actor(c, 'wab', mood, 108, 262, 1.16, s.hop(1)); return; } const size = pos[2] > 80 ? 108 : 60, w = size * Art.PAPER_PAD;
-      V.paste(c, Art.paperDuo('wab', mood, size, Scene.lite ? 0 : [0, 1, 2, 1][Math.floor(st.t * 11) % 4], false), pos[0],
-        pos[1] + Math.sin(st.t * 4) * 3, w, w, 6); };
+      if (!j.away) { Scene.actor(c, 'wab', mood, 108, 262, 1.16, s.hop(1)); return; } Duo.fly(c, pos[0], pos[1], pos[2] > 80 ? 108 : 60, mood, st.t); };
     j.bar = (c) => { // ปุ่มที่กดอยู่ยุบลง ปุ่มที่ต้องกดสว่าง
       const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : []; wide = wide || j.keys.reduce((n, k) => n + KEY[k][1], 0) + U.width(c, j.word,
         27) + 44; U.put(c, 'bar' + j.word, wide + 60, 130, 218 + wide / 2, 674, 1, (d) => { U.card(d, -wide / 2, -34, wide, 68, 'nav', 14); U.text(d, j.word,

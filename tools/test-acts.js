@@ -22,5 +22,32 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
     const at = (m, i) => ({ x: m.x + 60, y: m.y + 39 + i * 62 }), m = s.menu; await DO.click(p, at(m, m.list.findIndex((k) => k !== m.need)));
     s = await now(p); need(s.menu && s.menu.bad.length === 1 && s.hits === 0, 'เลือกผิดเมนูต้องยังเปิด'); await DO.click(p, at(m, m.list.indexOf(m.need)));
     await until(p, () => window.Game.stage.now.hits === 1).catch(() => need(false, 'เลือกถูกต้องซ่อมเสร็จ')); clean(p); await p.context().close(); };
-  await Promise.all([knock(), lift(), tool()]);
+  const g = (p, fn, a) => p.evaluate(fn, a);
+  // ตามใบสั่ง: บานที่ไม่อยู่ในใบนับว่าพลาด บานที่ถูกจึงเปิด / จอดผิดชั้นนาน ๆ นับว่าพลาด แค่ผ่านไม่นับ
+  const order = async () => { const p = await start('#s2z1-order'), wrong = await g(p, () => { const s = window.Game.stage.now;
+    const t = s.targets[s.targets.findIndex((_, i) => i !== s.next)]; return { x: t.x, y: t.y }; }); await DO.dblclick(p, wrong); let s = await now(p);
+  need(s.hits === 0 && s.miss >= 1, 'เคาะบ้านที่ไม่ได้นัดต้องนับว่าพลาด ' + JSON.stringify(s)); await p.context().close();
+  const q = await start('#s2z2-order'); await g(q, () => { window.Game.stage.now.lift.used = true; }); // จอดชั้นที่ไม่ใช่ข้อแรก
+  await until(q, () => { const w = window.Game.stage.now; return window.Game.hint.state().miss >= 1 || !w.targets.some((t) => t.f === w.lift.to); });
+  need((await now(q)).hits === 0, 'จอดผิดชั้นต้องไม่ส่งของ'); clean(q); await q.context().close(); };
+  // แต่งเพลง: แต่งใหม่แล้วช่องว่างหมด เพื่อนลุกไปกลางเพลงแล้ววับเล่นต่อจนจบฉาก
+  const song = async () => { const p = await start('#s2z1-make-2p'), step = async () => { const s = await g(p, () => window.Game.stage.now.bot());
+    for (const a of s || []) await DO[a.do](p, a); await p.waitForTimeout(60); }; need(await p.locator('.low .btn').isDisabled(),
+      'ยังไม่แต่ง กดแต่งใหม่ไม่ได้');
+  await step(); await until(p, () => window.Game.stage.now.made.length === 1); await p.click('.low .btn');
+  need(await g(p, () => window.Game.stage.now.made.length === 0), 'แต่งใหม่ต้องว่างทุกช่อง');
+  for (let i = 0; i < 40 && !await g(p, () => window.Game.stage.now.beat > 0); i++) await step(); need(await g(p, () => window.Game.stage.now.echo),
+    'ต้องเป็นตาเพื่อน');
+  await g(p, () => window.Game.players.set(1)); await until(p, () => window.Game.stage.now.n === 1); clean(p); await p.context().close(); };
+  // แต่งบ้าน: ยังทาไม่พอกดเสร็จไม่ได้ ทาทับเปลี่ยนสีได้
+  const paint = async () => { const p = await start('#s2z3-make'), pick = async (i) => { const t = await now(p); await DO.right(p, t);
+    const m = (await now(p)).menu;
+    need(m && m.list.length === 5, 'ต้องมี 5 สี'); await DO.click(p, { x: m.x + 60, y: m.y + 39 + i * 62 }); };
+  const at = await now(p); await pick(0); const c = () => g(p, () => window.Game.stage.now.targets[0].pick), a = await c();
+  await DO.right(p, at); const m = (await now(p)).menu; await DO.click(p, { x: m.x + 60, y: m.y + 39 + 62 });
+  need(a === 'red' && await c() === 'blue', 'ทาทับต้องเปลี่ยนสี'); need(await p.locator('.low .btn').isDisabled(), 'ทาส่วนเดียวยังกดเสร็จไม่ได้');
+  for (let i = 0; i < 3; i++) await pick(i); await until(p, () => !document.querySelector('.low .btn').disabled).catch(() => need(false,
+    'ทาครบสี่ส่วนต้องกดเสร็จได้')); await p.click('.low .btn');
+  await until(p, () => window.Game.stage.now.phase === 'clear'); clean(p); await p.context().close(); };
+  await Promise.all([knock(), lift(), tool(), order(), song(), paint()]);
 };

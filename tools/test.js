@@ -60,7 +60,9 @@ async function bot(p, ms = 90000, stop) {
 const still = async (p) => { let was = '', same = 0; await p.waitForTimeout(300); for (let i = 0; i < 40 && same < 3; i++) { const now = await p.evaluate(() =>
   [...document.querySelectorAll('#ui button, #ui .card')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round);
     }).join());
-  same = now === was ? same + 1 : 0; was = now; await p.waitForTimeout(100); } };
+  // ป้ายที่ยังไม่เริ่มเลื่อนก็ดูเหมือนนิ่ง จึงต้องรอให้ภาพเคลื่อนไหวของหน้าเล่นจบด้วย
+  const busy = await p.evaluate(() => document.getAnimations().some((a) => a.playState !== 'finished' && a.effect.getTiming().iterations !== Infinity));
+  same = now === was && !busy ? same + 1 : 0; was = now; await p.waitForTimeout(100); } };
 const clean = (p) => need(!p.errors.length, p.errors.join('\n'));
 
 // คำใบ้ของท่าที่ไม่มีคำว่าพลาด และของจอจริง
@@ -132,7 +134,7 @@ async function dealCheck() {
     const start = (fresh) => { const st = G.stage.start(s, +z.slice(1), fresh, w), sig = st.type ? st.sig() : st.desk ?
       JSON.stringify([st.targets.map((t) => t.at)])
       : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n, G.rounds.rng(id, w === 'pic' ? 0 : st.set, n)); place(m.list);
-        return w === 'pic' ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y]), m.order]); });
+        return w === 'pic' ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y, t.need, t.ask]), m.order]); });
       if (st.close) st.close(); return [].concat(sig); };
     for (let i = 0; i < 8; i++) { const a = start(true); if (seen.slice(-3).flat().some((x) => a.includes(x))) out.push(`${id} ${w} โจทย์ซ้ำรอบที่ ${i + 1}`);
       seen.push(a); }
@@ -415,7 +417,8 @@ const SUITES = {
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
     for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark', 's1z3-2p', 's1z1-move-2p',
-      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p']) await slowZone(id);
+      's1z2-dark-2p', 's4z2', 's4z2-order-2p', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p', 's2z2-dark',
+      's2z2-dark-2p', 's2z1-make', 's2z1-order', 's2z3-make-2p']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {

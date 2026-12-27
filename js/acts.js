@@ -21,7 +21,8 @@
     down: (e, st) => {
       if (e.button === 'right') { Hint.wrongButton(); return null; } if (e.button !== 'left') return null;
       const t = st.near(e.x, e.y), was = st.tap; st.tap = null; if (!t) return 'miss'; if (t.done) { t.jump = 1; return null; }
-      cry(st, t.x + (was ? 34 : -34), roof(t) - 44, t.bell ? T.ring : T.knock); if (t.bell || (was && was.t === t && st.t - was.at <= gap(st))) return t;
+      cry(st, t.x + (t.bell ? 0 : was ? 46 : -46), roof(t) - 44, t.bell ? T.ring : T.knock);
+        if (t.bell || (was && was.t === t && st.t - was.at <= gap(st))) return t;
       t.jump = 0.5; st.tap = { t, at: st.t }; st.lost = null; return null;
     },
     tick: (st) => { if (st.tap && st.t - st.tap.at > gap(st)) { st.lost = st.tap; st.lost.end = st.t; st.tap = null; st.miss(st.lost.t); } return []; },
@@ -34,6 +35,9 @@
       if (left > 0) { c.strokeStyle = '#ffe07a'; c.lineWidth = 6; c.beginPath(); c.arc(x + 27, y, 28, -1.571, -1.571 + left * 6.283); c.stroke(); }
       c.globalAlpha = 1;
     },
+    // เล่นตาม
+    sound: (st, t) => { [-46, 46].slice(t.bell ? 1 : 0).forEach((x) => cry(st, t.x + (t.bell ? 0 : x), roof(t) - 44 - (x > 0 ? 16 : 0),
+      t.bell ? T.ring : T.knock)); },
     point: (st, t) => (st.tap ? null : { x: t.x, y: t.y - t.s * 0.24, r: t.s * 0.98, side: 'up' }),
     bot: (st, t) => [{ do: t.bell ? 'click' : 'dblclick', x: t.x, y: t.y }]
   };
@@ -41,11 +45,13 @@
   // ---- ลิฟต์: หมุนล้อขึ้นลง หยุดแล้วลิฟต์เข้าชั้นเอง  เป้าต้องมี f = ชั้น (0 ล่างสุด) และ side = -1 ซ้าย 1 ขวา
   const L = (A.liftAt = { x: 640, base: [582, 451, 320], gear: [972, 512], up: [1066, 474], down: [1066, 552] }), TOP = L.base.length - 1,
     floorY = (f) => L.base[0] + (L.base[TOP] - L.base[0]) * (f / TOP), over = (e, p) => Math.hypot(e.x - p[0], e.y - p[1]) < 38;
-  const steer = (st, d) => { const v = st.lift; v.to = Math.max(0, Math.min(TOP, v.to + d)); v.way = Math.sign(d); v.idle = 0; v.used = true; };
+  const steer = (st, d) => { const v = st.lift; v.to = Math.max(0, Math.min(TOP, v.to + d)); v.way = Math.sign(d); v.idle = 0; v.used = true;
+    v.told = -1; };
   A.lift = {
-    how: (t, st) => 'wheel' + (st.plan.secret ? '' : t.f > st.lift.to ? 'up' : t.f < st.lift.to ? 'down' : ''), seek: true,
+    how: (t, st) => 'wheel' + (st.plan.secret && !Hint.state().trail ? '' : t.f > st.lift.to ? 'up' : t.f < st.lift.to ? 'down' : ''), seek: true,
     begin: (st) => { const v = st.lift || { y: 0, spin: 0 }, t = st.targets[st.next]; Object.assign(v, { way: 0, idle: 9, used: false, rest: 0 });
-      v.to = Math.round(v.y); if (t && t.f === v.to) v.to = t.f > TOP / 2 ? 0 : TOP; st.lift = v; }, // ห้ามเริ่มตรงชั้นที่ต้องไป
+      v.to = Math.round(v.y); if (t && t.f === v.to) v.to = t.f > TOP / 2 ? 0 : TOP;
+      if (!st.lift) v.y = v.to; st.lift = v; }, // ห้ามเริ่มตรงชั้นที่ต้องไป
     wheel: (e, st) => { steer(st, (-Math.max(-300, Math.min(300, e.dy)) / 100) * C.lift.notch); return null; },
     // เมาส์ที่ล้อเสีย กดลูกศรข้างเฟืองแทนได้
     down: (e, st) => { const d = over(e, L.up) ? 1 : over(e, L.down) ? -1 : 0; if (e.button !== 'left' || !d) return null; const v = st.lift;
@@ -54,18 +60,30 @@
       const v = st.lift, was = v.y; v.idle += dt;
       if (v.idle > C.lift.rest && v.to % 1) { const f = Math.floor(v.to), u = v.to - f; v.to = f + +(u > (v.way > 0 ? 0.3 : 0.7)); } // ดูดไปทางที่หมุน
       v.y += (v.to - v.y) * Math.min(1, dt * (Scene.lite ? 30 : 8)); if (Math.abs(v.to - v.y) < 0.02) v.y = v.to; v.spin += (v.y - was) * 2.6;
-      v.rest = v.y === v.to && !(v.to % 1) && v.idle > C.lift.rest ? v.rest + dt : 0; if (v.rest < C.lift.stop) return [];
-      return st.targets.filter((t) => !t.done && t.f === v.to && t.show > 0.6);
+      // ยังไม่ได้หมุน ช่างที่ชั้นนี้ยังไม่ขึ้น
+      v.rest = v.y === v.to && !(v.to % 1) && v.idle > C.lift.rest ? v.rest + dt : 0; if (v.rest < C.lift.stop || !v.used) return [];
+      const here = st.targets.filter((t) => !t.done && t.f === v.to && t.show > 0.6);
+      // ตามใบสั่ง: จอดผิดชั้นแล้วหยุดอยู่สักพัก นับว่าพลาด แค่ผ่านไม่นับ
+      if (here.length && !here.some(st.ok) && !st.turn() && v.rest > C.lift.wrong && v.told !== v.to) { v.told = v.to; st.miss(here[0]); }
+      return here;
     },
     above: (c, st) => { // ลิฟต์ เฟือง และช่างที่เดินเข้าลิฟต์
       if (st.phase === 'over') return; // หน้าจบเป็นการ์ดเต็มจอ
-      const v = st.lift, y = floorY(v.y), on = st.targets.filter((t) => t.done), t = st.targets[st.next], d = t && st.phase === 'play' ? t.f - v.to : 0;
+      const v = st.lift, y = floorY(v.y), on = st.targets.filter((t) => t.done), t = st.targets[st.next], cargo = st.own.cargo, h = Hint.state(),
+        d = t && st.phase === 'play' && (!st.plan.secret || h.trail || h.demo) ? t.f - v.to : 0;
+      if (st.own.nums) L.base.forEach((b, i) => U.put(c, 'floor' + i, 60, 60, L.x - 82, b - 58, 1, (g) => { V.piece(g, V.disc(0, 0, 23), '#ffcf4a', 5);
+        U.text(g, String(i + 1), 0, 10, 29); })); // เลขชั้น
       c.fillStyle = '#ffe9c4'; c.fillRect(L.x - 3, 192, 6, Math.max(0, y - 316));
       U.put(c, 'lift', 180, 160, L.x, y - 64, 1, (g) => { g.translate(0, 64); D.lift(g); });
-      on.forEach((o, i) => { const u = Math.min(1, (st.t - o.at) / 0.6), e = Scene.lite ? 1 : u * u * (3 - 2 * u), x = o.x + (L.x - 40 + i * 40 - o.x) * e,
+      if (cargo) { const box = (x, b) => U.put(c, 'cargo', 160, 150, x, b, 0.36, (g) => D.parcel(0)(g)), n = st.targets.length - on.length; // พัสดุ
+        if (st.phase === 'play') for (let i = 0; i < n; i++) box(L.x + (i - (n - 1) / 2) * 38, y - 30);
+        on.forEach((o) => { const u = Math.min(1, (st.t - o.at) / 0.6), e = Scene.lite ? 1 : u * u * (3 - 2 * u), q = floorY(o.f);
+          box(L.x + (o.x - o.side * 46 - L.x) * e, q - 30 + (o.y + 52 - q + 30) * e - Math.sin(e * 3.14) * 40 + o.up); }); }
+      else on.forEach((o, i) => { const u = Math.min(1, (st.t - o.at) / 0.6), e = Scene.lite ? 1 : u * u * (3 - 2 * u), x = o.x + (L.x - 40 + i * 40 - o.x) * e,
         b = o.y + 6 + (y - 48 - o.y) * e - Math.sin(e * 3.14) * 40, w = 150 - 78 * e; c.drawImage(Art.friend('mole', 'awake').img, x - w / 2, b - w / 2, w,
           w); });
-      if (on.length) U.put(c, 'liftbar', 180, 80, L.x, y - 28, 1, (g) => { g.translate(0, 28); for (const x of [-60, -20, 20, 60]) Art.paper.line(g, [[x, -46],
+      if (on.length || cargo) U.put(c, 'liftbar', 180, 80, L.x, y - 28, 1, (g) => { g.translate(0, 28); for (const x of [-60, -20, 20, 60]) Art.paper.line(g,
+        [[x, -46],
         [x, -10]], 5, '#e2882c'); Art.paper.line(g, [[-60, -46], [60, -46]], 6, '#e2882c'); });
       c.save(); c.translate(...L.gear); c.rotate(v.spin); U.put(c, 'gear', 170, 170, 0, 0, 0.9, D.gear); c.restore();
       [[L.up, -1, d > 0], [L.down, 1, d < 0]].forEach(([p, e, hot]) => U.put(c, 'updown' + e + hot, 90, 90, p[0], p[1], 1, (g) => {
@@ -90,7 +108,8 @@
     how: (t, st) => (st.menu ? 'left' : 'right'), begin: (st) => { st.menu = null; },
     down: (e, st) => {
       const m = st.menu; if (m && e.button === 'left') { const i = row(m, e.x, e.y); if (i < 0) { st.menu = null; return null; } const k = m.list[i];
-        if (m.bad.includes(k) || !st.free(m.t)) return null; if (k === m.t.need) { st.menu = null; return m.t; } m.bad.push(k); m.shake = st.t; st.miss(m.t);
+        if (m.bad.includes(k) || !st.free(m.t)) return null; if (st.plan.free || k === m.t.need) { st.menu = null; m.t.pick = k; return m.t; } m.bad.push(k);
+          m.shake = st.t; st.miss(m.t);
           return null; }
       if (e.button !== 'left' && e.button !== 'right') return null; const t = st.near(e.x, e.y); st.menu = null; if (!t) return 'miss';
       if (t.done) { t.jump = 1; return null; } if (e.button === 'left') { Hint.wrongButton('right'); st.miss(t); return null; }
@@ -98,7 +117,10 @@
       st.menu = { t, list: t.list, bad: [], x: Math.min(e.x + 44, 1092 - MW), y: Math.min(e.y + 16, 604 - h) }; return null;
     },
     front: (c, st) => {
-      const m = st.menu; if (!m) return; const h = 16 + m.list.length * MH, at = row(m, In.tip.x, In.tip.y);
+      // ส่วนที่เลือก
+      const m = st.menu; if (!m) return; if (m.t.box) { const [w, q, a, b] = m.t.box; c.strokeStyle = '#fff3a8'; c.lineWidth = 6; c.setLineDash([14, 10]);
+        B(m.t.x + (a || 0) - w / 2 - 5, m.t.y + (b || 0) - q / 2 - 5, w + 10, q + 10, 14)(c); c.stroke(); c.setLineDash([]); }
+      const h = 16 + m.list.length * MH, at = row(m, In.tip.x, In.tip.y);
       const sway = m.shake && !Scene.lite ? Math.max(0, 0.4 - (st.t - m.shake)) * Math.sin(st.t * 50) * 16 : 0, x = m.x + sway;
       U.put(c, 'menu' + h, MW + 60, h + 60, x + MW / 2, m.y + h / 2, 1, (g) => U.card(g, -MW / 2, -h / 2, MW, h, 'cream', 14));
       m.list.forEach((k, i) => { const y = m.y + 8 + i * MH, bad = m.bad.includes(k); if (i === at && !bad) { c.fillStyle = '#ffd27a'; B(x + 8, y, MW - 16, MH,
