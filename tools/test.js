@@ -193,7 +193,9 @@ async function slowZone(id) {
   await p.evaluate((h) => { location.hash = '#' + h; }, id); await onPage(p, 'play', 40000);
   const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(), stop = Date.now() + 7000;
     // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 7 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
-    await bot(p, 110000, () => id !== 's1z3' && Date.now() > stop); const b = await now(),
+    // s9z4 คลิกเพื่อนครบแล้วอยู่ดูต่อให้ครบ 7 วินาทีเท่ากัน ไม่ไปใบสรุปก่อน
+    await bot(p, 110000, async (n) => { if (id === 's9z4' && n > 2) await p.waitForTimeout(Math.max(1, stop + 1 - Date.now()));
+      return id !== 's1z3' && Date.now() > stop; }); const b = await now(),
     fps = Math.round((b[0] - a[0]) / (b[1] - a[1])); if (args.includes('--log')) console.log(`  ${id} ความลื่น ${fps} ภาพต่อวินาที`);
   clean(p); await p.context().close(); need(fps >= 30, `${id} ช้ากว่างบ ได้ ${fps} ภาพต่อวินาที`); // ปิดหน้าก่อน ไม่งั้นแย่งเครื่องโซนถัดไป
 }
