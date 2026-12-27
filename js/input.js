@@ -84,6 +84,8 @@
       state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
       if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
+      // ปุ่มลัดของเบราว์เซอร์ที่ชนกับปุ่มลัดในเกม (คัดลอก วาง ย้อนกลับ บันทึก)
+      if (!typing && e.ctrlKey && /^Key[CVXZASDFP]$/.test(e.code)) e.preventDefault();
       call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
       hotkey(e);
     });

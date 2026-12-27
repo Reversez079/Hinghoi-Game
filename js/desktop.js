@@ -18,7 +18,8 @@
   //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files,
   //   place: { โปรแกรม: [x, y, กว้าง, สูง] } หน้าต่างเปิดครั้งแรกตรงไหน (ไม่ใส่ = เยื้องกันไปทีละบาน) }
   Desk.open = (o) => {
-    Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
+    Desk.close(); opt = Desk.opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc;
+      rise = Desk.zoom = 0;
       pose = '';
     bar = el('div', 'tbar'); startBtn = taskbar('start', T.start); startBtn.onclick = () => { tell('click', 'start'); toggle(start.hidden); };
     const find = add(bar, 'button', 'find', I.find + T.find); find.onclick = () => toggle(start.hidden);
@@ -93,7 +94,8 @@
     if (e) e.classList.add('lit'); };
   // id ของที่ต้องคลิกเพื่อปิดหน้าต่างบนสุด (ย่ออยู่ = ปุ่มบนแถบงานก่อน) ไม่มีหน้าต่างเปิดอยู่คืน null
   Desk.last = () => { const [k] = Object.keys(wins).sort((a, b) => wins[a].classList.contains('min') - wins[b].classList.contains('min')
-    || wins[b].style.zIndex - wins[a].style.zIndex); return !k ? null : wins[k].classList.contains('min') ? k : 'x:' + k; };
+    || wins[b].style.zIndex - wins[a].style.zIndex); const m = k && wins[k].querySelector('.shade .main'); // มีหน้าต่างถามค้างอยู่ ตอบก่อน
+    return !k ? null : wins[k].classList.contains('min') ? k : m ? m.dataset.id : 'x:' + k; };
   Desk.tidy = () => { Object.keys(wins).forEach((k) => shut(k)); toggle(false); ctx.hidden = true; unpick(pc); }; // เก็บจอให้โล่งก่อนข้อใหม่
 
   // แถบงาน
@@ -150,7 +152,9 @@
       const [mi, ma, x] = w.querySelectorAll('.wctl button'),
       head = w.querySelector('.wtop');
     const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
-    mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { shut(k); tell('close', k); };
+    mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { if (w.ask && w.ask()) return; shut(k); tell('close', k); };
+      // w.ask() คืน true = โปรแกรมขอถามก่อน (ยังไม่บันทึก) w.done() = ปิดจริง
+      w.done = () => { shut(k); tell('close', k); };
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
     head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k); stretch(w, k);
     (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k, { id: arg }); return w;

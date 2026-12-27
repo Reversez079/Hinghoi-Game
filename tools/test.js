@@ -305,6 +305,7 @@ const SUITES = {
   replay4: () => require('./test-replay4.js')({ open, onPage, until, good, clean, need, DO }), // วิธีเล่นซ้ำด่าน 4
   panes: () => require('./test-panes.js')({ open, onPage, until, clean, need, DO }), // ทำพลาดในด่าน 5
   panes2: () => require('./test-panes2.js')({ open, onPage, until, clean, need, DO }), // ทำพลาดในวิธีเล่นซ้ำของด่าน 5
+  files: () => require('./test-files.js')({ open, onPage, until, clean, need, DO }), // ทำพลาดในด่าน 6
   more: () => require('./test-more.js')({ open, onPage, until, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
@@ -444,7 +445,8 @@ const SUITES = {
       's2z1-make-2p', 's3z1-order', 's3z1-memo-2p', 's3z2-order-2p', 's3z2-pic', 's3z2-pic-2p', 's3z3-move', 's3z3-move-2p', 's3z3-make',
         's3z3-make-2p', 's5z1', 's5z2', 's5z3', 's5z4', 's5z5', 's5z1-2p', 's5z2-2p', 's5z3-2p',
         's5z4-2p', 's5z1-order', 's5z1-memo', 's5z2-dark', 's5z2-pic', 's5z3-order', 's5z3-pic', 's5z4-memo', 's5z4-move', 's5z1-memo-2p', 's5z2-dark-2p',
-          's5z2-pic-2p', 's5z3-pic-2p', 's5z4-move-2p']) await slowZone(id);
+          's5z2-pic-2p', 's5z3-pic-2p', 's5z4-move-2p',
+          's6z1', 's6z2', 's6z3', 's6z4', 's6z5', 's6z6', 's6z1-2p', 's6z2-2p', 's6z3-2p', 's6z4-2p', 's6z5-2p']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {

@@ -4,7 +4,8 @@
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, C = Game.config, T = Game.text, In = Game.input,
     Scene = Game.scene,
-    Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132] },
+    Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132],
+      ControlLeft: ['Ctrl', 78], KeyC: ['C', 58], KeyV: ['V', 58], KeyZ: ['Z', 58] },
     NUM = [1, 2, 3, 4, 5, 6].map((n) => { KEY['Digit' + n] = [String(n), 46]; return 'Digit' + n; }),
     LR = ['ArrowLeft', 'ArrowRight'], ALL = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'], held = (k) => In.keys.has(k), BLUE = '#7fd0f4';
   const top = (st, t) => t.y - t.up * (st.def.leave === 'down' ? -1 : 1), left = (st) => st.targets.filter((t) => !t.done);
@@ -183,7 +184,9 @@
     j.actor = (c, s) => { const happy = s.fin || s.clear || j.away, mood = happy ? 'happy' : j.nagged() ? 'oops' : 'normal';
       if (!j.away) { Scene.actor(c, 'wab', mood, 108, 262, 1.16, s.hop(1)); return; } Duo.fly(c, pos[0], pos[1], pos[2] > 80 ? 108 : 60, mood, st.t); };
     j.bar = (c) => { // ปุ่มที่กดอยู่ยุบลง ปุ่มที่ต้องกดสว่าง
-      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : []; const keys = j.keys;
+      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : [];
+      if (j.quiet && j.quiet()) { Duo.tag(c, 104, who.keys, T.keys, '#9adcf4'); return; }
+      const keys = j.keys; // quiet = แป้นพิมพ์ใหญ่ขึ้นมาแทนแถบปุ่ม
         if (wide.n !== keys.length) wide = { n: keys.length, w: keys.reduce((n, k) => n + KEY[k][1], 0) + U.width(c, j.word,
         27) + 44 }; const w0 = wide.w; U.put(c, 'bar' + j.word + keys.length, w0 + 60, 130, 218 + w0 / 2, 674, 1, (d) => { U.card(d, -w0 / 2, -34, w0, 68,
           'nav', 14); U.text(d, j.word,

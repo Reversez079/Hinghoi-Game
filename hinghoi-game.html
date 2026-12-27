@@ -365,6 +365,34 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .shape svg { width: 100%; height: 100%; }
 .shape g { transition: fill .25s; }
 .shape:hover { background: rgba(74, 159, 240, .16); }
+
+/* บันทึกไฟล์ใน Notepad (ด่าน 6) */
+.wmenu button { padding: 2px 12px; border-radius: 6px; }
+.wmenu button:hover { background: #e4ebf7; }
+.ctx.drop { left: 10px; top: 92px; width: 300px; z-index: 6; }
+.ctx.drop kbd { margin-left: auto; color: #6a7083; font: inherit; }
+.files-on textarea { font-size: 32px; line-height: 48px; }
+.shade { position: absolute; inset: 52px 0 0; z-index: 7; background: rgba(40, 46, 66, .28); display: flex; align-items: center; justify-content: center; }
+.dlg { width: 560px; background: #f7f8fc; border: 1px solid #aeb6ca; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); padding: 16px 22px;
+  display: flex; flex-direction: column; gap: 12px; }
+.dlg b { font-size: 25px; }
+.dlg p { margin: 0; }
+.dlg .where { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #cfd5e2; border-radius: 6px; padding: 6px 12px;
+  white-space: pre; }
+.dlg .where svg { width: 26px; }
+.dlg label { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.dlg input { flex: 1; min-width: 0; font: inherit; font-size: 28px; color: #1b1b1f; padding: 6px 12px; border: 2px solid #8d97ab; border-radius: 6px; background: #fff; }
+.dlg input:focus { border-color: #0f6cbd; outline: 0; }
+.dlg input.shake { animation: nope .35s; border-color: #c42b1c; }
+@keyframes nope { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+.dlg .why { min-height: 30px; color: #c42b1c; }
+.dlg footer { display: flex; gap: 12px; justify-content: flex-end; }
+.dlg footer button { min-width: 126px; padding: 9px 16px; border-radius: 7px; background: #fff; border: 1px solid #b9c0d2; }
+.dlg footer button:hover { background: #e9f1fb; }
+.dlg footer .main { background: #0f6cbd; color: #fff; border-color: #0f6cbd; }
+.dlg footer .main:hover { background: #0c5a9e; }
+.dark-out { position: absolute; inset: 0; z-index: 990; background: #05060c; animation: lights 1.5s forwards; pointer-events: none; }
+@keyframes lights { 60% { opacity: 1; } 100% { opacity: 0; } }
 </style>
 </head>
 <body>
@@ -489,6 +517,13 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         move: { lens: [1, 2, 2, 3], rooms: [3, 4, 4, 5], stay: [3.6, 2.9, 2.3], peek: [1, 0.7, 0.45], size: [104, 100, 96] } },
       // ระบายกี่รูป  ระบายสีบังชื่อสีในบันทึกตั้งแต่บรรทัดที่ 2
       s5z5: { tasks: 5, next: 1.1, place: { note: [160, 12, 560, 500], paint: [330, 194, 936, 378] } },
+      // ด่าน 6: gap = เคาะสองทีห่างกันได้กี่วินาที  count = กี่กล่องหรือกี่รอบ
+      s6z1: { count: 3, gap: 0.8 },
+      s6z2: { count: 3, gap: 0.8, boxes: [[3, 1], [4, 2], [5, 3]] }, // [กล่องทั้งหมด, ยังไม่บันทึกกี่ใบ] แต่ละพายุ
+      s6z3: { count: 3, gap: 0.8, sort: [[2, 2], [3, 4]], ask: 2 }, // [กี่แฟ้ม, กี่กล่อง] แล้วตุ้ยขอกี่กล่อง
+      s6z4: { count: 4, gap: 0.8, deep: [2, 3, 3, 3] }, // เดินกี่ชั้น (นับกล่องด้วย) ฉากสุดท้ายเด็กบอกที่อยู่เอง
+      s6z5: { count: 3, gap: 0.8, pots: [1, 2, 2], colors: [1, 1, 2], oops: [0, 0, 1] },
+      s6z6: { tasks: 8, next: 0.9, place: { note: [330, 40, 700, 440] } }, // สองรอบ รอบละ 4 ขั้น: พิมพ์ บันทึก ปิด เปิดกลับมา
       s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
       // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขใน scenes คือขนาดเป้า
       s1z3: { scenes: [[130], [100, 96, 92, 88, 84], [84, 80, 76, 72, 68], [70, 66, 62, 58, 54], [58, 54, 50, 47, 44]] }
@@ -516,6 +551,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       quack: 'กดค้าง ให้เป็ดรอ', drive: 'ขับรถไปตามทาง', deck: 'ติดของแต่งบ้าน', warm: 'กดค้าง ให้รังอุ่น', hush: 'กดค้าง ให้หยุดบิน',
       torch: 'เลื่อนไฟฉาย', pick: 'เลือก แล้วกด', steer: 'พาแสงไปโคมถัดไป',
       wave: 'ให้ฮูกโบกมือตอบ', down: 'กดค้าง พาฮูกลงบันได', enter: 'กดค้าง พาฮูกเข้าห้อง', out: 'กดค้าง พาฮูกออกจากห้อง',
+      name: 'พิมพ์ชื่อกล่อง', lamp: 'กดสลับ จุดตะเกียง', folder: 'เลือกแฟ้มที่จะเปิด', choose: 'อ่านที่อยู่ เลือกแฟ้ม', path: 'เลือกแฟ้ม แล้วกด',
+        clone: 'กดปุ่มลัด',
       door: 'กดเลขเปิด แล้วปิด', glue: 'กดให้ติดกัน', grow: 'กดค้าง ยืดห้อง', tell: 'กดเลขห้อง', freeze: 'กดค้าง ให้ฮูกหยุด',
       who: (n, what) => `คนที่ ${n} ${what}`, man: (n) => `คนที่ ${n}`, sign: 'เปิดป้าย', again: 'รอบหน้าสลับที่',
       keysTurn: 'ตาคนแป้น', mouseTurn: 'ตาคนเมาส์' },
@@ -593,6 +630,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       s5z4: { n: 'ปลุกห้อง', memo: 'เรียกฮูกที่ถามหา', move: 'ฮูกย้ายห้อง ตามให้ทัน', goal: 'หาฮูกที่ซ่อนอยู่', word: (t, st) => st.ask,
         can: 'เรียกหน้าต่างที่ย่อไว้กลับมา' },
       s5z5: { goal: 'ระบายสีตามรายการ', can: 'สลับสองโปรแกรม' },
+      s6z1: { n: 'ใส่กล่อง', goal: 'ใส่รูป ตั้งชื่อ แล้วบันทึก', word: (t, st) => st.ask, can: 'ตั้งชื่อและบันทึกไฟล์' },
+      s6z2: { n: 'พายุมา', goal: 'บันทึกก่อนพายุมา', word: (t, st) => st.ask, can: 'บันทึกก่อนไฟดับ' },
+      s6z3: { n: 'จัดเข้าแฟ้ม', goal: 'เก็บกล่องให้ตรงแฟ้ม', word: (t, st) => st.ask, can: 'จัดไฟล์เข้าแฟ้ม' },
+      s6z4: { n: 'เดินตามที่อยู่', goal: 'เดินตามที่อยู่', word: (t, st) => st.ask, can: 'หาไฟล์จากที่อยู่ของไฟล์' },
+      s6z5: { n: 'โคลนดอกไม้', goal: 'ปลูกดอกไม้ให้เต็มกระถาง', word: (t, st) => st.ask, can: 'คัดลอก วาง และย้อนกลับ' },
+      s6z6: { goal: 'บันทึก แล้วเปิดกลับมา', can: 'บันทึกไฟล์ แล้วเปิดกลับมาได้' },
       s1z4: { goal: 'คลิกรูปนี้', can: 'คลิกรูปบนจอคอม' }
     },
     // หน้าต่างกระดาษในด่าน 5: ชื่อห้อง และคำบนป้ายที่เป้า
@@ -601,6 +644,26 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       ring: 'เหง่งหง่าง!', raise: 'เรียกขึ้นมา', take: 'เก็บ', find: 'หา', room: (n) => `ห้อง ${n}`, seen: 'ห้องที่เคยเปิด', forgot: 'ลืมแล้ว ดูอีกที',
       where: 'ฮูกตัวนี้อยู่ห้องไหน', left: 'ออกไปแล้ว', heads: (n) => `${n} ตัว`, room4: (n) => `อยู่ได้ ${n} ตัว`,
       views: ['หอนาฬิกา', 'กังหันลม', 'ประภาคาร', 'ปราสาท'] }, // ชื่อภาพตามลำดับใน Art.paperProps.view
+    // ด่าน 6: ป้ายที่เป้าและป้ายบอกเหตุผล  kinds = แฟ้มและของในแฟ้ม  tree = แฟ้มซ้อนแฟ้ม  ทุกชื่อกล่องต้องมีภาพใน js/art/sets/story.js
+    store: { save: 'กดบันทึก', stick: 'เลือกรูป', name: 'ชื่อ', own: 'ของฉัน', box: 'ใส่รูป ตั้งชื่อ แล้วบันทึก', boxOwn: 'คิดชื่อเองได้เลย',
+      noPic: 'ใส่รูปก่อน', noName: 'ตั้งชื่อก่อน', more: 'พิมพ์ชื่อให้ครบ', twin: 'ชื่อนี้มีแล้ว', long: 'ชื่อสั้น ๆ พอ',
+        badSign: (ch) => `ชื่อไฟล์ใช้ ${ch} ไม่ได้`,
+      stickers: ['แมว', 'หมา', 'ลิง', 'ช้าง', 'วัว', 'ดาว', 'รถ', 'กล้วย', 'ปลา', 'เรือ', 'ขนม', 'ว่าว', 'บ้าน', 'ไก่'],
+      star: 'ดาว', stormCome: 'พายุมาแล้ว!', stormSave: 'บันทึกให้ครบ ก่อนพายุมา', stormDark: 'ไฟดับ จุดตะเกียงก่อน', stormLook: 'กล่องไหนหายไป',
+      lamp: 'จุดตะเกียง', redraw: 'วาดคืน', unsaved: 'ใบนี้ยังไม่บันทึก', already: 'บันทึกแล้ว', boxFirst: 'เลือกกล่องก่อน', ready: 'พร้อมแล้ว',
+        press: 'กดพร้อมแล้ว',
+      allHere: 'ยังอยู่ครบ!',
+      kinds: { สัตว์: ['แมว', 'หมา', 'ลิง', 'ช้าง', 'วัว', 'ไก่'], ของกิน: ['กล้วย', 'ขนม', 'ไข่'], สวน: ['ต้นไม้', 'ดอกไม้'], รถเรือ: ['รถ', 'เรือ'] },
+      into: (f) => `ลากเข้าแฟ้ม ${f}`, notHere: (n, f) => `${n} ไม่ใช่ ${f}`, shut: 'แฟ้มนี้ยังปิดอยู่', find: (n) => `ตุ้ยขอกล่อง ${n}`, openIt: 'เปิดแฟ้มนี้',
+      give: 'หยิบให้ตุ้ย', isNot: (n) => `ใบนี้คือ ${n}`, look: 'กล่องอยู่แฟ้มไหนนะ',
+      tree: { สัตว์: { บ้านเรา: ['แมว', 'หมา'], ป่า: ['ลิง', 'ช้าง'] }, เมือง: { ถนน: ['รถ', 'บ้าน'], ท่าน้ำ: ['เรือ', 'ปลา'] },
+        สวน: { แปลงผัก: ['หนอน', 'กล้วย'], ลานดิน: ['ต้นไม้', 'ดอกไม้'] }, ครอบครัว: { ในครัว: ['ขนม', 'ไข่'], หน้าบ้าน: ['ยาย', 'ตา'] } },
+      root: 'โรงเก็บของ', addr: 'ที่อยู่', now: 'ตอนนี้อยู่', walk: (n) => `เดินตามที่อยู่ หากล่อง ${n}`, tell: (n) => `บอกที่อยู่ของ ${n}`,
+        knock: 'ดับเบิลคลิก', found: 'เจอแล้ว เปิดเลย',
+      back: 'ย้อนกลับ', waitKeys: 'รอเพื่อนเลือกก่อน', pickIt: 'เลือกแฟ้มนี้', outer: 'เริ่มจากแฟ้มนอกสุด', inner: 'ดูแฟ้มที่กล่องอยู่',
+      clip: 'คัดลอกไว้', seed: 'เลือกดอกนี้', pot: 'เลือกกระถาง', plant: 'ปลูกดอกไม้ให้เต็มกระถาง', wrongOne: 'ผิดดอกแล้ว ย้อนกลับกัน',
+        withCtrl: 'กด Ctrl ค้างด้วย',
+      noUndo: 'ไม่มีอะไรให้ย้อน', undoFirst: 'กด Ctrl + Z ก่อน', seedFirst: 'เลือกดอกไม้ก่อน', copyFirst: 'กด Ctrl + C ก่อน', potFirst: 'เลือกกระถางก่อน' },
     follow: 'บินตามไป', knock: 'ก๊อก!', ring: 'กริ๊ง!', tools: { paint: 'ทาสี', fix: 'ซ่อม', wash: 'ล้าง', red: 'สีแดง', blue: 'สีฟ้า', yellow: 'สีเหลือง',
       green: 'สีเขียว', pink: 'สีชมพู' },
     // ใบสั่งของแต่ละโซน และวิธีคิดเอง
@@ -696,6 +759,16 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       paint: { note: 'รายการสี', shapes: { star: 'ดาว', moon: 'พระจันทร์', kite: 'ว่าว', house: 'บ้าน', tree: 'ต้นไม้', boat: 'เรือ', bell: 'ระฆัง',
         leaf: 'ใบไม้' },
         line: (n, c) => `${n} = สี${c}`, open: (f) => `เปิดบันทึกชื่อ ${f}`, app: 'เปิดโปรแกรมระบายสี', fill: (n) => `ระบายสี${n} ตามบันทึก` },
+      // บันทึกไฟล์ใน s6z6 ใช้คำเดียวกับ Windows 11  jobs = [คำที่พิมพ์, ชื่อไฟล์]
+      save: { new: 'แท็บใหม่', open: 'เปิด', save: 'บันทึก', saveas: 'บันทึกเป็น', title: 'บันทึกเป็น', where: 'เดสก์ท็อป', name: 'ชื่อไฟล์:', ok: 'บันทึก',
+        no: 'ยกเลิก',
+        ask: (n) => `คุณต้องการบันทึกการเปลี่ยนแปลงไปยัง ${n} หรือไม่`, drop: 'ไม่บันทึก', bad: 'ชื่อไฟล์ใช้ \\ / : * ? " < > | ไม่ได้',
+          empty: 'ตั้งชื่อไฟล์ก่อน',
+        twin: 'มีไฟล์ชื่อนี้แล้ว', jobs: [['แมวส้ม', 'แมว'], ['หมาวิ่ง', 'หมา'], ['ช้างน้อย', 'ช้าง'], ['ไก่กินข้าว', 'ไก่'], ['ปลาว่ายน้ำ', 'ปลา'],
+          ['ลิงกินกล้วย', 'ลิง']],
+        type: (w) => `เปิด Notepad พิมพ์ ${w}`, keep: (n) => `บันทึก ตั้งชื่อว่า ${n}`, shut: 'กด ✕ ปิดโปรแกรม',
+          again: (n) => `ไฟดับแล้ว! เปิดไฟล์ ${n} อีกครั้ง`,
+        tip: 'เก็บงานในที่ที่ครูบอก' },
       side: { docs: 'เอกสาร', photo: 'รูปภาพ', down: 'ดาวน์โหลด', song: 'เพลง' }
     }
   };
@@ -870,6 +943,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
       if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
+      // ปุ่มลัดของเบราว์เซอร์ที่ชนกับปุ่มลัดในเกม (คัดลอก วาง ย้อนกลับ บันทึก)
+      if (!typing && e.ctrlKey && /^Key[CVXZASDFP]$/.test(e.code)) e.preventDefault();
       call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
       hotkey(e);
     });
@@ -3031,7 +3106,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, C = Game.config, T = Game.text, In = Game.input,
     Scene = Game.scene,
-    Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132] },
+    Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132],
+      ControlLeft: ['Ctrl', 78], KeyC: ['C', 58], KeyV: ['V', 58], KeyZ: ['Z', 58] },
     NUM = [1, 2, 3, 4, 5, 6].map((n) => { KEY['Digit' + n] = [String(n), 46]; return 'Digit' + n; }),
     LR = ['ArrowLeft', 'ArrowRight'], ALL = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'], held = (k) => In.keys.has(k), BLUE = '#7fd0f4';
   const top = (st, t) => t.y - t.up * (st.def.leave === 'down' ? -1 : 1), left = (st) => st.targets.filter((t) => !t.done);
@@ -3210,7 +3286,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     j.actor = (c, s) => { const happy = s.fin || s.clear || j.away, mood = happy ? 'happy' : j.nagged() ? 'oops' : 'normal';
       if (!j.away) { Scene.actor(c, 'wab', mood, 108, 262, 1.16, s.hop(1)); return; } Duo.fly(c, pos[0], pos[1], pos[2] > 80 ? 108 : 60, mood, st.t); };
     j.bar = (c) => { // ปุ่มที่กดอยู่ยุบลง ปุ่มที่ต้องกดสว่าง
-      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : []; const keys = j.keys;
+      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : [];
+      if (j.quiet && j.quiet()) { Duo.tag(c, 104, who.keys, T.keys, '#9adcf4'); return; }
+      const keys = j.keys; // quiet = แป้นพิมพ์ใหญ่ขึ้นมาแทนแถบปุ่ม
         if (wide.n !== keys.length) wide = { n: keys.length, w: keys.reduce((n, k) => n + KEY[k][1], 0) + U.width(c, j.word,
         27) + 44 }; const w0 = wide.w; U.put(c, 'bar' + j.word + keys.length, w0 + 60, 130, 218 + w0 / 2, 674, 1, (d) => { U.card(d, -w0 / 2, -34, w0, 68,
           'nav', 14); U.text(d, j.word,
@@ -3425,6 +3503,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (end) { st.goal = T.can + st.can; Game.save.star(id, way); Game.save.at(key, 0); } else Game.save.at(key, st.n + 1);
     });
     st.event = (kind, e) => {
+      // ท่าที่ใช้แป้นด้วย (act.key) รับปุ่มเองทั้งเล่นคนเดียวและสองคน
+      if (kind === 'key' && act.key) { if (st.phase !== 'play' || st.next < 0) return; const r = act.key(e, st); if (r === 'miss') st.miss(false);
+        else if (r) hit(r); return; }
       if (kind === 'key') { const d = duo(); if (d && d.key && !e.repeat && st.phase === 'play') d.key(e.code); return; }
       if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; if (st.next < 0) return;
       if (kind === 'down' && st.turn()) { job.nag(); return; }
@@ -4758,7 +4839,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files,
   //   place: { โปรแกรม: [x, y, กว้าง, สูง] } หน้าต่างเปิดครั้งแรกตรงไหน (ไม่ใส่ = เยื้องกันไปทีละบาน) }
   Desk.open = (o) => {
-    Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
+    Desk.close(); opt = Desk.opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc;
+      rise = Desk.zoom = 0;
       pose = '';
     bar = el('div', 'tbar'); startBtn = taskbar('start', T.start); startBtn.onclick = () => { tell('click', 'start'); toggle(start.hidden); };
     const find = add(bar, 'button', 'find', I.find + T.find); find.onclick = () => toggle(start.hidden);
@@ -4833,7 +4915,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     if (e) e.classList.add('lit'); };
   // id ของที่ต้องคลิกเพื่อปิดหน้าต่างบนสุด (ย่ออยู่ = ปุ่มบนแถบงานก่อน) ไม่มีหน้าต่างเปิดอยู่คืน null
   Desk.last = () => { const [k] = Object.keys(wins).sort((a, b) => wins[a].classList.contains('min') - wins[b].classList.contains('min')
-    || wins[b].style.zIndex - wins[a].style.zIndex); return !k ? null : wins[k].classList.contains('min') ? k : 'x:' + k; };
+    || wins[b].style.zIndex - wins[a].style.zIndex); const m = k && wins[k].querySelector('.shade .main'); // มีหน้าต่างถามค้างอยู่ ตอบก่อน
+    return !k ? null : wins[k].classList.contains('min') ? k : m ? m.dataset.id : 'x:' + k; };
   Desk.tidy = () => { Object.keys(wins).forEach((k) => shut(k)); toggle(false); ctx.hidden = true; unpick(pc); }; // เก็บจอให้โล่งก่อนข้อใหม่
 
   // แถบงาน
@@ -4890,7 +4973,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       const [mi, ma, x] = w.querySelectorAll('.wctl button'),
       head = w.querySelector('.wtop');
     const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
-    mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { shut(k); tell('close', k); };
+    mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { if (w.ask && w.ask()) return; shut(k); tell('close', k); };
+      // w.ask() คืน true = โปรแกรมขอถามก่อน (ยังไม่บันทึก) w.done() = ปิดจริง
+      w.done = () => { shut(k); tell('close', k); };
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
     head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k); stretch(w, k);
     (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k, { id: arg }); return w;
@@ -4999,6 +5084,60 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const fit = () => { const k = Math.min(view.clientWidth / 926, view.clientHeight / 250);
       page.style.transform = `translate(${(view.clientWidth - 926 * k) / 2}px,
       ${(view.clientHeight - 250 * k) / 2}px) scale(${k})`; }; new ResizeObserver(fit).observe(view); fit();
+  };
+})();
+</script>
+<script>
+// Notepad ที่บันทึกไฟล์ได้จริงในจอคอมจำลอง (s6z6): เมนูไฟล์ หน้าต่างบันทึกเป็น และถามก่อนปิดเมื่อยังไม่บันทึก
+// ใช้เมื่อ Desk.open({ files: true })  Desk.docs[ชื่อไฟล์] = ข้อความในไฟล์ บันทึกแล้วไอคอนขึ้นบนจอ
+// แจ้งด่านทาง Desk.on: { do: 'file', act: 'menu' | 'dialog' }, { do: 'saved', id: ชื่อ, text }, { do: 'badname' }, { do: 'ask' }
+// id ที่คำใบ้และบอตใช้: paper m:file m:save m:saveas d:name d:ok d:no q:yes q:drop q:no
+(function () {
+  const Game = window.Game, T = Game.text.desk, V = T.save, I = window.Art.deskIcons, Desk = Game.desktop, plain = Desk.apps.note;
+  Desk.docs = {};
+  const el = (p, tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html;
+    return p.appendChild(e); },
+    tell = (what, more) => Desk.on && Desk.on({ do: what, art: 'note', ...more }), btn = (p, id, html, fn, cls) => { const b = el(p, 'button', cls, html);
+      b.dataset.id = id; b.onclick = fn; return b; };
+  // หน้าต่างถามอยู่กลาง Notepad ระหว่างนั้นกดอย่างอื่นใน Notepad ไม่ได้
+  const modal = (w, cls) => { const back = el(w, 'div', 'shade'), d = el(back, 'div', 'dlg ' + cls); return [back, d]; };
+  const later = (w, name) => { w.file = name; w.kept = w.querySelector('textarea').value; w.querySelector('.wtab span').textContent = name;
+    w.dataset.dir = name; };
+  const dirty = (w) => { const t = w.querySelector('textarea'); return t && t.value !== (w.kept || ''); };
+  function write(w, name, then) {
+    const t = w.querySelector('textarea').value, had = name in Desk.docs; Desk.docs[name] = t; later(w, name);
+    if (!had) Desk.icon('note', name, Desk.opt.icons.length + Object.keys(Desk.docs).length - 1, name); tell('saved', { id: name, text: t }); if (then) then();
+  }
+  // บันทึกเป็น: ช่องชื่อไฟล์ว่างไว้ให้เด็กตั้งเอง ชื่อที่ Windows ไม่ให้ใช้ บอกเหตุผลในหน้าต่างเลย
+  function saveAs(w, then) {
+    const [back, d] = modal(w, 'save'); el(d, 'b', '', V.title); el(d, 'div', 'where', `${I.pc}${T.name.pc}  ›  ${V.where}`);
+    const row = el(d, 'label', '', V.name), n = el(row, 'input'), why = el(d, 'div', 'why'), foot = el(d, 'footer'); n.dataset.id = 'd:name'; n.maxLength = 20;
+    n.spellcheck = false; n.value = w.file || '';
+    const no = (t) => { why.textContent = t; n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); n.focus(); tell('badname'); };
+    const ok = () => { const v = n.value.trim(); if (!v) { no(V.empty); return; } if (/[\\/:*?"<>|]/.test(v)) { no(V.bad); return; }
+      if (v in Desk.docs && v !== w.file) { no(V.twin); return; } back.remove(); write(w, v, then); };
+    btn(foot, 'd:ok', V.ok, ok, 'main'); btn(foot, 'd:no', V.no, () => { back.remove(); w.querySelector('textarea').focus(); });
+    n.oninput = () => { why.textContent = ''; tell('naming', { text: n.value }); }; n.onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+    n.focus({ preventScroll: true }); tell('file', { act: 'dialog' });
+  }
+  const save = (w, then) => (w.file ? write(w, w.file, then) : saveAs(w, then));
+  // ปิดก่อนบันทึก โปรแกรมถามแบบเครื่องจริง คืน true = ยังไม่ปิด
+  const ask = (w) => { if (w.querySelector('.shade') || !dirty(w)) return !!w.querySelector('.shade'); const [back, d] = modal(w, 'quiz');
+    el(d, 'b', '', T.noteApp); el(d, 'p', '', V.ask(w.file || T.blank)); const foot = el(d, 'footer'), off = (fn) => () => { back.remove(); if (fn) fn(); };
+    btn(foot, 'q:yes', V.save, off(() => save(w, w.done)), 'main'); btn(foot, 'q:drop', V.drop, off(w.done)); btn(foot, 'q:no', V.no, off()); tell('ask');
+      return true; };
+  Desk.apps.note = (w, name) => {
+    if (!Desk.opt.files) { plain(w, name); return; }
+    w.querySelectorAll('.drop, .shade').forEach((e) => e.remove()); plain(w, name); w.classList.add('files-on'); const t = w.querySelector('textarea'),
+      menu = w.querySelector('.wmenu'), first = menu.firstChild, drop = el(w, 'div', 'ctx drop'); drop.hidden = true; w.ask = () => ask(w);
+    w.file = null; w.kept = ''; t.dataset.id = 'paper'; t.value = Desk.docs[name] || ''; if (name in Desk.docs) later(w, name);
+      else w.querySelector('.wtab span').textContent = T.blank;
+    const file = document.createElement('button'); file.textContent = first.textContent; file.dataset.id = 'm:file'; first.replaceWith(file);
+    file.onclick = () => { drop.hidden = !drop.hidden; if (!drop.hidden) tell('file', { act: 'menu' }); };
+    [['save', () => save(w)], ['saveas', () => saveAs(w)]].forEach(([k, fn]) => btn(drop, 'm:' + k, V[k] + (k === 'save' ? '<kbd>Ctrl+S</kbd>' : ''), () => {
+      drop.hidden = true; fn(); }));
+    t.addEventListener('pointerdown', () => { drop.hidden = true; });
+    w.onkeydown = (e) => { if (e.ctrlKey && e.code === 'KeyS') { e.preventDefault(); if (!w.querySelector('.shade')) save(w); } };
   };
 })();
 </script>
@@ -6865,6 +7004,526 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
           mini(1, 200, 160, -1, () => {})(c); c.restore();
           c.translate(30, 24); c.scale(0.8, 0.8); mini(3, 200, 160, -1, () => {})(c); },
       cast: (c, S, s) => { wab(S, c, s, 1000); } }
+    }
+  });
+})();
+</script>
+<script>
+// ท่า store ของด่าน 6: คลิก เคาะ ลาก และกดแป้นในโซนเดียวกัน  กติกาของแต่ละโซนอยู่ js/store-box.js js/store-file.js js/store-clone.js
+// ด่านส่ง layout(ฉากที่, rnd, st) ที่คืน { list, kit }  kit.rule = ชื่อกติกาใน Store.rules
+// กติกา: { focus(st, t) => จุดที่ต้องทำตอนนี้, down(st, e) move(st, e) up(st, e) key(st, e) คืนเป้าที่สำเร็จ 'miss' หรือ null, begin(st), tick(st, dt) =>
+//   [เป้า],
+//   draw(c, st) ของบนเวที, front(c, st) วาดหน้าตัวละคร, duo = ข้อความในแถบของคนแป้น (text.duo), keys(st) ปุ่มในแถบ, wab(st) => [x, y, ขนาด] วับบินไปไหน }
+//   focus คืน { x, y, r, word ป้าย, how: left hold double หรือ key, path เส้นที่ต้องลาก, code: [ปุ่มที่ต้องกด], bot } คืน null = รออยู่
+//   how: 'key' = งานของแป้น คนเดียวกดเอง สองคนเป็นงานของคนแป้น  focus จุดเดียวใช้ทั้งคำใบ้ ป้าย และบอต
+(function () {
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, V = Art.view, U = Art.board, Q = Art.paper, C = Game.config, T = Game.text,
+    Hint = Game.hint, Scene = Game.scene, In = Game.input, A = Game.stage.acts, Duo = Game.duo, { two, slide, left } = Game.drag, B = V.box2, O = V.disc,
+    P = V.piece, g = D.grad;
+  const S = (Game.store = { rules: {} }), rule = (st) => S.rules[st.kit.rule];
+  // แผนของทุกโซน: ฉากละหนึ่งขั้น ตัวนับรวมทุกฉากเมื่อฉากละเป้าเดียว
+  // วาดภาพทุกฉากเก็บไว้ตั้งแต่ม่านยังปิด (R.warm ของกติกา) วาดตอนเล่นเครื่องช้าจะกระตุก  เปลี่ยนโซนแล้วทิ้งภาพของโซนเก่า
+  let cuts = {}, zone = '';
+  S.plan = (st, def, own) => { const cfg = C.zones[st.id], n = own.count || cfg.count, lay = own.layout || def.layout,
+    key = st.way === 'main' ? st.id : `${st.id}-${st.way}`; if (zone !== key) { zone = key; cuts = {}; } const [, c] = Q.canvas(4, 4);
+  for (let i = 0; i < n; i++) { const { list, kit } = lay(i, Game.rounds.rng(key, st.set, i), st), r = S.rules[kit.rule]; if (r.warm) r.warm(c, kit, list,
+    st); }
+  return { count: n, trial: st.first, make: (i, rnd) => lay(i, rnd, st),
+    tally: def.each ? () => Array.from({ length: n }, (_, i) => ({ done: i < st.n + (st.targets[0].done ? 1 : 0) })) : undefined }; };
+
+  // ---- เครื่องมือของกติกา
+  const near = (S.near = (e, x, y, w, h) => Math.abs(e.x - x) < w / 2 + 6 && Math.abs(e.y - y) < (h || w) / 2 + 6);
+  S.note = (st, x, y, word) => { st.memo = { x, y, word, at: st.t }; }; // ป้ายบอกเหตุผล ค้างไว้สองวินาทีกว่า
+  S.goal = (st, text) => { if (st.goal !== text) { st.goal = text; st.fresh = true; } }; // เปลี่ยนป้ายบนสุดตามช่วงที่เล่นอยู่
+  // เคาะสองที คืน true เมื่อครบสองทีบนของชิ้นเดียวกัน
+  S.tap = (st, id) => { const a = st.tapped, gap = C.zones[st.id].gap + [0.3, 0.1, 0][Game.rounds.level(st.id)]; if (a && a.id === id && st.t - a.at < gap) {
+    st.tapped = null; return true; } st.tapped = { id, at: st.t }; Hint.busy(); return false; };
+  S.dir = (code) => (code === 'ArrowRight' ? 1 : code === 'ArrowLeft' ? -1 : 0);
+  // คนแป้นเลื่อนตัวเลือกไปหา want: จุดที่ต้องกดลูกศร
+  S.arrow = (at, want, x, y) => ({ how: 'key', code: [want > at ? 'ArrowRight' : 'ArrowLeft'], x, y, r: 60 });
+  const wag = (S.wag = (st, at) => (at && !Scene.lite && st.t - at < 0.5 ? Math.sin((st.t - at) * 50) * 9 * (0.5 - st.t + at) * 2 : 0));
+  S.beat = (st) => (Scene.lite ? 1 : 1.04 + Math.sin(st.t * 5) * 0.04);
+  S.ease = (st, v, to, k) => { const d = Math.max(0, Math.min(0.1, st.t - (st.drew || 0))); return Scene.lite || Math.abs(to - v) < 0.6 ? to
+    : v + (to - v) * Math.min(1, d * (k || 10)); };
+
+  // ---- ของที่ใช้หลายโซน วาดเก็บเป็นภาพแล้วใช้ซ้ำ
+  const cut = (key, w, h, fn) => cuts[key] || (cuts[key] = V.cutout(w, h, w / 2, h / 2, fn, 1.4));
+  S.paste = (c, key, w, h, fn, x, y, s, dim, lift) => V.paste(c, cut(key, w, h, fn), x, y, w * s, h * s, lift === undefined ? 7 : lift, dim);
+  const TALL = ['แมว', 'หมา', 'ลิง', 'ช้าง', 'วัว', 'ยาย', 'ตา'];
+  // ภาพของคำ กลางภาพอยู่ที่ x, y สูงราว s
+  S.pic = (c, w, x, y, s) => { const tall = TALL.includes(w), k = s / (tall ? 152 : 104); Art.story(c, w, x, y + (tall ? s / 2 : 52 * k), k); };
+  // word เป็น { id, fn } = รูปที่เด็กวาดเอง
+  // กล่อง: mode 'glow' บันทึกแล้ว 'ghost' หายไปแล้ว 'open' ไม่มีเครื่องหมาย  shut = ปิดฝา เห็นแต่ชื่อ
+  S.box = (c, name, word, mode, x, y, s, dim) => S.paste(c, ['box', name, word && word.id ? word.id : word, mode].join(), 190, 190, (d) => { d.translate(0, 4);
+    D.fbox('', word ? (e) => { if (word.fn) { word.fn(e); return; } e.scale(1 / 0.86, 1 / 0.86); S.pic(e, word, 0, 0, 84); } : null, mode)(d);
+      if (mode === 'ghost') return;
+    const w = U.width(d, name || ' ', 30), k = Math.min(1, 122 / w); d.save(); d.translate(0, 53); d.scale(k, 1); U.text(d, name, 0, 10, 30); d.restore(); },
+    x, y, s, dim, mode === 'ghost' ? 0 : 7);
+  S.folder = (c, name, x, y, s, o) => { o = o || {}; const on = o.on ? 1 : 0; S.paste(c, 'fold' + name + on, 210, 180, (d) => { d.translate(0, 0);
+    P(d, B(-92, -74, 84, 34, 10), on ? '#e8952a' : '#c98a3a', 4); if (on) P(d, B(-78, -62, 156, 60, 6), '#fffaf0', 3);
+    P(d, B(-92, on ? -34 : -50, 184, on ? 108 : 124, 13), on ? g(d, 0, -34, 0, 74, '#ffe07a', '#ffb03a') : g(d, 0, -50, 0, 74, '#f0c878', '#d09a48'), 7);
+    const w = U.width(d, name, 36); d.save(); d.translate(0, on ? 32 : 24); d.scale(Math.min(1, 168 / w), 1); U.text(d, name, 0, 0, 36); d.restore(); },
+    x, y, s, o.dim); };
+  // กรอบสีฟ้าของคนแป้น หรือกรอบทองที่ชวนคลิก
+  S.ring = (c, x, y, w, h, col) => { c.strokeStyle = col || Duo.kit.BLUE; c.lineWidth = 8; B(x - w / 2, y - h / 2, w, h, 20)(c); c.stroke(); };
+  S.card = (c, key, x, y, w, h, kind, fn) => U.put(c, ['scard', key, w, h, kind].join(), w + 60, h + 60, x + w / 2, y + h / 2, 1, (d) => {
+    U.card(d, -w / 2, -h / 2, w, h, kind || 'cream', 16); if (fn) { d.translate(-w / 2, -h / 2); fn(d); } });
+  S.button = (c, st, x, y, on) => S.paste(c, 'save', 210, 120, D.saveBtn, x, y, on ? S.beat(st) : 1, on ? 0 : 0.18);
+  // แถบที่อยู่: list = [[ชื่อ, 0 ยังไม่ถึง 1 ผ่านแล้ว 2 ตอนนี้ 3 ช่องว่าง]]
+  S.address = (c, x, y, w, list, lead) => S.card(c, 'addr' + lead + list.join('/'), x, y, w, 82, 'cream', (d) => { let q = 22; U.text(d, lead, q, 52, 27,
+    '#a8583c',
+    'left'); q += U.width(d, lead, 27) + 16; list.forEach(([t, k], i) => { if (i) { V.poly([[q + 1, 28], [q + 15, 41], [q + 1, 54]])(d);
+      d.fillStyle = '#a8683c';
+      d.fill(); q += 25; } const m = t ? U.width(d, t, 30) : 70; P(d, B(q, 17, m + 26, 48, 12), ['#fff', '#d6f0c8', '#ffcf4a', '#e9dccf', '#ffb09a'][k], 3);
+      if (t) U.text(d, t, q + 13, 52, 30, U.PLUM, 'left'); q += m + 35; }); });
+  // กระดาษเส้นคาดหัว ใช้เป็นใบขอของ
+  S.slip = (c, key, x, y, w, h, head, fn) => S.card(c, key, x, y, w, h, 'cream', (d) => { P(d, B(w / 2 - 66, -18, 132, 36, 10), '#e8604a', 5);
+    U.text(d, head, w / 2, 9, 26, '#fff8e6'); fn(d); });
+  S.friend = (c, s, x, z) => Scene.friend(c, 'hamster', s.fin || s.clear ? 'happy' : 'awake', 176, x, z || 1.16, s.hop(0));
+
+  // ---- แป้นพิมพ์ใหญ่ตอนตั้งชื่อ  w = คำจาก Typing.word (null = พิมพ์อะไรก็ได้)
+  const wrong = (S.wrong = (w) => !!w && !!In.lang && In.lang !== w.lang && !In.guess);
+  S.hot = (st, w) => { if (!w || w.i >= w.ch.length) return []; const Ty = Game.typing; if (wrong(w)) return Ty.grave() && Math.floor(st.t / 7) % 2 === 0
+    ? ['`'] : ['Win', 'Space']; const f = In.find(w.ch[w.i]), n = In.layout[f.code] ? In.layout[f.code][0] : f.code; return f.shift ? [n, 'Shift'] : [n]; };
+  S.keyboard = (c, st, w, on) => { const Ty = Game.typing, d = Math.max(0, Math.min(0.1, st.t - (st.kbAt || 0))); st.kbAt = st.t; st.kb = Math.max(0,
+    Math.min(1, (st.kb || 0)
+    + (Scene.lite ? (on ? 1 : -1) : (on ? d : -d) * 3.4))); if (!st.kb) return; const hot = on ? S.hot(st, w) : [];
+  Ty.keys(c, { hot, lang: w ? (wrong(w) ? In.lang : w.lang) : In.lang || 'th', t: st.t, slide: st.kb }); if (!hot.length || st.kb < 1) return;
+  const [x, y, wide] = U.keyBox(hot[0] === 'Win' ? 'Space' : hot[0]), say = (s) => U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6, 'up', s,
+    'key');
+  if (wrong(w)) say(hot[0] === '`' ? T.type.grave : T.type.win);
+    else if (Hint.state().trail || (st.n === 0 && w.i < 2)) say(T.type.press + Art.lone(w.ch[w.i])); };
+
+  // ---- ท่า  ที่ของเป้าไม่ขยับตามจุดที่ต้องทำ ไฟจึงส่องนิ่งและฉากไม่ต้องวาดใหม่ คำใบ้ใช้ st.at แทน
+  const lit = (st) => { const h = Hint.state(); return !st.at || !st.at.secret || h.trail ? st.at : null; };
+  S.lit = lit;
+  const look = (st) => { const t = st.targets[st.next], f = st.phase === 'play' && t ? rule(st).focus(st, t) || null : null; st.at = f; if (!f) return;
+    st.ask = f.word || ''; };
+  const botOf = (f) => (f.bot ? f.bot : f.how === 'key' ? [{ do: 'key', key: f.code.map((k) => (k === 'ControlLeft' ? 'Control' : k)).join('+') }]
+    : f.path ? [{ do: 'drag', x: f.path[0][0], y: f.path[0][1], to: f.path.slice(1) }] : [{ do: f.how === 'double' ? 'dblclick' : 'click', x: f.x, y: f.y }]);
+  A.store = {
+    how: (t, st) => { look(st); return st.held ? 'hold' : !st.at || st.at.how === 'key' ? '' : st.at.how || 'left'; },
+    begin: (st) => { st.at = st.held = st.memo = st.tapped = null; st.kb = 0; st.ask = ''; if (rule(st).begin) rule(st).begin(st); look(st); },
+    down: (e, st) => (left(e) ? rule(st).down(st, e) : null),
+    move: (e, st) => (rule(st).move ? rule(st).move(st, e) : null), up: (e, st) => (rule(st).up ? rule(st).up(st, e) : null),
+    key: (e, st) => { Hint.touch(); return rule(st).key ? rule(st).key(st, e) : null; },
+    tick: (st, dt) => { if (st.held && In.button !== 'left' && rule(st).up) rule(st).up(st, null); if (st.held) Hint.busy();
+      return (rule(st).tick && rule(st).tick(st, dt)) || []; },
+    point: (st) => { const f = lit(st); return f && f.how !== 'key' && !st.held ? f : null; },
+    above: (c, st) => { c.save(); c.translate(0, -slide(st)); c.globalAlpha = Math.max(0, st.targets[0].show); rule(st).draw(c, st); c.globalAlpha = 1;
+      c.restore();
+      st.drew = st.t; },
+    front: (c, st) => { if (rule(st).front) rule(st).front(c, st); const f = lit(st), m = st.memo; if (f && f.how === 'key' && f.code && !f.hush) caps(c, st,
+      f);
+      if (m && st.t - m.at < 2.4) U.putSign(c, Math.max(330, Math.min(950, m.x)), m.y, 'up', m.word, 'key'); },
+    bot: (st) => { look(st); if (!In.touched) return [{ do: 'move', x: 640, y: 390 }]; return st.at ? botOf(st.at) : null; }
+  };
+  // ปุ่มที่ต้องกด เด้งอยู่ตรงของที่กำลังทำ
+  const caps = (c, st, f) => { const w = f.code.map((k) => Duo.kit.KEY[k][1] * 1.12 + 26), all = w.reduce((a, b) => a + b, 0); let x = f.x - all / 2;
+    f.code.forEach((k, i) => { Duo.cap(c, k, x + w[i] / 2, f.y, st.t); x += w[i]; if (i < f.code.length - 1) U.put(c, 'plus', 40, 40, x, f.y, 1, (d) => {
+      d.lineWidth = 7; d.strokeStyle = '#4a2350'; d.font = `700 34px ${U.FONT}`; d.textAlign = 'center'; d.strokeText('+', 0, 11); U.text(d, '+', 0, 11, 34,
+        '#ffe9a0'); });
+    }); };
+  // งานของคนแป้นในทุกโซนของด่านนี้: ทำตามจุด how: 'key' ของกติกาเดียวกัน
+  Duo.jobs.store = (st) => { const R = () => (st.kit ? rule(st) : {}), f = () => (st.phase === 'play' && st.at && st.at.how === 'key' ? st.at : null); return {
+    get word() { return T.duo[R().duo]; }, get keys() { return R().keys ? R().keys(st) : []; }, turn: () => !!f() && !f().both, ok: () => true,
+    hot: () => (f() && f().code && lit(st) ? f().code : []), at: () => (R().wab ? R().wab(st) : null), quiet: () => st.kb > 0,
+    bot: () => { look(st); return f() ? botOf(f()) : null; } }; };
+})();
+</script>
+<script>
+// กติกาด่าน 6 เรื่องบันทึก: box ใส่กล่อง (s6z1) และ storm พายุมา (s6z2)  ช่องของกติกาดูหัวไฟล์ js/store.js
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, T = Game.text.store, C = Game.config, D = Art.paperProps, V = Art.view, U = Art.board,
+    Hint = Game.hint, Scene = Game.scene, R = Game.rounds, In = Game.input, P = V.piece, two = () => Game.players.two(), LR = Game.duo.kit.LR;
+
+  // ---- ใส่กล่อง: แปะรูปหรือวาดเอง ตั้งชื่อ แล้วกดบันทึก
+  // st.pic = คำของรูปที่แปะ st.pen = เส้นที่วาด [[สี, [x, y], ...]] เทียบกลางกระดาน st.w = คำที่ต้องพิมพ์ st.name = ชื่อที่คิดเอง st.saved = กล่องที่เก็บแล้ว
+  const X = 440, Y = 318, BW = 126, BH = 84, SAVE = [836, 372], NAME = [636, 196, 366, 92], REDO = [282, 186], INK = ['#4a2f52', '#e8483f', '#3a8fd0',
+    '#3fa563'],
+    ink = (i) => [282, 240 + i * 52];
+  S.boxing = (n, rnd, st) => { const cfg = C.zones[st.id], words = R.shuffle(T.stickers, R.rng(st.id, st.set, 90)), own = n === cfg.count - 1;
+    return { list: [{ s: 100, x: X, y: Y, need: words.slice(n * 3, n * 3 + 3).join() }], kit: { rule: 'box', own, stick: words.slice(n * 3, n * 3 + 3),
+      old: Array.from({ length: n }, (_, i) => ({ name: words[i * 3], word: words[i * 3] })) } }; };
+  const saved = (st) => (st.saved && st.saved.length >= st.n ? st.saved.slice(0, st.n) : st.kit.old), has = (st) => !!st.pic || st.pen.length > 0,
+    free = (st) => has(st) && !st.w, spell = (st) => (st.w ? st.w.ch.slice(0, st.w.i).join('') : st.name), ready = (st) => (st.w ? st.w.i >= st.w.ch.length
+      : !!st.name.trim()), stick = (i) => [700 + i * 122, 372];
+  const lines = (pen) => (c) => { c.lineCap = c.lineJoin = 'round'; pen.forEach(([col, ...p]) => { c.strokeStyle = col; c.lineWidth = 10; c.beginPath();
+    p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); if (p.length === 1) c.lineTo(p[0][0] + 0.1, p[0][1]); c.stroke(); }); };
+  const field = (st, why) => { st.bad = st.t; S.note(st, NAME[0] + NAME[2] / 2, NAME[1] - 2, why); return 'miss'; };
+  const save = (st) => { if (!has(st)) { S.note(st, X, Y - 90, T.noPic); return 'miss'; } if (!spell(st).trim()) return field(st, T.noName);
+    if (!ready(st)) return field(st, T.more); const name = spell(st).trim(); if (saved(st).some((b) => b.name === name)) return field(st, T.twin);
+    const pen = st.pen.slice(), pic = st.pic; st.saved = [...saved(st), { name, word: pen.length ? { id: 'pen' + st.set + st.n + name, fn: (c) => {
+      if (pic) S.pic(c, pic, 0, 0, 92); c.save(); c.scale(0.5, 0.5); lines(pen)(c); c.restore(); } } : pic }]; return st.targets[0]; };
+  // พิมพ์ชื่อที่คิดเอง เครื่องหมายที่ Windows ไม่ให้ใช้ เกมกันให้และบอกเหตุผล
+  const typed = (st, e) => { if (e.code === 'Backspace') { st.name = [...st.name].slice(0, -1).join(''); return null; }
+    if (e.mod || [...e.key].length !== 1) return null; if (/[\\/:*?"<>|]/.test(e.key)) return field(st, T.badSign(e.key));
+    if ([...st.name].length >= 12) return field(st, T.long); st.name += e.key; Hint.touch(); return null; };
+  S.rules.box = { duo: 'name', keys: () => [],
+    // แป้นพิมพ์ใหญ่สองภาษา และกล่องของรูปที่เลือกได้
+    warm: (c, kit) => { kit.stick.forEach((w) => S.box(c, w, w, 'glow', 0, 0, 1)); ['th', 'en'].forEach((lang) => Game.typing.keys(c, { hot: [], lang,
+      slide: 1, t: 0 })); },
+    begin: (st) => { st.pic = st.w = null; st.pen = []; st.name = ''; st.ink = 0; S.goal(st, st.kit.own ? T.boxOwn : T.box); },
+    wab: (st) => (has(st) ? [990, 338, 74] : null),
+    focus: (st) => { if (!has(st)) { const p = stick(1); return { x: p[0], y: p[1], r: 58, word: T.stick }; }
+      if (ready(st)) return { x: SAVE[0], y: SAVE[1], r: 80, word: T.save }; const ch = st.w ? st.w.ch[st.w.i] : [...T.own][[...st.name].length],
+        k = In.find(ch);
+      return { how: 'key', x: SAVE[0], y: 300, r: 60, bot: [{ do: 'char', code: k.code, key: ch }] }; },
+    down: (st, e) => { const i = has(st) ? -1 : [0, 1, 2].findIndex((q) => S.near(e, ...stick(q), 112, 116)), q = INK.findIndex((_, j) => S.near(e, ...ink(j),
+      44));
+      if (i >= 0) { st.pic = st.kit.stick[i]; if (!st.kit.own) st.w = Game.typing.word(st.pic); Hint.hit(); return null; } if (q >= 0) { st.ink = q;
+        return null; }
+      if (S.near(e, SAVE[0], SAVE[1], 176, 84)) return save(st);
+      if (has(st) && S.near(e, REDO[0], REDO[1], 74, 54)) { st.pic = st.w = null; st.pen = []; st.name = ''; return null; }
+      if (S.near(e, X, Y, BW * 2, BH * 2)) { st.held = [INK[st.ink], [e.x - X, e.y - Y]]; st.pen.push(st.held); return null; } return 'miss'; },
+    move: (st, e) => { const h = st.held; if (!h) return null; const x = Math.max(-BW, Math.min(BW, e.x - X)), y = Math.max(-BH, Math.min(BH, e.y - Y)),
+      p = h[h.length - 1]; if (Math.hypot(p[0] - x, p[1] - y) > 4 && h.length < 500) h.push([Math.round(x), Math.round(y)]); return null; },
+    up: (st) => { st.held = null; return null; },
+    key: (st, e) => { if (e.repeat && e.code !== 'Backspace') return null; if (/Enter$/.test(e.code)) return save(st); if (!has(st)) return null;
+      if (free(st)) return typed(st, e); if (st.w.i >= st.w.ch.length) return null; const why = Game.typing.press(st.w, e); if (why === null) return null;
+      if (why === 'hit' || why === 'word') { Hint.hit(); return null; } if (why === 'caps') field(st, Game.text.type.caps); else if (why === 'shift') field(st,
+        Game.text.type.noShift); return 'miss'; },
+    draw: (c, st) => { const done = st.phase !== 'play', mine = saved(st), name = spell(st);
+      S.paste(c, 'easel', 340, 320, (d) => { d.translate(0, 150); D.easel(d); }, X, Y + 11, 1.12); if (st.pic) S.pic(c, st.pic, X, Y, 140);
+      if (st.pen.length) { c.save(); c.translate(X, Y); lines(st.pen)(c); c.restore(); }
+      INK.forEach((col, i) => { const [x, y] = ink(i); S.paste(c, 'ink' + i + (st.ink === i), 64, 64, (d) => { P(d, V.disc(0, 0, st.ink === i ? 20 : 15), col,
+        6); },
+        x, y, 1); });
+      if (!has(st)) st.kit.stick.forEach((w, i) => { const [x, y] = stick(i); S.card(c, 'stick', x - 54, y - 56, 108, 112, 'cream'); S.pic(c, w, x, y, 86); });
+      else { const [x, y, w, h] = NAME, q = S.wag(st, st.bad), px = 34; S.card(c, 'name', x + q, y, w, h, 'cream', (d) => { U.text(d, T.name, 22, 58, 30,
+        U.PLUM,
+        'left'); P(d, V.box2(80, 16, w - 100, 60, 10), '#fff', 3); });
+      if (st.w) U.text(c, st.w.w, x + q + 98, y + 60, px, 'rgba(107,47,60,.3)', 'left'); U.text(c, name, x + q + 98, y + 60, px, U.PLUM, 'left');
+      if (!done && !ready(st) && (Scene.lite || st.t % 1 < 0.6)) { c.fillStyle = '#d9493d'; c.fillRect(x + q + 100 + (name ? U.width(c, name, px) : 0),
+        y + 26, 4, 40); }
+      S.button(c, st, SAVE[0], SAVE[1], ready(st) && !done); if (!done) S.back(c, st, REDO[0], REDO[1], false, 0.5); }
+      mine.forEach((b, i) => S.box(c, b.name, b.word, 'glow', 1050, 184 + i * 104, 0.52)); if (done && st.saved) { const b = st.saved[st.n];
+        if (b) S.box(c, b.name, b.word, 'glow', 836, 484, 0.9); } },
+    front: (c, st) => S.keyboard(c, st, st.w, has(st) && !ready(st)) };
+
+  // ---- พายุมา: กล่องที่ไม่ได้บันทึกหายไปกับไฟดับ
+  // kit.mode: save เลือกแล้วบันทึก, strike ฟ้าผ่า, dark มืด รอจุดตะเกียง, look ดูว่าใครหาย
+  const LAMP = [350, 222], SAFE = [640, 330], GO = [900, 214], ROWY = 470;
+  S.storm = (n, rnd, st) => { const [all, left] = C.zones[st.id].boxes[n], words = R.shuffle(Object.values(T.kinds).flat(), rnd).slice(0, all),
+    lose = R.shuffle([...words.keys()], rnd).slice(0, left); if (!n) words[lose[0]] = T.star; // กล่องแรกที่หายเป็นดาวของตุ้ย ไม่ใช่รูปของเด็ก
+  return { list: [{ s: 100, x: 640 + (lose[0] - (all - 1) / 2) * 132, y: ROWY, need: words.join() }], kit: { rule: 'storm', mode: 'save', at: 0, lit: 0,
+    boxes: words.map((w, i) => ({ name: w, safe: !lose.includes(i), x: 640 + (i - (all - 1) / 2) * 132 })) } }; };
+  const lamp = (c, on) => S.paste(c, 'lamp' + on, 140, 190, (d) => { d.translate(0, 34); D.lampOff(on)(d); }, LAMP[0], LAMP[1] - 30, 1);
+  const mode = (st, m) => { st.kit.mode = m; st.kit.at = st.t; st.kit.sel = null; S.goal(st,
+    m === 'save' ? T.stormSave : m === 'look' ? T.stormLook : T.stormDark); };
+  const light = (st) => { const k = st.kit; k.lit++; Hint.hit(); if (!two() || k.lit >= 4) mode(st, 'look'); };
+  S.rules.storm = { duo: 'lamp', keys: () => LR,
+    warm: (c, kit) => { kit.boxes.forEach((b) => (b.safe ? ['glow'] : ['open', 'glow', 'ghost']).forEach((m) => S.box(c, b.name, b.name, m, 0, 0, 1)));
+      [true, false].forEach((v) => { S.cloud(c, { t: 0 }, 0, 0, v); lamp(c, v); }); S.button(c, { t: 0 }, 0, 0, true); },
+    begin: (st) => { if (st.n) mode(st, 'save'); else { mode(st, 'strike'); st.kit.at = st.t + 1.2; S.goal(st, T.stormCome); } },
+    wab: (st) => (st.kit.mode === 'dark' ? [LAMP[0] + 84, LAMP[1] + 6, 74] : null),
+    focus: (st) => { const k = st.kit, b = k.boxes.find((q) => (k.mode === 'look' ? q.gone : !q.safe)); if (k.mode === 'strike') return null;
+      if (k.mode === 'dark') return two() ? { how: 'key', code: [LR[k.lit % 2]], x: LAMP[0], y: LAMP[1] + 96, r: 60 } : { x: LAMP[0], y: LAMP[1], r: 62,
+        word: T.lamp };
+      if (k.mode === 'look') return b ? { x: b.x, y: ROWY, r: 62, word: T.redraw } : null; if (!b) return { x: GO[0], y: GO[1], r: 84, word: T.press };
+      return k.sel === b ? { x: SAFE[0], y: SAFE[1], r: 80, word: T.save } : { x: b.x, y: ROWY, r: 62, word: T.unsaved }; },
+    down: (st, e) => { const k = st.kit, b = k.boxes.find((q) => S.near(e, q.x, ROWY, 122, 126)); if (k.mode === 'strike') return null;
+      if (k.mode === 'dark') { if (S.near(e, LAMP[0], LAMP[1], 130, 130) && !two()) { light(st); return null; } return two() ? null : 'miss'; }
+      if (k.mode === 'look') { if (!b || !b.gone) return 'miss'; b.gone = false; b.back = st.t; Hint.hit(); if (!k.boxes.some((q) => q.gone)) mode(st, 'save');
+        return null; }
+      if (b) { if (b.safe) { S.note(st, b.x, ROWY - 66, T.already); return null; } k.sel = b; Hint.hit(); return null; }
+      if (S.near(e, SAFE[0], SAFE[1], 176, 84)) { if (!k.sel) { S.note(st, SAFE[0], SAFE[1] - 40, T.boxFirst); return 'miss'; } k.sel.safe = true;
+        k.sel.at = st.t;
+        k.sel = null; Hint.hit(); return null; }
+      if (S.near(e, GO[0], GO[1], 200, 90)) { mode(st, 'strike'); return k.boxes.some((q) => !q.safe) ? 'miss' : null; } return 'miss'; },
+    key: (st, e) => { const k = st.kit; if (k.mode === 'dark' && !e.repeat && LR.includes(e.code) && (!two() || e.code === LR[k.lit % 2])) light(st);
+      return null; },
+    tick: (st) => { const k = st.kit, u = st.t - k.at; if (st.phase !== 'play') return [];
+      if (k.mode === 'strike' && u > 1) { k.boxes.forEach((b) => { b.gone = !b.safe; });
+      k.lit = 0; mode(st, 'dark'); } if (k.mode === 'strike') Hint.busy();
+    return k.mode === 'look' && u > 1.3 && !k.boxes.some((b) => b.gone) ? [st.targets[0]] : []; },
+    draw: (c, st) => { const k = st.kit, u = st.t - k.at, play = st.phase === 'play', dark = k.mode === 'dark' || (k.mode === 'strike' && u > 0.25);
+      S.cloud(c, st, 640, 178, k.mode === 'strike' && u > 0 && u < 0.5); if (k.mode === 'save' && play) { S.button(c, st, SAFE[0], SAFE[1], !!k.sel);
+        S.paste(c, 'ready', 240, 120, (d) => { U.card(d, -94, -38, 188, 78, 'nav', 18); U.text(d, T.ready, 0, 13, 32, '#ffe9a0'); }, GO[0], GO[1],
+          k.boxes.every((b) => b.safe) ? S.beat(st) : 1); }
+      k.boxes.forEach((b) => { const pop = b.at && st.t - b.at < 0.35 && !Scene.lite ? 1 + Math.sin((st.t - b.at) * 9) * 0.14 : 1;
+        S.box(c, b.name, b.name, b.gone ? 'ghost' : b.safe ? 'glow' : 'open', b.x, ROWY, 0.78 * pop); if (k.sel === b) S.ring(c, b.x, ROWY + 2, 130, 136,
+          '#ffe07a'); });
+      if (dark) { c.fillStyle = `rgba(14,12,44,${0.95 - Math.min(3, k.lit) * 0.14})`; c.fillRect(168, 96, 944, 532); }
+      const on = !dark; lamp(c, on);
+      if (k.mode === 'look' && play && !k.boxes.some((b) => b.gone)) S.note(st, 640, 390, T.allHere); } };
+  S.cloud = (c, st, x, y, bolt) => { if (!Scene.lite) { c.strokeStyle = 'rgba(220,232,255,.5)'; c.lineWidth = 3; c.beginPath(); for (let i = 0; i < 9; i++) {
+    const q = x - 84 + i * 21, r = y + 26 + ((st.t * 130 + i * 37) % 62); c.moveTo(q, r); c.lineTo(q - 4, r + 15); } c.stroke(); }
+  S.paste(c, 'cloud' + bolt, 260, 220, (d) => { if (bolt) P(d, V.poly([[6, 0], [-26, 52], [-4, 52], [-18, 98], [32, 38], [8, 38], [26, 0]]), '#ffe97a', 7);
+    for (const [a, b, r] of [[-58, 4, 34], [58, 6, 32], [-20, -18, 44], [28, -14, 40], [0, 12, 40]]) P(d, V.disc(a, b, r), '#8a94b8', 5);
+    for (const [a, b, r] of [[-56, 4, 28], [56, 6, 26], [-20, -18, 38], [28, -14, 34], [0, 10, 36]]) P(d, V.disc(a, b, r), '#a8b2d4', 0); }, x, y, 1); };
+})();
+</script>
+<script>
+// กติกาด่าน 6 เรื่องแฟ้มและที่อยู่: sort จัดเข้าแฟ้ม (s6z3) และ walk เดินตามที่อยู่ (s6z4)  ช่องของกติกาดูหัวไฟล์ js/store.js
+(function () {
+  const Game = window.Game, S = Game.store, T = Game.text.store, C = Game.config, U = window.Art.board, Hint = Game.hint, Scene = Game.scene,
+    R = Game.rounds, two = () => Game.players.two(), LR = Game.duo.kit.LR, pick = (a, rnd) => R.shuffle(a, rnd);
+  const row = (n, gap) => Array.from({ length: n }, (_, i) => 640 + (i - (n - 1) / 2) * gap);
+
+  // ---- จัดเข้าแฟ้ม: ลากกล่องเข้าแฟ้มที่ชื่อเข้ากัน แล้วหากล่องที่ตุ้ยขอ
+  // โจทย์ทั้งโซนคิดครั้งเดียวจากเลขชุด ฉากหาของจึงได้แฟ้มเดียวกับที่เพิ่งเก็บ
+  // เลขท้าย R.rng เลือกมาให้ทั้ง 12 ชุดไม่ซ้ำกัน (ชุดทดสอบ files เช็กครบทุกชุด) ถ้าแก้รายการของต้องเลือกใหม่
+  // แฟ้มที่ได้สองกล่องในฉากที่สองเป็นแฟ้มใหม่ บางแฟ้มมีของแค่สองชื่อ
+  S.sorting = (st) => { const rnd = R.rng(st.id, st.set, 104), cfg = C.zones[st.id], kinds = Object.keys(T.kinds),
+    all = kinds.map((_, i) => kinds[(st.set + i) % kinds.length]), used = {}; // เลื่อนแฟ้มเริ่มทีละแฟ้ม สี่ชุดติดกันจึงไม่ซ้ำ
+    const give = (k) => { const n = (used[k] = (used[k] || pick(T.kinds[k], rnd))); return n.pop(); };
+    const parts = cfg.sort.map(([folders, boxes]) => { const f = all.slice(0, folders), list = Array.from({ length: boxes }, (_,
+      i) => ({ in: f[(i + folders - 1) % folders] }));
+      return { folders: pick(f, rnd), boxes: pick(list, rnd).map((b) => ({ ...b, name: give(b.in) })) }; });
+    const boxes = parts.flatMap((p) => p.boxes), mix = pick(boxes, rnd), one = mix.find((b) => b.in === all[0]);
+    return { parts, folders: parts[parts.length - 1].folders, boxes, want: [one, ...mix.filter((b) => b !== one)].slice(0, cfg.ask) }; };
+  S.sort = (n, rnd, st) => { const all = S.sorting(st), last = n >= all.parts.length, p = last ? all : all.parts[n], xs = row(p.folders.length, 250),
+    fold = p.folders.map((name, i) => ({ name, x: xs[i], y: 236 }));
+  if (last) return { list: all.want.map((b, i) => ({ s: 100, x: 540 + i * 200, y: 470, need: b.name, in: b.in })), kit: { rule: 'fetch', fold,
+    boxes: all.boxes } };
+  const at = row(p.boxes.length, 150); return { list: p.boxes.map((b, i) => ({ s: 110, x: at[i], y: 480, name: b.name, need: b.name,
+    in: b.in })),
+    kit: { rule: 'sort', fold } }; };
+  const inFold = (st, e) => st.kit.fold.findIndex((f) => S.near(e, f.x, f.y, 200, 170));
+  // สองคน: คนแป้นเลื่อนว่าแฟ้มไหนเปิด เริ่มที่แฟ้มอื่นเสมอ เขาจึงมีงานทุกกล่อง
+  const turn = (st, e, wrap) => { const d = S.dir(e.code), n = st.kit.fold.length; if (!d) return false; st.open = wrap ? (st.open + d + n) % n
+    : Math.max(0, Math.min(n - 1, st.open + d)); return true; };
+  const folders = (c, st, on, word) => st.kit.fold.forEach((f, i) => { const gulp = f.at && st.t - f.at < 0.4 && !Scene.lite
+    ? 1 + Math.sin((st.t - f.at) * 7.8) * 0.12 : 1; S.folder(c, f.name, f.x + S.wag(st, f.no), f.y, gulp * 1.08, { on: on === i, dim: 0 });
+  if (two() && st.open === i && st.phase === 'play') S.ring(c, f.x, f.y + 4, 216, 170); if (word) word(f, i); });
+  const boxAt = (st, e) => st.targets.find((t) => !t.done && S.near(e, t.x, t.y, 124, 128));
+  const warm = (c, folds, boxes, modes) => { folds.forEach((f) => [0, 1].forEach((on) => S.folder(c, f, 0, 0, 1, { on, dim: 0.1 })));
+    boxes.forEach((b) => modes.forEach((m) => S.box(c, b, b, m, 0, 0, 1))); };
+  S.rules.sort = { duo: 'folder', keys: () => LR,
+    warm: (c, kit, list) => warm(c, kit.fold.map((f) => f.name), list.map((t) => t.name), ['open']),
+    begin: (st) => { st.open = two() ? st.kit.fold.length - 1 : -1; },
+    wab: (st) => { const f = st.kit.fold[st.open]; return f ? [f.x - 96, f.y + 74, 74] : null; },
+    focus: (st) => { const t = st.held || st.targets[st.next], k = st.kit.fold.findIndex((f) => f.name === t.in), f = st.kit.fold[k];
+      if (two() && st.open !== k && !st.held) return S.arrow(st.open < 0 ? 0 : st.open, k, f.x, f.y + 128);
+      return { x: t.x, y: t.y, r: 66, word: T.into(t.in), how: 'hold', path: [[t.x, t.y], [f.x, f.y + 10]] }; },
+    key: (st, e) => { if (!two() || !turn(st, e)) return null; return null; },
+    down: (st, e) => { const t = boxAt(st, e); if (!t) return inFold(st, e) >= 0 ? null : 'miss'; st.held = t; st.next = st.targets.indexOf(t);
+      st.off = [e.x - t.x, e.y - t.y]; st.hand = { x: t.x, y: t.y }; Hint.busy(); return null; },
+    // กล่องที่ถืออยู่ใน st.hand ที่ของเป้าไม่ขยับ ไฟส่องจึงไม่ไล่ตามและฉากไม่ต้องวาดใหม่ทุกเฟรม
+    move: (st, e) => { const t = st.held; if (t) st.hand = { x: Math.max(210, Math.min(1070, e.x - st.off[0])),
+      y: Math.max(140, Math.min(580, e.y - st.off[1])) }; return null; },
+    up: (st, e) => { const t = st.held; if (!t) return null; st.held = null; const k = e ? inFold(st, st.hand) : -1, f = st.kit.fold[k];
+      if (!f) return null;
+    if (two() && st.open !== k) { f.no = st.t; S.note(st, f.x, f.y - 6, T.shut); Hint.busy(); return null; }
+    if (f.name !== t.in) { f.no = st.t; S.note(st, f.x, f.y - 6, T.notHere(t.name, f.name)); return 'miss'; }
+    f.at = st.t; t.x = f.x; t.y = f.y; return t; },
+    draw: (c, st) => { const h = st.held; folders(c, st, two() ? st.open : h ? inFold(st, st.hand) : -1);
+      st.targets.forEach((t) => { if (!t.done && t !== h) S.box(c, t.name, t.name, 'open', t.x, t.y, 0.8); });
+      if (h) S.box(c, h.name, h.name, 'open', st.hand.x, st.hand.y, 0.88); } };
+
+  // ---- ตุ้ยขอของ: เปิดแฟ้มดู แล้วคลิกกล่องที่ขอ
+  const inside = (st, k) => { const f = st.kit.fold[k], list = f ? st.kit.boxes.filter((b) => b.in === f.name) : [], xs = row(list.length, 150);
+    return list.map((b, i) => ({ ...b, x: xs[i], y: 470 })); };
+  S.rules.fetch = { duo: 'folder', keys: () => LR,
+    warm: (c, kit, list) => warm(c, [], list.map((t) => t.need), ['glow']),
+    begin: (st) => { st.open = -1; },
+    wab: (st) => S.rules.sort.wab(st),
+    focus: (st, t) => { const k = st.kit.fold.findIndex((f) => f.name === t.in), f = st.kit.fold[k]; S.goal(st, T.find(t.need));
+      if (st.open !== k) return two() ? S.arrow(st.open, k, f.x, f.y + 128) : { x: f.x, y: f.y, r: 80, word: T.openIt, secret: st.n > 0 && st.hits > 0 };
+      const b = inside(st, k).find((q) => q.name === t.need); return { x: b.x, y: b.y, r: 66, word: T.give }; },
+    key: (st, e) => { if (two()) turn(st, e, true); return null; },
+    down: (st, e) => { const k = inFold(st, e); if (k >= 0) { if (two()) return null; st.open = k; if (st.kit.fold[k].name === st.targets[st.next].in) {
+      Hint.hit(); return null; } return 'miss'; }
+    const b = inside(st, st.open).find((q) => S.near(e, q.x, q.y, 124, 128)), t = st.targets[st.next]; if (!b) return 'miss';
+    if (b.name !== t.need) { S.note(st, b.x, b.y - 66, T.isNot(b.name)); return 'miss'; } t.x = b.x; t.y = b.y; b.gone = true; return t; },
+    draw: (c, st) => { folders(c, st, st.open); const got = st.targets.filter((t) => t.done).map((t) => t.need);
+      if (st.open < 0) { U.put(c, 'ask' + T.look, 700, 80, 640, 470, 1, (d) => U.text(d, T.look, 0, 10, 32, '#ffe9a0')); return; }
+      inside(st, st.open).forEach((b) => S.box(c, b.name, b.name, got.includes(b.name) ? 'glow' : 'open', b.x, b.y, 0.8)); } };
+
+  // ---- เดินตามที่อยู่: เคาะแฟ้มทีละชั้นจนถึงกล่อง ฉากสุดท้ายเด็กเรียงที่อยู่เอง
+  // tree = { ชื่อแฟ้มชั้นแรก: { ชื่อแฟ้มชั้นสอง: [กล่อง] } }  path = ชื่อแฟ้มทีละชั้น จบด้วยชื่อกล่อง
+  S.walk = (n, rnd, st) => { const deep = C.zones[st.id].deep[n], own = n === C.zones[st.id].deep.length - 1, r = R.rng(st.id, st.set, 90),
+    tops = pick(Object.keys(T.tree), r), top = tops[n % tops.length], sub = Object.keys(T.tree[top]), way = st.set % 4,
+    mid = sub[way >> 1], name = T.tree[top][mid][way % 2], // ชุดติดกันได้กล่องคนละใบเสมอ
+    a = pick([top, ...tops.filter((k) => k !== top).slice(0, 2)], rnd), rows = [a, sub.slice(0, 2)], path = deep === 2 ? [top, name] : [top, mid, name];
+  rows[1] = pick(rows[1], rnd); return { list: [{ s: 110, x: 640, y: own ? 400 + (st.set % 3) * 20 : 300 + (st.set % 3) * 6, need: [...path, ...a,
+    ...rows[1]].join() }],
+    kit: { rule: own ? 'tell' : 'walk', path, rows, name } }; };
+  const ROW = [292, 428], BACK = [1000, 428], levels = (st) => { const { rows, path } = st.kit, at = st.at0, deep = path.length - 1, out = [];
+    out.push(...rows[0].map((name, i) => ({ name, lv: 0, i, x: row(rows[0].length, 230)[i], y: ROW[0] })));
+    if (at.length && deep === 2) { const kids = at[0] === path[0] ? rows[1] : pick(Object.keys(T.tree[at[0]]), () => 0.4).slice(0, 2);
+      out.push(...kids.map((name, i) => ({ name, lv: 1, i, x: 525 + i * 230, y: ROW[1] }))); } return out; };
+  const right = (st) => st.at0.every((n, i) => n === st.kit.path[i]), here = (st) => st.at0.length === st.kit.path.length - 1 && right(st);
+  // กล่องที่เห็นในแฟ้มที่เปิดอยู่ เข้าผิดแฟ้มเห็นกล่องอื่นจริง ๆ
+  const boxIn = (st) => { const deep = st.kit.path.length - 1, y = deep === 2 ? 552 : 470; if (st.at0.length < deep) return null;
+    if (right(st)) return { name: st.kit.name,
+    x: 640, y, ok: true }; const [a, b] = st.at0, g = T.tree[a], k = b || Object.keys(g)[0], name = g[k].find((q) => q !== st.kit.name); return { name,
+      x: 640, y }; };
+  const frame = (st) => { const lv = levels(st).filter((f) => f.lv === st.at0.length); return lv[Math.min(st.sel, lv.length - 1)]; };
+  const wanted = (st) => levels(st).find((f) => f.lv === st.at0.length && f.name === st.kit.path[st.at0.length]);
+  // กรอบของคนแป้นเริ่มที่แฟ้มผิดเสมอ
+  const reset = (st) => { const w = wanted(st); st.sel = w && w.i === 0 ? 1 : 0; };
+  const bar = (c, list, lead) => S.address(c, 236, 122, 808, [[T.root, 1], ...list], lead);
+  S.rules.walk = { duo: 'choose', keys: () => LR,
+    warm: (c, kit) => { const { path, rows } = kit, deep = path.length - 1; warm(c, rows.slice(0, deep).flat(), [kit.name], ['open', 'glow']);
+      for (let k = 0; k <= deep + 1; k++) bar(c, path.map((n, i) => [n, i < k ? 1 : i === k ? 2 : 0]), T.addr); [true, false].forEach((h) => S.back(c,
+        { t: 0 }, 0, 0, h)); },
+    begin: (st) => { st.at0 = []; reset(st); S.goal(st, T.walk(st.kit.name)); },
+    wab: (st) => { const f = !here(st) && right(st) && frame(st); return f ? [f.x - 88, f.y + 58, 66] : null; },
+    focus: (st) => { if (!right(st)) return { x: BACK[0], y: BACK[1], r: 62, word: T.back }; if (here(st)) { const b = boxIn(st); return { x: b.x, y: b.y,
+      r: 56, word: T.found, how: 'double' }; } const w = wanted(st); if (two() && frame(st) !== undefined && frame(st).i !== w.i)
+      return S.arrow(st.sel, w.i, w.x, w.y + 78); return { x: w.x, y: w.y, r: 74, word: T.knock, how: 'double' }; },
+    key: (st, e) => { const d = S.dir(e.code), n = levels(st).filter((f) => f.lv === st.at0.length).length; if (two() && d && n) st.sel = Math.max(0,
+      Math.min(n - 1,
+      Math.min(st.sel, n - 1) + d)); return null; },
+    down: (st, e) => { if (st.at0.length && S.near(e, BACK[0], BACK[1], 130, 110)) { st.at0.pop(); reset(st); Hint.hit(); return null; }
+      const b = boxIn(st); if (b && S.near(e, b.x, b.y, 110, 110)) { if (!b.ok) { S.note(st, b.x, b.y - 50, T.isNot(b.name)); return 'miss'; }
+        return S.tap(st, 'box') ? st.targets[0] : null; }
+      const f = levels(st).filter((q) => S.near(e, q.x, q.y, 176, 118)).pop(); if (!f) return 'miss'; if (f.lv < st.at0.length) return null;
+      if (two() && frame(st).i !== f.i) { S.note(st, f.x, f.y - 46, T.waitKeys); Hint.busy(); return null; }
+      if (!S.tap(st, f.name)) return null; st.at0 = [...st.at0, f.name]; reset(st); if (right(st)) { Hint.hit(); return null; } return 'miss'; },
+    draw: (c, st) => { const { path } = st.kit, ok = right(st), fin = st.phase !== 'play'; 
+    // เข้าผิดแฟ้ม แถบที่อยู่บอกว่าตอนนี้อยู่ไหน เหมือนเครื่องจริง ย้อนกลับแล้วที่อยู่ที่ต้องไปกลับมา
+    if (ok) bar(c, path.map((n, i) => [n, fin || i < st.at0.length ? 1 : i === st.at0.length ? 2 : 0]), T.addr);
+    else bar(c, st.at0.map((n) => [n, 4]), T.now);
+    levels(st).forEach((f) => { const on = st.at0[f.lv] === f.name, now = f.lv === st.at0.length; S.folder(c, f.name, f.x, f.y, 0.84, { on, dim: on || now ? 0
+      : 0.35 }); if (two() && now && !fin && frame(st).i === f.i) S.ring(c, f.x, f.y + 2, 172, 130); });
+    const b = boxIn(st); if (b) S.box(c, b.name, b.name, fin && b.ok ? 'glow' : 'open', b.x, b.y, 0.62);
+    if (st.at0.length && !fin) S.back(c, st, BACK[0], BACK[1], !ok); } };
+  S.back = (c, st, x, y, hot, k) => S.paste(c, 'back' + hot, 150, 130, (d) => { U.card(d, -60, -42, 120, 84, hot ? 'go' : 'nav', 18); d.lineWidth = 11;
+    d.lineCap = d.lineJoin = 'round'; d.strokeStyle = hot ? U.PLUM : '#fff6dc'; d.beginPath(); d.moveTo(34, 0); d.lineTo(-32, 0); d.moveTo(-8, -24);
+    d.lineTo(-32, 0); d.lineTo(-8, 24); d.stroke(); }, x, y, hot ? S.beat(st) : k || 1, 0, 0);
+
+  // ---- บอกที่อยู่เอง: เห็นกล่องอยู่ในแฟ้มแล้ว เลือกแฟ้มจากนอกเข้าใน ให้ตุ้ยเดินตาม แล้วเคาะกล่อง
+  const all = (st) => { const { rows, path } = st.kit; return rows.flatMap((r, lv) => r.map((name, i) => ({ name, lv, on: name === path[lv],
+    x: lv ? 525 + i * 230 : row(r.length, 230)[i], y: ROW[lv] }))); };
+  const say = (st, name) => { const { path } = st.kit, f = all(st).find((q) => q.name === name); if (name === path[st.at0.length]) {
+    st.at0 = [...st.at0, name]; Hint.hit(); return null; } S.note(st, f.x, f.y - 40, st.at0.length ? T.inner : T.outer); return 'miss'; };
+  const tellAt = (path, n) => [...[0, 1].map((i) => (i < n ? [path[i], 1] : ['', 3])), [path[2], n > 1 ? 2 : 0]];
+  S.rules.tell = {
+    warm: (c, kit) => { warm(c, kit.rows.flat(), [kit.name], ['open', 'glow']); [0, 1, 2].forEach((n) => bar(c, tellAt(kit.path, n), T.addr)); },
+    duo: 'path', keys: () => [...LR, 'Space'],
+    begin: (st) => { st.at0 = []; st.sel = 1 - Math.min(1, all(st).findIndex((f) => f.on)); S.goal(st, T.tell(st.kit.name)); },
+    wab: (st) => { const f = st.at0.length < 2 && all(st)[st.sel]; return f ? [f.x - 88, f.y + 58, 66] : null; },
+    focus: (st) => { const { path } = st.kit, k = all(st).findIndex((f) => f.name === path[st.at0.length]), f = all(st)[k]; if (st.at0.length === 2) {
+      const b = boxIn(st); return { x: b.x, y: b.y, r: 56, word: T.found, how: 'double' }; } if (!two()) return { x: f.x, y: f.y, r: 74, word: T.pickIt,
+      secret: true }; if (k !== st.sel) return { ...S.arrow(st.sel, k, f.x, f.y + 78), secret: true };
+      return { how: 'key', code: ['Space'], x: f.x, y: f.y + 78, r: 60, secret: true }; },
+    key: (st, e) => { if (!two() || st.at0.length === 2) return null; const n = all(st).length; st.sel = (st.sel + S.dir(e.code) + n) % n;
+      return e.code === 'Space' && !e.repeat ? say(st, all(st)[st.sel].name) : null; },
+    down: (st, e) => { if (st.at0.length === 2) return S.near(e, 640, 552, 110, 110) ? (S.tap(st, 'box') ? st.targets[0] : null) : 'miss';
+      const f = all(st).filter((q) => S.near(e, q.x, q.y, 176, 118)).pop(); if (!f) return 'miss'; if (two()) { S.note(st, f.x, f.y - 46, T.waitKeys);
+      Hint.busy(); return null; } return st.at0.includes(f.name) ? null : say(st, f.name); },
+    draw: (c, st) => { const { path, name } = st.kit, n = st.at0.length, fin = st.phase !== 'play';
+      bar(c, tellAt(path, n), T.addr);
+      all(st).forEach((f, i) => { S.folder(c, f.name, f.x, f.y, 0.84, { on: f.on, dim: f.on || !n ? 0 : 0.2 });
+        if (two() && n < 2 && !fin && st.sel === i) S.ring(c, f.x, f.y + 2, 172, 130); });
+      S.box(c, name, name, fin ? 'glow' : 'open', 640, 552, 0.62); } };
+})();
+</script>
+<script>
+// กติกาด่าน 6 เรื่องปุ่มลัด: clone แท่นโคลน (s6z5) คลิกดอก Ctrl+C คลิกกระถาง Ctrl+V วางผิด Ctrl+Z  ช่องของกติกาดูหัวไฟล์ js/store.js
+// kit: { seeds: [{ k สี, x, y }], pots เป้า { need สี }, clip สีที่คัดลอกไว้, sel ของที่เลือกอยู่, log ที่วางล่าสุด ใช้ย้อนกลับ }
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, T = Game.text.store, C = Game.config, D = Art.paperProps, V = Art.view, U = Art.board,
+    Hint = Game.hint, Scene = Game.scene, KEYS = ['ControlLeft', 'KeyC', 'KeyV', 'KeyZ'], SEED = 430, POT = 446;
+  const flower = (S.flower = (c, k, x, y, s, dim) => S.paste(c, 'seed' + k, 130, 200, (d) => { d.translate(0, -18); D.bloom(true, k)(d); }, x, y, s, dim, 5));
+  const pot = (c, x, y, hot) => S.paste(c, 'pot' + hot, 150, 100, (d) => { V.piece(d, V.poly([[-46, -26], [46, -26], [34, 36], [-34, 36]]), '#d97a4a', 7);
+    V.piece(d, V.box2(-54, -38, 108, 22, 7), hot ? '#ffcf4a' : '#f0a070', 5); }, x, y, 1);
+  // pots = กี่กระถางในแต่ละฉาก  colors = ดอกตัวอย่างกี่สี  oops = เริ่มฉากมีดอกที่ตุ้ยวางผิดอยู่แล้ว
+  // 12 ชุด = สีตั้งต้น 4 สี x จัดเวที 3 แบบ (ปกติ สลับซ้ายขวา ยกกระถางขึ้น) ชุดติดกันจึงไม่ซ้ำ
+  S.clone = (n, rnd, st) => { const cfg = C.zones[st.id], num = cfg.pots[n], many = cfg.colors[n], use = [0, 1, 2, 3].map((j) => (st.set + n + j) % 4),
+    way = Math.floor(st.set / 4), flip = (x) => (way === 1 ? 1280 - x : x), up = way === 2 ? 34 : 0, x0 = 690 + (many - 1) * 20;
+  const seeds = use.slice(0, many).map((k, i) => ({ k, x: flip(440 - (many - 1) * 60 + i * 120), y: SEED + up }));
+  const list = Array.from({ length: num }, (_, i) => ({ s: 100, need: use[i % many], x: flip(x0 + (num === 1 ? 60 : i * 160)), y: POT - up }));
+  return { list, kit: { rule: 'clone', seeds, clip: null, sel: null, log: [], oops: !!cfg.oops[n], extra: use[many], cx: flip(328) } }; };
+  const live = (st) => st.targets.find((t) => t.grown !== undefined && !t.done); // กระถางที่มีดอกผิดอยู่
+  const press = (st, key) => ({ how: 'key', code: ['ControlLeft', key], r: 60, hush: st.n === st.plan.count - 1 && !Hint.state().trail && st.hits > 0 });
+  const paste = (st, t) => { t.grown = st.kit.clip; t.born = st.t; st.kit.log.push(t); };
+  S.rules.clone = { duo: 'clone', keys: () => KEYS,
+    warm: (c) => { [0, 1, 2, 3].forEach((k) => flower(c, k, 0, 0, 1)); [true, false].forEach((h) => pot(c, 0, 0, h)); KEYS.forEach((k) => Game.duo.cap(c, k,
+      0, 0, 0)); },
+    begin: (st) => { const k = st.kit; if (k.oops) { const t = st.targets[0]; k.clip = k.extra; paste(st, t); k.clip = null; } S.goal(st, k.oops ? T.wrongOne
+      : T.plant); },
+    focus: (st, t) => { const k = st.kit, bad = live(st), seed = k.seeds.find((s) => s.k === t.need); S.goal(st, bad ? T.wrongOne : T.plant);
+      if (bad) return { ...press(st, 'KeyZ'), x: bad.x, y: bad.y - 200 };
+      if (k.clip === t.need) return k.sel === t ? { ...press(st, 'KeyV'), x: t.x, y: t.y - 190 } : { x: t.x, y: t.y, r: 60, word: T.pot };
+      return k.sel === seed ? { ...press(st, 'KeyC'), x: seed.x, y: seed.y - 130 } : { x: seed.x, y: seed.y, r: 62, word: T.seed }; },
+    down: (st, e) => { const k = st.kit, a = k.seeds.find((s) => S.near(e, s.x, s.y, 104, 170)), b = st.targets.find((t) => S.near(e, t.x, t.y, 130, 130));
+      if (!a && !b) return 'miss'; k.sel = a || b; k.sel.at = st.t; Hint.hit(); return null; },
+    key: (st, e) => { const k = st.kit, bad = live(st); if (e.repeat || !/^Key[CVZ]$/.test(e.code)) return null; const x = 640, y = 330;
+      if (!e.mod) { S.note(st, x, y, T.withCtrl); st.lack = st.t; return 'miss'; }
+      if (e.code === 'KeyZ') { const t = k.log.pop(); if (!t || t.done) { S.note(st, x, y, T.noUndo); return null; } delete t.grown; Hint.hit(); return null; }
+      if (bad) { S.note(st, x, y, T.undoFirst); return 'miss'; }
+      if (e.code === 'KeyC') { if (!k.seeds.includes(k.sel)) { S.note(st, x, y, T.seedFirst); return 'miss'; } k.clip = k.sel.k; k.clipAt = st.t; Hint.hit();
+        return null; }
+      if (k.clip === null) { S.note(st, x, y, T.copyFirst); return 'miss'; } if (!st.targets.includes(k.sel) || k.sel.done) { S.note(st, x, y, T.potFirst);
+        return 'miss'; }
+      const t = k.sel; paste(st, t); return t.grown === t.need ? t : 'miss'; },
+    draw: (c, st) => { const k = st.kit, ring = (o, h) => S.ring(c, o.x, o.y - 6, 116, h, '#ffe07a');
+      // แผ่นคลิปบอร์ด: ตอนนี้คัดลอกอะไรไว้
+      S.card(c, 'clip', k.cx - 92, 134, 184, 132, 'nav', (d) => { V.piece(d, V.box2(60, -14, 64, 28, 9), '#ffcf4a', 4); U.text(d, T.clip, 92, 120, 26,
+        '#ffe9a0'); });
+      if (k.clip !== null) flower(c, k.clip, k.cx, 194, 0.44 * (st.t - (k.clipAt || 0) < 0.4 && !Scene.lite ? 1.25 : 1));
+      k.seeds.forEach((s) => { flower(c, s.k, s.x, s.y, 0.92); if (k.sel === s) ring(s, 190); });
+      st.targets.forEach((t) => { const g = t.grown, s = t.born === undefined || Scene.lite ? 1 : Math.min(1, (st.t - t.born) * 4);
+        if (g === undefined) { c.save(); c.globalAlpha *= 0.38; flower(c, t.need, t.x, t.y - 88, 0.8); c.restore(); } else flower(c, g, t.x + S.wag(st,
+          t.born + 0.2), t.y - 88 + (1 - s) * 50, 0.8 * s);
+        pot(c, t.x, t.y, !t.done && k.sel === t); if (k.sel === t && !t.done) ring({ x: t.x, y: t.y + 4 }, 104); }); },
+    front: (c, st) => { if (st.lack && st.t - st.lack < 1.6) Game.duo.cap(c, 'ControlLeft', 640, 390, st.t); } };
+})();
+</script>
+<script>
+// ด่าน 6 โรงเก็บของ: ใส่กล่อง พายุมา จัดเข้าแฟ้ม ที่อยู่กล่อง แท่นโคลน จอจริง
+// ท่าอยู่ js/store.js กติกาแต่ละโซนอยู่ js/store-box.js js/store-file.js js/store-clone.js  โปรแกรมบันทึกของจอจริงอยู่ js/desk-file.js
+(function () {
+  const Game = window.Game, D = window.Art.paperProps, S = Game.store, T = Game.text;
+  const main = { plan: S.plan, bare: true, kinds: 1, look: () => 0 };
+  const at = (c, x, y, s, fn) => { c.save(); c.translate(x, y); c.scale(s, s); fn(c); c.restore(); };
+  const box = (c, name, word, mode, x, y, s) => at(c, x, y, s, (d) => { S.box(d, name, word, mode, 0, 0, 1); });
+  // ตุ้ยยืนขวา วับยืนซ้าย (สองคน duo.js วาดวับให้)
+  const cast = (c, A, s) => { S.friend(c, s, 1030); if (!s.duo) A.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 104, 262, 1.16, s.hop(1)); };
+  const icon = (c, on) => { c.scale(0.62, 0.62); D.fbox('', null, on ? 'glow' : '')(c); };
+  const zone = (o) => ({ act: 'store', duo: 'store', ways: { main }, keep: true, props: [], icon, cast, ...o });
+
+  // z6 จอจริง: สองรอบ รอบละ 4 ขั้น พิมพ์ บันทึก ปิด แล้วเปิดกลับมาหลังไฟดับ  รอบแรกชี้ให้ทุกขั้น รอบสองไม่มีคำใบ้จนกว่าจะติด
+  const Desk = Game.desktop, V = T.desk.save;
+  // kept = ชื่อที่เด็กตั้งจริง
+  const files = (n, rnd, desk, again, set) => { const one = set % 6, jobs = [V.jobs[one], V.jobs[(one + 1 + Math.floor(set / 6)) % 6]],
+    kept = jobs.map((j) => j[1]); Desk.docs = {};
+    const win = () => Desk.pc && Desk.pc.querySelector('.win[data-app=note]'), q = (s) => { const w = win(); return w && w.querySelector(s); },
+      text = () => { const t = q('textarea'); return t ? t.value.trim() : ''; }, menu = () => { const d = q('.drop'); return d && !d.hidden; },
+      put = (w, k) => { w.querySelector('textarea').value = jobs[k][0]; }, keep = (k) => { const name = kept[k]; if (name in Desk.docs) return;
+        Desk.docs[name] = jobs[k][0]; Desk.icon('note', name, Desk.opt.icons.length + Object.keys(Desk.docs).length - 1, name); };
+    // แก้ข้อความแล้วกดปิด โปรแกรมถามอยู่
+    const quiz = () => (q('.quiz') ? 'q:yes' : null), write = (k) => (!win() ? 'note' : win().classList.contains('min') ? 'note' : quiz() || 'paper');
+    const saving = () => { const d = q('.dlg.save');
+      return quiz() || (d ? (d.querySelector('input').value.trim() ? 'd:ok' : 'd:name') : menu() ? 'm:save' : 'm:file'); };
+    return Array.from({ length: n }, (_, i) => { const k = Math.floor(i / 4), step = i % 4, [word] = jobs[k], full = (s) => s.includes(word)
+      || [...s].length >= [...word].length + 3; const old = () => { for (let j = 0; j < k; j++) keep(j); }, t = [
+      { ask: () => V.type(word), now: () => write(k),
+        ok: (e) => (e.do === 'type' ? (full(e.text) ? true : null) : e.do === 'open' && e.art !== 'note' ? false : null),
+        begin: old },
+      { ask: () => (text() ? V.keep(jobs[k][1]) : V.type(word)), now: () => (text() ? saving() : write(k)), ok: (e) => { if (e.do === 'saved') {
+        kept[k] = e.id; return true; } return e.do === 'close' || e.do === 'badname' ? false : null; }, begin: () => { old();
+          if (!win()) put(Desk.run('note'), k); } },
+      { ask: () => V.shut, now: () => quiz() || (win() ? 'x:note' : null), ok: (e) => (e.do === 'close' ? true : null),
+        begin: () => { old(); keep(k); if (!win()) Desk.run('note', kept[k]); } },
+      Desk.neat({ ask: () => V.again(kept[k]), now: () => kept[k], how: () => 'double', ok: (e) => (e.do === 'open' ? e.id === kept[k] : null),
+        begin: () => { old(); keep(k); const d = document.createElement('div'); d.className = 'dark-out'; Desk.pc.append(d); } })][step];
+    const now = t.now, how = t.how || (() => 'left'); t.pic = 'note'; t.at = word + step; if (!k) { const s = t.show;
+      t.show = () => (s && s()) || (step < 3 ? now() !== 'paper' || document.activeElement !== q('textarea') : now() === kept[k]); }
+    t.how = how; t.bot = () => { const id = now(), p = id && Desk.at(id); return p && [{ do: how() === 'double' ? 'dblclick' : 'click', x: p.x, y: p.y },
+      ...(id === 'paper' ? [{ do: 'type', text: word }] : id === 'd:name' ? [{ do: 'type', text: jobs[k][1] }] : [])]; }; return t; }); };
+
+  Game.stage.add('s6', {
+    set: 's6',
+    zones: {
+      z1: zone({ layout: S.boxing, each: true, look: (c) => { at(c, -26, 88, 0.62, D.easel); at(c, -26, -8, 0.95, D.catDraw); at(c, 58, 58, 0.7, D.saveBtn);
+        } }),
+      z2: zone({ layout: S.storm, each: true, look: (c) => { box(c, T.store.star, T.store.star, 'glow', -46, 34, 0.72); box(c, '', T.store.star, 'ghost', 56,
+        34, 0.72);
+        S.cloud(c, { t: 0 }, 0, -64, true); } }),
+      z3: zone({ layout: S.sort, look: (c) => { S.folder(c, Object.keys(T.store.kinds)[0], -14, -14, 0.92); box(c, 'แมว', 'แมว', 'open', 52, 62, 0.62); } }),
+      z4: zone({ layout: S.walk, each: true, look: (c) => { S.folder(c, 'สวน', -38, -52, 0.6, { on: true }); S.folder(c, 'บ่อน้ำ', 14, 8, 0.6, { on: true });
+        box(c, 'ปลา', 'ปลา', 'open', 62, 70, 0.5); } }),
+      z5: zone({ layout: S.clone, icon: (c, on) => { c.scale(0.9, 0.9); D.bloom(on, 1)(c); }, look: (c) => { S.flower(c, 1, -48, 0, 0.9); S.flower(c, 1, 48,
+        0, 0.9);
+        Game.duo.cap(c, 'KeyC', -48, 92, 0); Game.duo.cap(c, 'KeyV', 48, 92, 0); } }),
+      z6: { ways: { main: {} }, keep: true, props: [], desk: { files: true, icons: ['pc', 'bin', 'folder'], pins: ['explorer', 'web', 'note', 'paint'],
+        place: Game.config.zones.s6z6.place }, tasks: files, look: (c) => { at(c, 0, -20, 1.5, D.saveBtn); box(c, 'แมว', 'แมว', 'glow', 0, 66, 0.7); },
+      cast: (c, A, s) => { cast(c, A, s); if (s.fin) window.Art.board.putSign(c, 960, 440, 'up', V.tip, 'key'); } }
     }
   });
 })();

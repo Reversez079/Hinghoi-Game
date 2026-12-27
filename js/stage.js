@@ -126,6 +126,9 @@
       if (end) { st.goal = T.can + st.can; Game.save.star(id, way); Game.save.at(key, 0); } else Game.save.at(key, st.n + 1);
     });
     st.event = (kind, e) => {
+      // ท่าที่ใช้แป้นด้วย (act.key) รับปุ่มเองทั้งเล่นคนเดียวและสองคน
+      if (kind === 'key' && act.key) { if (st.phase !== 'play' || st.next < 0) return; const r = act.key(e, st); if (r === 'miss') st.miss(false);
+        else if (r) hit(r); return; }
       if (kind === 'key') { const d = duo(); if (d && d.key && !e.repeat && st.phase === 'play') d.key(e.code); return; }
       if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; if (st.next < 0) return;
       if (kind === 'down' && st.turn()) { job.nag(); return; }
