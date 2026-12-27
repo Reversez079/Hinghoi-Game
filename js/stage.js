@@ -70,6 +70,7 @@
     st.turn = () => { const d = duo(); return !!(d && d.turn && d.turn()); };
     // เพื่อนช่วยอยู่ไหม ถ้ายัง ปุ่มเด้งเตือน ไม่นับว่าคนเมาส์พลาด
     st.free = (t) => { const d = duo(); if (!d || d.ok(t)) return true; d.nag(); Hint.busy(); return false; };
+    st.mate = (t) => { const d = duo(); return !d || d.ok(t); }; // ถามเฉย ๆ ไม่เตือน
     // ภาพเป้าทุกสถานะ วาดเก็บไว้ตั้งแต่ม่านยังปิด วาดระหว่างเล่นเครื่องช้าจะกระตุก
     const bake = (k, kind, part) => { const key = k + kind + part; return cut[key] || (cut[key] = V.cutout(260, 260, 130, 130, (c) => def.look(c, k, kind,
       part),

@@ -337,6 +337,17 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .ctx svg { width: 28px; }
 .ctx hr { border: 0; border-top: 1px solid #d5dae6; margin: 5px 0; }
 .snap { position: absolute; background: rgba(210, 228, 255, .5); border: 2px solid #fff; border-radius: 10px; z-index: 5; }
+
+/* ลากไอคอนใส่แฟ้ม และลากคลุมข้อความ (ด่าน 3) */
+.dicon { touch-action: none; }
+.dicon.ghost { opacity: .75; pointer-events: none; z-index: 950; }
+.dicon.over { background: rgba(255, 255, 255, .45); border-color: #fff; }
+.dicon.gulp svg { animation: gulp .4s; }
+@keyframes gulp { 40% { transform: scale(1.25); } }
+.win.page textarea { font-size: 36px; line-height: 62px; padding: 14px 40px; cursor: text; }
+.win.page textarea::selection { background: #0f6cbd; color: #fff; }
+.line { position: absolute; left: 40px; height: 62px; display: flex; align-items: center; pointer-events: none; }
+.line span { color: transparent; font: 36px/1.3 'Leelawadee UI', 'Noto Sans Thai Looped', sans-serif; white-space: pre; }
 </style>
 </head>
 <body>
@@ -356,7 +367,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     wib: { play: 112, menu: 84, tiny: 70 }, // ขนาดตัวชี้ tiny = ตอนเมนูคลิกขวาเปิดอยู่ จะได้ไม่บังตัวเลือก
     players: { swap: 120 }, // สองคน: ถือเมาส์นานกี่วินาทีแล้วชวนสลับที่จุดพักถัดไป (รอบแรกของโซน)
     // งานของคนแป้น wind = ลมเปลี่ยนข้างทุกกี่เป้า torch = รัศมีไฟฉาย และเลื่อนกี่พิกเซลต่อวินาที
-    duo: { wind: 2, torch: { r: 165, speed: 300 } },
+    duo: { wind: 2, torch: { r: 165, speed: 300 },
+      haul: { near: 46, speed: 260 } }, // ขับรถ: จอดห่างจุดจอดได้กี่พิกเซล และเร็วแค่ไหน
     camera: 24, // ฉากเลื่อนตามเมาส์ได้ไกลสุด
     lite: { slowFrame: 0.026, after: 0.6 }, // เฟรมช้ากว่านี้สะสมครบกี่วินาที แล้วเปิดโหมดเบา
     hint: {
@@ -369,6 +381,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     },
     // ลิฟต์: ล้อหนึ่งขั้นไปกี่ชั้น หยุดหมุนกี่วินาทีแล้วเข้าชั้นเอง และจอดนิ่งกี่วินาทีช่างจึงขึ้น
     lift: { notch: 0.4, rest: 0.35, stop: 0.2, wrong: 1.1 }, // wrong = จอดผิดชั้นกี่วินาทีจึงนับว่าพลาด
+    drag: { pull: 124 }, // ปล่อยห่างรถไม่เกินกี่พิกเซล รถดูดเข้าไปเอง
+    // ลากตามทาง: เผื่อขอบทางให้กี่พิกเซล จับรถได้ห่างแค่ไหน และออกนอกทางกี่วินาทีจึงนับว่าพลาด
+    road: { slack: 10, grab: 84, wait: 0.4 },
     still: { slack: 14, settle: 0.12 }, // ท่าหยุดนิ่ง: มือสั่นได้กี่พิกเซล และต้องนิ่งกี่วินาทีจึงเริ่มนับ
     // โซนพิมพ์: พักหลังจบคำ (ประตู) และระหว่างคำ, ให้ดูคำกี่วินาที, ช้ากว่ากี่วินาทีถือว่าหาปุ่มไม่เจอ, คำที่ใช้แต่ละระดับ
     // ลานซ้อม: round คำต่อรอบ easy ใช้กี่คำแรกจนกว่าจะแม่น fastAt แม่นกี่ % จึงโชว์ความเร็ว
@@ -411,6 +426,13 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       s2z3: { scenes: [[118], [108, 108, 108], [98, 98, 98, 98], [92, 92, 92, 92]], list: [2, 2, 3, 3], // list = เมนูมีกี่ตัวเลือก
         order: { lens: [3, 4, 6], extra: 0 }, make: { count: 2, least: 4 } }, // บ้านมี 6 ส่วน ทากี่ส่วนจึงกดเสร็จได้
       s2z4: { tasks: 5, next: 1.1 },
+      s3z1: { scenes: [[86], [64, 64, 64, 64], [62, 62, 62, 62, 62], [60, 60, 60, 60, 60, 60]], bins: [1, 2, 3, 3] }, // bins = ตะกร้ากี่ใบ
+      // far = ผลไม้ไกลจากรถ ใกล้สุดและไกลสุดกี่พิกเซล
+      s3z2: { scenes: [[92], [78, 78, 78], [74, 74, 74, 74], [70, 70, 70, 70, 70], [68, 68, 68, 68, 68]],
+        far: [[200, 260], [170, 360], [230, 470], [320, 560], [400, 670]] },
+      // หนึ่งเลข = ไม้กั้นหนึ่งอัน wide = ทางกว้างกี่พิกเซลในแต่ละฉาก
+      s3z3: { scenes: [[80], [80, 80], [80, 80, 80], [80, 80, 80], [80, 80, 80]], wide: [84, 74, 66, 58, 50] },
+      s3z4: { tasks: 5, next: 1.1 }, // ลากรูป 3 ข้อ ลากคลุมข้อความ 2 ข้อ
       s4z2: { words: { main: 6, order: 6, memo: 5 } }, // กี่คำต่อรอบ
       s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
       // ฉากแรกคือช่วงลองเอง เป้าเดียว ตัวเลขใน scenes คือขนาดเป้า
@@ -434,6 +456,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     // งานของคนแป้น who = ป้ายบอกว่าใครถืออะไร
     duo: { wind: 'กดค้าง กันลม', porch: 'กดค้าง เปิดไฟหน้าบ้าน', gate: 'กดค้าง เปิดประตูลิฟต์', steady: 'กดค้าง พยุงของ', slip: 'เปิดใบสั่ง แล้วบอกเพื่อน',
       beam: 'กดค้าง ส่องไฟ',
+      belt: 'เลื่อนตะกร้ามารับ', haul: 'กดค้าง เลื่อนรถ', bar: 'กดค้าง ยกไม้กั้น',
       echo: 'เลือกบาน แล้วกด', deck: 'ติดของแต่งบ้าน', warm: 'กดค้าง ให้รังอุ่น', hush: 'กดค้าง ให้หยุดบิน',
       torch: 'เลื่อนไฟฉาย', pick: 'เลือก แล้วกด', steer: 'พาแสงไปโคมถัดไป',
       who: (n, what) => `คนที่ ${n} ${what}`, man: (n) => `คนที่ ${n}`, sign: 'เปิดป้าย', again: 'รอบหน้าสลับที่',
@@ -484,6 +507,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       s2z3: { n: 'ซ่อมของ', order: 'ทาบ้านให้เหมือนรูป', make: 'แต่งบ้านตามใจ', goal: 'ช่วยช่างซ่อมบ้าน', word: (t,
         st) => (st.menu ? 'เลือกอันนี้' : 'คลิกขวา'), can: 'คลิกขวา' },
       s2z4: { goal: 'ทำงานในแฟ้ม', can: 'เปิดแฟ้ม เลื่อนหา และลบไฟล์' },
+      s3z1: { n: 'เก็บผลไม้', goal: 'เก็บให้ตรงตะกร้า', word: (t, st) => (st.held ? 'วางตรงนี้' : 'คลิกหยิบ'), can: 'คลิกหยิบ แล้วคลิกวาง' },
+      s3z2: { n: 'ลากใส่รถ', goal: 'ลากใส่รถอืด', word: (t, st) => (st.held ? 'ปล่อยในรถ' : 'กดค้างไว้'), can: 'ลากและปล่อย' },
+      s3z3: { n: 'ไปตลาด', goal: 'พารถไปตลาด', word: (t, st) => (st.held ? 'กลับมาที่รถ' : 'กดค้าง ลากไป'), can: 'ลากไปตามทาง' },
+      s3z4: { goal: 'ลากรูปเข้าแฟ้ม', can: 'ลากไฟล์ และลากคลุมข้อความ' },
       s4z2: { n: 'เปิดประตู', order: 'ส่งจดหมายให้ครบ', memo: 'เมื่อกี้คำว่าอะไร', which: 'คำนี้ภาษาอะไร', can: 'เปลี่ยนภาษาแป้น',
         goal: (sign, w) => `ประตูขอ ${sign} พิมพ์ ${w}` },
       s1z4: { goal: 'คลิกรูปนี้', can: 'คลิกรูปบนจอคอม' }
@@ -547,6 +574,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         'เก้าอี้',
         'โต๊ะ'], notes: ['รายการ', 'ราคา', 'วันนัด'], twin: (n) => `${n} (2)`, open: (f) => `เปิดแฟ้ม ${f}`, find: (f, n) => `ในแฟ้ม ${f} เปิดรูป ${n}`,
         del: (f) => `ในแฟ้ม ${f} ลบรูปที่ซ้ำ` },
+      // งานใน s3z4  art = ไอคอนรูปผลไม้ ใน js/art/desk-icons.js  list = บรรทัดในรายการซื้อของ
+      fruit: { folders: ['สวน', 'ตลาด', 'ของฝาก'], pics: { orange: 'ส้ม', mango: 'มะม่วง', melon: 'แตงโม', banana: 'กล้วย', grape: 'องุ่น', apple: 'แอปเปิล' },
+        note: 'รายการซื้อ', list: [['orange', 'ส้ม 3 ผล'], ['mango', 'มะม่วง 2 ผล'], ['melon', 'แตงโม 1 ผล'], ['banana', 'กล้วย 5 หวี'], ['grape',
+          'องุ่น 4 พวง'], ['apple', 'แอปเปิล 6 ผล']], drag: (n, f) => `ลากรูป ${n} ใส่แฟ้ม ${f}`, mark: (t) => `ลากคลุมคำว่า ${t}` },
       side: { docs: 'เอกสาร', photo: 'รูปภาพ', down: 'ดาวน์โหลด', song: 'เพลง' }
     }
   };
@@ -699,11 +730,14 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win'); }, 250); }
   }
   I.init = (box) => {
+    const lost = (e) => { if (I.button && !e.buttons) { const b = I.button; I.button = ''; call('up', { ...info(e), button: b }); } }; // ปล่อยปุ่มนอกหน้าต่าง
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
       shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; I.moved = performance.now(); };
     // เป้าอยู่บนฉาก ถ้าชี้ปุ่ม HTML อยู่ ให้ปุ่มทำงานแทน
     const info = (e) => ({ x: I.tip.x, y: I.tip.y, button: BUTTON[e.button] || '', el: e.target.closest ? e.target.closest('button') : null });
-    box.addEventListener('pointermove', (e) => { at(e); call('move', info(e)); });
+    box.addEventListener('pointermove', (e) => { at(e); lost(e); call('move', info(e)); });
+    // ลากของออกไปนอกจอเกมแล้วยังตามอยู่
+    window.addEventListener('pointermove', (e) => { if (I.button && !box.contains(e.target)) { at(e); call('move', info(e)); } });
     box.addEventListener('pointerdown', (e) => { at(e); I.button = BUTTON[e.button] || ''; call('down', info(e)); });
     window.addEventListener('pointerup', (e) => { const b = I.button; I.button = ''; if (b) call('up', { ...info(e), button: b }); });
     window.addEventListener('pointercancel', () => { I.button = ''; });
@@ -1622,6 +1656,19 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     vol: S('<path d="M6 18h8l11-10v32L14 30H6z"/><path d="M32 17c4 4 4 10 0 14M38 11c7 7 7 19 0 26" fill="none"'
       + ' stroke="#1b1b1f" stroke-width="3.5" stroke-linecap="round"/>')
   };
+  // รูปผลไม้ ใช้ในด่าน 3  photo-ชื่อ เปิดด้วยโปรแกรมดูรูป
+  const FRUIT = { orange: '<circle cx="24" cy="25" r="10" fill="#ff9a2e"/><path d="M24 15q3-4 8-3-2 5-8 3z" fill="#3fae6a"/>',
+    mango: '<path d="M15 29c-2-8 6-15 14-13 6 2 7 9 2 14-5 6-14 6-16-1z" fill="#ffc52e"/><path d="M30 16q1-4 5-4-1 5-5 4z" fill="#3fae6a"/>',
+    melon: '<path d="M11 19h26a13 13 0 0 1-26 0z" fill="#2f9a56"/><path d="M14 19h20a10 10 0 0 1-20 0z" fill="#ff5f6a"/>'
+      + '<path d="M20 22v2M24 24v2M28 22v2" stroke="#4a2030" stroke-width="2" stroke-linecap="round"/>',
+    banana: '<path d="M13 17c1 12 13 18 23 11-8 0-15-4-17-12z" fill="#ffd52e" stroke="#c98a1a" stroke-width="1.6" stroke-linejoin="round"/>',
+    grape: '<g fill="#8a5ad0"><circle cx="18" cy="20" r="4.2"/><circle cx="25" cy="20" r="4.2"/><circle cx="32" cy="20" r="4.2"/>'
+      + '<circle cx="21" cy="26" r="4.2"/><circle cx="29" cy="26" r="4.2"/><circle cx="25" cy="32" r="4.2"/></g>'
+      + '<path d="M25 16v-4" stroke="#7a5230" stroke-width="2.4"/>',
+    apple: '<path d="M24 18c5-4 12-1 10 7-1 6-6 9-10 7-4 2-9-1-10-7-2-8 5-11 10-7z" fill="#e8404a"/>'
+      + '<path d="M24 17v-5" stroke="#7a5230" stroke-width="2.4"/>' };
+  Object.keys(FRUIT).forEach((k) => { Art.deskIcons['photo-' + k] = S('<rect x="4" y="7" width="40" height="34" rx="4" fill="#fff" stroke="#8d97ab"'
+    + ' stroke-width="2"/><rect x="8" y="11" width="32" height="26" fill="#dff2ff"/>' + FRUIT[k]); });
 })();
 </script>
 <script>
@@ -1864,10 +1911,20 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     '#a8683c'), 8); for (const y of [-56, -32]) Q.line(c, [[-72 + (y + 56) * 0.2, y], [72 - (y + 56) * 0.2, y]], 5, 'rgba(110,60,30,.4)'); P(c, B(-36,
       -66, 72, 58, 9), '#fff6e2', 5); c.save(); c.translate(0, -34); c.scale(0.5, 0.5); F[n](c); c.restore(); };
   D.cart = (load) => (c) => { if (load) for (const [x, y, n] of [[-42, -96, 'apple'], [0, -104, 'pear'], [40, -96, 'plum'], [-20, -124, 'plum'], [20,
-    -126, 'apple']].slice(0, load)) { c.save(); c.translate(x, y); c.scale(0.62, 0.62); F[n](c); c.restore(); } P(c, Y([[-92, -84], [92, -84], [76,
-      -26], [-76, -26]]), g(c, 0, -84, 0, -26, '#ffb070', '#cf5f3a'), 8); Q.line(c, [[-84, -56], [84, -56]], 6, 'rgba(110,30,30,.3)'); Q.line(c, [[88,
+    -126, 'apple']].slice(0, load.length || +load).map(([x, y, n], i) => [x, y, load[i] || n])) { c.save();
+      c.translate(x, y); c.scale(0.62, 0.62); F[n](c); c.restore(); } P(c, Y([[-92, -84], [92, -84], [76, -26], [-76, -26]]),
+      g(c, 0, -84, 0, -26, '#ffb070', '#cf5f3a'), 8); Q.line(c, [[-84, -56], [84, -56]], 6, 'rgba(110,30,30,.3)'); Q.line(c, [[88,
         -60], [134, -46]], 9, '#8a5430'); for (const x of [-46, 46]) { P(c, O(x, -22, 25), '#6b3f5a', 6); P(c, O(x, -22, 15), '#ffdf9e', 3); P(c, O(x,
           -22, 6), '#8a5430', 2); } };
+  // ทางดิน p = จุดเรียงตามทาง w = กว้าง
+  D.road = (p, w) => (c) => { const line = (k, col) => { c.lineWidth = k; c.strokeStyle = col; c.stroke(); }; c.lineCap = 'butt'; c.lineJoin = 'round';
+    c.save(); c.beginPath(); c.rect(168, 427, 944, 201); c.clip(); c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    line(w + 10, 'rgba(60,30,60,.35)'); line(w, '#f0c890'); line(w - 14, '#e2ae72'); c.setLineDash([22, 20]); line(5, '#fff3d2'); c.restore(); };
+  // ไม้กั้นทาง จากเสา a ถึงเสา b  up 0 ปิด 1 ยกขึ้น  วาดทุกเฟรมจึงใช้ภาพที่เก็บไว้
+  D.barrier = (c, a, b, up) => { const U = Art.board, n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])), post = ([x, y]) => U.put(c, 'post', 60, 90, x, y,
+    1, (d) => { P(d, B(-7, -30, 14, 48, 4), '#a8683c', 5); P(d, O(0, -32, 10), '#ffcf4a', 4); }); post(a); post(b); c.save(); c.translate(a[0], a[1] - 18);
+    c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) - up * 2.5); U.put(c, 'pole' + n, n + 40, 50, n / 2, 0, 1, (d) => { P(d, B(-n / 2 - 6, -8, n + 12, 16, 8),
+      '#fff6e2', 5); d.fillStyle = '#e8604a'; for (let x = 6 - n / 2; x < n / 2 - 8; x += 26) d.fillRect(x, -7, 13, 14); }); c.restore(); };
   D.stall = (c) => { for (const x of [-92, 80]) P(c, B(x, -200, 12, 200, 3), '#a8683c', 5); P(c, B(-104, -76, 208, 76, 6), g(c, 0, -76, 0, 0, '#7fc8a8',
     '#3a8a78'), 7); for (let i = 0; i < 6; i++) P(c, (d) => { d.beginPath(); d.moveTo(-114 + i * 38, -224); d.lineTo(-76 + i * 38, -224);
       d.lineTo(-76 + i * 38, -170); d.arc(-95 + i * 38, -170, 19, 0, 3.14); d.closePath(); }, i % 2 ? '#fff6e0' : '#ff7a5a', 5); };
@@ -2326,6 +2383,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // ภาพสาธิต: วิบโปร่งแสงบินมาที่เป้า แล้วเมาส์ข้าง ๆ กดให้ดู วน 2.4 วินาที
   // ท่าบินผ่าน: เมาส์เลื่อนตาม ท่าหยุดนิ่ง: วงแหวนค่อย ๆ เต็ม
   function show(c, p, r, how, t) {
+    if (p.path) { haul(c, p.path, how, t); return; }
     const u = (t % 2.4) / 2.4, fly = Math.min(1, u / 0.45), e = 1 - Math.pow(1 - fly, 3), side = p.x < 500 ? 1 : -1, x = p.x + side * 190 * (1 - e),
       y = p.y + 150 * (1 - e), tap = !/move|still|wheel/.test(how), two = how === 'double', press = two ? (u > 0.5 && u < 0.58) || (u > 0.65 && u < 0.73)
         : u > 0.52 && u < 0.72, size = 112, w = size * Art.PAPER_PAD, far = r + 100;
@@ -2339,8 +2397,22 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const go = tap ? 0 : 1 - e; B.putMouse(c, p.x + (p.x < 430 ? far : -far) + side * 70 * go, p.y + 6 + 55 * go, 1.15, how,
       tap && press ? (how === 'right' ? 'right' : 'left') : '');
   }
+  // ท่าลาก: บินมาจับ กดค้าง พาไปตามเส้น แล้วปล่อย เมาส์ข้าง ๆ แดงตลอดที่กดค้าง
+  function haul(c, path, how, t) {
+    const u = (t % 3) / 3, a = path[0], go = Math.max(0, Math.min(1, (u - 0.32) / 0.44)), k = go * go * (3 - 2 * go) * (path.length - 1),
+      i = Math.min(path.length - 2, Math.floor(k)), e = 1 - Math.pow(1 - Math.min(1, u / 0.22), 3), hold = u > 0.24 && u < 0.8, size = 112,
+      x = path[i][0] + (path[i + 1][0] - path[i][0]) * (k - i) + (a[0] < 500 ? 150 : -150) * (1 - e),
+      y = path[i][1] + (path[i + 1][1] - path[i][1]) * (k - i) + 120 * (1 - e), w = size * Art.PAPER_PAD; c.globalAlpha = 0.7 * Math.min(1, (1 - u) * 7);
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([4, 18]); c.lineWidth = 9; c.strokeStyle = '#ffe07a'; c.beginPath();
+    path.forEach((q, j) => { if (j) c.lineTo(...q); else { const b = path[1],
+      d = Math.min(0.9, 52 / (Math.hypot(b[0] - q[0], b[1] - q[1]) || 1)); // เว้นไม่ทับของ
+      c.moveTo(q[0] + (b[0] - q[0]) * d, q[1] + (b[1] - q[1]) * d); } }); c.stroke(); c.setLineDash([]);
+    if (hold) { c.lineWidth = 7; c.beginPath(); c.arc(x, y, 34, 0, 7); c.stroke(); }
+    Art.view.paste(c, Art.paperDuo('wib', hold ? 'happy' : 'normal', size, 0, true), x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 0);
+    c.globalAlpha = 1; B.putMouse(c, x - (y > 400 ? 0 : 130), y + (y > 400 ? -150 : 10), 1.15, how, hold ? 'left' : '');
+  }
   // near = ชี้ตรงไหนก็ทำได้ (ล้อ) ไม่ต้องมีจุดนำทาง
-  // o: { p: เป้า, r: รัศมีเป้า, tip, how, word, sign: ยังขึ้นป้ายไหม, t }
+  // o: { p: เป้า (p.path = เส้นที่ต้องลากไป), r: รัศมีเป้า, tip, how, word, sign: ยังขึ้นป้ายไหม, t }
   H.draw = (c, o) => {
     const s = H.state(); if (s.trail && Game.input.touched && !o.near) G.trail(c, o.tip, o.p, o.r, o.t);
     if (s.demo) { show(c, o.p, o.r, o.how, o.t); return; }
@@ -2445,8 +2517,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // เรื่องหลัก: เล่นซ้ำข้ามช่วงลองเอง ขนาดเป้าตามระดับ
   R.ways.main = (st, def) => {
     const cfg = C.zones[st.id], from = st.first ? 0 : 1, lay = def.layout || Game.stage.spread;
-    return { count: cfg.scenes.length - from, trial: st.first, hold: (n) => cfg.hold[n + from], make: (n, rnd) => ({ list: lay(cfg.scenes[n + from]
-      .map((s) => (st.first ? s : Math.round(s * C.rounds.size[R.level(st.id)]))), def.avoid || [], rnd, n + from, st.set) }) };
+    return { count: cfg.scenes.length - from, trial: st.first, hold: (n) => cfg.hold[n + from], make: (n, rnd) => { const got = lay(cfg.scenes[n + from]
+      .map((s) => (st.first ? s : Math.round(s * C.rounds.size[R.level(st.id)]))), def.avoid || [], rnd, n + from, st.set);
+      return Array.isArray(got) ? { list: got } : got; } }; // layout คืน { list, kit } ก็ได้
   };
 
   // จำลำดับ: เป้าสว่างทีละอัน แล้วทำตาม ลืมแล้วกดดูใหม่ได้ไม่จำกัด
@@ -2702,6 +2775,38 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       tick: () => { const y = P.base[0] + (P.base[2] - P.base[0]) * (st.lift.y / 2) - 64, e = side(); st.torch = { x: P.x + e * 130, y, r: e ? 172 : 104 }; },
       at: () => (side() ? [P.x - side() * 6, P.base[0] + (P.base[2] - P.base[0]) * (st.lift.y / 2) - 50, 80] : null),
       bot: (e) => (side() === e.side ? null : [{ do: 'free' }, { do: 'hold', key: LR[+(e.side > 0)] }]) }; };
+  // ---- ด่าน 3 (ท่าใน js/drag.js)
+  // เลื่อนแถวตะกร้าทีละใบ ใบที่ต้องใช้ต้องมาอยู่ตรงจุดรับ
+  Duo.jobs.belt = (st) => { const A = Game.stage.acts.carry, bins = () => st.kit.bins, t = () => st.targets[st.next],
+    want = () => bins().findIndex((b) => b.need === t().need), off = () => (t() ? want() - st.belt : 0), side = () => LR[+(off() < 0)],
+    tell = () => { const h = Game.hint.state(); return h.trail || h.demo || st.n === 0 || st.hits < 3; };
+    return { word: T.duo.belt, keys: LR, ok: () => off() === 0, hot: () => (st.held && off() ? tell() ? [side()] : LR : []),
+      begin: () => { st.belt = bins().length > 1 ? (want() + 1) % bins().length : -1; bins().forEach((b, i) => { if (Game.players.two())
+        b.px = A.gate + (i - st.belt) * 170; }); },
+      key: (code) => { const d = code === LR[0] ? 1 : code === LR[1] ? -1 : 0, n = bins().length; if (!d) return; Game.hint.touch();
+        st.belt = Math.max(n > 1 ? 0 : -1, Math.min(n - 1, st.belt + d)); },
+      at: () => [Math.max(214, A.gate - st.belt * 170 - 128), 540, 96],
+      back: (c) => { const y = bins()[0].y, r = 100 + Math.sin(st.t * 5) * 2; c.strokeStyle = BLUE; c.lineWidth = 8; c.setLineDash(off() ? [16, 13] : []);
+        V.box2(A.gate - r, y - 84, r * 2, 158, 22)(c); c.stroke(); c.setLineDash([]);
+        if (st.held && off() && tell()) Duo.cap(c, side(), A.gate, y - 128, st.t); },
+      bot: () => (off() ? [{ do: 'key', key: side() }] : null) }; };
+  // ขับรถไปจอดใกล้ผลไม้ที่เพื่อนจะหยิบ จุดจอดเป็นวงบนพื้น
+  // จุดจอดใกล้ผลไม้ แต่ไม่ทับ จะได้ยังต้องลาก
+  const gap = (x, e) => { const d = Math.abs(x - e.x); return d < 150 ? 400 - d : d; };
+  Duo.jobs.haul = (st) => { const P = [430, 640, 850], t = () => st.targets[st.next]; let who = null;
+    const off = () => (t() && t().park ? t().park - st.cart.x : 0), ok = () => Math.abs(off()) < C.duo.haul.near, side = () => LR[+(off() > 0)];
+    return { word: T.duo.haul, keys: LR, ok, hot: () => (ok() ? [] : [side()]), begin: () => { who = null; },
+      tick: (dt) => { const v = st.cart, e = t(); if (st.phase !== 'play' || !e) return; if (who !== e) { who = e; // จุดจอดใหม่ต้องไม่ใช่ที่ที่รถอยู่
+        if (!e.park) e.park = P.filter((x) => Math.abs(x - v.to) > 130).sort((a, b) => gap(a, e) - gap(b, e))[0]; }
+      const d = held('ArrowRight') - held('ArrowLeft'); if (d) { v.to = Math.max(380, Math.min(880, v.to + d * C.duo.haul.speed * dt)); v.x = v.to; } },
+      at: () => [st.cart.x - 122, st.cart.y + 6, 90],
+      back: (c) => { const e = t(); if (!e || !e.park) return; c.strokeStyle = BLUE; c.lineWidth = 8; c.setLineDash(ok() ? [] : [16, 13]); c.beginPath();
+        c.ellipse(e.park, st.cart.y + 66, 118, 20, 0, 0, 7); c.stroke(); c.setLineDash([]); },
+      front: (c) => { if (t() && t().park && !ok()) Duo.cap(c, side(), t().park, st.cart.y + 52, st.t); },
+      bot: () => (ok() ? null : [{ do: 'tap', key: side(), ms: Math.min(500, (Math.abs(off()) / C.duo.haul.speed) * 900 / C.speed) }]) }; };
+  Duo.jobs.bar = (st) => space(st, (on) => { const t = () => st.targets[st.next]; return { word: T.duo.bar, // ยกไม้กั้นทาง
+    at: () => (t() ? [t().a[0] - 6, t().a[1] - (on() ? 62 : 40), 80] : null),
+    front: (c) => { if (t() && !on()) Duo.cap(c, 'Space', t().a[0], t().a[1] - 116, st.t); } }; });
   Duo.jobs.torch = (st) => { // เลื่อนไฟฉายไปหาของที่ซ่อน
     const R = C.duo.torch, p = { x: 420, y: 420, r: R.r }, inside = (t) => Math.hypot(t.x - p.x, t.y - p.y) < R.r - 30;
     const toward = (t) => { const x = t.x - p.x, y = t.y - p.y; return Math.abs(x) > Math.abs(y) ? LR[+(x > 0)] : y > 0 ? 'ArrowDown' : 'ArrowUp'; };
@@ -2872,6 +2977,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     st.turn = () => { const d = duo(); return !!(d && d.turn && d.turn()); };
     // เพื่อนช่วยอยู่ไหม ถ้ายัง ปุ่มเด้งเตือน ไม่นับว่าคนเมาส์พลาด
     st.free = (t) => { const d = duo(); if (!d || d.ok(t)) return true; d.nag(); Hint.busy(); return false; };
+    st.mate = (t) => { const d = duo(); return !d || d.ok(t); }; // ถามเฉย ๆ ไม่เตือน
     // ภาพเป้าทุกสถานะ วาดเก็บไว้ตั้งแต่ม่านยังปิด วาดระหว่างเล่นเครื่องช้าจะกระตุก
     const bake = (k, kind, part) => { const key = k + kind + part; return cut[key] || (cut[key] = V.cutout(260, 260, 130, 130, (c) => def.look(c, k, kind,
       part),
@@ -3164,10 +3270,164 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 })();
 </script>
 <script>
+// ท่าลาก: carry คลิกหยิบแล้วคลิกวาง, drag กดค้างอุ้มไปปล่อย, road กดค้างลากรถตามทาง  ใช้ใน act ของโซน
+// ช่องของท่าดูหัวไฟล์ js/acts.js  ของทุกชิ้นวาดใน above (canvas บน) ฉากจึงไม่ต้องวาดใหม่ตอนลาก โซนใส่ bare: true, look: () => 0 ในวิธีเล่น
+// ด่านส่ง layout ที่คืน { list, kit }
+//   carry: เป้า { x, y, s, need ชนิด } kit.bins = [{ need, x, y }]        drag: เป้า { x, y, s, need } kit.cart = { x, y }
+//   road: เป้าคือไม้กั้น { x, y, s, d ระยะบนทาง } kit.road = A.road.trace(จุด) และ kit.wide = ทางกว้างกี่พิกเซล
+// ปล่อยนอกหน้าต่างหรือกดพักตอนถืออยู่: tick เห็นว่าไม่มีปุ่มค้างแล้ว วางของลงตรงนั้น ไม่นับว่าพลาด
+(function () {
+  const Game = window.Game, Art = window.Art, A = Game.stage.acts, D = Art.paperProps, V = Art.view, U = Art.board, C = Game.config, Hint = Game.hint,
+    Scene = Game.scene, In = Game.input, two = () => Game.players.two(), far = (a, x, y) => Math.hypot(a.x - x, a.y - y);
+  // ชิ้นกระดาษตัดขอบ ทำครั้งเดียวแล้วใช้ซ้ำทั้งด่าน  w = กว้างของภาพ h = สูง จุด 0,0 อยู่กลางภาพ
+  const cuts = {}, cut = (key, w, h, fn) => cuts[key] || (cuts[key] = V.cutout(w, h, w / 2, h / 2, fn, 1.5));
+  const paste = (c, art, x, y, w, h, dim) => V.paste(c, art, x, y, w, h, 7, dim), show = (t) => Math.max(0, 1 - Math.pow(1 - t.show, 3) * 1.4);
+  const fruit = (c, n, x, y, s, dim) => { if (s > 1) paste(c, cut('f' + n, 130, 140, D.fruit(n)), x, y, s * 1.3, s * 1.4, dim); };
+  const wag = (st, at) => (at && !Scene.lite ? Math.max(0, 0.5 - (st.t - at)) * Math.sin(st.t * 50) * 16 : 0), slide = (st) => (st.targets[0]
+    ? st.targets[0].up : 0);
+  const at = (st, x, y) => st.targets.filter((t) => !t.done && t.show > 0.6 && far(t, x, y) < st.reach(t)).sort((a, b) => far(a, x, y) - far(b, x, y))[0];
+  const left = (e) => { if (e.button === 'right') Hint.wrongButton(); return e.button === 'left'; };
+  const take = (st, t) => { st.held = t; st.next = st.targets.indexOf(t); Hint.busy(); }; // หยิบอันไหน คำใบ้ตามอันนั้น
+  // สอนอยู่ไหม: ช่วงลองเอง สองครั้งแรก หรือเมื่อเด็กติด
+  const teach = (st, h) => (st.n === 0 && st.first) || st.hits < C.signHits + 1 || h.trail || h.demo;
+  const beat = (st) => (Scene.lite ? 1 : 1.04 + Math.sin(st.t * 5) * 0.04);
+  // เวลาผ่านไปเท่าไรจากการวาดครั้งก่อน ใช้เลื่อนตะกร้ากับรถให้นุ่ม
+  const gone = (st) => Math.max(0, Math.min(0.1, st.t - (st.drew || 0)));
+  const ease = (st, v, g, k) => { const d = gone(st); return Scene.lite || Math.abs(g - v) < 0.8 ? g
+    : v + (g - v) * Math.min(1, d * k); };
+  const light = (st, x, w) => { Scene.spots[1] = { x, y: 500, f: 566, w, a: 0.8 }; }; // ไฟส่องที่ปลายทาง
+
+  // ---- คลิกหยิบ คลิกวาง  สองคน: ตะกร้าเลื่อนเป็นแถว รับได้เฉพาะใบที่อยู่ตรงจุดรับ (งาน belt)
+  const binX = (st, b, i) => (two() && st.belt !== undefined ? A.carry.gate + (i - st.belt) * 170 : b.x);
+  const binAt = (st, x, y) => st.kit.bins.find((b) => Math.abs(b.px - x) < 84 && y > b.y - 74 && y < b.y + 66);
+  const put = (st, b) => { const h = st.held; if (!st.free(h)) return null;
+    if (b.need !== h.need) { b.no = st.t; h.back = { x: b.px, y: b.y - 40, at: st.t }; return 'miss'; } // กลิ้งกลับมาติดปลายไม้
+    h.drop = [In.tip.x - 12, In.tip.y - 10]; h.bin = b; h.x = b.px; h.y = b.y - 40; st.held = null; return h; };
+  A.carry = {
+    how: 'left', gate: 680, begin: (st) => { st.held = null; st.kit.bins.forEach((b, i) => { b.px = binX(st, b, i); });
+      light(st, st.kit.bins.reduce((n, b) => n + b.x, 0) / st.kit.bins.length, 1.2 + st.kit.bins.length * 0.5); },
+    down: (e, st) => { if (!left(e)) return null; st.press = { x: e.x, y: e.y }; const h = st.held, b = binAt(st, e.x, e.y), f = at(st, e.x, e.y);
+      if (h && b) return put(st, b);
+      if (!f || f === h) return 'miss'; take(st, f); return null; }, // ถืออยู่แล้วคลิกผลอื่น เปลี่ยนไปถือผลนั้น
+    // เด็กที่กดค้างลากมาเลยก็ใช้ได้
+    up: (e, st) => { const b = st.held && far(st.press, e.x, e.y) > 60 && binAt(st, e.x, e.y); return b ? put(st, b) : null; },
+    above: (c, st) => {
+      const y = slide(st), h = Hint.state(), held = st.held, tell = held && st.phase === 'play' && teach(st, h);
+      st.kit.bins.forEach((b, i) => { b.px = ease(st, b.px, binX(st, b, i), 9); const x = b.px + wag(st, b.no), e = show(st.targets[0]);
+        const dim = st.phase !== 'play' || (held && (!tell || b.need === held.need)) ? 0 : 0.3;
+        paste(c, cut('b' + b.need, 260, 170, (d) => { d.translate(0, 45); D.crate(b.need)(d); }), x, b.y + y, 250 * e, 163 * e, dim);
+        const got = st.targets.filter((t) => t.bin === b); c.save(); c.beginPath(); c.rect(x - 90, b.y + y - 200, 180, 174); c.clip(); // โผล่พ้นขอบตะกร้า
+        got.forEach((t, k) => { const u = Math.min(1, (st.t - t.at) / 0.28), q = Scene.lite ? 1 : u * u, gx = x + [0, -40, 40, -20, 20, 0][k % 6],
+          gy = b.y + y - (k > 2 ? 62 : 40); fruit(c, t.need, t.drop[0] + (gx - t.drop[0]) * q, t.drop[1] + (gy - t.drop[1]) * q, 56); }); c.restore(); });
+      st.targets.forEach((t, i) => { if (t.done || t === held) return; const next = i === st.next && st.phase === 'play' && !held;
+        fruit(c, t.need, t.x + (t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0), t.y + t.up, t.s * t.big * show(t) * (next ? beat(st) : 1),
+          held ? 0.3 : 0); });
+    },
+    front: (c, st) => { const t = st.held; if (!t) return; let x = In.tip.x - 12, y = In.tip.y - 10; const b = t.back, u = b ? (st.t - b.at) / 0.5 : 1;
+      if (u < 1 && !Scene.lite) { x = b.x + (x - b.x) * u; y = b.y + (y - b.y) * u - Math.sin(u * 3.14) * 90; } fruit(c, t.need, x, y, t.s * 1.05); },
+    point: (st, t, h) => { if (!st.held) return { x: t.x, y: t.y, r: t.s * 0.5 }; if (!teach(st, h) || !st.mate(t)) return null;
+      const b = st.kit.bins.find((o) => o.need === t.need); return { x: b.px, y: b.y - 12, r: 60, side: 'up' }; },
+    bot: (st, t) => { if (!st.held) return [{ do: 'click', x: t.x, y: t.y }]; const i = st.kit.bins.findIndex((o) => o.need === t.need), b = st.kit.bins[i];
+      return Math.abs(b.px - binX(st, b, i)) < 1 ? [{ do: 'click', x: b.px, y: b.y }] : null; }
+  };
+
+  // ---- กดค้างอุ้มไปปล่อยในรถ  สองคน: คนแป้นขับรถมาที่จุดจอด (งาน haul)
+  const seat = () => ({ x: Math.max(190, Math.min(1090, In.tip.x + A.drag.grab.x)), y: Math.max(140, Math.min(590, In.tip.y + A.drag.grab.y)) });
+  const cartNear = (st, p) => Math.abs(p.x - st.cart.x) < C.drag.pull && Math.abs(p.y - (st.cart.y - 36)) < C.drag.pull;
+  const lay = (st) => { const h = st.held; st.held = null; Object.assign(h, seat()); st.live = true; return h; }; // วางตรงที่ปล่อย
+  const load = (st, t) => { t.drop = [t.x, t.y]; t.x = st.cart.x; t.y = st.cart.y - 50; return t; };
+  A.drag = {
+    how: 'hold', grab: { x: 0, y: 0 },
+    begin: (st) => { const k = st.kit.cart; st.held = null; st.cart = { x: st.cart || st.n ? 1260 : k.x, y: k.y, to: k.x }; light(st, k.x, 1.7); },
+    down: (e, st) => { if (!left(e)) return null; const t = at(st, e.x, e.y); if (!t) return 'miss'; A.drag.grab = { x: t.x - e.x, y: t.y - e.y };
+      take(st, t); return null; },
+    up: (e, st) => { if (!st.held) return null; const t = lay(st); if (!cartNear(st, t)) return 'miss';
+      if (!st.free(t)) { t.wait = 1; return null; } return load(st, t); },
+    // ของที่วางรอไว้ตรงรถตอนเพื่อนยังไม่พร้อม พอเพื่อนพร้อมก็ลงรถเอง
+    tick: (st) => { if (st.held && In.button !== 'left') lay(st);
+      return st.targets.filter((t) => t.wait && !t.done && t !== st.held && cartNear(st, t) && st.mate(t)).slice(0, 1).map((t) => load(st, t)); },
+    // รถอยู่ตรงไหน รอบใหม่วิ่งเข้ามาจากขวา จบฉากแล้ววิ่งไปส่งของ
+    above: (c, st) => {
+      const v = st.cart, h = st.held, p = h && seat(), hot = h && cartNear(st, p), y = v.y; if (!two()) v.to = st.kit.cart.x;
+      v.x = ease(st, v.x, v.to, 6); const x = v.x + slide(st), roll = Math.abs(v.to - v.x) > 2 && !Scene.lite ? Math.sin(st.t * 30) * 2 : 0,
+        hop = st.phase === 'end' && !Scene.lite ? Math.abs(Math.sin(st.t * 5)) * 16 : 0;
+      c.drawImage(Art.friend('snail', 'awake').img, x, y - 50 - 168 - hop, 336, 336); const got = st.targets.filter((t) => t.done).sort((a, b) => a.at - b.at);
+      const pile = got.filter((t) => st.t - t.at > 0.22 || Scene.lite).map((t) => t.need), k = hot ? 1.06 : 1;
+      paste(c, cut('c' + pile.join(), 320, 240, (d) => { d.translate(0, 82); D.cart(pile)(d); }), x, y - 26 + roll, 384 * k, 288 * k);
+      got.slice(pile.length).forEach((t) => { const u = (st.t - t.at) / 0.22; fruit(c, t.need, t.drop[0] + (x - t.drop[0]) * u, t.drop[1]
+        + (y - 60 - t.drop[1]) * u - Math.sin(u * 3.14) * 30, t.s); });
+      st.targets.forEach((t, i) => { if (t.done || t === h) return; const next = i === st.next && st.phase === 'play' && !h;
+        fruit(c, t.need, t.x + (t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0), t.y, t.s * t.big * show(t) * (next ? beat(st) : 1), h ? 0.3 : 0); });
+    },
+    front: (c, st) => { const h = st.held; if (h) { const p = seat(); fruit(c, h.need, p.x, p.y, h.s * h.big * 1.12); } },
+    point: (st, t, h) => { const k = { x: st.cart.x, y: st.cart.y - 46 }; if (st.held) return teach(st, h) && st.mate(t) ? { ...k, r: 74, side: 'up' }
+      : null;
+      return { x: t.x, y: t.y, r: t.s * 0.55, path: [[t.x, t.y], [k.x, k.y]] }; },
+    bot: (st, t) => (Math.abs(st.cart.x - st.cart.to) > 1 ? null : [{ do: 'drag', x: t.x, y: t.y, to: [[(t.x + st.cart.x) / 2, (t.y + st.cart.y) / 2 - 40],
+      [st.cart.x, st.cart.y - 40]] }])
+  };
+
+  // ---- ลากรถตามทาง: ออกนอกทาง รถหยุดรอ กลับมาที่รถแล้วไปต่อ  ไม้กั้นคือเป้า สองคน: คนแป้นยก (งาน bar)
+  const STEP = 6, K = 0.74, on = (R, d) => R[Math.max(0, Math.min(R.length - 1, Math.round(d / STEP)))];
+  // เส้นโค้งผ่านทุกจุด (Catmull-Rom) แบ่งเป็นช่วงละ STEP พิกเซล
+  const trace = (p) => { const out = [p[0]]; let last = p[0], acc = 0; for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i],
+    e = p[i + 1], f = p[i + 2] || e; for (let k = 1; k <= 120; k++) { const u = k / 120, q = [0, 1].map((j) => 0.5 * (2 * b[j] + (e[j] - a[j]) * u
+      + (2 * a[j] - 5 * b[j] + 4 * e[j] - f[j]) * u * u + (3 * b[j] - a[j] - 3 * e[j] + f[j]) * u * u * u)); acc += Math.hypot(q[0] - last[0], q[1] - last[1]);
+    last = q; if (acc >= STEP) { out.push(q); acc -= STEP; } } } return out; };
+  let sheet = null, drawn = null; const roadArt = (kit) => { if (drawn !== kit) { drawn = kit; if (!sheet) sheet = Art.paper.canvas(944, 210);
+    sheet[1].clearRect(0, 0, 944, 210); sheet[1].save(); sheet[1].translate(-168, -420); D.road(kit.tail, kit.wide)(sheet[1]); sheet[1].restore(); }
+  return sheet[0]; };
+  // เดินรถไปหาจุด q ถ้า q ยังอยู่บนทางใกล้รถ
+  const roll = (st, x, y) => { const R = st.kit.road, v = st.cart; let best = 1e9, to = v.d; for (let d = v.d - 160; d <= v.d + 90; d += STEP) {
+    if (d < 0 || d > (R.length - 1) * STEP) continue; const m = Math.hypot(on(R, d)[0] - x, on(R, d)[1] - y); if (m < best) { best = m; to = d; } }
+  if (best > st.kit.wide / 2 + C.road.slack) { if (!v.out) v.out = st.t; return null; } v.out = v.told = 0; const t = st.targets[st.next];
+  v.d = Math.max(v.d, Math.min(to, t.d)); return v.d >= t.d - STEP ? t : null; };
+  A.road = {
+    how: 'hold', trace, on, step: STEP,
+    begin: (st) => { st.held = null; st.cart = { d: 0, out: 0, told: 0 }; Scene.spots[1] = { x: 940, y: 470, f: 580, w: 1.5, a: 0.7 }; },
+    body: (st) => { const p = on(st.kit.road, st.cart.d); return { x: p[0], y: p[1] - 40 }; },
+    down: (e, st) => { if (!left(e)) return null; const b = A.road.body(st), p = on(st.kit.road, st.cart.d); if (far(b, e.x, e.y) > C.road.grab) return 'miss';
+      st.held = st.targets[st.next]; st.grab = { x: p[0] - e.x, y: p[1] - e.y }; st.last = { x: e.x, y: e.y }; Hint.busy(); return null; },
+    move: (e, st) => { if (!st.held) return null; const a = st.last, n = Math.max(1, Math.ceil(Math.hypot(e.x - a.x, e.y - a.y) / 10)); 
+      for (let i = 1; i <= n; i++) { st.last = { x: a.x + ((e.x - a.x) * i) / n, y: a.y + ((e.y - a.y) * i) / n };
+        const t = roll(st, st.last.x + st.grab.x, st.last.y + st.grab.y); if (t) return t; } return null; }, // ผ่านไม้กั้นแล้วลากต่อจากตรงนั้น
+    up: (e, st) => { st.held = null; st.cart.out = 0; return null; },
+    tick: (st) => { const v = st.cart; if (st.held && In.button !== 'left') { st.held = null; v.out = 0; }
+      if (st.held && v.out && !v.told && st.t - v.out > C.road.wait) { v.told = st.t; st.miss(null); }
+      const t = st.targets[st.next]; return v.d >= t.d - STEP ? [t] : []; }, // จอดรออยู่ที่ไม้กั้น เพื่อนยกเมื่อไรก็ผ่านเมื่อนั้น
+    // ไม้กั้นเปิดอยู่ไหม คนเดียววับยกให้เมื่อรถมาใกล้
+    open: (st, t) => t.done || (t === st.targets[st.next] && (two() ? !!st.hush : t.d - st.cart.d < 130)),
+    above: (c, st) => {
+      const y = slide(st), e = show(st.targets[0]), v = st.cart, R = st.kit.road, p = on(R, v.d), n = on(R, v.d + 30), h = Hint.state();
+      c.globalAlpha = Math.max(0, Math.min(1, e)); c.drawImage(roadArt(st.kit), 168, 420 + y); c.globalAlpha = 1;
+      if (st.phase === 'play' && (teach(st, h) || v.out)) { c.fillStyle = '#fff3a8'; for (let i = 0; i < 4; i++) { // ลูกศรบอกทางไปต่อ
+        const d = v.d + 96 + i * 34 + (Scene.lite ? 0 : (st.t * 40) % 34); if (d > st.targets[st.next].d) break; const a = on(R, d), b = on(R, d + 12);
+        c.save(); c.translate(a[0], a[1]); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); V.poly([[-8, -13], [12, 0], [-8, 13]])(c); c.fill(); c.restore(); } }
+      const dt = gone(st), bar = (t) => { const up = A.road.open(st, t);
+        t.lift = Scene.lite ? +up : Math.max(0, Math.min(1, (t.lift || 0) + (up ? 7 : -7) * dt));
+        c.save(); c.translate(0, y); D.barrier(c, t.a, t.b, t.lift * t.lift); c.restore(); };
+      st.targets.forEach((t) => { if (t.show > 0.5) bar(t); });
+      const wob = v.out && st.held ? Math.sin(st.t * 40) * 3 : 0, bob = st.held && !v.out && !Scene.lite ? Math.sin(v.d / 9) * 1.6 : 0,
+        k = K * e * (st.held || st.phase !== 'play' ? 1 : beat(st)); c.save(); c.translate(p[0] + wob, p[1] + y - 40 + bob);
+      c.rotate(Math.atan2(n[1] - p[1], n[0] - p[0]) * 0.35); // เอียงตามทางขึ้นลง
+      paste(c, cut('road', 320, 240, (d) => { d.translate(0, 82); D.cart(5)(d); }), 0, -11, 320 * k, 240 * k); c.restore();
+    },
+    point: (st, t, h) => { if (st.held && !(st.cart.out && h.trail)) return null; const b = A.road.body(st),
+      path = [0, 40, 80, 120, 160].map((d) => { const q = on(
+      st.kit.road, Math.min(t.d, st.cart.d + d)); return [q[0], q[1] - 40]; }); return { ...b, r: 62, side: 'up', path }; },
+    bot: (st, t) => { const b = A.road.body(st), to = []; for (let d = st.cart.d + 30; d < t.d + 24; d += 30) { const q = on(st.kit.road, d);
+      to.push([q[0], q[1] - 40]); } return [{ do: 'drag', x: b.x, y: b.y, to, steps: 1 }]; }
+  };
+  // เรียกท้ายการวาดทุกเฟรม จำเวลาไว้ให้ ease
+  ['carry', 'drag', 'road'].forEach((k) => { const draw = A[k].above; A[k].above = (c, st) => { draw(c, st); st.drew = st.t; }; });
+})();
+</script>
+<script>
 // จอคอมจำลองแบบ Windows 11 ใช้ร่วมทุกด่าน: ไอคอนบนจอ แถบงาน เมนูเริ่ม หน้าต่าง คลิกขวา
 // Desk.open({ icons, pins, menu }) แล้วรับทุกอย่างที่เด็กทำทาง Desk.on(e)  e = { do, art, id }
 //   do: click ไอคอนหรือพื้นจอ (art เป็น null), start เปิดเมนูเริ่ม, open close min max move front หน้าต่าง (open: id = ชื่อแฟ้มหรือไฟล์), type พิมพ์ (e.text),
-//   menu เลือกเมนูคลิกขวาที่พื้นจอ, file เลือกเมนูคลิกขวาที่ไฟล์ (id = ชื่อไฟล์ act = open copy del name), right คลิกขวา
+//   menu เลือกเมนูคลิกขวาที่พื้นจอ, file เลือกเมนูคลิกขวาที่ไฟล์ (id = ชื่อไฟล์ act = open copy del name), right คลิกขวา,
+//   drop ลากไอคอนไปปล่อย (id = ของที่ลาก to = แฟ้มที่ปล่อยใส่ หรือ null) ต้องใส่ตัวเลือก drag: true, select ลากคลุมข้อความในบันทึก (e.text)
 (function () {
   const Game = window.Game, Art = window.Art, T = Game.text.desk, I = Art.deskIcons, S = Art.deskSvg, W = 1280, H = 636, FLOOR = 572; // FLOOR = ขอบบนของแถบงาน
   const Desk = (Game.desktop = { on: null, zoom: 0, want: 0, apps: {}, live: false }), layer = document.getElementById('desk');
@@ -3177,7 +3437,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   let mon = null, pc = null, bar = null, tray = null, start = null, ctx = null, startBtn = null, opt = {}, wins = {}, apps = {}, top = 10, count = 0, rise = 0,
     pose = '', timer = 0;
 
-  // o: { icons: [ชื่อไอคอน หรือ { art, name, id }], pins: [โปรแกรมบนแถบงาน], menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ,
+  // o: { icons: [ชื่อไอคอน หรือ { art, name, id, slot ช่องที่ (ลงล่างก่อน คอลัมน์ละ 4) }], pins: [โปรแกรมบนแถบงาน],
+  //   menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ,
   //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files }
   Desk.open = (o) => {
     Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
@@ -3187,7 +3448,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     (o.pins || ['explorer', 'web', 'note']).forEach(pin); tray = add(bar, 'div', 'tray'); const lang = add(tray, 'button', '', T.lang[0]);
     lang.setAttribute('aria-label', T.langBtn); lang.onclick = () => { lang.textContent = T.lang[+(lang.textContent === T.lang[0])]; };
     add(tray, 'button', '', I.net + I.vol).setAttribute('aria-label', T.netBtn); clock(add(tray, 'button', 'clock')); menus();
-    (o.icons || []).forEach((d, i) => { const it = typeof d === 'string' ? { art: d } : d; Desk.icon(it.art, it.name || T.name[it.art], i, it.id); });
+    (o.icons || []).forEach((d, i) => { const it = typeof d === 'string' ? { art: d } : d;
+      Desk.icon(it.art, it.name || T.name[it.art], it.slot === undefined ? i : it.slot, it.id); });
     pc.append(start, ctx, bar); pc.addEventListener('pointerdown', outside); pc.addEventListener('contextmenu', right);
   };
   Desk.close = () => { clearInterval(timer); layer.textContent = ''; mon = pc = Desk.pc = Desk.on = null; Desk.live = false; wins = {}; apps = {}; top = 10;
@@ -3212,8 +3474,31 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // ไอคอนบนจอ เรียงลงมาจากซ้ายบน คอลัมน์ละ 4  คลิกหนึ่งทีเลือก สองทีเปิด
   Desk.icon = (art, name, slot, id) => {
     const b = add(pc, 'button', 'dicon', I[art] + name); b.style.left = 12 + Math.floor(slot / 4) * 142 + 'px'; b.style.top = 10 + (slot % 4) * 138 + 'px';
-    const run = art === 'note' ? 'note' : /photo|song/.test(art) ? art : 'explorer'; return Desk.pick(b, art, id || art, pc, () => Desk.run(run, name));
+    const run = /note|photo|song/.test(art) ? kind(art) : 'explorer'; if (opt.drag) carry(b); return Desk.pick(b, art, id || art, pc,
+      () => Desk.run(run, name));
   };
+  const kind = (art) => art.split('-')[0]; // photo-orange เปิดด้วยโปรแกรมดูรูป
+  // ลากไอคอน: ภาพจาง ๆ ตามตัวชี้ ปล่อยบนแฟ้ม (หรือเกือบถึง) ด่านตัดสินทาง drop ปล่อยที่ว่างแล้วค้างอยู่ตรงนั้น
+  function carry(b) {
+    let from = null, ghost = null, skip = false, over = null; const folder = (x, y) => [...pc.querySelectorAll('.dicon[data-art=folder]')].find((e) => e !== b
+      && x > e.offsetLeft - 18 && x < e.offsetLeft + e.offsetWidth + 18 && y > e.offsetTop - 14 && y < e.offsetTop + e.offsetHeight + 14);
+    const clear = () => { if (ghost) ghost.remove(); if (over) over.classList.remove('over'); from = ghost = over = null; };
+    const end = (e) => { if (!ghost) { clear(); return; } const x = ghost.offsetLeft, y = ghost.offsetTop, to = over; clear(); skip = true;
+      if (!to) { b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.zIndex = 1; } tell('drop', b.dataset.art, { id: b.dataset.id,
+        to: to && to.dataset.id }); };
+    b.addEventListener('click', (e) => { if (skip) e.stopImmediatePropagation(); skip = false; }, true);
+    b.onpointerdown = (e) => { skip = false; if (e.button) return; b.setPointerCapture(e.pointerId); from = [...spot(e), b.offsetLeft, b.offsetTop]; };
+    b.onpointermove = (e) => { if (!from) return; if (!e.buttons) { end(e); return; } const [x, y] = spot(e);
+      if (!ghost) { if (Math.hypot(x - from[0], y - from[1]) < 8) return; ghost = b.cloneNode(true); ghost.className = 'dicon ghost';
+        ghost.removeAttribute('data-id'); pc.append(ghost); unpick(pc); b.classList.add('sel'); }
+      ghost.style.left = Math.max(0, Math.min(W - 134, from[2] + x - from[0])) + 'px'; ghost.style.top = Math.max(0, Math.min(FLOOR - 116, from[3] + y
+        - from[1])) + 'px'; const f = folder(x, y);
+      if (f !== over) { if (over) over.classList.remove('over'); over = f || null; if (f) f.classList.add('over'); } };
+    b.onpointerup = end; b.onpointercancel = clear;
+  }
+  // ย้ายไอคอนบนจอเข้าแฟ้ม
+  Desk.into = (id, dir) => { const b = find(id), f = find(dir); if (!b) return; Desk.files[dir] = [...(Desk.files[dir] || []), [b.dataset.art, id]]; b.remove();
+    if (f) { f.classList.remove('gulp'); void f.offsetWidth; f.classList.add('gulp'); } };
   Desk.pick = (b, art, id, box, run) => {
     b.dataset.art = art; b.dataset.id = id; b.run = run; b.onclick = () => { unpick(box); b.classList.add('sel'); tell('click', art, { id }); };
       b.ondblclick = run;
@@ -3307,15 +3592,25 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   }
 
   // โปรแกรมพื้นฐาน
-  Desk.apps.note = (w) => {
+  // Desk.notes[ชื่อไฟล์] = [บรรทัด] เปิดแล้วอ่านอย่างเดียว ลากคลุมข้อความได้ แต่ละบรรทัดมี data-id ให้คำใบ้และบอตหาเจอ
+  Desk.notes = {};
+  Desk.apps.note = (w, name) => {
     add(w, 'div', 'wmenu', T.menu.map((t) => `<span>${t}</span>`).join('')); const t = add(w, 'textarea'), f = add(w, 'div', 'wfoot');
     t.setAttribute('aria-label', T.paper); t.spellcheck = false; const info = () => { const up = t.value.slice(0, t.selectionStart).split('\n');
       f.innerHTML = `<span>${T.at(up.length, up[up.length - 1].length + 1)}</span><span>${T.chars(t.value.length)}</span>`; };
-    t.onkeyup = t.onclick = info; t.oninput = () => { info(); tell('type', 'note', { text: t.value }); }; info();
+    t.onkeyup = t.onclick = info; t.oninput = () => { info(); tell('type', 'note', { text: t.value }); };
+    const list = Desk.notes[name]; if (list) { t.value = list.join('\n'); t.readOnly = true; w.classList.add('page');
+      w.querySelector('.wtab span').textContent = name;
+      list.forEach((s, i) => { const e = add(w, 'div', 'line', `<span>${s}</span>`); e.firstChild.dataset.id = s;
+        e.style.top = `${t.offsetTop + 14 + i * 62}px`; });
+      // ล้างที่คลุมไว้ก่อน ไม่งั้นกดซ้ำที่เดิมจะกลายเป็นลากข้อความแทนการคลุมใหม่
+      t.ondragstart = () => false; t.onpointerdown = () => { t.setSelectionRange(0, 0); window.addEventListener('pointerup',
+        () => setTimeout(() => { const s = t.value.slice(t.selectionStart, t.selectionEnd);
+        info(); if (t.isConnected && s) tell('select', 'note', { text: s }); }), { once: true }); }; } info();
     requestAnimationFrame(() => t.isConnected && t.focus({ preventScroll: true }));
   };
   Desk.apps.photo = (w, name) => { w.dataset.dir = name || ''; w.querySelectorAll('.empty').forEach((e) => e.remove()); // ดูรูป
-    add(w, 'div', 'empty', I.photo + (name || T.name.photo)); };
+    const e = name && find(name); add(w, 'div', 'empty', I[(e && e.dataset.art) || 'photo'] + (name || T.name.photo)); };
   // ย้ายไฟล์ไปถังรีไซเคิล
   Desk.drop = (dir, name) => { const f = Desk.files[dir], i = f.findIndex((e) => e[1] === name); if (i < 0) return;
     Desk.files[T.name.bin] = [...(Desk.files[T.name.bin] || []), f.splice(i, 1)[0]]; const w = wins.explorer; if (w && w.dataset.dir === dir) {
@@ -3329,7 +3624,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     add(w, 'div', 'wmenu', '<span>←</span><span>→</span><span>↑</span><span class="addr"></span>').lastChild.textContent = name === T.name.pc ? name
       : `${T.name.pc}  ›  ${name}`; const b = add(w, 'div', 'wbody'), s = add(b, 'div', 'wside'), f = add(b, 'div', 'files');
     Object.keys(SIDE).forEach((k) => { add(s, 'div', T.side[k] === name ? 'on' : '', I[SIDE[k]] + T.side[k]).onclick = () => list(w, T.side[k]); });
-    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(art, n))));
+    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(kind(art), n))));
     if (!items.length) add(f, 'div', 'empty', T.empty); add(w, 'div', 'wfoot', `<span>${T.items(items.length)}</span>`);
   };
 })();
@@ -3338,9 +3633,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 // โซนจอจริง: รายการงานทีละข้อบนจอคอมจำลอง หน้าตาเดียวกับ Stage.start (event update draw bot) app.js จึงใช้ได้เหมือนกัน
 // def: { desk: ตัวเลือกของ Desk.open, tasks: (จำนวน, rnd, ตัวเลือกจอ, เล่นซ้ำไหม, ชุดที่) => [งาน], cast }
 //   desk เป็น (rnd, เล่นซ้ำไหม, ชุดที่) => ตัวเลือก ได้ เพื่อให้ไอคอนเปลี่ยนที่ทุกรอบ
+//   keep = พลาดแล้วไม่ปิดหน้าต่างที่เปิดไว้
 //   right = โซนนี้ใช้คลิกขวา และพลาดแล้วไม่ปิดหน้าต่างที่เปิดไว้
 //   งาน: { pic: ไอคอนในป้าย, ask: ข้อความในป้าย (ไม่ใส่ = text.play.goal), at: id ของที่ต้องทำ, ok: (e) => true ถูก, false พลาด, null ไม่เกี่ยว, bot,
-//     now() id ของที่ต้องทำตอนนี้ (งานหลายขั้น), how() ท่าที่ต้องใช้ตอนนี้ double หรือ right ใช้ในคำใบ้ }
+//     now() id ของที่ต้องทำตอนนี้ (งานหลายขั้น), how() ท่าที่ต้องใช้ตอนนี้ double right หรือ hold ใช้ในคำใบ้,
+//     begin() จัดจอก่อนเริ่มข้อนี้, to() id ของที่ต้องลากไปหา หรือ 'end' = สุดบรรทัด วาดเส้นประนำทาง }
 (function () {
   const Game = window.Game, Art = window.Art, Stage = Game.stage, Scene = Game.scene, Hint = Game.hint, Desk = Game.desktop, G = Art.paperGuide,
     C = Game.config,
@@ -3364,13 +3661,14 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       Hint.touch(); once = e.do === 'click' && task().how && task().how() === 'double' && e.id === spot() ? C.wait.once : 0;
       if (e.do === 'right' && !def.right) { Game.screens.say(document.getElementById('ui'),
         T.leftBtn); return; } const r = task().ok(e); if (r === null || r === undefined) return; if (!r) { Hint.miss();
-          if (Hint.state().trail && !def.right) Desk.tidy();
+          if (Hint.state().trail && !def.right && !def.keep) Desk.tidy();
           return; }
       Hint.hit(); Desk.mark(null); task().done = true; st.hits++; st.fresh = true; st.bursts.push(st.t); const end = st.n === tasks.length - 1;
       if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1); st.phase = end ? 'end' : 'clear';
       st.wait = end ? cfg.next + C.wait.end : cfg.next;
     };
     tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(desk); Desk.on = act;
+    const begin = () => { if (task().begin) task().begin(); }; begin();
     // ปุ่มที่คลิกค้างไว้ต้องไม่ทำงานเมื่อกด Space
     st.event = (kind, e) => { if (kind !== 'key' || e.code !== 'Space' || e.repeat || !shut() || !Desk.full()) return; const a = document.activeElement;
       if (a && a.blur) a.blur(); st.opened = st.fresh = true; Hint.reset(); };
@@ -3379,12 +3677,22 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (st.phase === 'play' && Desk.full() && !shut()) { Hint.update(dt); if (once) { once = Math.max(0, once - dt); if (!once) Hint.miss(); }
         const h = Hint.state(); Desk.mark(h.miss || h.blink ? spot() : null); }
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st); }
-      else { st.n++; st.rest = true; st.opened = false; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); } } }
+      else { st.n++; st.rest = true; st.opened = false; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); begin(); } } }
       st.full = st.phase === 'play' || st.phase === 'clear' || st.wait > C.wait.end; // ทำครบแล้วจอย่อกลับไปตั้งบนเวที
       const want = fin && !st.full ? 0 : 0.55, d = want - Scene.dark; Scene.grow = fin ? 1 : st.n / tasks.length;
         Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? want
         : Scene.dark + d * Math.min(1, dt * 2.5); Scene.stamp = 'desk';
     };
+    // เส้นประจากของที่ต้องลากไปหาปลายทาง
+    const road = (c) => { const a = Desk.at(spot()), to = task().to(), e = a && (to === 'end' ? { x: a.x + a.r, y: a.y, r: 0 } : Desk.at(to)); if (!e) return;
+      const line = to === 'end', x0 = line ? a.x - a.r : a.x, L = Math.hypot(e.x - x0, e.y - a.y) || 1, k = (L - (line ? 0 : e.r + 24)) / L, y = line ? 34 : 0,
+        x1 = x0 + (e.x - x0) * k, y1 = a.y + (e.y - a.y) * k, s = line ? 0 : 70 / L, q = Math.atan2(e.y - a.y, e.x - x0); c.save(); c.lineCap = 'round';
+      [['#1b1b1f', 11], ['#ffe07a', 6]].forEach(([col, w]) => { c.strokeStyle = c.fillStyle = col; c.lineWidth = w; c.setLineDash([14, 15]);
+        c.lineDashOffset = Scene.lite ? 0 : -st.t * 40; c.beginPath(); c.moveTo(x0 + (e.x - x0) * s, a.y + (e.y - a.y) * s + y);
+        c.lineTo(x1, y1 + y); c.stroke();
+        c.setLineDash([]); const h = w > 9 ? 25 : 20;
+        c.beginPath(); c.moveTo(x1 + Math.cos(q) * h, y1 + y + Math.sin(q) * h); c.lineTo(x1 + Math.cos(q + 2.3) * h,
+          y1 + y + Math.sin(q + 2.3) * h); c.lineTo(x1 + Math.cos(q - 2.3) * h, y1 + y + Math.sin(q - 2.3) * h); c.fill(); }); c.restore(); };
     st.draw = (c, still) => {
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       if (Desk.zoom < 0.4) { c.save(); c.beginPath(); c.rect(168, 66, 944, 554); c.clip(); c.translate(0, Desk.zoom * 1200); // ตัวละครหลบลงใต้เวทีตอนจอขยาย
@@ -3393,7 +3701,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (at && at.low) { const w = Desk.pc.querySelector('.win.act .files'), p = w && Desk.where(w); if (p) { at.x = p.x; at.y = p.y + p.h / 2 - 90;
         at.r = 60; } }
       if (at && Game.input.touched) G.trail(c, Game.input.tip, at, at.r, st.t);
-      if (at && task().how) U.putMouse(c, at.x + (at.x > 1000 ? -1 : 1) * (at.r + 76), at.y, 0.95, at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
+      if (at && task().how) U.putMouse(c, at.x + (at.x > 1000 ? -1 : 1) * (at.r + (task().to ? 116 : 76)), at.y, 0.95,
+        at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
+      if (st.phase === 'play' && Desk.full() && task().to && !shut() && ((first && !st.n) || Hint.state().trail)) road(c);
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
         });
       if (st.phase === 'end' && !st.full) for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1; G.burst(c, 230 + ((i * 397) % 820),
@@ -3664,6 +3974,106 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
           for (let i = 0; i < n; i++) { const f = dirs[(i + from) % 3]; out.push(task(kinds[i], f, all[f], all[f].deep[i % 3])); } return out; },
         props: [{ art: 'toolrack', x: -480, z: 1.95, k: 1.1 }, { art: 'bench', x: 470, z: 1.5 }],
         cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'mole', 'awake', 180, 1010, 1.12, s.hop(0)); } }
+    }
+  });
+})();
+</script>
+<script>
+// ด่าน 3 สวนผลไม้: เก็บลงตะกร้า ลากใส่รถ ไปตลาด จอจริง  ท่าทั้งหมดอยู่ใน js/drag.js
+(function () {
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, shuffle = Game.rounds.shuffle, Z = Game.config.zones, A = Game.stage.acts;
+  const KIND = ['apple', 'pear', 'plum'], own = { bare: true, kinds: 1, look: () => 0 }; // own = ท่าวาดของเองทั้งหมด
+  const wab = (S, c, s) => s.duo || S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
+  // ผลไม้ n ผล มีครบทุกชนิดใน list อย่างน้อยอย่างละผล
+  const mix = (n, list, rnd) => shuffle([...list, ...Array.from({ length: n }, () => list[Math.floor(rnd() * list.length)])].slice(0, n), rnd);
+
+  // z1: ผลไม้อยู่บนต้น 11 ที่ ตะกร้าเรียงบนพื้น
+  const TREE = [[318, 268], [372, 212], [446, 186], [520, 222], [392, 290], [462, 268], [540, 294], [840, 262], [910, 232], [978, 268], [908, 306]],
+    ROW = [[640], [610, 810], [560, 745, 930]];
+  const orchard = (sizes, avoid, rnd, n, set) => { const m = Z.s3z1.bins[n],
+    kinds = shuffle(KIND, rnd).slice(0, m), at = n ? shuffle(TREE, rnd) : [TREE[(set * 4 + 5) % 11]],
+    need = mix(sizes.length, kinds, rnd); return { kit: { bins: kinds.map((k, i) => ({ need: k, x: ROW[m - 1][i], y: 520 })) },
+    list: sizes.map((s, i) => ({ s, need: need[i], x: at[i][0] + Math.round((rnd() - 0.5) * 2), y: at[i][1] + Math.round((rnd() - 0.5) * 2) })) }; };
+
+  // z2: ผลไม้อยู่ห่างรถตามช่วง far ของฉาก บนต้นหรือตกอยู่บนหญ้า ไม่ทับรถ อืด และวับ
+  const CARTS = [[640], [480, 760], [560, 780], [470, 800], [800, 460]], Y = 505,
+    CROWN = [[350, 248, 136, 62], [698, 268, 84, 38], [927, 276, 76, 38]], // พุ่มไม้สามต้น
+    free = (x, y, cx) => CROWN.some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((y - b) / h) ** 2 < 1) || (y > 440 && x > 370 && Math.abs(x - cx) > 170
+    && !(x > cx && x < cx + 350));
+  const haul = (sizes, avoid, rnd, n, set) => { const cx = CARTS[n][set % CARTS[n].length] + Math.round((rnd() - 0.5) * 20), [lo, hi] = Z.s3z2.far[n],
+    need = mix(sizes.length, KIND, rnd); let list = [];
+    const fill = () => { list = []; sizes.forEach((s, i) => { let best = null; for (let k = 0; k < 400; k++) {
+      const x = 215 + rnd() * 850, y = 180 + rnd() * 370, d = Math.hypot(x - cx, y - Y + 40); if (!free(x, y, cx) || d < lo || d > hi) continue;
+      const room = Math.min(160, ...list.map((o) => Math.hypot(o.x - x, o.y - y))); if (!best || room > best.room) best = { x: Math.round(x), y: Math.round(y),
+        d, room }; if (room === 160) break; } list.push({ s, need: need[i], ...best }); }); };
+    for (let k = 0; k < 30 && !(list.length && list.every((t) => t.room > t.s + 4)); k++) fill(); // วางใหม่ถ้าชิดกันเกินไป
+    return { kit: { cart: { x: cx, y: Y } }, list: list.sort((a, b) => a.d - b.d) }; };
+
+  // z3: ความสูงของทางที่ 7 จุด 0 = ริมรั้ว 1 = หน้าเวที กลับบนล่างได้อีกเท่าตัว
+  const WAVE = [[0.9, 0.95, 0.1, 0.1, 0.8, 0.9, 0.5], [0.1, 0.1, 0.9, 0.2, 0.95, 0.3, 0.5], [0.9, 0.2, 0.2, 0.95, 0.9, 0.1, 0.6],
+    [0.5, 0, 0.6, 1, 0.3, 0.1, 0.7], [0.2, 0.9, 0.1, 0.9, 0.1, 0.9, 0.6], [0.6, 0.6, 0, 0.7, 1, 0.4, 0.2]];
+  const lane = (sizes, avoid, rnd, n, set) => {
+    const k = (set * 5 + n * 3) % 12, up = k > 5, h = n ? WAVE[k % 6].map((v) => (up ? 1 - v : v)) : Array(7).fill(0.12 + set * 0.07),
+      lv = Game.rounds.level('s3z3'),
+      wide = Z.s3z3.wide[n] * (n > 1 ? [1.15, 1, 0.92][lv] : 1), q = h.map((v, i) => [260 + i * 110 + (rnd() - 0.5) * 24, 474 + v * 100 + (rnd() - 0.5) * 8]);
+    const all = A.road.trace([[150, q[0][1]], ...q, [1030, 560], [1130, 570]]),
+      from = all.findIndex((p) => p[0] >= 264), to = all.findIndex((p) => p[0] >= 850),
+      road = all.slice(from, to + 1), L = (road.length - 1) * A.road.step;
+    return { kit: { road, tail: all, wide }, list: sizes.map((s, i) => { const d = i === sizes.length - 1 ? L : Math.round(L * ((i + 1) / sizes.length
+      + (rnd() - 0.5) * 0.08)), p = A.road.on(road, d), e = A.road.on(road, d - 12), a = Math.atan2(p[1] - e[1], p[0] - e[0]) + 1.571, r = wide / 2 + 12;
+    return { s, d, x: Math.round(p[0]), y: Math.round(p[1]), a: [p[0] - Math.cos(a) * r, p[1] - Math.sin(a) * r],
+      b: [p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r] }; }) }; };
+  // คนเดียว: วับบินไปรอที่ไม้กั้นอันถัดไปแล้วยกให้
+  const keeper = (c) => { const st = Game.stage.now, i = Math.max(0, st.next), t = st.targets[i], p = i ? st.targets[i - 1] : t,
+    u = Math.min(1, i ? (st.t - p.at) / 0.6 : 1), e = Game.scene.lite ? 1 : u * u * (3 - 2 * u), open = A.road.open(st, t);
+  Game.duo.fly(c, p.a[0] + (t.a[0] - p.a[0]) * e - 6, p.a[1] + (t.a[1] - p.a[1]) * e - (open ? 74 : 58), 88, open ? 'happy' : 'normal', st.t); };
+
+  // ---- จอจริง: ลากรูปผลไม้ใส่แฟ้ม แฟ้มไกลขึ้นทุกข้อ แล้วลากคลุมบรรทัดในรายการซื้อ
+  const J = Game.text.desk.fruit, Desk = Game.desktop, NAME = Object.keys(J.pics), REACH = [[8, 9, 10, 11], [16, 17, 18, 19], [24, 25, 26, 27, 28, 30]];
+  const plan = (rnd, set) => { const pics = shuffle(NAME, rnd), from = NAME[set % 6]; // รูปแรกไม่ซ้ำกันในชุดที่ติดกัน
+    const three = [from, ...pics.filter((p) => p !== from).slice(0, 2)], dirs = shuffle(J.folders, rnd).slice(0, 2), note = shuffle(J.list, rnd).slice(0, 3);
+    return { three, dirs, note, slot: REACH.map((r) => shuffle(r, rnd)[0]), goal: three.map((_, i) => dirs[(i + set) % 2]), line: shuffle([0, 1, 2], rnd) }; };
+  const deal = (rnd, again, set) => plan(Game.rounds.rng('s3z4', set, 1), set); // จอกับรายการงานต้องได้ชุดเดียวกัน
+  const pull = (p, i) => { const n = J.pics[p.three[i]], f = p.goal[i]; return { pic: 'photo-' + p.three[i], ask: J.drag(n, f), at: n, how: () => 'hold',
+    to: () => f, begin: () => { for (let k = 0; k < i; k++) Desk.into(J.pics[p.three[k]], p.goal[k]); }, // เล่นต่อจากเดิม รูปที่ทำแล้วอยู่ในแฟ้ม
+    ok: (e) => { if (e.do === 'click') return e.id === n ? false : null; if (e.do !== 'drop') return null; // แค่คลิก = ยังไม่รู้ว่าต้องกดค้าง
+      if (e.id !== n || e.to !== f) return false; Desk.into(n, f); return true; },
+    bot: () => { const a = Desk.at(n), b = Desk.at(f);
+      return a && b && [{ do: 'drag', x: a.x, y: a.y, to: [[(a.x + b.x) / 2, (a.y + b.y) / 2], [b.x, b.y]] }]; } }; };
+  // คลุมขาดหรือเกินได้หนึ่งตัวอักษร
+  const near = (got, want) => { const s = got.trim();
+    return s.length >= want.length - 1 && s.length <= want.length + 1 && (want.includes(s) || s.includes(want)); };
+  const sweep = (p, i) => { const s = p.note[p.line[i]][1]; return { pic: 'note', ask: J.mark(s), at: s, how: () => 'hold', to: () => 'end',
+    begin: () => { pull(p, 3).begin(); Desk.notes[J.note] = p.note.map((v) => v[1]); Desk.run('note', J.note); },
+    ok: (e) => (e.do === 'select' ? near(e.text, s) : null),
+    bot: () => { const a = Desk.at(s); return a && [{ do: 'drag', x: a.x - a.r + 1, y: a.y, to: [[a.x, a.y], [a.x + a.r + 3, a.y]] }]; } }; };
+
+  Game.stage.add('s3', {
+    set: 's3',
+    zones: {
+      z1: { act: 'carry', duo: 'belt', ways: { main: own }, keep: true, layout: orchard, leave: 'down',
+        look: (c) => { c.save(); c.translate(0, 50); D.crate('apple')(c); c.restore(); c.save(); c.translate(0, -48); D.fruit('apple')(c); c.restore(); },
+        icon: (c, on) => { c.globalAlpha = on ? 1 : 0.38; c.translate(0, 6); D.fruit('apple')(c); },
+        props: [{ art: 'orchard', x: -330, z: 1.5, k: 1.5, h: 380 }, { art: 'orchard', x: 520, z: 1.95, k: 1.3, h: 380 }],
+        cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'snail', 'awake', 230, 1010, 1.05, s.hop(0)); } },
+      z2: { act: 'drag', duo: 'haul', ways: { main: own }, keep: true, layout: haul, leave: 'up',
+        look: (c) => { c.translate(-10, 58); c.scale(0.86, 0.86); D.cart(5)(c); },
+        icon: (c, on) => { c.globalAlpha = on ? 1 : 0.38; c.translate(0, 6); D.fruit('pear')(c); },
+        props: [{ art: 'orchard', x: -420, z: 1.45, k: 1.5, h: 380 }, { art: 'orchard', x: 560, z: 1.95, k: 1.2, h: 380 },
+          { art: 'orchard', x: 120, z: 2.05, k: 1.4, h: 380 }], cast: (c, S, s) => wab(S, c, s) },
+      z3: { act: 'road', duo: 'bar', ways: { main: own }, keep: true, layout: lane, leave: 'down',
+        look: (c) => { D.stall(c); }, icon: (c, on) => { c.globalAlpha = on ? 1 : 0.38; c.translate(-8, 40); c.scale(0.58, 0.58); D.cart(5)(c); },
+        props: [{ art: 'stall', x: 470, z: 1.35, k: 1.25 }, { art: 'orchard', x: -520, z: 1.7, k: 1.25, h: 380 },
+          { art: 'orchard', x: 60, z: 2.05, h: 380 }],
+        cast: (c, S, s) => { S.friend(c, 'snail', 'awake', 242, 992, 1.12, s.hop(0)); if (s.duo) return;
+          if (s.fin || s.clear) S.actor(c, 'wab', 'happy', 108, 262, 1.16, s.hop(1)); else keeper(c); } },
+      z4: { ways: { main: {} }, keep: true, desk: (rnd, again, set) => { const p = deal(rnd, again, set); J.folders.forEach((f) => { Desk.files[f] = []; });
+        return { drag: true, pins: ['explorer', 'web', 'note'], icons: ['pc', 'bin', ...p.dirs.map((n) => ({ art: 'folder', name: n, id: n })),
+          ...p.three.map((k, i) => ({ art: 'photo-' + k, name: J.pics[k], id: J.pics[k], slot: p.slot[i] }))] }; },
+      tasks: (n, rnd, desk, again, set) => { const p = deal(rnd, again, set);
+        return [pull(p, 0), pull(p, 1), pull(p, 2), sweep(p, 0), sweep(p, 1)].slice(0, n); },
+      props: [{ art: 'orchard', x: -480, z: 1.6, k: 1.4, h: 380 }, { art: 'stall', x: 480, z: 1.5, k: 1.1 }],
+      cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'snail', 'awake', 230, 1000, 1.12, s.hop(0)); } }
     }
   });
 })();

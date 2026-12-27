@@ -1,7 +1,8 @@
 // จอคอมจำลองแบบ Windows 11 ใช้ร่วมทุกด่าน: ไอคอนบนจอ แถบงาน เมนูเริ่ม หน้าต่าง คลิกขวา
 // Desk.open({ icons, pins, menu }) แล้วรับทุกอย่างที่เด็กทำทาง Desk.on(e)  e = { do, art, id }
 //   do: click ไอคอนหรือพื้นจอ (art เป็น null), start เปิดเมนูเริ่ม, open close min max move front หน้าต่าง (open: id = ชื่อแฟ้มหรือไฟล์), type พิมพ์ (e.text),
-//   menu เลือกเมนูคลิกขวาที่พื้นจอ, file เลือกเมนูคลิกขวาที่ไฟล์ (id = ชื่อไฟล์ act = open copy del name), right คลิกขวา
+//   menu เลือกเมนูคลิกขวาที่พื้นจอ, file เลือกเมนูคลิกขวาที่ไฟล์ (id = ชื่อไฟล์ act = open copy del name), right คลิกขวา,
+//   drop ลากไอคอนไปปล่อย (id = ของที่ลาก to = แฟ้มที่ปล่อยใส่ หรือ null) ต้องใส่ตัวเลือก drag: true, select ลากคลุมข้อความในบันทึก (e.text)
 (function () {
   const Game = window.Game, Art = window.Art, T = Game.text.desk, I = Art.deskIcons, S = Art.deskSvg, W = 1280, H = 636, FLOOR = 572; // FLOOR = ขอบบนของแถบงาน
   const Desk = (Game.desktop = { on: null, zoom: 0, want: 0, apps: {}, live: false }), layer = document.getElementById('desk');
@@ -11,7 +12,8 @@
   let mon = null, pc = null, bar = null, tray = null, start = null, ctx = null, startBtn = null, opt = {}, wins = {}, apps = {}, top = 10, count = 0, rise = 0,
     pose = '', timer = 0;
 
-  // o: { icons: [ชื่อไอคอน หรือ { art, name, id }], pins: [โปรแกรมบนแถบงาน], menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ,
+  // o: { icons: [ชื่อไอคอน หรือ { art, name, id, slot ช่องที่ (ลงล่างก่อน คอลัมน์ละ 4) }], pins: [โปรแกรมบนแถบงาน],
+  //   menu: [[ไอคอน, ข้อความ, id]] คลิกขวาที่พื้นจอ,
   //   fileMenu: [open copy del name] คลิกขวาที่ไฟล์ ชื่ออยู่ใน T.files }
   Desk.open = (o) => {
     Desk.close(); opt = o; mon = add(layer, 'div', 'mon'); pc = add(mon, 'div', 'pc'); pc.lang = 'th'; Desk.live = true; Desk.pc = pc; rise = Desk.zoom = 0;
@@ -21,7 +23,8 @@
     (o.pins || ['explorer', 'web', 'note']).forEach(pin); tray = add(bar, 'div', 'tray'); const lang = add(tray, 'button', '', T.lang[0]);
     lang.setAttribute('aria-label', T.langBtn); lang.onclick = () => { lang.textContent = T.lang[+(lang.textContent === T.lang[0])]; };
     add(tray, 'button', '', I.net + I.vol).setAttribute('aria-label', T.netBtn); clock(add(tray, 'button', 'clock')); menus();
-    (o.icons || []).forEach((d, i) => { const it = typeof d === 'string' ? { art: d } : d; Desk.icon(it.art, it.name || T.name[it.art], i, it.id); });
+    (o.icons || []).forEach((d, i) => { const it = typeof d === 'string' ? { art: d } : d;
+      Desk.icon(it.art, it.name || T.name[it.art], it.slot === undefined ? i : it.slot, it.id); });
     pc.append(start, ctx, bar); pc.addEventListener('pointerdown', outside); pc.addEventListener('contextmenu', right);
   };
   Desk.close = () => { clearInterval(timer); layer.textContent = ''; mon = pc = Desk.pc = Desk.on = null; Desk.live = false; wins = {}; apps = {}; top = 10;
@@ -46,8 +49,31 @@
   // ไอคอนบนจอ เรียงลงมาจากซ้ายบน คอลัมน์ละ 4  คลิกหนึ่งทีเลือก สองทีเปิด
   Desk.icon = (art, name, slot, id) => {
     const b = add(pc, 'button', 'dicon', I[art] + name); b.style.left = 12 + Math.floor(slot / 4) * 142 + 'px'; b.style.top = 10 + (slot % 4) * 138 + 'px';
-    const run = art === 'note' ? 'note' : /photo|song/.test(art) ? art : 'explorer'; return Desk.pick(b, art, id || art, pc, () => Desk.run(run, name));
+    const run = /note|photo|song/.test(art) ? kind(art) : 'explorer'; if (opt.drag) carry(b); return Desk.pick(b, art, id || art, pc,
+      () => Desk.run(run, name));
   };
+  const kind = (art) => art.split('-')[0]; // photo-orange เปิดด้วยโปรแกรมดูรูป
+  // ลากไอคอน: ภาพจาง ๆ ตามตัวชี้ ปล่อยบนแฟ้ม (หรือเกือบถึง) ด่านตัดสินทาง drop ปล่อยที่ว่างแล้วค้างอยู่ตรงนั้น
+  function carry(b) {
+    let from = null, ghost = null, skip = false, over = null; const folder = (x, y) => [...pc.querySelectorAll('.dicon[data-art=folder]')].find((e) => e !== b
+      && x > e.offsetLeft - 18 && x < e.offsetLeft + e.offsetWidth + 18 && y > e.offsetTop - 14 && y < e.offsetTop + e.offsetHeight + 14);
+    const clear = () => { if (ghost) ghost.remove(); if (over) over.classList.remove('over'); from = ghost = over = null; };
+    const end = (e) => { if (!ghost) { clear(); return; } const x = ghost.offsetLeft, y = ghost.offsetTop, to = over; clear(); skip = true;
+      if (!to) { b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.zIndex = 1; } tell('drop', b.dataset.art, { id: b.dataset.id,
+        to: to && to.dataset.id }); };
+    b.addEventListener('click', (e) => { if (skip) e.stopImmediatePropagation(); skip = false; }, true);
+    b.onpointerdown = (e) => { skip = false; if (e.button) return; b.setPointerCapture(e.pointerId); from = [...spot(e), b.offsetLeft, b.offsetTop]; };
+    b.onpointermove = (e) => { if (!from) return; if (!e.buttons) { end(e); return; } const [x, y] = spot(e);
+      if (!ghost) { if (Math.hypot(x - from[0], y - from[1]) < 8) return; ghost = b.cloneNode(true); ghost.className = 'dicon ghost';
+        ghost.removeAttribute('data-id'); pc.append(ghost); unpick(pc); b.classList.add('sel'); }
+      ghost.style.left = Math.max(0, Math.min(W - 134, from[2] + x - from[0])) + 'px'; ghost.style.top = Math.max(0, Math.min(FLOOR - 116, from[3] + y
+        - from[1])) + 'px'; const f = folder(x, y);
+      if (f !== over) { if (over) over.classList.remove('over'); over = f || null; if (f) f.classList.add('over'); } };
+    b.onpointerup = end; b.onpointercancel = clear;
+  }
+  // ย้ายไอคอนบนจอเข้าแฟ้ม
+  Desk.into = (id, dir) => { const b = find(id), f = find(dir); if (!b) return; Desk.files[dir] = [...(Desk.files[dir] || []), [b.dataset.art, id]]; b.remove();
+    if (f) { f.classList.remove('gulp'); void f.offsetWidth; f.classList.add('gulp'); } };
   Desk.pick = (b, art, id, box, run) => {
     b.dataset.art = art; b.dataset.id = id; b.run = run; b.onclick = () => { unpick(box); b.classList.add('sel'); tell('click', art, { id }); };
       b.ondblclick = run;
@@ -141,15 +167,25 @@
   }
 
   // โปรแกรมพื้นฐาน
-  Desk.apps.note = (w) => {
+  // Desk.notes[ชื่อไฟล์] = [บรรทัด] เปิดแล้วอ่านอย่างเดียว ลากคลุมข้อความได้ แต่ละบรรทัดมี data-id ให้คำใบ้และบอตหาเจอ
+  Desk.notes = {};
+  Desk.apps.note = (w, name) => {
     add(w, 'div', 'wmenu', T.menu.map((t) => `<span>${t}</span>`).join('')); const t = add(w, 'textarea'), f = add(w, 'div', 'wfoot');
     t.setAttribute('aria-label', T.paper); t.spellcheck = false; const info = () => { const up = t.value.slice(0, t.selectionStart).split('\n');
       f.innerHTML = `<span>${T.at(up.length, up[up.length - 1].length + 1)}</span><span>${T.chars(t.value.length)}</span>`; };
-    t.onkeyup = t.onclick = info; t.oninput = () => { info(); tell('type', 'note', { text: t.value }); }; info();
+    t.onkeyup = t.onclick = info; t.oninput = () => { info(); tell('type', 'note', { text: t.value }); };
+    const list = Desk.notes[name]; if (list) { t.value = list.join('\n'); t.readOnly = true; w.classList.add('page');
+      w.querySelector('.wtab span').textContent = name;
+      list.forEach((s, i) => { const e = add(w, 'div', 'line', `<span>${s}</span>`); e.firstChild.dataset.id = s;
+        e.style.top = `${t.offsetTop + 14 + i * 62}px`; });
+      // ล้างที่คลุมไว้ก่อน ไม่งั้นกดซ้ำที่เดิมจะกลายเป็นลากข้อความแทนการคลุมใหม่
+      t.ondragstart = () => false; t.onpointerdown = () => { t.setSelectionRange(0, 0); window.addEventListener('pointerup',
+        () => setTimeout(() => { const s = t.value.slice(t.selectionStart, t.selectionEnd);
+        info(); if (t.isConnected && s) tell('select', 'note', { text: s }); }), { once: true }); }; } info();
     requestAnimationFrame(() => t.isConnected && t.focus({ preventScroll: true }));
   };
   Desk.apps.photo = (w, name) => { w.dataset.dir = name || ''; w.querySelectorAll('.empty').forEach((e) => e.remove()); // ดูรูป
-    add(w, 'div', 'empty', I.photo + (name || T.name.photo)); };
+    const e = name && find(name); add(w, 'div', 'empty', I[(e && e.dataset.art) || 'photo'] + (name || T.name.photo)); };
   // ย้ายไฟล์ไปถังรีไซเคิล
   Desk.drop = (dir, name) => { const f = Desk.files[dir], i = f.findIndex((e) => e[1] === name); if (i < 0) return;
     Desk.files[T.name.bin] = [...(Desk.files[T.name.bin] || []), f.splice(i, 1)[0]]; const w = wins.explorer; if (w && w.dataset.dir === dir) {
@@ -163,7 +199,7 @@
     add(w, 'div', 'wmenu', '<span>←</span><span>→</span><span>↑</span><span class="addr"></span>').lastChild.textContent = name === T.name.pc ? name
       : `${T.name.pc}  ›  ${name}`; const b = add(w, 'div', 'wbody'), s = add(b, 'div', 'wside'), f = add(b, 'div', 'files');
     Object.keys(SIDE).forEach((k) => { add(s, 'div', T.side[k] === name ? 'on' : '', I[SIDE[k]] + T.side[k]).onclick = () => list(w, T.side[k]); });
-    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(art, n))));
+    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(kind(art), n))));
     if (!items.length) add(f, 'div', 'empty', T.empty); add(w, 'div', 'wfoot', `<span>${T.items(items.length)}</span>`);
   };
 })();

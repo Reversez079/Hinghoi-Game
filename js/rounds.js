@@ -45,8 +45,9 @@
   // เรื่องหลัก: เล่นซ้ำข้ามช่วงลองเอง ขนาดเป้าตามระดับ
   R.ways.main = (st, def) => {
     const cfg = C.zones[st.id], from = st.first ? 0 : 1, lay = def.layout || Game.stage.spread;
-    return { count: cfg.scenes.length - from, trial: st.first, hold: (n) => cfg.hold[n + from], make: (n, rnd) => ({ list: lay(cfg.scenes[n + from]
-      .map((s) => (st.first ? s : Math.round(s * C.rounds.size[R.level(st.id)]))), def.avoid || [], rnd, n + from, st.set) }) };
+    return { count: cfg.scenes.length - from, trial: st.first, hold: (n) => cfg.hold[n + from], make: (n, rnd) => { const got = lay(cfg.scenes[n + from]
+      .map((s) => (st.first ? s : Math.round(s * C.rounds.size[R.level(st.id)]))), def.avoid || [], rnd, n + from, st.set);
+      return Array.isArray(got) ? { list: got } : got; } }; // layout คืน { list, kit } ก็ได้
   };
 
   // จำลำดับ: เป้าสว่างทีละอัน แล้วทำตาม ลืมแล้วกดดูใหม่ได้ไม่จำกัด

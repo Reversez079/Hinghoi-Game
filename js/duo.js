@@ -66,6 +66,38 @@
       tick: () => { const y = P.base[0] + (P.base[2] - P.base[0]) * (st.lift.y / 2) - 64, e = side(); st.torch = { x: P.x + e * 130, y, r: e ? 172 : 104 }; },
       at: () => (side() ? [P.x - side() * 6, P.base[0] + (P.base[2] - P.base[0]) * (st.lift.y / 2) - 50, 80] : null),
       bot: (e) => (side() === e.side ? null : [{ do: 'free' }, { do: 'hold', key: LR[+(e.side > 0)] }]) }; };
+  // ---- ด่าน 3 (ท่าใน js/drag.js)
+  // เลื่อนแถวตะกร้าทีละใบ ใบที่ต้องใช้ต้องมาอยู่ตรงจุดรับ
+  Duo.jobs.belt = (st) => { const A = Game.stage.acts.carry, bins = () => st.kit.bins, t = () => st.targets[st.next],
+    want = () => bins().findIndex((b) => b.need === t().need), off = () => (t() ? want() - st.belt : 0), side = () => LR[+(off() < 0)],
+    tell = () => { const h = Game.hint.state(); return h.trail || h.demo || st.n === 0 || st.hits < 3; };
+    return { word: T.duo.belt, keys: LR, ok: () => off() === 0, hot: () => (st.held && off() ? tell() ? [side()] : LR : []),
+      begin: () => { st.belt = bins().length > 1 ? (want() + 1) % bins().length : -1; bins().forEach((b, i) => { if (Game.players.two())
+        b.px = A.gate + (i - st.belt) * 170; }); },
+      key: (code) => { const d = code === LR[0] ? 1 : code === LR[1] ? -1 : 0, n = bins().length; if (!d) return; Game.hint.touch();
+        st.belt = Math.max(n > 1 ? 0 : -1, Math.min(n - 1, st.belt + d)); },
+      at: () => [Math.max(214, A.gate - st.belt * 170 - 128), 540, 96],
+      back: (c) => { const y = bins()[0].y, r = 100 + Math.sin(st.t * 5) * 2; c.strokeStyle = BLUE; c.lineWidth = 8; c.setLineDash(off() ? [16, 13] : []);
+        V.box2(A.gate - r, y - 84, r * 2, 158, 22)(c); c.stroke(); c.setLineDash([]);
+        if (st.held && off() && tell()) Duo.cap(c, side(), A.gate, y - 128, st.t); },
+      bot: () => (off() ? [{ do: 'key', key: side() }] : null) }; };
+  // ขับรถไปจอดใกล้ผลไม้ที่เพื่อนจะหยิบ จุดจอดเป็นวงบนพื้น
+  // จุดจอดใกล้ผลไม้ แต่ไม่ทับ จะได้ยังต้องลาก
+  const gap = (x, e) => { const d = Math.abs(x - e.x); return d < 150 ? 400 - d : d; };
+  Duo.jobs.haul = (st) => { const P = [430, 640, 850], t = () => st.targets[st.next]; let who = null;
+    const off = () => (t() && t().park ? t().park - st.cart.x : 0), ok = () => Math.abs(off()) < C.duo.haul.near, side = () => LR[+(off() > 0)];
+    return { word: T.duo.haul, keys: LR, ok, hot: () => (ok() ? [] : [side()]), begin: () => { who = null; },
+      tick: (dt) => { const v = st.cart, e = t(); if (st.phase !== 'play' || !e) return; if (who !== e) { who = e; // จุดจอดใหม่ต้องไม่ใช่ที่ที่รถอยู่
+        if (!e.park) e.park = P.filter((x) => Math.abs(x - v.to) > 130).sort((a, b) => gap(a, e) - gap(b, e))[0]; }
+      const d = held('ArrowRight') - held('ArrowLeft'); if (d) { v.to = Math.max(380, Math.min(880, v.to + d * C.duo.haul.speed * dt)); v.x = v.to; } },
+      at: () => [st.cart.x - 122, st.cart.y + 6, 90],
+      back: (c) => { const e = t(); if (!e || !e.park) return; c.strokeStyle = BLUE; c.lineWidth = 8; c.setLineDash(ok() ? [] : [16, 13]); c.beginPath();
+        c.ellipse(e.park, st.cart.y + 66, 118, 20, 0, 0, 7); c.stroke(); c.setLineDash([]); },
+      front: (c) => { if (t() && t().park && !ok()) Duo.cap(c, side(), t().park, st.cart.y + 52, st.t); },
+      bot: () => (ok() ? null : [{ do: 'tap', key: side(), ms: Math.min(500, (Math.abs(off()) / C.duo.haul.speed) * 900 / C.speed) }]) }; };
+  Duo.jobs.bar = (st) => space(st, (on) => { const t = () => st.targets[st.next]; return { word: T.duo.bar, // ยกไม้กั้นทาง
+    at: () => (t() ? [t().a[0] - 6, t().a[1] - (on() ? 62 : 40), 80] : null),
+    front: (c) => { if (t() && !on()) Duo.cap(c, 'Space', t().a[0], t().a[1] - 116, st.t); } }; });
   Duo.jobs.torch = (st) => { // เลื่อนไฟฉายไปหาของที่ซ่อน
     const R = C.duo.torch, p = { x: 420, y: 420, r: R.r }, inside = (t) => Math.hypot(t.x - p.x, t.y - p.y) < R.r - 30;
     const toward = (t) => { const x = t.x - p.x, y = t.y - p.y; return Math.abs(x) > Math.abs(y) ? LR[+(x > 0)] : y > 0 ? 'ArrowDown' : 'ArrowUp'; };
