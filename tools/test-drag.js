@@ -56,7 +56,8 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   await pull(a, await at(t.bad)); let b = await at(t.id); need(b && Math.abs(b.x - a.x) < 2 && await miss() === 2, 'ผิดแฟ้มต้องกลับที่เดิม');
   await pull(a, { x: 760, y: 420 }); b = await at(t.id); need(Math.hypot(b.x - 760, b.y - 420) < 20, 'ปล่อยที่ว่างต้องค้างตรงนั้น ' + JSON.stringify(b));
   await pull(b, await at(t.to)); need(!await at(t.id) && await g(p, () => window.Game.stage.now.hits === 1), 'ลากใส่แฟ้มต้องสำเร็จ'); await end(p);
-  const q = await start('s3z4', 3), w = await g(q, () => { const D = window.Game.desktop, k = window.Game.stage.now.targets[3].at;
+  const q = await start('s3z4', 3); await DO.dblclick(q, await g(q, () => window.Game.desktop.at(window.Game.stage.now.targets[3].now())));
+  const w = await g(q, () => { const D = window.Game.desktop, k = window.Game.stage.now.targets[3].at;
     return Object.values(D.notes)[0].filter((x) => x !== k).map(D.at)[0]; });
   for (let i = 0; i < 2; i++) await DO.drag(q, { x: w.x - w.r + 1, y: w.y, to: [[w.x + w.r + 3, w.y]] }); await until(q, () =>
     window.Game.hint.state().miss === 2); need(await q.locator('#desk .win').count() === 1, 'คลุมผิดหน้าต่างต้องยังเปิด'); await DO.drag(q, (await g(q, () =>

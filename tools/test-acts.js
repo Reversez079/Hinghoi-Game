@@ -49,5 +49,13 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   for (let i = 0; i < 3; i++) await pick(i); await until(p, () => !document.querySelector('.low .btn').disabled).catch(() => need(false,
     'ทาครบสี่ส่วนต้องกดเสร็จได้')); await p.click('.low .btn');
   await until(p, () => window.Game.stage.now.phase === 'clear'); clean(p); await p.context().close(); };
-  await Promise.all([knock(), lift(), tool(), order(), song(), paint()]);
+  // จอจริง: เปิดแฟ้มแล้วข้อยังไม่จบ หน้าต่างไม่ปิดเอง ย่อไว้ก็ยังไม่จบ ต้องกด ✕ เอง
+  const neat = async () => { const p = await start('#s2z4'), n = () => g(p, () => [window.Game.stage.now.n, window.Game.stage.now.hits,
+    document.querySelectorAll('#desk .win').length, document.querySelector('#ui .say').textContent].join('|'));
+  await DO.dblclick(p, await g(p, () => window.Game.desktop.at(window.Game.stage.now.targets[0].now()))); await p.waitForTimeout(900);
+  const a = await n(); need(/^0\|0\|1\|.*ปิดหน้าต่าง/.test(a), 'เปิดแล้วหน้าต่างต้องค้างอยู่และบอกให้ปิด ' + a);
+  await p.locator('#desk .wctl button').first().click(); await p.waitForTimeout(300); need((await n()).startsWith('0|0|1'), 'ย่อไว้ต้องยังไม่จบ');
+  for (let i = 0; i < 2; i++) await DO.click(p, await g(p, () => window.Game.desktop.at(window.Game.desktop.last())));
+  await until(p, () => window.Game.stage.now.n === 1).catch(() => need(false, 'ปิดแล้วต้องไปข้อถัดไป')); clean(p); await p.context().close(); };
+  await Promise.all([knock(), lift(), tool(), order(), song(), paint(), neat()]);
 };

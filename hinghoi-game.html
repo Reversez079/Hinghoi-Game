@@ -569,6 +569,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       paper: 'พื้นที่พิมพ์', at: (row, col) => `บรรทัด ${row}, คอลัมน์ ${col}`, chars: (n) => `${n} อักขระ`, items: (n) => `${n} รายการ`,
       empty: 'โฟลเดอร์นี้ว่าง',
       files: { open: 'เปิด', copy: 'คัดลอก', del: 'ลบ', name: 'เปลี่ยนชื่อ' }, // เมนูคลิกขวาที่ไฟล์
+      neat: 'เสร็จแล้ว กด ✕ ปิดหน้าต่าง',
       // งานใน s2z4 (แฟ้มในงานช่าง และรูปในแฟ้ม)
       job: { folders: ['งานช่าง', 'บ้านตุ่น', 'ของซ่อม'], pics: ['บ้าน', 'ประตู', 'ลิฟต์', 'ค้อน', 'หลังคา', 'หน้าต่าง', 'บันได', 'โคมไฟ', 'รั้ว', 'สะพาน',
         'เก้าอี้',
@@ -577,7 +578,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       // งานใน s3z4  art = ไอคอนรูปผลไม้ ใน js/art/desk-icons.js  list = บรรทัดในรายการซื้อของ
       fruit: { folders: ['สวน', 'ตลาด', 'ของฝาก'], pics: { orange: 'ส้ม', mango: 'มะม่วง', melon: 'แตงโม', banana: 'กล้วย', grape: 'องุ่น', apple: 'แอปเปิล' },
         note: 'รายการซื้อ', list: [['orange', 'ส้ม 3 ผล'], ['mango', 'มะม่วง 2 ผล'], ['melon', 'แตงโม 1 ผล'], ['banana', 'กล้วย 5 หวี'], ['grape',
-          'องุ่น 4 พวง'], ['apple', 'แอปเปิล 6 ผล']], drag: (n, f) => `ลากรูป ${n} ใส่แฟ้ม ${f}`, mark: (t) => `ลากคลุมคำว่า ${t}` },
+          'องุ่น 4 พวง'], ['apple', 'แอปเปิล 6 ผล']], open: (n) => `เปิดไฟล์ ${n}`,
+        drag: (n, f) => `ลากรูป ${n} ใส่แฟ้ม ${f}`, mark: (t) => `ลากคลุมคำว่า ${t}` },
       side: { docs: 'เอกสาร', photo: 'รูปภาพ', down: 'ดาวน์โหลด', song: 'เพลง' }
     }
   };
@@ -2683,7 +2685,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       count: song ? cfg.lens.length : cfg.count, secret: true, free: true, tally: false, clear: cfg.clear, end: cfg.end, beat,
       make: (n, rnd) => own.layout({ size: cfg.size[R.level(st.id)] }, rnd, n, st.set),
       begin: () => { st.made = []; st.beat = 0; st.echo = false; st.intro(); },
-      take: (t) => { const i = st.targets.indexOf(t); t.jump = 1; st.live = st.fresh = true; Game.hint.hit(); if (!song) { own.take(t, st); return; }
+      take: (t) => { if (song && st.made.length >= len()) return; // ครบแล้ว เคาะเพิ่มไม่ได้
+        const i = st.targets.indexOf(t); t.jump = 1; st.live = st.fresh = true; Game.hint.hit(); if (!song) { own.take(t, st); return; }
         st.made.push(i); st.next = (i + 1) % st.targets.length; if (st.made.length === len()) full(); },
       tick: (dt) => {
         st.targets.forEach((t) => { if (t.flash && st.t > t.off) { t.flash = false; st.live = true; } }); if (!song) return;
@@ -3514,6 +3517,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, w: r.width * k, h: r.height * k }; };
   Desk.mark = (id) => { if (!pc) return; const e = id && find(id); pc.querySelectorAll('.lit').forEach((x) => x !== e && x.classList.remove('lit'));
     if (e) e.classList.add('lit'); };
+  // id ของที่ต้องคลิกเพื่อปิดหน้าต่างบนสุด (ย่ออยู่ = ปุ่มบนแถบงานก่อน) ไม่มีหน้าต่างเปิดอยู่คืน null
+  Desk.last = () => { const [k] = Object.keys(wins).sort((a, b) => wins[a].classList.contains('min') - wins[b].classList.contains('min')
+    || wins[b].style.zIndex - wins[a].style.zIndex); return !k ? null : wins[k].classList.contains('min') ? k : 'x:' + k; };
   Desk.tidy = () => { Object.keys(wins).forEach((k) => shut(k)); toggle(false); ctx.hidden = true; unpick(pc); }; // เก็บจอให้โล่งก่อนข้อใหม่
 
   // แถบงาน
@@ -3538,7 +3544,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     if (e.target === pc && e.button === 0) { Desk.front(null); unpick(pc); tell('click'); }
   }
   function right(e) {
-    e.preventDefault(); const b = e.target.closest('[data-id]'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
+    e.preventDefault(); const b = e.target.closest('[data-id]:not(.x)'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
     const list = b && opt.fileMenu ? opt.fileMenu.map((k) => [T.files[k], () => { if (k === 'open') b.run(); else tell('file', b.dataset.art,
       { id: b.dataset.id, act: k }); }, k]) : e.target === pc && (opt.menu || []).map(([art, name, id]) => [I[art] + name, () => tell('menu', art, { id }),
         id]);
@@ -3569,7 +3575,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     place(w, 330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400); const [mi, ma, x] = w.querySelectorAll('.wctl button'),
       head = w.querySelector('.wtop');
     const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
-    mi.onclick = () => hide(k); ma.onclick = full; x.onclick = () => { shut(k); tell('close', k); };
+    mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { shut(k); tell('close', k); };
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
     head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k);
     (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k, { id: arg }); return w;
@@ -3595,6 +3601,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // Desk.notes[ชื่อไฟล์] = [บรรทัด] เปิดแล้วอ่านอย่างเดียว ลากคลุมข้อความได้ แต่ละบรรทัดมี data-id ให้คำใบ้และบอตหาเจอ
   Desk.notes = {};
   Desk.apps.note = (w, name) => {
+    w.dataset.dir = name || ''; w.querySelectorAll('.wmenu, textarea, .line, .wfoot').forEach((e) => e.remove());
     add(w, 'div', 'wmenu', T.menu.map((t) => `<span>${t}</span>`).join('')); const t = add(w, 'textarea'), f = add(w, 'div', 'wfoot');
     t.setAttribute('aria-label', T.paper); t.spellcheck = false; const info = () => { const up = t.value.slice(0, t.selectionStart).split('\n');
       f.innerHTML = `<span>${T.at(up.length, up[up.length - 1].length + 1)}</span><span>${T.chars(t.value.length)}</span>`; };
@@ -3633,10 +3640,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 // โซนจอจริง: รายการงานทีละข้อบนจอคอมจำลอง หน้าตาเดียวกับ Stage.start (event update draw bot) app.js จึงใช้ได้เหมือนกัน
 // def: { desk: ตัวเลือกของ Desk.open, tasks: (จำนวน, rnd, ตัวเลือกจอ, เล่นซ้ำไหม, ชุดที่) => [งาน], cast }
 //   desk เป็น (rnd, เล่นซ้ำไหม, ชุดที่) => ตัวเลือก ได้ เพื่อให้ไอคอนเปลี่ยนที่ทุกรอบ
-//   keep = พลาดแล้วไม่ปิดหน้าต่างที่เปิดไว้
-//   right = โซนนี้ใช้คลิกขวา และพลาดแล้วไม่ปิดหน้าต่างที่เปิดไว้
+//   keep = พลาดหรือขึ้นข้อใหม่แล้วไม่ปิดหน้าต่างที่เปิดไว้ เด็กปิดเองเหมือนเครื่องจริง
+//   right = โซนนี้ใช้คลิกขวา และไม่ปิดหน้าต่างให้เหมือน keep
 //   งาน: { pic: ไอคอนในป้าย, ask: ข้อความในป้าย (ไม่ใส่ = text.play.goal), at: id ของที่ต้องทำ, ok: (e) => true ถูก, false พลาด, null ไม่เกี่ยว, bot,
 //     now() id ของที่ต้องทำตอนนี้ (งานหลายขั้น), how() ท่าที่ต้องใช้ตอนนี้ double right หรือ hold ใช้ในคำใบ้,
+//     ask เป็นฟังก์ชันได้ ok คืน 'step' = ทำถูกหนึ่งขั้น งานยังไม่จบ
+//   งานที่เปิดหน้าต่างให้ครอบด้วย Desk.neat(งาน) ทำเสร็จแล้วเด็กต้องกด ✕ ปิดเองจนหมด เกมไม่ปิดให้
 //     begin() จัดจอก่อนเริ่มข้อนี้, to() id ของที่ต้องลากไปหา หรือ 'end' = สุดบรรทัด วาดเส้นประนำทาง }
 (function () {
   const Game = window.Game, Art = window.Art, Stage = Game.stage, Scene = Game.scene, Hint = Game.hint, Desk = Game.desktop, G = Art.paperGuide,
@@ -3645,9 +3654,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // งานพื้นฐาน: คลิกรูปที่เหมือนในป้าย
   Desk.find = (art) => ({ pic: art, at: art, ok: (e) => (e.do === 'click' ? e.art === art : null) });
 
+  let shown = 0; // ปิดหน้าต่างเป็นมากี่ครั้งแล้ว สองครั้งแรกชี้ปุ่ม ✕ ให้เห็นเลย
+  Desk.neat = (t) => { let left = false; return { ...t, at: t.at, begin: () => { left = false; if (t.begin) t.begin(); },
+    ask: () => (left ? T.desk.neat : t.ask), pic: t.pic, now: () => (left ? Desk.last() : t.now ? t.now() : t.at), how: () => (left ? 'left' : t.how()),
+    to: t.to && (() => (left ? null : t.to())), show: () => left && shown < 2,
+    ok: (e) => { if (left) { if (Desk.last()) return null; shown++; return true; } const r = t.ok(e); if (r !== true) return r;
+      left = true; return Desk.last() ? 'step' : true; },
+    bot: () => { if (!left) return t.bot(); const p = Desk.at(Desk.last()); return p && [{ do: 'click', x: p.x, y: p.y }]; } }; };
+
   Stage.desk = (id, sid, z, def, set, first) => {
     const cfg = C.zones[id], rnd = Game.rounds.rng(id, set), desk = typeof def.desk === 'function' ? def.desk(rnd, !first, set) : def.desk,
       tasks = def.tasks(cfg.tasks, rnd, desk, !first, set), word = T.play[id];
+    const words = () => { const t = tasks[st.n]; return (typeof t.ask === 'function' ? t.ask() : t.ask) || st.goal; };
     const st = { id, sid, z, def, way: 'main', set, first, look: null, desk: true, n: Math.min(Game.save.data.at[id] || 0, tasks.length - 1), t: 0, wait: 0,
       hits: 0, phase: 'play', mood: 'normal',
       targets: tasks, goal: word.goal, can: word.can, fresh: true, rest: true, how: '', bursts: [] };
@@ -3663,7 +3681,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         T.leftBtn); return; } const r = task().ok(e); if (r === null || r === undefined) return; if (!r) { Hint.miss();
           if (Hint.state().trail && !def.right && !def.keep) Desk.tidy();
           return; }
-      Hint.hit(); Desk.mark(null); task().done = true; st.hits++; st.fresh = true; st.bursts.push(st.t); const end = st.n === tasks.length - 1;
+      Hint.hit(); Desk.mark(null); st.bursts.push(st.t); st.fresh = true; if (r === 'step') return;
+      task().done = true; st.hits++; const end = st.n === tasks.length - 1;
       if (end) { Game.save.star(id, 'main'); Game.save.at(id, 0); } else Game.save.at(id, st.n + 1); st.phase = end ? 'end' : 'clear';
       st.wait = end ? cfg.next + C.wait.end : cfg.next;
     };
@@ -3674,17 +3693,20 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (a && a.blur) a.blur(); st.opened = st.fresh = true; Hint.reset(); };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
+      if (st.phase === 'play' && words() !== st.said) st.fresh = true; // ข้อความเปลี่ยนตามขั้นที่ทำถึง
       if (st.phase === 'play' && Desk.full() && !shut()) { Hint.update(dt); if (once) { once = Math.max(0, once - dt); if (!once) Hint.miss(); }
-        const h = Hint.state(); Desk.mark(h.miss || h.blink ? spot() : null); }
+        const h = Hint.state(); Desk.mark(h.miss || h.blink || (task().show && task().show()) ? spot() : null); }
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st); }
-      else { st.n++; st.rest = true; st.opened = false; st.phase = 'play'; st.fresh = true; Hint.reset(); Desk.tidy(); begin(); } } }
+      else { st.n++; st.rest = true; st.opened = false; st.phase = 'play'; st.fresh = true; Hint.reset();
+        if (!def.right && !def.keep) Desk.tidy(); begin(); } } }
       st.full = st.phase === 'play' || st.phase === 'clear' || st.wait > C.wait.end; // ทำครบแล้วจอย่อกลับไปตั้งบนเวที
       const want = fin && !st.full ? 0 : 0.55, d = want - Scene.dark; Scene.grow = fin ? 1 : st.n / tasks.length;
         Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? want
         : Scene.dark + d * Math.min(1, dt * 2.5); Scene.stamp = 'desk';
     };
     // เส้นประจากของที่ต้องลากไปหาปลายทาง
-    const road = (c) => { const a = Desk.at(spot()), to = task().to(), e = a && (to === 'end' ? { x: a.x + a.r, y: a.y, r: 0 } : Desk.at(to)); if (!e) return;
+    const road = (c) => { const a = Desk.at(spot()), to = task().to(),
+        e = a && to && (to === 'end' ? { x: a.x + a.r, y: a.y, r: 0 } : Desk.at(to)); if (!e) return;
       const line = to === 'end', x0 = line ? a.x - a.r : a.x, L = Math.hypot(e.x - x0, e.y - a.y) || 1, k = (L - (line ? 0 : e.r + 24)) / L, y = line ? 34 : 0,
         x1 = x0 + (e.x - x0) * k, y1 = a.y + (e.y - a.y) * k, s = line ? 0 : 70 / L, q = Math.atan2(e.y - a.y, e.x - x0); c.save(); c.lineCap = 'round';
       [['#1b1b1f', 11], ['#ffe07a', 6]].forEach(([col, w]) => { c.strokeStyle = c.fillStyle = col; c.lineWidth = w; c.setLineDash([14, 15]);
@@ -3697,13 +3719,15 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       if (Desk.zoom < 0.4) { c.save(); c.beginPath(); c.rect(168, 66, 944, 554); c.clip(); c.translate(0, Desk.zoom * 1200); // ตัวละครหลบลงใต้เวทีตอนจอขยาย
         def.cast(c, Scene, { fin, clear: false, hop, t: st.t }); c.restore(); }
-      if (still) return; const at = st.phase === 'play' && Desk.full() && Hint.state().trail && Desk.at(spot());
+      if (still) return; const hint = Hint.state().trail || (task().show && task().show()),
+        at = st.phase === 'play' && Desk.full() && !shut() && hint && Desk.at(spot());
       if (at && at.low) { const w = Desk.pc.querySelector('.win.act .files'), p = w && Desk.where(w); if (p) { at.x = p.x; at.y = p.y + p.h / 2 - 90;
         at.r = 60; } }
       if (at && Game.input.touched) G.trail(c, Game.input.tip, at, at.r, st.t);
-      if (at && task().how) U.putMouse(c, at.x + (at.x > 1000 ? -1 : 1) * (at.r + (task().to ? 116 : 76)), at.y, 0.95,
-        at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
-      if (st.phase === 'play' && Desk.full() && task().to && !shut() && ((first && !st.n) || Hint.state().trail)) road(c);
+      if (at && task().how) U.putMouse(c,
+        at.x + (at.x > (task().how() === 'left' ? 1150 : 1000) ? -1 : 1) * (at.r + (task().to && task().to() ? 116 : 76)), at.y,
+        0.95, at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
+      if (st.phase === 'play' && Desk.full() && task().to && task().to() && !shut() && ((first && !st.n) || Hint.state().trail)) road(c);
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
         });
       if (st.phase === 'end' && !st.full) for (let i = 0; i < 5; i++) { const a = (st.t * 0.6 + i * 0.37) % 1; G.burst(c, 230 + ((i * 397) % 820),
@@ -3712,7 +3736,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     // แถบงานบนสุด: ข้อความ รูปในป้าย และดาว
     st.count = (ui) => {
       const t = task(), pic = ui.querySelector('.pic'), role = ui.querySelector('.role'), hide = shut();
-      role.hidden = !duo.two(); ui.querySelector('.say').hidden = pic.hidden = hide; ui.querySelector('.say').textContent = t.ask || st.goal;
+      role.hidden = !duo.two(); const say = ui.querySelector('.say');
+      say.hidden = pic.hidden = hide; say.textContent = st.said = words();
       if (!role.hidden) { role.classList.toggle('keys', hide); role.innerHTML = `<b>${hide ? T.duo.who(duo.who().keys, T.keys) : T.duo.who(duo.who().mouse,
         T.mouse)}</b>${hide ? `<span class="open"><kbd>Space</kbd>${T.duo.sign}</span>` : ''}`; }
       pic.innerHTML = t.pic ? Art.deskIcons[t.pic] : '';
@@ -3971,7 +3996,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         pins: ['explorer', 'web', 'paint'], fileMenu: ['open', 'copy', 'del', 'name'] }),
         tasks: (n, rnd, desk, again, set) => { const all = files(rnd), dirs = shuffle(J.folders, rnd), kinds = ['open', 'find', 'del', 'find', 'del'], out = [];
           dirs.forEach((f) => { Desk.files[f] = all[f].list; }); const from = set % 3;
-          for (let i = 0; i < n; i++) { const f = dirs[(i + from) % 3]; out.push(task(kinds[i], f, all[f], all[f].deep[i % 3])); } return out; },
+          for (let i = 0; i < n; i++) { const f = dirs[(i + from) % 3]; out.push(Desk.neat(task(kinds[i], f, all[f], all[f].deep[i % 3]))); } return out; },
         props: [{ art: 'toolrack', x: -480, z: 1.95, k: 1.1 }, { art: 'bench', x: 470, z: 1.5 }],
         cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'mole', 'awake', 180, 1010, 1.12, s.hop(0)); } }
     }
@@ -4034,8 +4059,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const three = [from, ...pics.filter((p) => p !== from).slice(0, 2)], dirs = shuffle(J.folders, rnd).slice(0, 2), note = shuffle(J.list, rnd).slice(0, 3);
     return { three, dirs, note, slot: REACH.map((r) => shuffle(r, rnd)[0]), goal: three.map((_, i) => dirs[(i + set) % 2]), line: shuffle([0, 1, 2], rnd) }; };
   const deal = (rnd, again, set) => plan(Game.rounds.rng('s3z4', set, 1), set); // จอกับรายการงานต้องได้ชุดเดียวกัน
-  const pull = (p, i) => { const n = J.pics[p.three[i]], f = p.goal[i]; return { pic: 'photo-' + p.three[i], ask: J.drag(n, f), at: n, how: () => 'hold',
-    to: () => f, begin: () => { for (let k = 0; k < i; k++) Desk.into(J.pics[p.three[k]], p.goal[k]); }, // เล่นต่อจากเดิม รูปที่ทำแล้วอยู่ในแฟ้ม
+  const pull = (p, i) => { const n = J.pics[p.three[i]], f = p.goal[i]; return { pic: 'photo-' + p.three[i], ask: J.drag(n, f), at: n,
+    // มีหน้าต่างบังอยู่ ต้องปิดก่อน
+    now: () => Desk.last() || n, how: () => (Desk.last() ? 'left' : 'hold'), to: () => (Desk.last() ? null : f),
+    begin: () => { for (let k = 0; k < i; k++) Desk.into(J.pics[p.three[k]], p.goal[k]); }, // เล่นต่อจากเดิม รูปที่ทำแล้วอยู่ในแฟ้ม
     ok: (e) => { if (e.do === 'click') return e.id === n ? false : null; if (e.do !== 'drop') return null; // แค่คลิก = ยังไม่รู้ว่าต้องกดค้าง
       if (e.id !== n || e.to !== f) return false; Desk.into(n, f); return true; },
     bot: () => { const a = Desk.at(n), b = Desk.at(f);
@@ -4043,10 +4070,16 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // คลุมขาดหรือเกินได้หนึ่งตัวอักษร
   const near = (got, want) => { const s = got.trim();
     return s.length >= want.length - 1 && s.length <= want.length + 1 && (want.includes(s) || s.includes(want)); };
-  const sweep = (p, i) => { const s = p.note[p.line[i]][1]; return { pic: 'note', ask: J.mark(s), at: s, how: () => 'hold', to: () => 'end',
-    begin: () => { pull(p, 3).begin(); Desk.notes[J.note] = p.note.map((v) => v[1]); Desk.run('note', J.note); },
-    ok: (e) => (e.do === 'select' ? near(e.text, s) : null),
-    bot: () => { const a = Desk.at(s); return a && [{ do: 'drag', x: a.x - a.r + 1, y: a.y, to: [[a.x, a.y], [a.x + a.r + 3, a.y]] }]; } }; };
+  // ยังไม่ได้เปิดรายการซื้อ ก็ต้องดับเบิลคลิกเปิดเองก่อน ข้อสุดท้ายจึงปิดหน้าต่าง
+  const sweep = (p, i) => { const s = p.note[p.line[i]][1], open = () => !!Desk.at(s), t = { pic: 'note', at: s, now: () => (open() ? s : J.note),
+    ask: () => (open() ? J.mark(s) : J.open(J.note)), how: () => (open() ? 'hold' : 'double'), to: () => (open() ? 'end' : null),
+    begin: () => { pull(p, 3).begin(); Desk.notes[J.note] = p.note.map((v) => v[1]); },
+    ok: (e) => { if (e.do === 'select') return near(e.text, s);
+      return e.do !== 'open' || !e.id ? null : e.id === J.note ? 'step' : false; },
+    bot: () => { const a = Desk.at(s), f = Desk.at(J.note);
+      if (!a) return f && [{ do: 'dblclick', x: f.x, y: f.y }];
+      return [{ do: 'drag', x: a.x - a.r + 1, y: a.y, to: [[a.x, a.y], [a.x + a.r + 3, a.y]] }]; } };
+    return i ? Desk.neat(t) : t; };
 
   Game.stage.add('s3', {
     set: 's3',
@@ -4069,7 +4102,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
           if (s.fin || s.clear) S.actor(c, 'wab', 'happy', 108, 262, 1.16, s.hop(1)); else keeper(c); } },
       z4: { ways: { main: {} }, keep: true, desk: (rnd, again, set) => { const p = deal(rnd, again, set); J.folders.forEach((f) => { Desk.files[f] = []; });
         return { drag: true, pins: ['explorer', 'web', 'note'], icons: ['pc', 'bin', ...p.dirs.map((n) => ({ art: 'folder', name: n, id: n })),
-          ...p.three.map((k, i) => ({ art: 'photo-' + k, name: J.pics[k], id: J.pics[k], slot: p.slot[i] }))] }; },
+          ...p.three.map((k, i) => ({ art: 'photo-' + k, name: J.pics[k], id: J.pics[k], slot: p.slot[i] })),
+          { art: 'note', name: J.note, id: J.note, slot: 4 }] }; },
       tasks: (n, rnd, desk, again, set) => { const p = deal(rnd, again, set);
         return [pull(p, 0), pull(p, 1), pull(p, 2), sweep(p, 0), sweep(p, 1)].slice(0, n); },
       props: [{ art: 'orchard', x: -480, z: 1.6, k: 1.4, h: 380 }, { art: 'stall', x: 480, z: 1.5, k: 1.1 }],

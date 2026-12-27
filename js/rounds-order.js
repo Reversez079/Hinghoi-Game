@@ -43,7 +43,8 @@
       count: song ? cfg.lens.length : cfg.count, secret: true, free: true, tally: false, clear: cfg.clear, end: cfg.end, beat,
       make: (n, rnd) => own.layout({ size: cfg.size[R.level(st.id)] }, rnd, n, st.set),
       begin: () => { st.made = []; st.beat = 0; st.echo = false; st.intro(); },
-      take: (t) => { const i = st.targets.indexOf(t); t.jump = 1; st.live = st.fresh = true; Game.hint.hit(); if (!song) { own.take(t, st); return; }
+      take: (t) => { if (song && st.made.length >= len()) return; // ครบแล้ว เคาะเพิ่มไม่ได้
+        const i = st.targets.indexOf(t); t.jump = 1; st.live = st.fresh = true; Game.hint.hit(); if (!song) { own.take(t, st); return; }
         st.made.push(i); st.next = (i + 1) % st.targets.length; if (st.made.length === len()) full(); },
       tick: (dt) => {
         st.targets.forEach((t) => { if (t.flash && st.t > t.off) { t.flash = false; st.live = true; } }); if (!song) return;

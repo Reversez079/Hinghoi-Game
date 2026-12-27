@@ -53,8 +53,10 @@
     const three = [from, ...pics.filter((p) => p !== from).slice(0, 2)], dirs = shuffle(J.folders, rnd).slice(0, 2), note = shuffle(J.list, rnd).slice(0, 3);
     return { three, dirs, note, slot: REACH.map((r) => shuffle(r, rnd)[0]), goal: three.map((_, i) => dirs[(i + set) % 2]), line: shuffle([0, 1, 2], rnd) }; };
   const deal = (rnd, again, set) => plan(Game.rounds.rng('s3z4', set, 1), set); // จอกับรายการงานต้องได้ชุดเดียวกัน
-  const pull = (p, i) => { const n = J.pics[p.three[i]], f = p.goal[i]; return { pic: 'photo-' + p.three[i], ask: J.drag(n, f), at: n, how: () => 'hold',
-    to: () => f, begin: () => { for (let k = 0; k < i; k++) Desk.into(J.pics[p.three[k]], p.goal[k]); }, // เล่นต่อจากเดิม รูปที่ทำแล้วอยู่ในแฟ้ม
+  const pull = (p, i) => { const n = J.pics[p.three[i]], f = p.goal[i]; return { pic: 'photo-' + p.three[i], ask: J.drag(n, f), at: n,
+    // มีหน้าต่างบังอยู่ ต้องปิดก่อน
+    now: () => Desk.last() || n, how: () => (Desk.last() ? 'left' : 'hold'), to: () => (Desk.last() ? null : f),
+    begin: () => { for (let k = 0; k < i; k++) Desk.into(J.pics[p.three[k]], p.goal[k]); }, // เล่นต่อจากเดิม รูปที่ทำแล้วอยู่ในแฟ้ม
     ok: (e) => { if (e.do === 'click') return e.id === n ? false : null; if (e.do !== 'drop') return null; // แค่คลิก = ยังไม่รู้ว่าต้องกดค้าง
       if (e.id !== n || e.to !== f) return false; Desk.into(n, f); return true; },
     bot: () => { const a = Desk.at(n), b = Desk.at(f);
@@ -62,10 +64,16 @@
   // คลุมขาดหรือเกินได้หนึ่งตัวอักษร
   const near = (got, want) => { const s = got.trim();
     return s.length >= want.length - 1 && s.length <= want.length + 1 && (want.includes(s) || s.includes(want)); };
-  const sweep = (p, i) => { const s = p.note[p.line[i]][1]; return { pic: 'note', ask: J.mark(s), at: s, how: () => 'hold', to: () => 'end',
-    begin: () => { pull(p, 3).begin(); Desk.notes[J.note] = p.note.map((v) => v[1]); Desk.run('note', J.note); },
-    ok: (e) => (e.do === 'select' ? near(e.text, s) : null),
-    bot: () => { const a = Desk.at(s); return a && [{ do: 'drag', x: a.x - a.r + 1, y: a.y, to: [[a.x, a.y], [a.x + a.r + 3, a.y]] }]; } }; };
+  // ยังไม่ได้เปิดรายการซื้อ ก็ต้องดับเบิลคลิกเปิดเองก่อน ข้อสุดท้ายจึงปิดหน้าต่าง
+  const sweep = (p, i) => { const s = p.note[p.line[i]][1], open = () => !!Desk.at(s), t = { pic: 'note', at: s, now: () => (open() ? s : J.note),
+    ask: () => (open() ? J.mark(s) : J.open(J.note)), how: () => (open() ? 'hold' : 'double'), to: () => (open() ? 'end' : null),
+    begin: () => { pull(p, 3).begin(); Desk.notes[J.note] = p.note.map((v) => v[1]); },
+    ok: (e) => { if (e.do === 'select') return near(e.text, s);
+      return e.do !== 'open' || !e.id ? null : e.id === J.note ? 'step' : false; },
+    bot: () => { const a = Desk.at(s), f = Desk.at(J.note);
+      if (!a) return f && [{ do: 'dblclick', x: f.x, y: f.y }];
+      return [{ do: 'drag', x: a.x - a.r + 1, y: a.y, to: [[a.x, a.y], [a.x + a.r + 3, a.y]] }]; } };
+    return i ? Desk.neat(t) : t; };
 
   Game.stage.add('s3', {
     set: 's3',
@@ -88,7 +96,8 @@
           if (s.fin || s.clear) S.actor(c, 'wab', 'happy', 108, 262, 1.16, s.hop(1)); else keeper(c); } },
       z4: { ways: { main: {} }, keep: true, desk: (rnd, again, set) => { const p = deal(rnd, again, set); J.folders.forEach((f) => { Desk.files[f] = []; });
         return { drag: true, pins: ['explorer', 'web', 'note'], icons: ['pc', 'bin', ...p.dirs.map((n) => ({ art: 'folder', name: n, id: n })),
-          ...p.three.map((k, i) => ({ art: 'photo-' + k, name: J.pics[k], id: J.pics[k], slot: p.slot[i] }))] }; },
+          ...p.three.map((k, i) => ({ art: 'photo-' + k, name: J.pics[k], id: J.pics[k], slot: p.slot[i] })),
+          { art: 'note', name: J.note, id: J.note, slot: 4 }] }; },
       tasks: (n, rnd, desk, again, set) => { const p = deal(rnd, again, set);
         return [pull(p, 0), pull(p, 1), pull(p, 2), sweep(p, 0), sweep(p, 1)].slice(0, n); },
       props: [{ art: 'orchard', x: -480, z: 1.6, k: 1.4, h: 380 }, { art: 'stall', x: 480, z: 1.5, k: 1.1 }],

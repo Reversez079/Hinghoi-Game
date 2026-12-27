@@ -89,6 +89,9 @@
     return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, w: r.width * k, h: r.height * k }; };
   Desk.mark = (id) => { if (!pc) return; const e = id && find(id); pc.querySelectorAll('.lit').forEach((x) => x !== e && x.classList.remove('lit'));
     if (e) e.classList.add('lit'); };
+  // id ของที่ต้องคลิกเพื่อปิดหน้าต่างบนสุด (ย่ออยู่ = ปุ่มบนแถบงานก่อน) ไม่มีหน้าต่างเปิดอยู่คืน null
+  Desk.last = () => { const [k] = Object.keys(wins).sort((a, b) => wins[a].classList.contains('min') - wins[b].classList.contains('min')
+    || wins[b].style.zIndex - wins[a].style.zIndex); return !k ? null : wins[k].classList.contains('min') ? k : 'x:' + k; };
   Desk.tidy = () => { Object.keys(wins).forEach((k) => shut(k)); toggle(false); ctx.hidden = true; unpick(pc); }; // เก็บจอให้โล่งก่อนข้อใหม่
 
   // แถบงาน
@@ -113,7 +116,7 @@
     if (e.target === pc && e.button === 0) { Desk.front(null); unpick(pc); tell('click'); }
   }
   function right(e) {
-    e.preventDefault(); const b = e.target.closest('[data-id]'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
+    e.preventDefault(); const b = e.target.closest('[data-id]:not(.x)'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
     const list = b && opt.fileMenu ? opt.fileMenu.map((k) => [T.files[k], () => { if (k === 'open') b.run(); else tell('file', b.dataset.art,
       { id: b.dataset.id, act: k }); }, k]) : e.target === pc && (opt.menu || []).map(([art, name, id]) => [I[art] + name, () => tell('menu', art, { id }),
         id]);
@@ -144,7 +147,7 @@
     place(w, 330 + n * 44, 44 + n * 30, big ? 760 : 660, big ? 430 : 400); const [mi, ma, x] = w.querySelectorAll('.wctl button'),
       head = w.querySelector('.wtop');
     const full = () => { if (w.classList.toggle('max')) { w.old = w.box; place(w, 0, 0, W, FLOOR); } else place(w, ...w.old); tell('max', k); };
-    mi.onclick = () => hide(k); ma.onclick = full; x.onclick = () => { shut(k); tell('close', k); };
+    mi.onclick = () => hide(k); ma.onclick = full; x.dataset.id = 'x:' + k; x.onclick = () => { shut(k); tell('close', k); };
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('act')) { Desk.front(k); tell('front', k); } }, true);
     head.ondblclick = (e) => { if (!e.target.closest('.wctl')) full(); }; drag(w, head, k);
     (Desk.apps[k] || ((v) => add(v, 'div', 'empty', I[k] + title(k))))(w, arg); Desk.front(k); tell('open', k, { id: arg }); return w;
@@ -170,6 +173,7 @@
   // Desk.notes[ชื่อไฟล์] = [บรรทัด] เปิดแล้วอ่านอย่างเดียว ลากคลุมข้อความได้ แต่ละบรรทัดมี data-id ให้คำใบ้และบอตหาเจอ
   Desk.notes = {};
   Desk.apps.note = (w, name) => {
+    w.dataset.dir = name || ''; w.querySelectorAll('.wmenu, textarea, .line, .wfoot').forEach((e) => e.remove());
     add(w, 'div', 'wmenu', T.menu.map((t) => `<span>${t}</span>`).join('')); const t = add(w, 'textarea'), f = add(w, 'div', 'wfoot');
     t.setAttribute('aria-label', T.paper); t.spellcheck = false; const info = () => { const up = t.value.slice(0, t.selectionStart).split('\n');
       f.innerHTML = `<span>${T.at(up.length, up[up.length - 1].length + 1)}</span><span>${T.chars(t.value.length)}</span>`; };

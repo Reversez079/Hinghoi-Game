@@ -135,7 +135,7 @@
         pins: ['explorer', 'web', 'paint'], fileMenu: ['open', 'copy', 'del', 'name'] }),
         tasks: (n, rnd, desk, again, set) => { const all = files(rnd), dirs = shuffle(J.folders, rnd), kinds = ['open', 'find', 'del', 'find', 'del'], out = [];
           dirs.forEach((f) => { Desk.files[f] = all[f].list; }); const from = set % 3;
-          for (let i = 0; i < n; i++) { const f = dirs[(i + from) % 3]; out.push(task(kinds[i], f, all[f], all[f].deep[i % 3])); } return out; },
+          for (let i = 0; i < n; i++) { const f = dirs[(i + from) % 3]; out.push(Desk.neat(task(kinds[i], f, all[f], all[f].deep[i % 3]))); } return out; },
         props: [{ art: 'toolrack', x: -480, z: 1.95, k: 1.1 }, { art: 'bench', x: 470, z: 1.5 }],
         cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'mole', 'awake', 180, 1010, 1.12, s.hop(0)); } }
     }
