@@ -148,4 +148,38 @@
     K.text(c, 'เสร็จแล้ว', 324, 171, 34); }); b.wib(560, 420, 'happy'); hands(b, [['◀', 66, 1], ['▶', 66, 1], ['Space', 120, 1]], 'right', 'ติดของแต่งบ้าน');
     b.goal('แต่งบ้านตามใจ', mole, 0, 0);
   });
+  // ---- คิดเองแบบใหม่ แทนแต่งเพลง: ห้องคอมไม่มีลำโพง ผลของการเคาะต้องเห็นด้วยตา
+  const CAP = ['#3fb3ae', '#ff7a55', '#8f7cf0', '#ffcf4a'], worker = (c, x, y, s, k, tool, up) => { const f = Art.friend('mole', 'awake'), w = 176 * s;
+    c.save(); c.translate(x, y - (up || 0)); c.drawImage(f.img, -w / 2, -w * 0.92, w, w); c.scale(s, s);
+    P(c, (d) => { d.beginPath(); d.arc(-2, -112, 36, 3.14, 0); d.closePath(); }, CAP[k], 5); P(c, B(-48, -116, 92, 12, 5), CAP[k], 4);
+    if (tool) { c.translate(58, -62); tool(c); } c.restore(); };
+  const flagT = (col) => (c) => { Q.line(c, [[0, 34], [0, -50]], 6, '#8a5430'); P(c, Y([[2, -50], [52, -34], [2, -16]]), col, 4); };
+  const lampT = (c) => { c.scale(0.6, 0.6); D.lamp(c, true); }, starT = (c) => { Q.line(c, [[0, 34], [0, -26]], 6, '#8a5430'); c.translate(0, -40);
+    c.scale(0.62, 0.62); D.starDraw(c); }, flowT = (c) => { c.scale(0.56, 0.56); D.bloom(true, 0)(c); };
+  const lots = (c, n, from, tools) => { for (let i = 0; i < n; i++) { const x = 300 + i * 118; if (from[i] !== undefined) worker(c, x, 606, 0.74, from[i],
+    tools && tools[i]); else { c.save(); c.setLineDash([10, 9]); c.strokeStyle = 'rgba(255,246,214,.65)'; c.lineWidth = 5; O(x, 600, 40, 11)(c); c.stroke();
+    c.restore(); } } };
+  const caps = (b) => b.top((c = b.c) => [470, 640, 810, 980].forEach((x, i) => { P(c, (d) => { d.beginPath(); d.arc(x, 200, 26, 3.14, 0); d.closePath(); },
+    CAP[i], 5); P(c, B(x - 34, 197, 68, 9, 4), CAP[i], 4); }));
+  const alley = (b) => { b.dark(0.45); [470, 640, 810, 980].forEach((x) => b.glow(x, 330, 280)); SONG.forEach(([x, kind, k]) => b.target(house(kind, k), x,
+    330, 78, { box: 280 })); caps(b); };
+  K.add('s2z17', T, (b) => { // เคาะเรียกช่างคนไหนก่อนก็ได้ มาต่อแถวเป็นขบวนของตัวเอง
+    alley(b); b.top((c = b.c) => { lots(c, 5, [1, 0, 3], [0, 0, 0]); K.card(c, 196, 118, 184, 70, 'go', 16); K.text(c, 'เริ่มใหม่', 288, 164, 30); });
+    b.wib(824, 262, 'happy'); b.mouse('double'); b.goal('จัดขบวนช่าง', mole, 3, 5);
+  });
+  K.add('s2z18', T, (b) => { // ครบแล้วขบวนเดินพาเหรด ไฟหน้าบ้านติดตามทีละหลัง
+    b.dark(0.2); [470, 640, 810, 980].forEach((x) => b.glow(x, 330, 330)); SONG.forEach(([x, , k]) => b.target((c) => { c.translate(0, 118);
+      D.door('open', k)(c); }, x, 330, 78,
+      { box: 280 }));
+    b.top((c = b.c) => { [[1, flagT('#ffcf4a')], [0, lampT], [3, starT], [2, flowT], [1, flagT('#7cc8ff')]].forEach(([k, t], i) =>
+      worker(c, 420 + i * 134, 606, 0.86, k, t, i % 2 ? 12 : 0)); for (let i = 0; i < 40; i++) { c.save(); c.translate(210 + ((i * 397) % 860),
+      110 + ((i * 131) % 330)); c.rotate(i); c.fillStyle = CAP[i % 4]; c.fillRect(-8, -4, 16, 8); c.restore(); } fly(c, 250, 470, 108, 'happy'); });
+    b.wib(1040, 440, 'happy'); b.mouse(); b.goal('ขบวนของฉัน', mole, 5, 5);
+  });
+  K.add('s2z19', T, (b) => { // สองคน: คนเมาส์เคาะเรียกช่าง คนแป้นเลือกของให้ถือ ทำพร้อมกันได้
+    alley(b); b.top((c = b.c) => { lots(c, 5, [1, 0, 3], [flagT('#ffcf4a'), lampT, 0]); K.card(c, 432, 414, 262, 76, 'nav', 14);
+      [flagT('#ffcf4a'), lampT, starT, flowT].forEach((t, i) => { if (i === 2) { c.fillStyle = '#bfeaff'; B(438 + i * 62, 420, 62, 64, 10)(c); c.fill(); }
+        c.save(); c.translate(468 + i * 62, 458); c.scale(0.6, 0.6); t(c); c.restore(); }); fly(c, 400, 456, 86); });
+    b.wib(824, 262, 'happy'); hands(b, [['◀', 66, 1], ['▶', 66, 1], ['Space', 120, 0]], 'double', 'เลือกของให้ช่างถือ'); b.goal('จัดขบวนช่าง', mole, 3, 5);
+  });
 })();

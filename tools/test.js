@@ -7,13 +7,23 @@ const ROOT = path.join(__dirname, '..'), URL = 'file://' + path.join(ROOT, 'hing
 const args = process.argv.slice(2), sheet = args.includes('--sheet'), picks = args.filter((a) => !a.startsWith('--')), SIZE = [1280, 720];
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 let browser;
+// หน้าที่แต่ละชุดเปิดไว้ ปิดเมื่อชุดนั้นจบ ไม่อย่างนั้นค้างเล่นอยู่จนชุดหลัง ๆ ช้า
+const mine = new (require('async_hooks').AsyncLocalStorage)();
 
+// ข้อความที่เด็กเห็นต้องไม่ใช่โค้ดหรือค่าว่าง ตรวจทุกครั้งที่เปลี่ยน ทั้งปุ่ม ป้าย และตัวหนังสือที่วาดบน canvas
+const BADTEXT = () => { const bad = /=>|undefined|\bnull\b|NaN|\[object|function/, seen = new Set(), look = (s) => { s = String(s); if (!bad.test(s)
+  || seen.has(s)) return;
+  seen.add(s); console.error('ข้อความบนจอผิด: ' + s.slice(0, 80)); }, P = window.CanvasRenderingContext2D.prototype, draw = P.fillText;
+P.fillText = function (s, ...a) { look(s); return draw.call(this, s, ...a); };
+new MutationObserver((list) => list.forEach((m) => { const e = m.target; if (e.closest && e.closest('#ui, #desk')) look(e.textContent.slice(0, 600)); }))
+  .observe(document, { childList: true, characterData: true, subtree: true }); };
 // เปิดเกมหนึ่งหน้า o: { hash, size, speed, init, motion }
 async function open(o = {}) {
   const [width, height] = o.size || SIZE, ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: o.motion || 'no-preference' });
+  if (mine.getStore()) mine.getStore().push(ctx);
   const p = await ctx.newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error'
     && p.errors.push(m.text())); p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) p.errors.push('โหลดจากเว็บ ' + r.url()); });
-  if (o.init) await p.addInitScript(o.init); await p.goto(URL + (o.hash || '')); await p.waitForSelector('html[data-ready]',
+  await p.addInitScript(BADTEXT); if (o.init) await p.addInitScript(o.init); await p.goto(URL + (o.hash || '')); await p.waitForSelector('html[data-ready]',
     { timeout: p.errors.length ? 1 : 30000 })
     .catch((e) => { throw new Error('เปิดเกมไม่ขึ้น ' + (p.errors[0] || e.message)); });
   await p.evaluate((s) => { window.Game.config.speed = s; }, o.speed || 4); return p;
@@ -32,7 +42,9 @@ const DO = {
   click: async (p, s) => { await DO.move(p, s); await p.mouse.down(); await p.mouse.up(); },
   dblclick: async (p, s) => p.mouse.dblclick(...await spot(p, s.x, s.y)),
   right: async (p, s) => p.mouse.click(...await spot(p, s.x, s.y), { button: 'right' }),
-  drag: async (p, s) => { await DO.move(p, s); await p.mouse.down(); for (const [x, y] of s.to) await p.mouse.move(...await spot(p, x, y), { steps: 6 });
+  drag: async (p, s) => { await DO.move(p, s); await p.mouse.down();
+    for (const [x, y] of s.to) await p.mouse.move(...await spot(p, x, y), { steps: s.steps || 6 });
+    if (s.ms) await p.waitForTimeout(s.ms); // กดค้างรออยู่กับที่
     await p.mouse.up(); },
   wheel: async (p, s) => { await DO.move(p, s); await p.mouse.wheel(0, s.dy); },
   // ปุ่มที่กดค้างอยู่จำไว้ใน p.held ปล่อยก่อนกดปุ่มใหม่
@@ -133,8 +145,8 @@ async function dealCheck() {
     list.slice(0, i).forEach((o) => { if (Math.hypot(o.x - t.x, o.y - t.y) < (o.s + t.s) * 0.5) out.push('เป้าทับกัน ' + at); }); });
     const start = (fresh) => { const st = G.stage.start(s, +z.slice(1), fresh, w), sig = st.type ? st.sig() : st.desk ?
       JSON.stringify([st.targets.map((t) => t.at)])
-      : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n, G.rounds.rng(id, w === 'pic' ? 0 : st.set, n)); place(m.list);
-        return w === 'pic' ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y, t.need, t.ask]), m.order]); });
+      : Array.from({ length: st.plan.count }, (_, n) => { const m = st.plan.make(n, G.rounds.rng(id, st.deal.length > 1 ? 0 : st.set, n)); place(m.list);
+        return st.deal.length > 1 ? st.deal[n] : JSON.stringify([m.list.map((t) => [t.x, t.y, t.need, t.ask]), m.order]); });
       if (st.close) st.close(); return [].concat(sig); };
     for (let i = 0; i < 8; i++) { const a = start(true); if (seen.slice(-3).flat().some((x) => a.includes(x))) out.push(`${id} ${w} โจทย์ซ้ำรอบที่ ${i + 1}`);
       seen.push(a); }
@@ -288,6 +300,8 @@ const SUITES = {
   type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeThai(), typeWords()]); },
   yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
   acts: () => require('./test-acts.js')({ open, onPage, until, clean, need, DO }),
+  drag: () => require('./test-drag.js')({ open, onPage, until, clean, need, DO }),
+  more: () => require('./test-more.js')({ open, onPage, until, clean, need, DO }),
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
@@ -418,7 +432,10 @@ const SUITES = {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
     for (const id of only.length ? only : ['s1z3', 's1z1', 's1z2', 's1z4', 's1z3-pic', 's1z2-memo', 's1z1-move', 's1z2-dark', 's1z3-2p', 's1z1-move-2p',
       's1z2-dark-2p', 's4z2', 's4z2-order-2p', 'sl-th', 's2z1', 's2z2', 's2z3', 's2z2-2p', 's2z3-2p', 's2z2-dark',
-      's2z2-dark-2p', 's2z1-make', 's2z1-order', 's2z3-make-2p']) await slowZone(id);
+      's2z2-dark-2p', 's2z1-make', 's2z1-order', 's2z3-make-2p',
+      's3z1', 's3z2', 's3z3', 's3z4', 's3z1-2p', 's3z2-2p', 's3z3-2p',
+      's2z1-make-2p', 's3z1-order', 's3z1-memo-2p', 's3z2-order-2p', 's3z2-pic', 's3z2-pic-2p', 's3z3-move', 's3z3-move-2p', 's3z3-make',
+        's3z3-make-2p']) await slowZone(id);
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
   async loop() {
@@ -468,9 +485,12 @@ async function paste(shots, file) { // รวมภาพทุกจอเป�
   // slow วัดความลื่น ต้องรันเดี่ยวก่อน ไม่ให้ใครแย่ง CPU ที่เหลือชุดนานเริ่มก่อน พร้อมกัน 4 งาน
   const order = ['loop', 'text', 'link'], queue = jobs.sort((a, b) => (order.indexOf(b) >= 0) - (order.indexOf(a) >= 0)), shots = [];
   const work = async (list) => { while (list.length) {
-    const k = list.shift(), t = Date.now(); try {
-      const r = await (SUITES[k] ? SUITES[k]() : zone(k)); if (r) shots.push([k, r]); console.log(`ผ่าน ${k} ${((Date.now() - t) / 1000).toFixed(0)}s`);
+    const k = list.shift(), t = Date.now(), tabs = [];
+    try {
+      const r = await mine.run(tabs, () => (SUITES[k] ? SUITES[k]() : zone(k))); if (r) shots.push([k, r]);
+      console.log(`ผ่าน ${k} ${((Date.now() - t) / 1000).toFixed(0)}s`);
     } catch (e) { process.exitCode = 1; console.log(`พัง ${k}\n` + String(e.message).split('\n').slice(0, 10).map((l) => '  ' + l.slice(0, 400)).join('\n')); }
+    await Promise.all(tabs.map((c) => c.close().catch(() => 0)));
   } };
   const alone = queue.filter((k) => k === 'slow'), rest = queue.filter((k) => k !== 'slow');
   await work(alone); await Promise.all([0, 1, 2, 3].map(() => work(rest)));

@@ -3,7 +3,7 @@
   const Game = window.Game, Art = window.Art, D = Art.paperProps, shuffle = Game.rounds.shuffle, Z = Game.config.zones, F = Game.stage.acts.liftAt.base;
   const mole = (c, mood, x, y, w) => c.drawImage(Art.friend('mole', mood).img, x - w / 2, y - w / 2, w, w), icon = (c, on) => mole(c, on ? 'awake' : 'sleep',
     0, -8, 150);
-  const wab = (S, c, s) => s.duo || (s.show && s.way === 'make') || S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
+  const wab = (S, c, s) => s.duo || S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
   // ประตู 5 แบบ สองแบบหลังเป็นกระดิ่ง
   const DOORS = [['knock', 0], ['knock', 1], ['knock', 2], ['bell', 2], ['bell', 0]];
   const door = (c, k, kind, sym) => { const [n, col] = DOORS[kind]; c.save(); c.translate(0, 118); D.door(k === 'on' ? 'open' : n, col, sym)(c); c.restore();
@@ -39,10 +39,28 @@
     return { list: at.map((p, i) => { const kind = homeKind(pick[i], set); return { s, kind, bell: kind % 5 > 2, ask: D.marks[pick[i]],
       x: Math.round(744 + (p - (all - 1) / 2) * wide + (rnd() - 0.5) * 6), y: Math.round((p % 2 ? 498 : 512) - s * 1.18) }; }),
     order: [...Array(len).keys()] }; };
-  // เพลง: ห่วง 3 บาน กระดิ่ง 1 บาน สลับที่ทุกเพลง
-  const TINT = ['#3fb3ae', '#ff7a55', '#8f7cf0', '#ffb52e'], band = ({ size }, rnd, n, set) => { const at = shuffle([0, 1, 2, 3], rnd), bell = 3 + (set % 2);
-    return { list: at.map((p, i) => ({ s: size, kind: i < 3 ? i : bell, bell: i === 3, tint: TINT[i], x: Math.round(472 + p * 170 + (rnd() - 0.5) * 16),
-      y: Math.round((p % 2 ? 484 : 496) - size * 1.18) })) }; };
+  // ขบวนช่าง: ห่วง 3 บาน กระดิ่ง 1 บาน สลับที่ทุกขบวน หมวกเหนือประตูบอกว่าใครจะออกมา
+  const band = ({ size }, rnd, n, set) => { const at = shuffle([0, 1, 2, 3], rnd), bell = 3 + (set % 2);
+    return { list: at.map((p, i) => ({ s: size, kind: i < 3 ? i : bell, bell: i === 3, x: Math.round(472 + p * 170 + (rnd() - 0.5) * 16),
+      y: Math.round((p % 2 ? 330 : 322) + (rnd() - 0.5) * 6) })) }; };
+  const slot = (i) => 300 + i * 118, soft = (u) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+  // ช่างเดินจากประตูมาเข้าแถว ครบแล้วเดินพาเหรดไปทางขวา มีกระดาษโปรย
+  const parade = (c, st, up) => { const fin = st.phase !== 'play', go = fin ? st.t - st.show : 0, still = Game.scene.lite; if (st.phase === 'over') return;
+    st.targets.forEach((t, i) => { if (t.show >= 1) U.put(c, 'hat' + i, 120, 70, t.x, t.y - 1.2 * t.s - 24 + up - (t.jump && !still ? Math.sin(t.jump * 3.14)
+      * 14 : 0), 0.74, D.cap(i)); });
+    for (let i = fin ? 9 : st.made.length; i < st.plan.len(); i++) { c.setLineDash([10, 9]); c.strokeStyle = 'rgba(255,246,214,.65)'; c.lineWidth = 5;
+      V.disc(slot(i), 600 + up, 40, 11)(c); c.stroke(); c.setLineDash([]); }
+    st.made.forEach((m, i) => { const u = still ? 1 : (st.t - m.at) / 0.9, e = soft(u), x = m.t.x + (slot(i) - m.t.x) * e + Math.min(130, go * 52),
+      hop = still ? 0 : fin ? Math.abs(Math.sin(go * 5 + i * 1.57)) * 18 : u < 1 ? Math.abs(Math.sin(u * 12.6)) * 12 : 0, k = 0.5 + 0.28 * e;
+      U.put(c, ['worker', m.k, m.tool].join(), 260, 260, x, 420 + 186 * e - 64 * k + up - hop, k, (d) => { d.translate(0, 64);
+        D.worker(m.k, m.tool)(d); }); });
+    if (fin) for (let i = 0; i < 40; i++) { const y = still ? 110 + ((i * 131) % 330) : 100 + ((i * 131 + go * (80 + (i % 5) * 18)) % 420); c.save();
+      c.translate(210 + ((i * 397) % 860), y); c.rotate(i + (still ? 0 : go * 2)); c.fillStyle = D.CAP[i % 4]; c.fillRect(-8, -4, 16, 8); c.restore(); } };
+  // ประตูเปิดแล้วเห็นบ้านว่าง เพราะช่างออกมาเข้าแถวแล้ว
+  const row = { layout: band, above: parade, slot, duo: 'gear', shown: T.parade,
+    look: (c, k, kind) => { if (k !== 'on') { door(c, k, kind); return; } c.save(); c.translate(0, 118); D.door('open', DOORS[kind][1])(c); c.restore(); },
+    card: (c) => [0, 1, 3].forEach((k, i) => { c.save(); c.translate(-62 + i * 62, 54); c.scale(0.5, 0.5); D.worker(k, [1, 3, 4][i])(c); c.restore(); }),
+    cast: (c, S, s) => { if (!s.duo) Game.duo.fly(c, 232, 400, 96, s.fin || s.clear ? 'happy' : 'normal', s.t); } };
   // ชั้นละหนึ่งคน go = ลำดับชั้น  code เลือกลำดับกับฝั่ง คนละชุดได้คนละแบบ
   const PERM = [[0, 2, 1], [1, 0, 2], [2, 1, 0], [0, 1, 2], [2, 0, 1], [1, 2, 0]], stops = ({ len, size }, rnd, n,
     set) => { const code = (set * 7 + n * 5) % 48,
@@ -107,7 +125,7 @@
       z1: { act: 'knock', duo: 'porch', ways: { main: {},
         order: { kinds: (set) => [0, 1, 2, 3, 4, 5].map((j) => homeKind(j, set)), look: (c, k, kind) => door(c, k, kind % 5, D.marks[Math.floor(kind / 5)]),
           layout: homes, page: { title: title('s2z1'), row: (c, t) => D.mark(t.ask, 0, 0, 0.72)(c) } },
-        make: { layout: band, tint: (t) => ({ t: t.bell ? '1' : '2', col: t.tint }) } }, kinds: 5, box: [168, 236], firstY: 372, layout: street,
+        make: row }, kinds: 5, box: [168, 236], firstY: 372, layout: street,
           leave: 'down', look: (c, k, kind) => door(c, k, kind), icon,
         props: [{ art: 'toolrack', x: -330, z: 1.95, k: 1.1, at: 0.3 }, { art: 'bench', x: 520, z: 1.5, k: 1, at: 0.6 }],
         cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'mole', 'awake', 180, 1010, 1.12, s.hop(0)); } },
@@ -135,7 +153,7 @@
         pins: ['explorer', 'web', 'paint'], fileMenu: ['open', 'copy', 'del', 'name'] }),
         tasks: (n, rnd, desk, again, set) => { const all = files(rnd), dirs = shuffle(J.folders, rnd), kinds = ['open', 'find', 'del', 'find', 'del'], out = [];
           dirs.forEach((f) => { Desk.files[f] = all[f].list; }); const from = set % 3;
-          for (let i = 0; i < n; i++) { const f = dirs[(i + from) % 3]; out.push(task(kinds[i], f, all[f], all[f].deep[i % 3])); } return out; },
+          for (let i = 0; i < n; i++) { const f = dirs[(i + from) % 3]; out.push(Desk.neat(task(kinds[i], f, all[f], all[f].deep[i % 3]))); } return out; },
         props: [{ art: 'toolrack', x: -480, z: 1.95, k: 1.1 }, { art: 'bench', x: 470, z: 1.5 }],
         cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'mole', 'awake', 180, 1010, 1.12, s.hop(0)); } }
     }

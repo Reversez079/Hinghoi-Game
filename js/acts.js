@@ -35,9 +35,6 @@
       if (left > 0) { c.strokeStyle = '#ffe07a'; c.lineWidth = 6; c.beginPath(); c.arc(x + 27, y, 28, -1.571, -1.571 + left * 6.283); c.stroke(); }
       c.globalAlpha = 1;
     },
-    // เล่นตาม
-    sound: (st, t) => { [-46, 46].slice(t.bell ? 1 : 0).forEach((x) => cry(st, t.x + (t.bell ? 0 : x), roof(t) - 44 - (x > 0 ? 16 : 0),
-      t.bell ? T.ring : T.knock)); },
     point: (st, t) => (st.tap ? null : { x: t.x, y: t.y - t.s * 0.24, r: t.s * 0.98, side: 'up' }),
     bot: (st, t) => [{ do: t.bell ? 'click' : 'dblclick', x: t.x, y: t.y }]
   };

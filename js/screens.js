@@ -62,11 +62,10 @@
   function low(e, o) {
     e.hidden = !o; if (!o) return; e.classList.toggle('big', !!o.big);
     e.classList.toggle('up', o.at === 'up'); e.classList.toggle('side', o.at === 'side'); e.classList.toggle('corner', o.at === 'corner');
-      if (e.children.length !== (o.dots ?
-      o.dots.length + 2 : 1)) e.innerHTML = `<span></span>
+    if (e.children.length !== 1 + (o.dots || []).length + !!o.look) e.innerHTML = `<span></span>
       ${(o.dots || []).map((_, i) => `<i>${i + 1}</i>`).join('')}${o.look ? btn('look', o.look, o.icon || 'again') : ''}`, icons(e);
     e.firstChild.textContent = o.say; (o.dots || []).forEach((d, i) => { const b = e.querySelectorAll('i')[i], l = b.classList;
-      if (d && d.t !== undefined) { b.textContent = d.t; b.style.background = d.col; l.toggle('now', d.now); l.toggle('ink', !!d.t); return; } l.toggle('on', !!d); // ช่องของคิดเอง
+      l.toggle('on', !!d);
       l.toggle('blue', !!o.blue && o.blue(i)); });
     if (o.look) e.lastElementChild.disabled = o.off;
   }

@@ -30,15 +30,16 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   const q = await start('#s2z2-order'); await g(q, () => { window.Game.stage.now.lift.used = true; }); // จอดชั้นที่ไม่ใช่ข้อแรก
   await until(q, () => { const w = window.Game.stage.now; return window.Game.hint.state().miss >= 1 || !w.targets.some((t) => t.f === w.lift.to); });
   need((await now(q)).hits === 0, 'จอดผิดชั้นต้องไม่ส่งของ'); clean(q); await q.context().close(); };
-  // แต่งเพลง: แต่งใหม่แล้วช่องว่างหมด เพื่อนลุกไปกลางเพลงแล้ววับเล่นต่อจนจบฉาก
-  const song = async () => { const p = await start('#s2z1-make-2p'), step = async () => { const s = await g(p, () => window.Game.stage.now.bot());
-    for (const a of s || []) await DO[a.do](p, a); await p.waitForTimeout(60); }; need(await p.locator('.low .btn').isDisabled(),
-      'ยังไม่แต่ง กดแต่งใหม่ไม่ได้');
-  await step(); await until(p, () => window.Game.stage.now.made.length === 1); await p.click('.low .btn');
-  need(await g(p, () => window.Game.stage.now.made.length === 0), 'แต่งใหม่ต้องว่างทุกช่อง');
-  for (let i = 0; i < 40 && !await g(p, () => window.Game.stage.now.beat > 0); i++) await step(); need(await g(p, () => window.Game.stage.now.echo),
-    'ต้องเป็นตาเพื่อน');
-  await g(p, () => window.Game.players.set(1)); await until(p, () => window.Game.stage.now.n === 1); clean(p); await p.context().close(); };
+  // ขบวนช่าง: เริ่มใหม่แล้วแถวว่าง คนแป้นให้ของคนที่ออกมาแล้วเท่านั้น เคาะเกินไม่เพิ่ม ครบแล้วเดินขบวนเอง
+  const row = async () => { const p = await start('#s2z1-make-2p'), made = () => g(p, () => window.Game.stage.now.made.map((m) => m.tool).join());
+    const knockOne = async () => { const t = await g(p, () => { const s = window.Game.stage.now; return s.act.bot(s, s.targets[s.next])[0]; });
+      await DO[t.do](p, t); await p.waitForTimeout(80); }; need(await p.locator('.low .btn').isDisabled(), 'ยังไม่มีใคร กดเริ่มใหม่ไม่ได้');
+    await p.keyboard.press('Space'); await knockOne(); need(await made() === '0', 'ให้ของก่อนช่างออกมาต้องไม่ติด ' + await made());
+    await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space'); need(await made() === '2', 'กดขวาแล้ว Space ต้องได้โคม ' + await made());
+    await p.click('.low .btn'); need(await made() === '', 'เริ่มใหม่ต้องว่าง'); for (let i = 0; i < 6; i++) await knockOne();
+    need((await made()).split(',').length <= 4, 'เคาะเกินต้องไม่เพิ่ม'); await until(p, () => window.Game.stage.now.phase === 'clear');
+    need(/ขบวนของฉัน/.test(await p.locator('#ui .say').textContent()), 'ต้องขึ้นป้ายขบวน'); await until(p, () => window.Game.stage.now.n === 1);
+    clean(p); await p.context().close(); };
   // แต่งบ้าน: ยังทาไม่พอกดเสร็จไม่ได้ ทาทับเปลี่ยนสีได้
   const paint = async () => { const p = await start('#s2z3-make'), pick = async (i) => { const t = await now(p); await DO.right(p, t);
     const m = (await now(p)).menu;
@@ -49,5 +50,13 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   for (let i = 0; i < 3; i++) await pick(i); await until(p, () => !document.querySelector('.low .btn').disabled).catch(() => need(false,
     'ทาครบสี่ส่วนต้องกดเสร็จได้')); await p.click('.low .btn');
   await until(p, () => window.Game.stage.now.phase === 'clear'); clean(p); await p.context().close(); };
-  await Promise.all([knock(), lift(), tool(), order(), song(), paint()]);
+  // จอจริง: เปิดแฟ้มแล้วข้อยังไม่จบ หน้าต่างไม่ปิดเอง ย่อไว้ก็ยังไม่จบ ต้องกด ✕ เอง
+  const neat = async () => { const p = await start('#s2z4'), n = () => g(p, () => [window.Game.stage.now.n, window.Game.stage.now.hits,
+    document.querySelectorAll('#desk .win').length, document.querySelector('#ui .say').textContent].join('|'));
+  await DO.dblclick(p, await g(p, () => window.Game.desktop.at(window.Game.stage.now.targets[0].now()))); await p.waitForTimeout(900);
+  const a = await n(); need(/^0\|0\|1\|.*ปิดหน้าต่าง/.test(a), 'เปิดแล้วหน้าต่างต้องค้างอยู่และบอกให้ปิด ' + a);
+  await p.locator('#desk .wctl button').first().click(); await p.waitForTimeout(300); need((await n()).startsWith('0|0|1'), 'ย่อไว้ต้องยังไม่จบ');
+  for (let i = 0; i < 2; i++) await DO.click(p, await g(p, () => window.Game.desktop.at(window.Game.desktop.last())));
+  await until(p, () => window.Game.stage.now.n === 1).catch(() => need(false, 'ปิดแล้วต้องไปข้อถัดไป')); clean(p); await p.context().close(); };
+  await Promise.all([knock(), lift(), tool(), order(), row(), paint(), neat()]);
 };

@@ -62,11 +62,14 @@
       if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win'); }, 250); }
   }
   I.init = (box) => {
+    const lost = (e) => { if (I.button && !e.buttons) { const b = I.button; I.button = ''; call('up', { ...info(e), button: b }); } }; // ปล่อยปุ่มนอกหน้าต่าง
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
       shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; I.moved = performance.now(); };
     // เป้าอยู่บนฉาก ถ้าชี้ปุ่ม HTML อยู่ ให้ปุ่มทำงานแทน
     const info = (e) => ({ x: I.tip.x, y: I.tip.y, button: BUTTON[e.button] || '', el: e.target.closest ? e.target.closest('button') : null });
-    box.addEventListener('pointermove', (e) => { at(e); call('move', info(e)); });
+    box.addEventListener('pointermove', (e) => { at(e); lost(e); call('move', info(e)); });
+    // ลากของออกไปนอกจอเกมแล้วยังตามอยู่
+    window.addEventListener('pointermove', (e) => { if (I.button && !box.contains(e.target)) { at(e); call('move', info(e)); } });
     box.addEventListener('pointerdown', (e) => { at(e); I.button = BUTTON[e.button] || ''; call('down', info(e)); });
     window.addEventListener('pointerup', (e) => { const b = I.button; I.button = ''; if (b) call('up', { ...info(e), button: b }); });
     window.addEventListener('pointercancel', () => { I.button = ''; });

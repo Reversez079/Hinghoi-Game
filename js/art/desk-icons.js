@@ -42,4 +42,17 @@
     vol: S('<path d="M6 18h8l11-10v32L14 30H6z"/><path d="M32 17c4 4 4 10 0 14M38 11c7 7 7 19 0 26" fill="none"'
       + ' stroke="#1b1b1f" stroke-width="3.5" stroke-linecap="round"/>')
   };
+  // รูปผลไม้ ใช้ในด่าน 3  photo-ชื่อ เปิดด้วยโปรแกรมดูรูป
+  const FRUIT = { orange: '<circle cx="24" cy="25" r="10" fill="#ff9a2e"/><path d="M24 15q3-4 8-3-2 5-8 3z" fill="#3fae6a"/>',
+    mango: '<path d="M15 29c-2-8 6-15 14-13 6 2 7 9 2 14-5 6-14 6-16-1z" fill="#ffc52e"/><path d="M30 16q1-4 5-4-1 5-5 4z" fill="#3fae6a"/>',
+    melon: '<path d="M11 19h26a13 13 0 0 1-26 0z" fill="#2f9a56"/><path d="M14 19h20a10 10 0 0 1-20 0z" fill="#ff5f6a"/>'
+      + '<path d="M20 22v2M24 24v2M28 22v2" stroke="#4a2030" stroke-width="2" stroke-linecap="round"/>',
+    banana: '<path d="M13 17c1 12 13 18 23 11-8 0-15-4-17-12z" fill="#ffd52e" stroke="#c98a1a" stroke-width="1.6" stroke-linejoin="round"/>',
+    grape: '<g fill="#8a5ad0"><circle cx="18" cy="20" r="4.2"/><circle cx="25" cy="20" r="4.2"/><circle cx="32" cy="20" r="4.2"/>'
+      + '<circle cx="21" cy="26" r="4.2"/><circle cx="29" cy="26" r="4.2"/><circle cx="25" cy="32" r="4.2"/></g>'
+      + '<path d="M25 16v-4" stroke="#7a5230" stroke-width="2.4"/>',
+    apple: '<path d="M24 18c5-4 12-1 10 7-1 6-6 9-10 7-4 2-9-1-10-7-2-8 5-11 10-7z" fill="#e8404a"/>'
+      + '<path d="M24 17v-5" stroke="#7a5230" stroke-width="2.4"/>' };
+  Object.keys(FRUIT).forEach((k) => { Art.deskIcons['photo-' + k] = S('<rect x="4" y="7" width="40" height="34" rx="4" fill="#fff" stroke="#8d97ab"'
+    + ' stroke-width="2"/><rect x="8" y="11" width="32" height="26" fill="#dff2ff"/>' + FRUIT[k]); });
 })();
