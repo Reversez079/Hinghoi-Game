@@ -5,6 +5,7 @@
     button: '', // ปุ่มเมาส์ที่กดค้างอยู่: left right middle
     keys: new Set(), // ปุ่มที่กดค้างอยู่ (code)
     caps: null, num: null, lang: null, // null = ยังไม่รู้ จนกว่าจะกดปุ่มแรก
+    moved: -1e9, // เมาส์ขยับครั้งล่าสุด (มิลลิวินาที)
     shake: -9, // เวลาที่เขย่าเมาส์หาตัวชี้ครั้งล่าสุด
     on: {} // app.js ใส่ move down up key ไว้ที่นี่
   });
@@ -16,14 +17,35 @@
     if (run > 60) turns.push(now); way = d; run = Math.abs(dx); turns = turns.filter((t) => now - t < 900);
     if (turns.length >= 4) { turns = []; I.shake = now / 1000; }
   }
+  // ตัวอักษรของแต่ละปุ่ม [อังกฤษ, อังกฤษ+Shift, ไทย, ไทย+Shift] แป้นไทยเกษมณี
+  const L = (I.layout = {}), ROWS = [
+    ['Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal', '`1234567890-=', '~!@#$%^&*()_+', '_ๅ/-ภถุึคตจขช',
+      '%+๑๒๓๔ู฿๕๖๗๘๙'],
+    ['KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight', 'qwertyuiop[]', 'QWERTYUIOP{}', 'ๆไำพะัีรนยบล', '๐"ฎฑธํ๊ณฯญฐ,'],
+    ['KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote', "asdfghjkl;'", 'ASDFGHJKL:"', 'ฟหกดเ้่าสวง', 'ฤฆฏโฌ็๋ษศซ.'],
+    ['KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash', 'zxcvbnm,./', 'ZXCVBNM<>?', 'ผปแอิืทมใฝ', '()ฉฮฺ์?ฒฬฦ']];
+  ROWS.forEach(([codes, ...sets]) => codes.split(' ').forEach((k, i) => { L[k] = sets.map((s) => [...s][i]); }));
+  const thai = (ch) => /[\u0E01-\u0E5B]/.test(ch), side = (code, key) => { const k = L[code]; if (!k) return null; // ได้ตัวของภาษาไหน null = บอกไม่ได้
+    const en = k.indexOf(key) >= 0 && k.indexOf(key) < 2, th = k.lastIndexOf(key) > 1; return en === th ? null : th ? 'th' : 'en'; };
+  // ต้องกดปุ่มไหน { code, shift }
+  I.find = (want) => { const from = thai(want) ? 2 : 0; for (const code in L) for (const n of [0, 1]) if (L[code][from + n] === want) return { code,
+    shift: !!n };
+    return want === ' ' ? { code: 'Space', shift: false } : null; };
+  // ผิดเพราะอะไร: '' ถูกแล้ว  lang แป้นเป็นอีกภาษา  caps Caps Lock ค้าง  shift กด Shift ไม่ตรง  num Num Lock ปิด  key ผิดปุ่ม
+  // ปุ่มผิดบอกเรื่องปุ่มก่อน เด็กกดถูกปุ่มแล้วจึงบอกเรื่องภาษา
+  I.why = (e, want) => {
+    if (e.key === want) return ''; if (/^[0-9]$/.test(want) && /^Numpad\d$/.test(e.code)) return /^\d$/.test(e.key) ? 'key' : 'num';
+    const at = I.find(want); if (!at || e.code !== at.code) return 'key'; const now = side(e.code, e.key);
+    if (now && now !== (thai(want) ? 'th' : 'en')) return 'lang'; return e.caps && !!e.shift === at.shift ? 'caps' : 'shift';
+  };
   // ภาษาที่แป้นส่งมาจริง ดูจากตัวอักษรเทียบกับปุ่ม
   function state(e) {
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
-    if (/^[\u0E01-\u0E5B]$/.test(e.key)) I.lang = 'th'; else if (/^Key/.test(e.code) && /^[a-z]$/i.test(e.key)) I.lang = 'en';
+    I.lang = side(e.code, e.key) || I.lang;
   }
   I.init = (box) => {
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
-      shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; };
+      shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; I.moved = performance.now(); };
     // เป้าอยู่บนฉาก ถ้าชี้ปุ่ม HTML อยู่ ให้ปุ่มทำงานแทน
     const info = (e) => ({ x: I.tip.x, y: I.tip.y, button: BUTTON[e.button] || '', el: e.target.closest ? e.target.closest('button') : null });
     box.addEventListener('pointermove', (e) => { at(e); call('move', info(e)); });
@@ -38,8 +60,8 @@
     window.addEventListener('keydown', (e) => {
       state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
-      if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton))) e.preventDefault();
-      call('key', { code: e.code, key: e.key, repeat: e.repeat });
+      if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
+      call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
     });
     window.addEventListener('keyup', (e) => { state(e); I.keys.delete(e.code); });
   };

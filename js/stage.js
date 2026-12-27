@@ -56,6 +56,7 @@
     const def = { ...base, ...base.ways[way] }, // ค่าของวิธีนี้ทับค่าของโซน
       key = way === 'main' ? id : `${id}-${way}`,
       first = way === 'main' && !(Game.save.data.stars[id] || []).includes('main'); if (fresh) Game.save.at(key, 0);
+    if (def.type) return (Stage.now = Stage.type(id, sid, z, base, def, way, first, key)); // โซนพิมพ์ อยู่ใน js/typing.js
     // เล่นค้างไว้ได้โจทย์เดิม เริ่มใหม่ได้โจทย์ใหม่
     const deal = (Game.save.data.at[key] && R.last(key)) || (way === 'pic' ? R.deal(key, Object.keys(Game.pics), C.ways.pic.pics) : R.deal(key, R.SETS));
     if (def.desk) return (Stage.now = Stage.desk(id, sid, z, def, deal[0], first)); // โซนจอจริง อยู่ใน js/desk-zone.js
