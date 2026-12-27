@@ -1,6 +1,6 @@
 // วิธีเล่นกลางที่ 5 และ 6: ตามใบสั่ง (order) กับ คิดเอง (make)  ช่องของแผนดูหัวไฟล์ js/rounds.js ตัวอย่างการใช้อยู่ใน js/stages/s2.js
 // ใบสั่ง ด่านส่ง: layout({ len ต้องทำกี่อย่าง, all รวมตัวหลอก, size }, rnd, ฉาก, ชุด) => { list, order, kit ของที่ด่านใช้เองอยู่ที่ st.kit },
-//   any = ทำอันไหนก่อนก็ได้, page: { title, w, h, row(c, เป้า) วาดหนึ่งบรรทัด หรือ pic(c, st) วาดเป็นรูปเดียว
+//   any = ทำอันไหนก่อนก็ได้, page: { title, w, h, on(เป้า) ติดถูกเมื่อไร (ไม่ใส่ = ทำเสร็จ), row(c, เป้า) วาดหนึ่งบรรทัด หรือ pic(c, st) วาดเป็นรูปเดียว
 //   หรือ sum(c, ชนิด) รวมเป็นชนิดละกี่อัน }, send = สองคน ครบแล้วคนแป้นกดส่งเอง  สองคน: ใบสั่งปิดอยู่ คนแป้นกด Space
 //   เปิดทีละข้อ
 // คิดเอง ไม่มีผิดถูก มีสองแบบ
@@ -17,16 +17,17 @@
   R.ways.order = (st, def, own) => {
     const cfg = { ...C.ways.order, ...C.zones[st.id].order }, page = own.page, w = page.w || 160;
     const slip = (c) => { // แผ่นใบสั่ง วาดเก็บไว้ เปลี่ยนเมื่อทำเสร็จหนึ่งข้อหรือเพื่อนเปิดปิด
-      const list = st.order.map((k) => st.targets[k]), shut = st.turn(), n = list.findIndex((t) => !t.done), h = page.h || 78 + list.length * 58,
+      const list = st.order.map((k) => st.targets[k]), shut = st.turn(), on = page.on || ((t) => t.done), n = list.findIndex((t) => !on(t)),
+        h = page.h || 78 + list.length * 58,
         sum = page.sum && [...new Set(list.map((t) => t.need))].sort().map((k) => [k, list.filter((t) => t.need === k)]),
-        key = ['slip', st.id, st.set, st.n, shut, sum ? sum.map(([, a]) => a.filter((t) => t.done).length) : page.pic ? '' : n].join();
+        key = ['slip', st.id, st.set, st.n, shut, sum ? sum.map(([, a]) => a.filter((t) => t.done).length) : page.pic ? '' : list.map((t) => +!!on(t))].join();
       U.put(c, key, w + 60, h + 60, X + w / 2, Y + h / 2, 1, (d) => { d.translate(-w / 2, -h / 2); U.card(d, 0, 0, w, h, 'cream', 14);
         V.piece(d, V.box2(w / 2 - 40, -16, 80, 28, 9), '#e8604a', 5); U.text(d, page.title, w / 2, 46, 28, '#a8583c');
         if (page.pic) { if (shut) U.text(d, '?', w / 2, h / 2 + 54, 90, '#c9a890'); else page.pic(d, st, w, h); return; }
         if (sum) { if (shut) { U.text(d, '?', w / 2, 170, 90, '#c9a890'); return; } sum.forEach(([k, a], i) => { const y = 94 + i * 58; d.save();
           d.translate(44, y); page.sum(d, k); d.restore(); a.forEach((t, j) => tick(d, 98 + j * 42, y, j < a.filter((o) => o.done).length)); }); return; }
         list.forEach((t, i) => { const y = 88 + i * 58; if (i === n) { d.fillStyle = '#ffdf8a'; V.box2(9, y - 27, w - 18, 54, 12)(d); d.fill(); }
-          d.save(); d.translate(50, y); if (shut && !t.done) U.text(d, '?', 0, 12, 34, '#c9a890'); else page.row(d, t); d.restore(); tick(d, w - 32, y, t.done);
+          d.save(); d.translate(50, y); if (shut && !on(t)) U.text(d, '?', 0, 12, 34, '#c9a890'); else page.row(d, t); d.restore(); tick(d, w - 32, y, on(t));
         }); });
     };
     return {
