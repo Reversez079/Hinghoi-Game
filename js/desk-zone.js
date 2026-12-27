@@ -17,7 +17,8 @@
 
   let shown = 0; // ปิดหน้าต่างเป็นมากี่ครั้งแล้ว สองครั้งแรกชี้ปุ่ม ✕ ให้เห็นเลย
   Desk.neat = (t) => { let left = false; return { ...t, at: t.at, begin: () => { left = false; if (t.begin) t.begin(); },
-    ask: () => (left ? T.desk.neat : t.ask), pic: t.pic, now: () => (left ? Desk.last() : t.now ? t.now() : t.at), how: () => (left ? 'left' : t.how()),
+    ask: () => (left ? T.desk.neat : typeof t.ask === 'function' ? t.ask() : t.ask), pic: t.pic,
+    now: () => (left ? Desk.last() : t.now ? t.now() : t.at), how: () => (left ? 'left' : t.how()),
     to: t.to && (() => (left ? null : t.to())), show: () => left && shown < 2,
     ok: (e) => { if (left) { if (Desk.last()) return null; shown++; return true; } const r = t.ok(e); if (r !== true) return r;
       left = true; return Desk.last() ? 'step' : true; },

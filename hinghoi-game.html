@@ -173,8 +173,6 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .low i { width: 50px; height: 50px; line-height: 50px; text-align: center; font-style: normal; font-size: 29px; border-radius: 50%; background: #e8d8e0;
   color: #8a6274; box-shadow: 0 3px 5px rgba(70, 20, 50, .3); }
 .low i.on { background: #ffcf4a; color: var(--plum); }
-.low i.ink { color: #fff; }
-.low i.now { outline: 6px solid #2c8ad0; }
 .low.corner { left: 296px; top: 116px; padding: 6px; } .low.corner span:first-child { display: none; }
 .low.corner .btn { margin: 0; min-height: 72px; font-size: 32px; }
 .low .btn { min-height: 56px; padding: 2px 20px 2px 12px; margin-left: 8px; font-size: 27px; }
@@ -368,6 +366,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     players: { swap: 120 }, // สองคน: ถือเมาส์นานกี่วินาทีแล้วชวนสลับที่จุดพักถัดไป (รอบแรกของโซน)
     // งานของคนแป้น wind = ลมเปลี่ยนข้างทุกกี่เป้า torch = รัศมีไฟฉาย และเลื่อนกี่พิกเซลต่อวินาที
     duo: { wind: 2, torch: { r: 165, speed: 300 },
+      drive: 170, // ขับรถตามทางที่เพื่อนวาด กี่พิกเซลต่อวินาที
       haul: { near: 46, speed: 260 } }, // ขับรถ: จอดห่างจุดจอดได้กี่พิกเซล และเร็วแค่ไหน
     camera: 24, // ฉากเลื่อนตามเมาส์ได้ไกลสุด
     lite: { slowFrame: 0.026, after: 0.6 }, // เฟรมช้ากว่านี้สะสมครบกี่วินาที แล้วเปิดโหมดเบา
@@ -407,8 +406,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       dark: { lens: [2, 3, 4, 4], size: [92, 84, 76], near: 78, light: [290, 250, 215], grow: 170, hold: 0.8 },
       // lens = กี่บรรทัดในใบสั่ง extra = ตัวหลอก
       order: { lens: [2, 3, 3, 4], extra: 1, size: [92, 88, 84] },
-      // lead flash gap = ตอนเล่นตาม รอ สว่าง เว้น กี่วินาที  clear end = ชื่นชมผลงานกี่วินาที
-      make: { size: [88, 88, 84], lead: 0.8, flash: 0.45, gap: 0.65, clear: 2.4, end: 3.2 },
+      // flash = ประตูเปิดค้างกี่วินาที walk = รอคนสุดท้ายเดินเข้าแถว  clear end = ชื่นชมผลงานกี่วินาที
+      make: { size: [88, 88, 84], flash: 0.7, walk: 1.1, clear: 2.4, end: 3.2 },
       pic: { pics: 3, size: [60, 54, 48], clear: 3.4 } // กี่รูปต่อรอบ และดูรูปที่ต่อครบกี่วินาที
     },
     zones: {
@@ -420,18 +419,24 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         memo: { lens: [2, 2, 3, 3], max: 4, size: [88, 82, 76], hold: 0.6 } },
       // gap = เคาะสองทีห่างกันได้กี่วินาที แต่ละฉาก ease = บวกให้อีกที่ระดับ 0 1 2
       s2z1: { scenes: [[116], [104, 104, 104], [98, 98, 98, 98], [88, 88, 88, 88, 88]], gap: [1.2, 0.9, 0.7, 0.5], ease: [0.2, 0, 0],
-        make: { lens: [4, 5, 6] } }, // เพลงละกี่จังหวะ
+        make: { lens: [4, 5, 6], size: [78, 78, 78], clear: 3.4, end: 3.8 } }, // ขบวนละกี่คน
       s2z2: { scenes: [[96], [96, 96, 96], [96, 96, 96], [96, 96, 96], [96, 96, 96]],
         order: { lens: [2, 3, 3, 3], extra: 0, size: [96, 96, 96] }, dark: { lens: [1, 2, 2, 2, 2], size: [96, 96, 96], light: [285, 270, 250] } },
       s2z3: { scenes: [[118], [108, 108, 108], [98, 98, 98, 98], [92, 92, 92, 92]], list: [2, 2, 3, 3], // list = เมนูมีกี่ตัวเลือก
         order: { lens: [3, 4, 6], extra: 0 }, make: { count: 2, least: 4 } }, // บ้านมี 6 ส่วน ทากี่ส่วนจึงกดเสร็จได้
       s2z4: { tasks: 5, next: 1.1 },
-      s3z1: { scenes: [[86], [64, 64, 64, 64], [62, 62, 62, 62, 62], [60, 60, 60, 60, 60, 60]], bins: [1, 2, 3, 3] }, // bins = ตะกร้ากี่ใบ
+      s3z1: { scenes: [[86], [64, 64, 64, 64], [62, 62, 62, 62, 62], [60, 60, 60, 60, 60, 60]], bins: [1, 2, 3, 3],
+        // look = ให้ดูในตะกร้ากี่วินาทีก่อนปิดฝา (กดดูอีกกี่ครั้งก็ได้) lens = กี่ผล
+        order: { lens: [2, 3, 4, 5], extra: 3, size: [66, 62, 58] }, memo: { lens: [3, 4, 5, 6], look: [3.4, 2.8, 2.2], size: [66, 62, 58] } },
+          // bins = ตะกร้ากี่ใบ
       // far = ผลไม้ไกลจากรถ ใกล้สุดและไกลสุดกี่พิกเซล
       s3z2: { scenes: [[92], [78, 78, 78], [74, 74, 74, 74], [70, 70, 70, 70, 70], [68, 68, 68, 68, 68]],
-        far: [[200, 260], [170, 360], [230, 470], [320, 560], [400, 670]] },
+        far: [[200, 260], [170, 360], [230, 470], [320, 560], [400, 670]],
+        order: { lens: [2, 3, 4, 4], extra: 2, size: [74, 70, 66], far: [170, 560] }, pic: { cols: [2, 3, 3], clear: 3.4 } }, // cols = รูปละกี่คอลัมน์ สองแถว
       // หนึ่งเลข = ไม้กั้นหนึ่งอัน wide = ทางกว้างกี่พิกเซลในแต่ละฉาก
-      s3z3: { scenes: [[80], [80, 80], [80, 80, 80], [80, 80, 80], [80, 80, 80]], wide: [84, 74, 66, 58, 50] },
+      s3z3: { scenes: [[80], [80, 80], [80, 80, 80], [80, 80, 80], [80, 80, 80]], wide: [84, 74, 66, 58, 50],
+        // lens = เป็ดข้ามกี่ที่ cross = ข้ามกี่วินาที  make: fruits = ผลไม้ข้างทางกี่ผลในแต่ละฉาก
+        move: { lens: [1, 2, 2, 3], wide: [76, 70, 64, 58], cross: [2.2, 2.8, 3.4] }, make: { fruits: [2, 3, 4], wide: 62, clear: 2.6, end: 3 } },
       s3z4: { tasks: 5, next: 1.1 }, // ลากรูป 3 ข้อ ลากคลุมข้อความ 2 ข้อ
       s4z2: { words: { main: 6, order: 6, memo: 5 } }, // กี่คำต่อรอบ
       s1z4: { tasks: 5, next: 1.1 }, // กี่รูป และพักก่อนรูปถัดไปกี่วินาที
@@ -457,7 +462,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     duo: { wind: 'กดค้าง กันลม', porch: 'กดค้าง เปิดไฟหน้าบ้าน', gate: 'กดค้าง เปิดประตูลิฟต์', steady: 'กดค้าง พยุงของ', slip: 'เปิดใบสั่ง แล้วบอกเพื่อน',
       beam: 'กดค้าง ส่องไฟ',
       belt: 'เลื่อนตะกร้ามารับ', haul: 'กดค้าง เลื่อนรถ', bar: 'กดค้าง ยกไม้กั้น',
-      echo: 'เลือกบาน แล้วกด', deck: 'ติดของแต่งบ้าน', warm: 'กดค้าง ให้รังอุ่น', hush: 'กดค้าง ให้หยุดบิน',
+      gear: 'เลือกของให้ช่างถือ', place: 'เลือกตะกร้า แล้ววาง', ship: 'เลื่อนรถ ครบแล้วกดส่ง', spin: 'หมุนชิ้นที่เพื่อนอุ้ม',
+      quack: 'กดค้าง ให้เป็ดรอ', drive: 'ขับรถไปตามทาง', deck: 'ติดของแต่งบ้าน', warm: 'กดค้าง ให้รังอุ่น', hush: 'กดค้าง ให้หยุดบิน',
       torch: 'เลื่อนไฟฉาย', pick: 'เลือก แล้วกด', steer: 'พาแสงไปโคมถัดไป',
       who: (n, what) => `คนที่ ${n} ${what}`, man: (n) => `คนที่ ${n}`, sign: 'เปิดป้าย', again: 'รอบหน้าสลับที่',
       keysTurn: 'ตาคนแป้น', mouseTurn: 'ตาคนเมาส์' },
@@ -501,15 +507,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       s1z1: { n: 'ปลุกดอกไม้', move: 'ปลุกผีเสื้อละเมอ', pic: 'บินผ่านให้ครบ จะเป็นรูปอะไร', goal: 'ปลุกดอกไม้', word: 'บินไปหา', can: 'ขยับเมาส์' },
       s1z2: { n: 'ฟักไข่', memo: 'ไข่ใบไหนร้องก่อน', dark: 'ไข่ซ่อนอยู่ไหน', goal: 'ฟักไข่ให้ครบ', word: 'หยุดนิ่ง ๆ', can: 'หยุดเมาส์ให้นิ่ง' },
       s1z3: { n: 'ปลุกโคม', memo: 'โคมไหนสว่างก่อน', pic: 'คลิกให้ครบ จะเป็นรูปอะไร', goal: 'ปลุกโคมให้ครบ', word: 'คลิก', can: 'ชี้และคลิก' },
-      s2z1: { n: 'เคาะประตู', order: 'ไปตามใบนัด', make: 'แต่งเพลงเคาะประตู', goal: 'ปลุกช่างทุกบ้าน', word: (t) => (t.bell ? 'กดทีเดียว' : 'เคาะ 2 ที'),
+      s2z1: { n: 'เคาะประตู', order: 'ไปตามใบนัด', make: 'จัดขบวนช่าง', goal: 'ปลุกช่างทุกบ้าน', word: (t) => (t.bell ? 'กดทีเดียว' : 'เคาะ 2 ที'),
         can: 'ดับเบิลคลิก' },
       s2z2: { n: 'ลิฟต์ช่าง', order: 'ส่งพัสดุตามชั้น', dark: 'ใครหลับอยู่ชั้นไหน', goal: 'พาช่างขึ้นลิฟต์', word: 'หมุนล้อ', can: 'หมุนล้อเมาส์' },
       s2z3: { n: 'ซ่อมของ', order: 'ทาบ้านให้เหมือนรูป', make: 'แต่งบ้านตามใจ', goal: 'ช่วยช่างซ่อมบ้าน', word: (t,
         st) => (st.menu ? 'เลือกอันนี้' : 'คลิกขวา'), can: 'คลิกขวา' },
       s2z4: { goal: 'ทำงานในแฟ้ม', can: 'เปิดแฟ้ม เลื่อนหา และลบไฟล์' },
-      s3z1: { n: 'เก็บผลไม้', goal: 'เก็บให้ตรงตะกร้า', word: (t, st) => (st.held ? 'วางตรงนี้' : 'คลิกหยิบ'), can: 'คลิกหยิบ แล้วคลิกวาง' },
-      s3z2: { n: 'ลากใส่รถ', goal: 'ลากใส่รถอืด', word: (t, st) => (st.held ? 'ปล่อยในรถ' : 'กดค้างไว้'), can: 'ลากและปล่อย' },
-      s3z3: { n: 'ไปตลาด', goal: 'พารถไปตลาด', word: (t, st) => (st.held ? 'กลับมาที่รถ' : 'กดค้าง ลากไป'), can: 'ลากไปตามทาง' },
+      s3z1: { n: 'เก็บผลไม้', order: 'เก็บให้ครบตามใบสั่ง', memo: 'จำไว้ แล้ววางให้ตรง', goal: 'เก็บให้ตรงตะกร้า', word: (t, st) => (st.held
+        ? 'วางตรงนี้' : 'คลิกหยิบ'), can: 'คลิกหยิบ แล้วคลิกวาง' },
+      s3z2: { n: 'ลากใส่รถ', order: 'ส่งให้ตรงใบสั่ง', pic: 'ต่อเป็นรูปอะไรนะ', goal: 'ลากใส่รถอืด', word: (t, st) => (st.held ? 'ปล่อยในรถ' : 'กดค้างไว้'),
+        can: 'ลากและปล่อย' },
+      s3z3: { n: 'ไปตลาด', move: 'ระวังเป็ดข้ามทาง', make: 'วาดทางไปตลาดเอง', goal: 'พารถไปตลาด', word: (t, st) => (st.held
+        ? 'กลับมาที่รถ' : 'กดค้าง ลากไป'), can: 'ลากไปตามทาง' },
       s3z4: { goal: 'ลากรูปเข้าแฟ้ม', can: 'ลากไฟล์ และลากคลุมข้อความ' },
       s4z2: { n: 'เปิดประตู', order: 'ส่งจดหมายให้ครบ', memo: 'เมื่อกี้คำว่าอะไร', which: 'คำนี้ภาษาอะไร', can: 'เปลี่ยนภาษาแป้น',
         goal: (sign, w) => `ประตูขอ ${sign} พิมพ์ ${w}` },
@@ -518,8 +527,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     follow: 'บินตามไป', knock: 'ก๊อก!', ring: 'กริ๊ง!', tools: { paint: 'ทาสี', fix: 'ซ่อม', wash: 'ล้าง', red: 'สีแดง', blue: 'สีฟ้า', yellow: 'สีเหลือง',
       green: 'สีเขียว', pink: 'สีชมพู' },
     // ใบสั่งของแต่ละโซน และวิธีคิดเอง
-    slip: { s2z1: 'ใบนัด', s2z2: 'ใบสั่ง', s2z3: 'ทาให้เหมือนรูป' }, floor: (n) => `ชั้น ${n}`,
-    song: 'เพลงของฉัน', redo: 'แต่งใหม่', echo: 'เคาะตามเพื่อน', echoWab: 'วับเคาะตาม', finish: 'เสร็จแล้ว',
+    slip: { s2z1: 'ใบนัด', s2z2: 'ใบสั่ง', s2z3: 'ทาให้เหมือนรูป', s3z1: 'ใบสั่ง', s3z2: 'ใบสั่ง' }, floor: (n) => `ชั้น ${n}`,
+    who3: 'ช่าง', peek: 'ดูอีกที', ducks: { quack: 'ก้าบ ก้าบ', ok: 'รอก่อนนะ', wait: 'หยุดก่อน ยังไม่ปล่อย', hold: 'กดค้างไว้ รอเป็ดข้าม' },
+    sketch: { from: 'เริ่ม', to: 'ตลาด', draw: 'กดค้าง วาดทาง', redo: 'วาดใหม่' }, place: 'วางในช่อง',
+    jig: { snail: 'หอยทาก', chick: 'ลูกเจี๊ยบ', mole: 'ตุ่น', worm: 'หนอน', house: 'บ้าน', owl: 'นกฮูก', cart: 'รถผลไม้', hamster: 'แฮมสเตอร์', crab: 'ปู',
+      tree: 'ต้นไม้', octo: 'ปลาหมึก', car: 'รถยนต์' },
+    parade: 'ขบวนของฉัน', redo: 'เริ่มใหม่', finish: 'เสร็จแล้ว',
     // โซนพิมพ์และป้ายบอกสาเหตุที่พิมพ์ผิด
     type: { now: 'ตอนนี้แป้นเป็น', swapped: 'กดเปลี่ยนภาษาแล้ว', to: 'เปลี่ยนเป็น', go: 'พิมพ์ต่อได้เลย',
       grave: 'กดปุ่มนี้ 1 ที', win: 'กด Win ค้าง แล้วเคาะ Space', caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
@@ -1877,6 +1890,14 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     c.beginPath(); if (on) { c.arc(0, y + 14, 10, 0.15, 3); c.closePath(); c.fillStyle = '#c23b3f'; c.fill(); } else { c.arc(0, y + 30, 9, 3.5, 5.93);
       c.lineWidth = 4.5;
       c.strokeStyle = I; c.stroke(); } };
+  // ขบวนช่าง: หมวกสีเดียวกับประตู และของที่ถือ tool 0 = ค้อนของช่างเอง  จุด 0,0 อยู่ที่เท้า
+  D.CAP = ['#3fb3ae', '#ff7a55', '#8f7cf0', '#ffcf4a'];
+  D.cap = (k) => (c) => { P(c, (d) => { d.beginPath(); d.arc(0, 0, 36, 3.14, 0); d.closePath(); }, D.CAP[k], 5); P(c, B(-46, -4, 92, 12, 5), D.CAP[k], 4); };
+  D.hold = [null, (c) => { Q.line(c, [[0, 34], [0, -50]], 6, '#8a5430'); P(c, Y([[2, -50], [52, -34], [2, -16]]), '#ffcf4a', 4); },
+    (c) => { c.scale(0.6, 0.6); D.lamp(c, true); }, (c) => { Q.line(c, [[0, 34], [0, -26]], 6, '#8a5430'); c.translate(0, -40); c.scale(0.62, 0.62);
+      D.starDraw(c); }, (c) => { c.scale(0.56, 0.56); D.bloom(true, 0)(c); }];
+  D.worker = (k, tool) => (c) => { c.drawImage(Art.friend('mole', 'awake').img, -88, -162, 176, 176); c.save(); c.translate(-2, -112); D.cap(k)(c);
+    c.restore(); if (tool) { c.translate(58, -62); D.hold[tool](c); } };
 })();
 </script>
 <script>
@@ -1908,10 +1929,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   D.orchard = (c) => { P(c, Y([[-22, 0], [-14, -120], [-40, -170], [40, -170], [14, -120], [22, 0]]), g(c, -22, 0, 22, 0, '#c98a50', '#8a5430'), 7);
     for (const [x, y, a, b, k] of [[-70, -190, 80, 62, '#3f9a5c'], [72, -196, 82, 64, '#48a864'], [0, -250, 98, 76, '#5cc070'], [0, -178, 90, 58,
       '#6ccc7a']]) P(c, O(x, y, a, b), g(c, 0, y - b, 0, y + b, k, '#2c7a50'), 9); };
-  // ตะกร้า ป้ายบอกชนิด
-  D.crate = (n) => (c) => { P(c, O(0, -74, 76, 18), '#7d4a2c', 5); P(c, Y([[-78, -76], [78, -76], [64, 0], [-64, 0]]), g(c, 0, -76, 0, 0, '#e8b070',
+  // ตะกร้า ป้ายบอกชนิด  sign = เขียนข้อความแทน
+  D.crate = (n, sign) => (c) => { P(c, O(0, -74, 76, 18), '#7d4a2c', 5); P(c, Y([[-78, -76], [78, -76], [64, 0], [-64, 0]]), g(c, 0, -76, 0, 0, '#e8b070',
     '#a8683c'), 8); for (const y of [-56, -32]) Q.line(c, [[-72 + (y + 56) * 0.2, y], [72 - (y + 56) * 0.2, y]], 5, 'rgba(110,60,30,.4)'); P(c, B(-36,
-      -66, 72, 58, 9), '#fff6e2', 5); c.save(); c.translate(0, -34); c.scale(0.5, 0.5); F[n](c); c.restore(); };
+      -66, 72, 58, 9), '#fff6e2', 5); if (sign) { Art.board.text(c, sign, 0, -26, 28, '#a8583c'); return; } c.save(); c.translate(0, -34); c.scale(0.5,
+        0.5); F[n](c); c.restore(); };
   D.cart = (load) => (c) => { if (load) for (const [x, y, n] of [[-42, -96, 'apple'], [0, -104, 'pear'], [40, -96, 'plum'], [-20, -124, 'plum'], [20,
     -126, 'apple']].slice(0, load.length || +load).map(([x, y, n], i) => [x, y, load[i] || n])) { c.save();
       c.translate(x, y); c.scale(0.62, 0.62); F[n](c); c.restore(); } P(c, Y([[-92, -84], [92, -84], [76, -26], [-76, -26]]),
@@ -1930,6 +1952,36 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   D.stall = (c) => { for (const x of [-92, 80]) P(c, B(x, -200, 12, 200, 3), '#a8683c', 5); P(c, B(-104, -76, 208, 76, 6), g(c, 0, -76, 0, 0, '#7fc8a8',
     '#3a8a78'), 7); for (let i = 0; i < 6; i++) P(c, (d) => { d.beginPath(); d.moveTo(-114 + i * 38, -224); d.lineTo(-76 + i * 38, -224);
       d.lineTo(-76 + i * 38, -170); d.arc(-95 + i * 38, -170, 19, 0, 3.14); d.closePath(); }, i % 2 ? '#fff6e0' : '#ff7a5a', 5); };
+  // ---- วิธีเล่นซ้ำ
+  D.lid = (c) => { P(c, B(-37, -67, 74, 60, 9), '#fff6e2', 5); Art.board.text(c, '?', 0, -21, 46, '#c9a890'); P(c, B(-88, -96, 176, 26, 11), '#e8b070', 7);
+    P(c, B(-18, -110, 36, 16, 7), '#a8683c', 5); };
+  D.duck = (small) => (c) => { const k = small ? '#ffe07a' : '#fffaf0', e = small ? '#e8b83a' : '#e8d8c0', leg = '#f08a3a'; if (small) c.scale(0.62, 0.62);
+    Q.line(c, [[-8, 20], [-8, 36]], 6, leg); Q.line(c, [[10, 20], [10, 36]], 6, leg); P(c, (d) => { d.beginPath(); d.moveTo(-46, -8);
+      d.quadraticCurveTo(-30, 30, 8, 28); d.quadraticCurveTo(42, 24, 34, -10); d.quadraticCurveTo(0, 0, -46, -8); d.closePath(); }, k, 6);
+    P(c, O(28, -26, 21), k, 5); P(c, O(-4, 8, 17, 10), e, 0); P(c, Y([[46, -30], [70, -22], [46, -16]]), leg, 3); P(c, O(33, -31, 4), I, 0); };
+  // ธงบอกทาง จุด 0,0 คือโคนเสา
+  D.wayFlag = (t, k) => (c) => { const w = Art.board.width(c, t, 26) + 26; Q.line(c, [[0, 0], [0, -92]], 7, '#8a5430'); P(c, B(-4, -96, w, 42, 8), k, 5);
+    Art.board.text(c, t, w / 2 - 4, -65, 26); };
+  // รูปที่เอามาตัดเป็นชิ้น 12 รูป วาดในกรอบกว้าง 408 สูง 272 จุด 0,0 อยู่มุมซ้ายบน  ทุกมุมต่างกัน เด็กจึงดูออกว่าชิ้นไหนอยู่ตรงไหน
+  const pal = (n, s, x, y) => (c) => c.drawImage(Art.friend(n, 'awake').img, x - s / 2, y - s * 0.864, s, s);
+  const thing = (f, k, x, y) => (c) => { c.save(); c.translate(x, y); c.scale(k, k); f(c); c.restore(); };
+  const SKY = [['#8fd0e8', '#d8f0c8', '#7fc06a'], ['#ffc890', '#ffe9b8', '#d8a060'], ['#5a6ac0', '#c0a0e0', '#5a9a7a'], ['#8ae0d8', '#e0f8f0', '#e8cc88']];
+  D.JIG = [['snail', 0, pal('snail', 280, 150, 262), thing(D.orchard, 0.62, 336, 250)], ['chick', 1, pal('chick', 270, 260, 258), thing(D.orchard, 0.6, 76,
+    246)],
+    ['mole', 2, pal('mole', 280, 140, 262), thing(D.door('knock', 1), 0.72, 324, 240)], ['worm', 3, pal('worm', 270, 250, 258), thing(D.fruit('apple'), 1.3,
+      76, 188)],
+    ['house', 1, thing(D.hut({ roof: 'red', wall: 'yellow', door: 'blue', win: 'green', chim: 'blue', fence: 'green' }), 0.78, 216, 262)],
+    ['owl', 2, pal('owl', 280, 262, 262), thing(D.starDraw, 1.3, 80, 92)], ['cart', 0, thing(D.cart(5), 1.5, 184, 264), pal('snail', 120, 350, 130)],
+    ['hamster', 3, pal('hamster', 280, 146, 262), thing(D.cart(3), 0.8, 316, 240)], ['crab', 3, pal('crab', 280, 214, 256)],
+    ['tree', 0, thing(D.orchard, 0.88, 150, 262), pal('chick', 130, 332, 250)], ['octo', 2, pal('octo', 270, 206, 254)],
+    ['car', 1, thing(D.carDraw, 3, 200, 196), pal('chick', 110, 352, 120)]].map(([name, k, ...list]) => ({ name, draw: (c) => { const [a, b, land] = SKY[k];
+    c.fillStyle = g(c, 0, 0, 0, 272, a, b); c.fillRect(0, 0, 408, 272); c.fillStyle = 'rgba(255,255,255,.22)'; // แสงเป็นแฉกออกจากมุมบนซ้าย
+    for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(i * 0.28 + 0.05) * 560, Math.sin(i * 0.28 + 0.05) * 560);
+      c.lineTo(Math.cos(i * 0.28 + 0.19) * 560, Math.sin(i * 0.28 + 0.19) * 560); c.fill(); }
+    c.fillStyle = '#fff'; for (const [x, y, r] of [[330, 40, 20], [354, 34, 26], [380, 44, 18]]) { O(x, y, r)(c); c.fill(); } c.fillStyle = land;
+    c.beginPath(); c.moveTo(0, 226); c.quadraticCurveTo(130, 196, 260, 220); c.quadraticCurveTo(340, 234, 408, 206); c.lineTo(408, 272); c.lineTo(0, 272);
+      c.fill();
+    list.forEach((f) => f(c)); } }));
 })();
 </script>
 <script>
@@ -2642,10 +2694,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 <script>
 // วิธีเล่นกลางที่ 5 และ 6: ตามใบสั่ง (order) กับ คิดเอง (make)  ช่องของแผนดูหัวไฟล์ js/rounds.js ตัวอย่างการใช้อยู่ใน js/stages/s2.js
 // ใบสั่ง ด่านส่ง: layout({ len ต้องทำกี่อย่าง, all รวมตัวหลอก, size }, rnd, ฉาก, ชุด) => { list, order, kit ของที่ด่านใช้เองอยู่ที่ st.kit },
-//   any = ทำอันไหนก่อนก็ได้, page: { title, w, h, row(c, เป้า) วาดหนึ่งบรรทัด หรือ pic(c, st) วาดเป็นรูปเดียว }  สองคน: ใบสั่งปิดอยู่ คนแป้นกด Space
+//   any = ทำอันไหนก่อนก็ได้, page: { title, w, h, row(c, เป้า) วาดหนึ่งบรรทัด หรือ pic(c, st) วาดเป็นรูปเดียว
+//   หรือ sum(c, ชนิด) รวมเป็นชนิดละกี่อัน }, send = สองคน ครบแล้วคนแป้นกดส่งเอง  สองคน: ใบสั่งปิดอยู่ คนแป้นกด Space
 //   เปิดทีละข้อ
 // คิดเอง ไม่มีผิดถูก มีสองแบบ
-//   เรียงเป็นลำดับ: config.ways.make หรือ zones.make ใส่ lens = กี่ช่องต่อฉาก ด่านส่ง tint(เป้า) => { t ตัวอักษร, col สี } ครบแล้ววับเล่นตาม สองคนเพื่อนเล่นตาม
+//   เรียงแถว: config ใส่ lens = กี่ช่องต่อฉาก ที่เรียกมาแล้วอยู่ใน st.made [{ t เป้า, k ลำดับเป้า, at เวลา, tool }] ด่านวาดแถวเองใน above
+//     ครบแล้วเป้าทุกอันเปิด ฉากจบเอง (st.show = เวลาที่เริ่มโชว์) shown = ป้ายตอนโชว์
 //   แต่งของ: ใส่ count = กี่ฉาก least = ทำกี่อย่างจึงกดเสร็จได้ ด่านส่ง take(เป้า, st) และ made(st) => ทำไปแล้วกี่อย่าง
 // ทั้งสองวิธี: under(c, st, up) วาดใต้เป้า above(c, st, up) วาดทุกเฟรม  up = ฉากเลื่อนออกไปแล้วกี่พิกเซล
 (function () {
@@ -2658,16 +2712,20 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const cfg = { ...C.ways.order, ...C.zones[st.id].order }, page = own.page, w = page.w || 160;
     const slip = (c) => { // แผ่นใบสั่ง วาดเก็บไว้ เปลี่ยนเมื่อทำเสร็จหนึ่งข้อหรือเพื่อนเปิดปิด
       const list = st.order.map((k) => st.targets[k]), shut = st.turn(), n = list.findIndex((t) => !t.done), h = page.h || 78 + list.length * 58,
-        key = ['slip', st.id, st.set, st.n, shut, page.pic ? '' : n].join();
+        sum = page.sum && [...new Set(list.map((t) => t.need))].sort().map((k) => [k, list.filter((t) => t.need === k)]),
+        key = ['slip', st.id, st.set, st.n, shut, sum ? sum.map(([, a]) => a.filter((t) => t.done).length) : page.pic ? '' : n].join();
       U.put(c, key, w + 60, h + 60, X + w / 2, Y + h / 2, 1, (d) => { d.translate(-w / 2, -h / 2); U.card(d, 0, 0, w, h, 'cream', 14);
         V.piece(d, V.box2(w / 2 - 40, -16, 80, 28, 9), '#e8604a', 5); U.text(d, page.title, w / 2, 46, 28, '#a8583c');
         if (page.pic) { if (shut) U.text(d, '?', w / 2, h / 2 + 54, 90, '#c9a890'); else page.pic(d, st, w, h); return; }
+        if (sum) { if (shut) { U.text(d, '?', w / 2, 170, 90, '#c9a890'); return; } sum.forEach(([k, a], i) => { const y = 94 + i * 58; d.save();
+          d.translate(44, y); page.sum(d, k); d.restore(); a.forEach((t, j) => tick(d, 98 + j * 42, y, j < a.filter((o) => o.done).length)); }); return; }
         list.forEach((t, i) => { const y = 88 + i * 58; if (i === n) { d.fillStyle = '#ffdf8a'; V.box2(9, y - 27, w - 18, 54, 12)(d); d.fill(); }
           d.save(); d.translate(50, y); if (shut && !t.done) U.text(d, '?', 0, 12, 34, '#c9a890'); else page.row(d, t); d.restore(); tick(d, w - 32, y, t.done);
         }); });
     };
     return {
-      count: cfg.lens.length, strict: !own.any, secret: true, slip: true,
+      count: cfg.lens.length, strict: !own.any, secret: true, slip: true, send: own.send,
+      tick: () => { if (st.phase === 'play' && st.next < 0 && !(own.send && two())) st.finish(); }, // เพื่อนลุกไปก่อนกดส่ง
       make: (n, rnd) => { const lv = R.level(st.id), len = cfg.lens[n]; return own.layout({ len, all: len + cfg.extra + (n && lv > 1 ? 1 : 0),
         size: cfg.size[lv] }, rnd, n, st.set); },
       under: own.under && ((c) => own.under(c, st, slide(st))),
@@ -2675,34 +2733,27 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     };
   };
 
+  // คิดเอง: เรียงแถว (lens) หรือแต่งของ (count least)
   R.ways.make = (st, def, own) => {
-    const cfg = { ...C.ways.make, ...C.zones[st.id].make }, song = !!cfg.lens, len = () => cfg.lens[st.n]; let wait = 0;
-    const full = () => { st.beat = 0; wait = cfg.lead; if (two()) st.echo = true; else st.phase = 'show'; st.fresh = true; }; // ให้เพื่อนหรือวับเล่นตาม
-    const beat = (t) => { t.flash = st.live = st.fresh = true; t.jump = 1; t.off = st.t + cfg.flash; wait = cfg.gap; st.beat++;
-      if (st.act.sound) st.act.sound(st, t); Game.hint.hit(); };
-    const made = () => (song ? st.made.length : own.made(st)), ready = () => st.phase === 'play' && !st.echo && made() >= (song ? 1 : cfg.least);
+    const cfg = { ...C.ways.make, ...C.zones[st.id].make }, row = !!cfg.lens, len = () => cfg.lens[st.n], goal = st.goal;
+    const made = () => (row ? st.made.length : own.made(st)), full = () => row && made() >= len(),
+      ready = () => st.phase === 'play' && !full() && made() >= (row ? 1 : cfg.least);
     return {
-      count: song ? cfg.lens.length : cfg.count, secret: true, free: true, tally: false, clear: cfg.clear, end: cfg.end, beat,
+      count: row ? cfg.lens.length : cfg.count, secret: true, free: true, clear: cfg.clear, end: cfg.end, len,
+      tally: row && (() => Array.from({ length: len() }, (_, i) => ({ done: i < made() }))),
       make: (n, rnd) => own.layout({ size: cfg.size[R.level(st.id)] }, rnd, n, st.set),
-      begin: () => { st.made = []; st.beat = 0; st.echo = false; st.intro(); },
-      take: (t) => { if (song && st.made.length >= len()) return; // ครบแล้ว เคาะเพิ่มไม่ได้
-        const i = st.targets.indexOf(t); t.jump = 1; st.live = st.fresh = true; Game.hint.hit(); if (!song) { own.take(t, st); return; }
-        st.made.push(i); st.next = (i + 1) % st.targets.length; if (st.made.length === len()) full(); },
-      tick: (dt) => {
-        st.targets.forEach((t) => { if (t.flash && st.t > t.off) { t.flash = false; st.live = true; } }); if (!song) return;
-        if (st.echo && !two()) { st.echo = false; st.phase = 'show'; wait = cfg.lead; } // เพื่อนลุกไป วับเล่นต่อให้
-        if (st.phase !== 'show' && !(st.echo && st.beat === st.made.length)) return; wait -= dt; if (wait > 0) return;
-        if (st.beat < st.made.length) beat(st.targets[st.made[st.beat]]); else { st.echo = false; st.finish(); }
-      },
-      look: () => { if (!ready()) return; if (song) { st.made = []; st.fresh = true; } else st.finish(); },
-      low: () => (st.phase !== 'play' && st.phase !== 'show' ? null : !song ? { at: 'corner', say: '', look: T.finish, icon: 'play', off: !ready() }
-        : { say: st.echo ? T.echo : st.phase === 'show' ? T.echoWab : T.song, look: T.redo, off: !ready(), dots: Array.from({ length: len() }, (_, i) => {
-          const t = st.targets[st.made[i]]; return { ...(t ? own.tint(t) : { t: '', col: '' }), now: (st.echo || st.phase === 'show') && i === st.beat }; }) }),
+      begin: () => { st.made = []; st.goal = goal; st.intro(); },
+      take: (t) => { if (full()) return; // ครบแล้วทำเพิ่มไม่ได้
+        const i = st.targets.indexOf(t); t.jump = 1; st.live = st.fresh = true; Game.hint.hit(); if (!row) { own.take(t, st); return; }
+        st.made.push({ t, k: i, at: st.t, tool: 0 }); t.flash = true; t.off = st.t + cfg.flash; st.next = (i + 1) % st.targets.length; },
+      tick: () => { st.targets.forEach((t) => { if (t.flash && st.t > t.off) { t.flash = false; st.live = true; } });
+        if (st.phase !== 'play' || !full() || st.t - st.made[len() - 1].at < cfg.walk) return; st.goal = own.shown || goal; st.show = st.t; st.finish(); },
+      look: () => { if (!ready()) return; if (row) { st.made = []; st.fresh = true; } else st.finish(); },
+      low: () => (st.phase !== 'play' ? null : { at: 'corner', say: '', look: row ? T.redo : T.finish, icon: row ? 'again' : 'play', off: !ready() }),
       under: own.under && ((c) => own.under(c, st, slide(st))),
-      above: (c) => { if (own.above) own.above(c, st, slide(st)); if (st.phase !== 'show') return;
-        const t = st.targets[st.made[Math.max(0, st.beat - 1)]]; if (st.beat) Game.duo.fly(c, t.x + t.s * 0.7, t.y - t.s * 0.4, 96, 'happy', st.t); },
+      above: own.above && ((c) => own.above(c, st, slide(st))),
       // ของที่แต่งเองไม่มีวันครบ บอตทำทุกชิ้นแล้วกดเสร็จ
-      bot: () => { if (song || made() < st.targets.length) return null; const b = document.querySelector('#ui .low .btn'), r = b.getBoundingClientRect(),
+      bot: () => { if (row || made() < st.targets.length) return null; const b = document.querySelector('#ui .low .btn'), r = b.getBoundingClientRect(),
         g = document.getElementById('game').getBoundingClientRect(), k = 1280 / g.width;
       return [{ do: 'click', x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k }]; }
     };
@@ -2862,9 +2913,6 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       bot: () => { if (!turn()) return null; const k = row().indexOf(want()) - at; return [{ do: 'key', key: k ? LR[+(k > 0)] : 'Space' }]; } };
   };
   Duo.jobs.pick = (st) => frame(st, T.duo.pick, () => mine(st), () => st.next, (t) => st.hit(t)); // จำลำดับ
-  // เล่นตามที่เพื่อนแต่ง
-  Duo.jobs.echo = (st) => frame(st, T.duo.echo, () => st.phase === 'play' && !!st.echo && st.beat < st.made.length, () => st.made[st.beat],
-    (t) => st.plan.beat(t));
   Duo.jobs.steer = (st) => { // ต่อเป็นภาพ: กดลูกศรไปทางดวงถัดไป เส้นเฉียงรับทั้งสองทิศที่ใกล้
     const turn = () => mine(st), way = () => { const a = st.targets[st.next - 1], b = st.targets[st.next], x = b.x - a.x, y = b.y - a.y,
       s = [[Math.abs(x), LR[+(x > 0)]], [Math.abs(y), y > 0 ? 'ArrowDown' : 'ArrowUp']].sort((m, n) => n[0] - m[0]); return s[1][0] > s[0][0] * 0.4
@@ -2876,7 +2924,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
         Duo.cap(c, way()[0], t.x + (t.x > 640 ? 1 : -1) * (t.s * 0.5 + 46), t.y, st.t); },
       bot: () => (turn() ? [{ do: 'key', key: way()[0] }] : null) };
   };
-  Duo.BY = { memo: 'pick', pic: 'steer', move: 'hush', dark: 'torch', order: 'slip', make: 'echo' }; // งานประจำวิธีเล่น
+  Duo.BY = { memo: 'pick', pic: 'steer', move: 'hush', dark: 'torch', order: 'slip' }; // งานประจำวิธีเล่น คิดเองใส่ duo ของวิธีเอง
+  Duo.kit = { KEY, LR, ALL, BLUE, held, space, left }; // ให้ js/duo-more.js ใช้
 
   // ---- ของที่ใช้ร่วม
   // ปุ่มใหญ่บนเวที เด้งบอกว่าต้องกดอะไร
@@ -2905,6 +2954,79 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       Duo.tag(c, 116, who.keys, T.keys, '#9adcf4'); Duo.tag(c, 1042, who.mouse, T.mouse, '#ffd86a'); };
     return j;
   };
+})();
+</script>
+<script>
+// งานของคนแป้นในวิธีเล่นซ้ำ: gear ให้ช่างถือของ place เลือกตะกร้า ship เลื่อนรถแล้วส่ง spin หมุนชิ้นกระดาษ quack ให้เป็ดรอ drive ขับรถ
+// ช่องของงานดูหัวไฟล์ js/duo.js
+(function () {
+  const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, C = Game.config, T = Game.text, Duo = Game.duo,
+    { LR, ALL, BLUE, held, space } = Duo.kit, acts = () => Game.stage.acts, tell = () => { const h = Game.hint.state(); return h.trail || h.demo; };
+
+  // ขบวนช่าง: เลือกของให้คนแรกที่ยังไม่ได้ถือ ทำพร้อมคนเมาส์ได้ ไม่ให้ก็เดินขบวนได้
+  Duo.jobs.gear = (st) => { let at = 0; const who = () => (st.phase === 'play' ? st.made.findIndex((m) => !m.tool) : -1), n = D.hold.length - 1,
+    X = (i) => Math.max(400, Math.min(900, st.own.slot(i) + 60)), Y = 456; return { word: T.duo.gear, keys: [...LR, 'Space'], ok: () => true,
+    hot: () => (who() < 0 ? [] : [...LR, 'Space']), begin: () => { at = 0; },
+    key: (code) => { const i = who(); if (i < 0) return; Game.hint.touch(); if (code === LR[0]) at = (at + n - 1) % n; if (code === LR[1]) at = (at + 1) % n;
+      if (code === 'Space') { st.made[i].tool = at + 1; at = (at + 1) % n; } },
+    at: () => (who() < 0 ? [232, 400, 96] : [X(who()) - 166, Y, 86]),
+    front: (c) => { const i = who(); if (i < 0) return; U.put(c, 'tray' + at, 320, 130, X(i), Y, 1, (d) => { U.card(d, -131, -38, 262, 76, 'nav', 14);
+      for (let k = 0; k < n; k++) { if (k === at) { d.fillStyle = '#bfeaff'; V.box2(-125 + k * 63, -32, 62, 64, 10)(d); d.fill(); } d.save();
+        d.translate(-95 + k * 63, 6); d.scale(0.6, 0.6); D.hold[k + 1](d); d.restore(); } }); const x = st.own.slot(i); c.strokeStyle = BLUE; c.lineWidth = 7;
+      V.disc(x, 602, 46, 12)(c); c.stroke(); },
+    bot: () => (who() < 0 ? null : [{ do: 'key', key: 'Space' }]) }; };
+
+  // จำว่าอยู่ใบไหน: ผลัดกันคนละผล ตาคนแป้นผลไม้อยู่กับวับ เลือกตะกร้าแล้ววาง
+  Duo.jobs.place = (st) => { let at = 0; const bins = () => st.kit.bins, t = () => st.targets[st.next], Y = 372,
+    turn = () => st.phase === 'play' && !st.held && !!t() && st.targets.filter((o) => o.done).length % 2 === 1,
+      want = () => bins().findIndex((b) => b.need === t().need);
+  return { word: T.duo.place, keys: [...LR, 'Space'], turn, ok: () => !turn(), begin: () => { at = 0; },
+    hot: () => (!turn() ? [] : !tell() ? [...LR, 'Space'] : want() === at ? ['Space'] : [LR[+(want() > at)]]),
+    tick: () => { st.wing = turn() ? t() : null; },
+    key: (code) => { if (!turn()) return; const n = bins().length; Game.hint.touch(); if (code === LR[0]) at = (at + n - 1) % n; if (code === LR[1])
+      at = (at + 1) % n; if (code !== 'Space') return; const e = t(), b = bins()[at]; if (b.need !== e.need) { b.no = st.t; st.miss(e); return; }
+      Object.assign(e, { drop: [b.px, Y], bin: b, x: b.px, y: b.y - 40 }); b.open = st.t; st.hit(e); },
+    at: () => (turn() ? [bins()[at].px + 62, Y - 34, 92] : null),
+    back: (c) => { if (!turn()) return; const b = bins()[at], r = 99 + Math.sin(st.t * 6) * 2; c.strokeStyle = BLUE; c.lineWidth = 9;
+      V.box2(b.px - r, b.y - 112, r * 2, 194, 24)(c); c.stroke(); Game.drag.fruit(c, t().need, b.px, Y, t().s * 1.1);
+      U.put(c, 'mine', 260, 70, b.px + 62, Y - 128, 1, (d) => { d.lineWidth = 8; d.lineJoin = 'round'; d.strokeStyle = '#2a1f58'; d.font = `700 30px ${U.FONT}`;
+        d.textAlign = 'center'; d.strokeText(T.duo.keysTurn, 0, 10); U.text(d, T.duo.keysTurn, 0, 10, 30, '#bfeaff'); }); },
+    bot: () => (turn() ? [{ do: 'key', key: want() === at ? 'Space' : LR[+(want() > at)] }] : null) }; };
+
+  // ใบสั่งอยู่กับวับ: เลื่อนรถมารับทีละผล ครบแล้วกดส่ง
+  Duo.jobs.ship = (st) => { const j = Duo.jobs.haul(st), full = () => st.phase === 'play' && st.next < 0; return { ...j, word: T.duo.ship, keys: [...LR,
+    'Space'],
+    hot: () => (full() ? ['Space'] : j.hot()), key: (code) => { if (code !== 'Space' || st.phase !== 'play') return; if (full()) st.finish(); else j.nag(); },
+    front: (c) => { if (full()) Duo.cap(c, 'Space', st.cart.x, st.cart.y - 132, st.t); else j.front(c); },
+    bot: () => (full() ? [{ do: 'key', key: 'Space' }] : j.bot()) }; };
+
+  // หมุนชิ้นที่เพื่อนอุ้มให้ตั้งตรง หรือชิ้นที่วางรออยู่ในช่องแล้ว
+  Duo.jobs.spin = (st) => { const t = () => st.held || st.targets.find((o) => o.wait && !o.done), off = (e) => (((e.turns || 0) % 4) + 4) % 4,
+    dir = () => LR[+(off(t()) > 2)]; return { word: T.duo.spin, keys: LR, ok: (e) => !off(e), hot: () => (t() && off(t()) ? tell() ? [dir()] : LR : []),
+    key: (code) => { const e = t(); if (!e || !LR.includes(code)) return; Game.hint.touch(); e.turns = (e.turns || 0) + (code === LR[1] ? 1 : -1); },
+    at: () => { const e = t(), p = e && (e === st.held ? { x: Game.input.tip.x + acts().drag.grab.x, y: Game.input.tip.y + acts().drag.grab.y } : e);
+      return p ? [Math.max(214, p.x - st.kit.w * 0.5 - 62), p.y, 88] : [924, 540, 104]; },
+    front: (c) => { const e = t(); if (!e || !off(e)) return; const p = e === st.held ? { x: Game.input.tip.x + acts().drag.grab.x, y: Game.input.tip.y
+      + acts().drag.grab.y } : e; Duo.cap(c, dir(), p.x, p.y - Math.max(st.kit.w, st.kit.h) * 0.5 - 40, st.t); },
+    bot: () => { const e = t(); return e && off(e) ? [{ do: 'key', key: dir() }] : null; } }; };
+
+  // กด Space ค้าง เป็ดที่อยู่ข้างทางรอก่อน ตัวที่ข้ามอยู่เดินให้พ้นก่อนแล้วจึงรอ
+  Duo.jobs.quack = (st) => space(st, (on) => { const t = () => st.targets[st.next], q = () => t() && t().ducks, y = () => q().back + (q().front - q().back)
+    * t().walk; return { word: T.duo.quack, ok: (e) => !e.ducks || on(), hot: () => (q() && !on() ? ['Space'] : []),
+    at: () => (q() ? [q().x - 62, y() - 74, 88] : null), front: (c) => { if (q() && !on()) Duo.cap(c, 'Space', q().x + 26, q().back - 96, st.t); },
+    bot: () => (q() && !on() ? [{ do: 'free' }, { do: 'hold', key: 'Space' }] : null) }; });
+
+  // เพื่อนวาด เราขับ: กดลูกศรไปทางที่ทางพาไป ทางเฉียงรับทั้งสองปุ่ม
+  Duo.jobs.drive = (st) => { const WAY = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, step = Game.drag.STEP,
+    R = () => st.kit.road, rest = () => (R().length - 1) * step - st.cart.d, on = (d) => acts().road.on(R(), d),
+    dot = (k) => { const a = on(st.cart.d), b = on(st.cart.d + 24), m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return ((b[0] - a[0]) * WAY[k][0]
+      + (b[1] - a[1]) * WAY[k][1]) / m; }, best = () => ALL.slice().sort((a, b) => dot(b) - dot(a))[0], can = () => rest() > step; return {
+    word: T.duo.drive, keys: ALL, ok: () => !st.kit.full || rest() <= step, hot: () => (can() ? [best()] : []),
+    tick: (dt) => { if (st.phase !== 'play' || !can() || !ALL.some((k) => held(k) && dot(k) > 0.38)) return; Game.hint.busy();
+      st.cart.d = Math.min(st.cart.d + C.duo.drive * dt, (R().length - 1) * step); },
+    at: () => { const b = acts().road.body(st); return [b.x - 4, b.y - 78, 82]; },
+    front: (c) => { const b = acts().road.body(st); if (can() && !ALL.some((k) => held(k) && dot(k) > 0.38)) Duo.cap(c, best(), b.x + 74, b.y - 70, st.t); },
+    bot: () => (can() && st.kit.full ? [{ do: 'tap', key: best(), ms: 110 }] : null) }; };
 })();
 </script>
 <script>
@@ -2968,13 +3090,15 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       first = way === 'main' && !(Game.save.data.stars[id] || []).includes('main'); if (fresh) Game.save.at(key, 0);
     if (def.type) return (Stage.now = Stage.type(id, sid, z, base, def, way, first, key)); // โซนพิมพ์ อยู่ใน js/typing.js
     // เล่นค้างไว้ได้โจทย์เดิม เริ่มใหม่ได้โจทย์ใหม่
-    const deal = (Game.save.data.at[key] && R.last(key)) || (way === 'pic' ? R.deal(key, Object.keys(Game.pics), C.ways.pic.pics) : R.deal(key, R.SETS));
+    const deal = (Game.save.data.at[key] && R.last(key)) || (way === 'pic' && !base.ways[way].plan ? R.deal(key, Object.keys(Game.pics),
+      C.ways.pic.pics) : R.deal(key, R.SETS));
     if (def.desk) return (Stage.now = Stage.desk(id, sid, z, def, deal[0], first)); // โซนจอจริง อยู่ใน js/desk-zone.js
     const act = Stage.acts[def.act], word = T.play[id], cut = {};
     const st = { id, sid, z, def: base, own: base.ways[way], way, first, deal, set: deal[0], order: [], n: 0, t: 0, wait: 0, phase: 'play', hits: 0,
       mood: 'normal',
       until: 0, targets: [], bursts: [], act, how: act.how, goal: (way !== 'main' && word[way]) || word.goal, can: word.can },
-      plan = (st.plan = R.ways[way](st, def, base.ways[way])), last = plan.count - 1; st.n = Math.min(Game.save.data.at[key] || 0, last); st.look = plan.look;
+      plan = (st.plan = (base.ways[way].plan || R.ways[way])(st, def, base.ways[way])), last = plan.count - 1; st.n = Math.min(Game.save.data.at[key] || 0,
+        last); st.look = plan.look;
     // สองคน: งานของคนแป้น สลับ 1 หรือ 2 คนได้ตลอด จึงถามใหม่ทุกครั้ง
     const job = Game.duo.make(st, base.ways[way].duo || Game.duo.BY[way] || def.duo), duo = () => (Game.players.two() ? job : null);
     st.turn = () => { const d = duo(); return !!(d && d.turn && d.turn()); };
@@ -2996,7 +3120,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     const size = (t) => t.s * t.big, reach = (st.reach = (t) => size(t) / 2 + C.hitSlack), sink = def.leave === 'down' ? -1 : 1,
       top = (t) => t.y - t.up * sink, left = () => { const i = st.order.find((k) => !st.targets[k].done); return i === undefined ? -1 : i; };
     st.ok = (t) => !plan.strict || t === st.targets[st.next];
-      st.tally = () => (plan.tally === false || st.phase === 'end' ? [] : st.order.map((k) => st.targets[k]));
+      st.tally = () => (plan.tally === false || st.phase === 'end' ? [] : plan.tally ? plan.tally() : st.order.map((k) => st.targets[k]));
     // box = เป้าสี่เหลี่ยม [กว้าง, สูง] ที่ขนาด 100 (ประตู) ไม่ใส่ = วงกลม
     // t.box = [กว้าง, สูง, เยื้อง x, เยื้อง y] ของเป้านั้นเอง  t.back = อยู่หลังเป้าอื่น
     const over = (t, x, y) => (t.box ? Math.abs(t.x + (t.box[2] || 0) - x) < t.box[0] / 2 + 4 && Math.abs(t.y + (t.box[3] || 0) - y) < t.box[1] / 2 + 4
@@ -3026,7 +3150,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (job && job.hit) job.hit();
       t.done = true; t.at = st.t; t.jump = 1; st.hits++; st.fresh = true; st.mood = 'happy'; st.until = st.t + 0.8; st.bursts.push({ t, at: st.t }); Hint.hit();
         st.late = 0; st.busy = false; R.mark(id, true, first);
-      st.next = left(); if (st.next < 0) finish();
+      st.next = left(); if (st.next < 0 && !(plan.send && duo())) finish(); // send = คนแป้นกดส่งเองเมื่อครบ
     });
     const finish = (st.finish = () => { const end = st.n === last; st.targets.forEach((o) => { if (!o.done) { o.done = true; o.jump = 1; o.at = st.t; } });
         st.fresh = true; st.phase = end ? 'end' : 'clear';
@@ -3035,7 +3159,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     });
     st.event = (kind, e) => {
       if (kind === 'key') { const d = duo(); if (d && d.key && !e.repeat && st.phase === 'play') d.key(e.code); return; }
-      if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; if (kind === 'down' && st.turn()) { job.nag(); return; }
+      if (!act.seek) Hint.touch(); if (st.phase !== 'play' || !act[kind] || e.el) return; if (st.next < 0) return;
+      if (kind === 'down' && st.turn()) { job.nag(); return; }
       const r = act[kind](e, st); if (!r) return; if (plan.take) { if (r !== 'miss' && st.free(r)) plan.take(r); return;
         } if (r !== 'miss' && st.ok(r) && !st.free(r)) { r.shake = 0.5; return; }
       if (r !== 'miss' && st.ok(r)) hit(r); else st.miss(r !== 'miss' && r);
@@ -3124,7 +3249,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       const h = Hint.state(); if (st.phase !== 'over') Hint.mouse(c, act.quiz && !(signed() || h.trail || h.demo) ? '' : st.how);
     };
     // บอตถามว่าต้องทำอะไรต่อ ด่านกำหนดเองได้ด้วย def.bot
-    st.bot = () => { const t = st.phase === 'play' && st.targets[st.next]; if (!t || t.show < 1) return null;
+    st.bot = () => { const t = st.phase === 'play' && st.targets[st.next]; if (st.phase === 'play' && st.next < 0 && duo()) return duo().bot();
+      if (!t || t.show < 1) return null;
       const d = duo(), b = (d && d.bot(t)) || (plan.bot && plan.bot()); if (b) return b; if (st.turn()) return null; return def.bot ? def.bot(st,
         t) : act.bot ? act.bot(st, t)
       : [{ do: def.act, x: t.x, y: t.y }]; };
@@ -3172,9 +3298,6 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       if (left > 0) { c.strokeStyle = '#ffe07a'; c.lineWidth = 6; c.beginPath(); c.arc(x + 27, y, 28, -1.571, -1.571 + left * 6.283); c.stroke(); }
       c.globalAlpha = 1;
     },
-    // เล่นตาม
-    sound: (st, t) => { [-46, 46].slice(t.bell ? 1 : 0).forEach((x) => cry(st, t.x + (t.bell ? 0 : x), roof(t) - 44 - (x > 0 ? 16 : 0),
-      t.bell ? T.ring : T.knock)); },
     point: (st, t) => (st.tap ? null : { x: t.x, y: t.y - t.s * 0.24, r: t.s * 0.98, side: 'up' }),
     bot: (st, t) => [{ do: t.bell ? 'click' : 'dblclick', x: t.x, y: t.y }]
   };
@@ -3274,9 +3397,11 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 </script>
 <script>
 // ท่าลาก: carry คลิกหยิบแล้วคลิกวาง, drag กดค้างอุ้มไปปล่อย, road กดค้างลากรถตามทาง  ใช้ใน act ของโซน
-// ช่องของท่าดูหัวไฟล์ js/acts.js  ของทุกชิ้นวาดใน above (canvas บน) ฉากจึงไม่ต้องวาดใหม่ตอนลาก โซนใส่ bare: true, look: () => 0 ในวิธีเล่น
+// ท่าของวิธีเล่นซ้ำอยู่ js/drag-more.js  ช่องของท่าดูหัวไฟล์ js/acts.js  ของทุกชิ้นวาดใน above (canvas บน) ฉากจึงไม่ต้องวาดใหม่ตอนลาก โซนใส่ bare: true,
+//   look: () => 0 ในวิธีเล่น
 // ด่านส่ง layout ที่คืน { list, kit }
 //   carry: เป้า { x, y, s, need ชนิด } kit.bins = [{ need, x, y }]        drag: เป้า { x, y, s, need } kit.cart = { x, y }
+//   kit.want = ตามใบสั่ง ชนิดไหนนับเมื่อใบสั่งยังขาด  kit.lids = ตะกร้าปิดฝา (จำลำดับ) b.open = เวลาที่เปิดฝาครั้งล่าสุด
 //   road: เป้าคือไม้กั้น { x, y, s, d ระยะบนทาง } kit.road = A.road.trace(จุด) และ kit.wide = ทางกว้างกี่พิกเซล
 // ปล่อยนอกหน้าต่างหรือกดพักตอนถืออยู่: tick เห็นว่าไม่มีปุ่มค้างแล้ว วางของลงตรงนั้น ไม่นับว่าพลาด
 (function () {
@@ -3292,7 +3417,14 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const left = (e) => { if (e.button === 'right') Hint.wrongButton(); return e.button === 'left'; };
   const take = (st, t) => { st.held = t; st.next = st.targets.indexOf(t); Hint.busy(); }; // หยิบอันไหน คำใบ้ตามอันนั้น
   // สอนอยู่ไหม: ช่วงลองเอง สองครั้งแรก หรือเมื่อเด็กติด
-  const teach = (st, h) => (st.n === 0 && st.first) || st.hits < C.signHits + 1 || h.trail || h.demo;
+  const teach = (st, h) => (st.plan.secret ? h.trail || h.demo : (st.n === 0 && st.first) || st.hits < C.signHits + 1 || h.trail || h.demo);
+  // ตามใบสั่ง: ชนิดนี้ยังขาดอยู่ไหม ถ้าขาดให้ผลนี้แทนช่องนั้นในใบสั่ง
+  const fits = (st, t, dry) => { if (!st.kit.want) return true; const i = st.targets.indexOf(t), k = st.order.findIndex((j) => !st.targets[j].done
+    && st.targets[j].need === t.need); if (k < 0 || dry) return k >= 0; const was = st.order.indexOf(i); if (was >= 0) st.order[was] = st.order[k];
+    st.order[k] = i; return true; };
+  const gonein = (st, t, put) => t.done && (put || !st.kit.want); // ลงภาชนะแล้ว ของที่ไม่ได้สั่งยังอยู่ที่เดิมจนจบฉาก
+  // ของที่ไม่ได้สั่ง กลับที่เดิม
+  const reject = (st, t) => { t.shake = 0.5; st.next = st.order.find((j) => !st.targets[j].done); return 'miss'; };
   const beat = (st) => (Scene.lite ? 1 : 1.04 + Math.sin(st.t * 5) * 0.04);
   // เวลาผ่านไปเท่าไรจากการวาดครั้งก่อน ใช้เลื่อนตะกร้ากับรถให้นุ่ม
   const gone = (st) => Math.max(0, Math.min(0.1, st.t - (st.drew || 0)));
@@ -3303,8 +3435,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // ---- คลิกหยิบ คลิกวาง  สองคน: ตะกร้าเลื่อนเป็นแถว รับได้เฉพาะใบที่อยู่ตรงจุดรับ (งาน belt)
   const binX = (st, b, i) => (two() && st.belt !== undefined ? A.carry.gate + (i - st.belt) * 170 : b.x);
   const binAt = (st, x, y) => st.kit.bins.find((b) => Math.abs(b.px - x) < 84 && y > b.y - 74 && y < b.y + 66);
-  const put = (st, b) => { const h = st.held; if (!st.free(h)) return null;
-    if (b.need !== h.need) { b.no = st.t; h.back = { x: b.px, y: b.y - 40, at: st.t }; return 'miss'; } // กลิ้งกลับมาติดปลายไม้
+  const put = (st, b) => { const h = st.held; if (!st.free(h)) return null; b.open = st.t;
+    if (!fits(st, h)) { b.no = st.t; st.held = null; return reject(st, h); }
+    if (!st.kit.want && b.need !== h.need) { b.no = st.t; b.open = -9; h.back = { x: b.px, y: b.y - 40, at: st.t }; return 'miss'; } // กลิ้งกลับมาติดปลายไม้
     h.drop = [In.tip.x - 12, In.tip.y - 10]; h.bin = b; h.x = b.px; h.y = b.y - 40; st.held = null; return h; };
   A.carry = {
     how: 'left', gate: 680, begin: (st) => { st.held = null; st.kit.bins.forEach((b, i) => { b.px = binX(st, b, i); });
@@ -3318,19 +3451,22 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       const y = slide(st), h = Hint.state(), held = st.held, tell = held && st.phase === 'play' && teach(st, h);
       st.kit.bins.forEach((b, i) => { b.px = ease(st, b.px, binX(st, b, i), 9); const x = b.px + wag(st, b.no), e = show(st.targets[0]);
         const dim = st.phase !== 'play' || (held && (!tell || b.need === held.need)) ? 0 : 0.3;
-        paste(c, cut('b' + b.need, 260, 170, (d) => { d.translate(0, 45); D.crate(b.need)(d); }), x, b.y + y, 250 * e, 163 * e, dim);
-        const got = st.targets.filter((t) => t.bin === b); c.save(); c.beginPath(); c.rect(x - 90, b.y + y - 200, 180, 174); c.clip(); // โผล่พ้นขอบตะกร้า
+        paste(c, cut('b' + (b.sign || b.need), 260, 170, (d) => { d.translate(0, 45); D.crate(b.need, b.sign)(d); }), x, b.y + y, 250 * e, 163 * e, dim);
+        const lift = st.kit.lids ? A.carry.lid(c, st, b, x, y, e) : 1, got = lift > 0.3 ? st.targets.filter((t) => t.bin === b) : []; c.save();
+          c.beginPath(); c.rect(x - 90, b.y + y - 200, 180, 174); c.clip(); // โผล่พ้นขอบตะกร้า
         got.forEach((t, k) => { const u = Math.min(1, (st.t - t.at) / 0.28), q = Scene.lite ? 1 : u * u, gx = x + [0, -40, 40, -20, 20, 0][k % 6],
           gy = b.y + y - (k > 2 ? 62 : 40); fruit(c, t.need, t.drop[0] + (gx - t.drop[0]) * q, t.drop[1] + (gy - t.drop[1]) * q, 56); }); c.restore(); });
-      st.targets.forEach((t, i) => { if (t.done || t === held) return; const next = i === st.next && st.phase === 'play' && !held;
+      st.targets.forEach((t, i) => { if (gonein(st, t, t.bin) || t === held || (two() && t === st.wing)) return;
+        const next = i === st.next && st.phase === 'play' && !held && !st.plan.secret;
         fruit(c, t.need, t.x + (t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0), t.y + t.up, t.s * t.big * show(t) * (next ? beat(st) : 1),
           held ? 0.3 : 0); });
     },
     front: (c, st) => { const t = st.held; if (!t) return; let x = In.tip.x - 12, y = In.tip.y - 10; const b = t.back, u = b ? (st.t - b.at) / 0.5 : 1;
       if (u < 1 && !Scene.lite) { x = b.x + (x - b.x) * u; y = b.y + (y - b.y) * u - Math.sin(u * 3.14) * 90; } fruit(c, t.need, x, y, t.s * 1.05); },
-    point: (st, t, h) => { if (!st.held) return { x: t.x, y: t.y, r: t.s * 0.5 }; if (!teach(st, h) || !st.mate(t)) return null;
-      const b = st.kit.bins.find((o) => o.need === t.need); return { x: b.px, y: b.y - 12, r: 60, side: 'up' }; },
-    bot: (st, t) => { if (!st.held) return [{ do: 'click', x: t.x, y: t.y }]; const i = st.kit.bins.findIndex((o) => o.need === t.need), b = st.kit.bins[i];
+    point: (st, t, h) => { if (!st.held) return { x: t.x, y: t.y, r: t.s * 0.5 }; if (!teach(st, h) || !st.mate(t) || !fits(st, t, 1)) return null;
+      const b = st.kit.bins.find((o) => o.need === t.need) || st.kit.bins[0]; return { x: b.px, y: b.y - 12, r: 60, side: 'up' }; },
+    bot: (st, t) => { if (!st.held) return [{ do: 'click', x: t.x, y: t.y }]; const i = Math.max(0,
+      st.kit.bins.findIndex((o) => o.need === t.need)), b = st.kit.bins[i];
       return Math.abs(b.px - binX(st, b, i)) < 1 ? [{ do: 'click', x: b.px, y: b.y }] : null; }
   };
 
@@ -3343,8 +3479,9 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     how: 'hold', grab: { x: 0, y: 0 },
     begin: (st) => { const k = st.kit.cart; st.held = null; st.cart = { x: st.cart || st.n ? 1260 : k.x, y: k.y, to: k.x }; light(st, k.x, 1.7); },
     down: (e, st) => { if (!left(e)) return null; const t = at(st, e.x, e.y); if (!t) return 'miss'; A.drag.grab = { x: t.x - e.x, y: t.y - e.y };
-      take(st, t); return null; },
+      t.home = t.home || { x: t.x, y: t.y }; take(st, t); return null; },
     up: (e, st) => { if (!st.held) return null; const t = lay(st); if (!cartNear(st, t)) return 'miss';
+      if (!fits(st, t)) { Object.assign(t, t.home); return reject(st, t); }
       if (!st.free(t)) { t.wait = 1; return null; } return load(st, t); },
     // ของที่วางรอไว้ตรงรถตอนเพื่อนยังไม่พร้อม พอเพื่อนพร้อมก็ลงรถเอง
     tick: (st) => { if (st.held && In.button !== 'left') lay(st);
@@ -3354,16 +3491,18 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       const v = st.cart, h = st.held, p = h && seat(), hot = h && cartNear(st, p), y = v.y; if (!two()) v.to = st.kit.cart.x;
       v.x = ease(st, v.x, v.to, 6); const x = v.x + slide(st), roll = Math.abs(v.to - v.x) > 2 && !Scene.lite ? Math.sin(st.t * 30) * 2 : 0,
         hop = st.phase === 'end' && !Scene.lite ? Math.abs(Math.sin(st.t * 5)) * 16 : 0;
-      c.drawImage(Art.friend('snail', 'awake').img, x, y - 50 - 168 - hop, 336, 336); const got = st.targets.filter((t) => t.done).sort((a, b) => a.at - b.at);
+      c.drawImage(Art.friend('snail', 'awake').img, x, y - 50 - 168 - hop, 336, 336); const got = st.targets.filter((t) => t.drop).sort((a, b) => a.at - b.at);
       const pile = got.filter((t) => st.t - t.at > 0.22 || Scene.lite).map((t) => t.need), k = hot ? 1.06 : 1;
       paste(c, cut('c' + pile.join(), 320, 240, (d) => { d.translate(0, 82); D.cart(pile)(d); }), x, y - 26 + roll, 384 * k, 288 * k);
       got.slice(pile.length).forEach((t) => { const u = (st.t - t.at) / 0.22; fruit(c, t.need, t.drop[0] + (x - t.drop[0]) * u, t.drop[1]
         + (y - 60 - t.drop[1]) * u - Math.sin(u * 3.14) * 30, t.s); });
-      st.targets.forEach((t, i) => { if (t.done || t === h) return; const next = i === st.next && st.phase === 'play' && !h;
+      st.targets.forEach((t, i) => { if (gonein(st, t, t.drop) || t === h) return;
+        const next = i === st.next && st.phase === 'play' && !h && !st.plan.secret;
         fruit(c, t.need, t.x + (t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0), t.y, t.s * t.big * show(t) * (next ? beat(st) : 1), h ? 0.3 : 0); });
     },
     front: (c, st) => { const h = st.held; if (h) { const p = seat(); fruit(c, h.need, p.x, p.y, h.s * h.big * 1.12); } },
-    point: (st, t, h) => { const k = { x: st.cart.x, y: st.cart.y - 46 }; if (st.held) return teach(st, h) && st.mate(t) ? { ...k, r: 74, side: 'up' }
+    point: (st, t, h) => { const k = { x: st.cart.x, y: st.cart.y - 46 }; if (st.held) return teach(st, h) && st.mate(t) && fits(st, t, 1) ? { ...k, r: 74,
+      side: 'up' }
       : null;
       return { x: t.x, y: t.y, r: t.s * 0.55, path: [[t.x, t.y], [k.x, k.y]] }; },
     bot: (st, t) => (Math.abs(st.cart.x - st.cart.to) > 1 ? null : [{ do: 'drag', x: t.x, y: t.y, to: [[(t.x + st.cart.x) / 2, (t.y + st.cart.y) / 2 - 40],
@@ -3377,14 +3516,17 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     e = p[i + 1], f = p[i + 2] || e; for (let k = 1; k <= 120; k++) { const u = k / 120, q = [0, 1].map((j) => 0.5 * (2 * b[j] + (e[j] - a[j]) * u
       + (2 * a[j] - 5 * b[j] + 4 * e[j] - f[j]) * u * u + (3 * b[j] - a[j] - 3 * e[j] + f[j]) * u * u * u)); acc += Math.hypot(q[0] - last[0], q[1] - last[1]);
     last = q; if (acc >= STEP) { out.push(q); acc -= STEP; } } } return out; };
-  let sheet = null, drawn = null; const roadArt = (kit) => { if (drawn !== kit) { drawn = kit; if (!sheet) sheet = Art.paper.canvas(944, 210);
+  let sheet = null, drawn = null, long = 0; const roadArt = (kit) => { if (drawn !== kit || long !== kit.tail.length) { drawn = kit;
+    long = kit.tail.length; if (!sheet) sheet = Art.paper.canvas(944, 210);
     sheet[1].clearRect(0, 0, 944, 210); sheet[1].save(); sheet[1].translate(-168, -420); D.road(kit.tail, kit.wide)(sheet[1]); sheet[1].restore(); }
   return sheet[0]; };
+  // ถึงด่านแล้วและผ่านได้ไหม เป็ดยังข้ามอยู่รถต้องรอ
+  const through = (st, t) => st.cart.d >= t.d - STEP && (!t.ducks || A.road.open(st, t));
   // เดินรถไปหาจุด q ถ้า q ยังอยู่บนทางใกล้รถ
   const roll = (st, x, y) => { const R = st.kit.road, v = st.cart; let best = 1e9, to = v.d; for (let d = v.d - 160; d <= v.d + 90; d += STEP) {
     if (d < 0 || d > (R.length - 1) * STEP) continue; const m = Math.hypot(on(R, d)[0] - x, on(R, d)[1] - y); if (m < best) { best = m; to = d; } }
   if (best > st.kit.wide / 2 + C.road.slack) { if (!v.out) v.out = st.t; return null; } v.out = v.told = 0; const t = st.targets[st.next];
-  v.d = Math.max(v.d, Math.min(to, t.d)); return v.d >= t.d - STEP ? t : null; };
+  v.d = Math.max(v.d, Math.min(to, t.d)); return through(st, t) ? t : null; };
   A.road = {
     how: 'hold', trace, on, step: STEP,
     begin: (st) => { st.held = null; st.cart = { d: 0, out: 0, told: 0 }; Scene.spots[1] = { x: 940, y: 470, f: 580, w: 1.5, a: 0.7 }; },
@@ -3397,32 +3539,164 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     up: (e, st) => { st.held = null; st.cart.out = 0; return null; },
     tick: (st) => { const v = st.cart; if (st.held && In.button !== 'left') { st.held = null; v.out = 0; }
       if (st.held && v.out && !v.told && st.t - v.out > C.road.wait) { v.told = st.t; st.miss(null); }
-      const t = st.targets[st.next]; return v.d >= t.d - STEP ? [t] : []; }, // จอดรออยู่ที่ไม้กั้น เพื่อนยกเมื่อไรก็ผ่านเมื่อนั้น
+      const t = st.targets[st.next]; return through(st, t) ? [t] : []; }, // จอดรออยู่ที่ไม้กั้น เพื่อนยกเมื่อไรก็ผ่านเมื่อนั้น
     // ไม้กั้นเปิดอยู่ไหม คนเดียววับยกให้เมื่อรถมาใกล้
-    open: (st, t) => t.done || (t === st.targets[st.next] && (two() ? !!st.hush : t.d - st.cart.d < 130)),
+    open: (st, t) => t.done || (t.ducks ? A.road.crossed(st, t) : t === st.targets[st.next] && (two() ? !!st.hush : t.d - st.cart.d < 130)),
     above: (c, st) => {
       const y = slide(st), e = show(st.targets[0]), v = st.cart, R = st.kit.road, p = on(R, v.d), n = on(R, v.d + 30), h = Hint.state();
       c.globalAlpha = Math.max(0, Math.min(1, e)); c.drawImage(roadArt(st.kit), 168, 420 + y); c.globalAlpha = 1;
-      if (st.phase === 'play' && (teach(st, h) || v.out)) { c.fillStyle = '#fff3a8'; for (let i = 0; i < 4; i++) { // ลูกศรบอกทางไปต่อ
+      if (st.phase === 'play' && (teach(st, h) || v.out) && st.kit.full !== false) { c.fillStyle = '#fff3a8'; for (let i = 0; i < 4; i++) { // ลูกศรบอกทางไปต่อ
         const d = v.d + 96 + i * 34 + (Scene.lite ? 0 : (st.t * 40) % 34); if (d > st.targets[st.next].d) break; const a = on(R, d), b = on(R, d + 12);
         c.save(); c.translate(a[0], a[1]); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); V.poly([[-8, -13], [12, 0], [-8, 13]])(c); c.fill(); c.restore(); } }
       const dt = gone(st), bar = (t) => { const up = A.road.open(st, t);
         t.lift = Scene.lite ? +up : Math.max(0, Math.min(1, (t.lift || 0) + (up ? 7 : -7) * dt));
         c.save(); c.translate(0, y); D.barrier(c, t.a, t.b, t.lift * t.lift); c.restore(); };
-      st.targets.forEach((t) => { if (t.show > 0.5) bar(t); });
+      st.targets.forEach((t) => { if (t.show > 0.5 && t.a) bar(t); });
       const wob = v.out && st.held ? Math.sin(st.t * 40) * 3 : 0, bob = st.held && !v.out && !Scene.lite ? Math.sin(v.d / 9) * 1.6 : 0,
         k = K * e * (st.held || st.phase !== 'play' ? 1 : beat(st)); c.save(); c.translate(p[0] + wob, p[1] + y - 40 + bob);
       c.rotate(Math.atan2(n[1] - p[1], n[0] - p[0]) * 0.35); // เอียงตามทางขึ้นลง
-      paste(c, cut('road', 320, 240, (d) => { d.translate(0, 82); D.cart(5)(d); }), 0, -11, 320 * k, 240 * k); c.restore();
+      paste(c, cut('road' + (st.kit.pile || 5), 320, 240, (d) => { d.translate(0, 82); D.cart(st.kit.pile || 5)(d); }), 0, -11, 320 * k, 240 * k); c.restore();
     },
     point: (st, t, h) => { if (st.held && !(st.cart.out && h.trail)) return null; const b = A.road.body(st),
       path = [0, 40, 80, 120, 160].map((d) => { const q = on(
       st.kit.road, Math.min(t.d, st.cart.d + d)); return [q[0], q[1] - 40]; }); return { ...b, r: 62, side: 'up', path }; },
     bot: (st, t) => { const b = A.road.body(st), to = []; for (let d = st.cart.d + 30; d < t.d + 24; d += 30) { const q = on(st.kit.road, d);
-      to.push([q[0], q[1] - 40]); } return [{ do: 'drag', x: b.x, y: b.y, to, steps: 1 }]; }
+      to.push([q[0], q[1] - 40]); } return [{ do: 'drag', x: b.x, y: b.y, to, steps: 1, ms: t.ducks && !two() ? A.road.left(t) : 0 }]; }
   };
   // เรียกท้ายการวาดทุกเฟรม จำเวลาไว้ให้ ease
-  ['carry', 'drag', 'road'].forEach((k) => { const draw = A[k].above; A[k].above = (c, st) => { draw(c, st); st.drew = st.t; }; });
+  const timed = (k) => { const draw = A[k].above; A[k].above = (c, st) => { draw(c, st); st.drew = st.t; }; }; ['carry', 'drag', 'road'].forEach(timed);
+  Game.drag = { two, far, cut, paste, fruit, show, slide, at, left, take, teach, beat, ease, light, seat, lay, timed, STEP }; // ให้ js/drag-more.js ใช้
+})();
+</script>
+<script>
+// ท่าลากของวิธีเล่นซ้ำด่าน 3: ฝาตะกร้า (จำลำดับ) jig ต่อชิ้นกระดาษ เป็ดข้ามทาง (ของขยับ) sketch วาดทางเองแล้วพารถวิ่ง (คิดเอง)
+//   jig: เป้า { x, y, s, k ช่องที่ถูก, turns หมุนไปกี่ 90 องศา (สองคนเท่านั้น) } kit = { cols, w, h ขนาดชิ้น, pic ลำดับใน D.JIG }
+//   เป็ด: เป้าของ road ที่มี ducks: { x, back, front } y ข้างรั้วและข้างเวที  sketch: kit = { road, tail, wide, full, start, goal, fruits, pile }
+(function () {
+  const Game = window.Game, Art = window.Art, A = Game.stage.acts, D = Art.paperProps, V = Art.view, U = Art.board, C = Game.config, T = Game.text,
+    Hint = Game.hint, Scene = Game.scene, In = Game.input, { two, far, cut, paste, fruit, show, slide, at, left, take, teach, ease, light, seat, lay, timed,
+      STEP } = Game.drag;
+  const soft = (u) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+
+  // ---- ฝาตะกร้า ตอนให้ดูเปิดทุกใบ วางถูกใบไหนใบนั้นเปิดแวบหนึ่ง จบฉากเปิดหมด  คืนค่าว่าเปิดอยู่แค่ไหน 0-1
+  A.carry.lid = (c, st, b, x, y, e) => {
+    const open = st.phase !== 'play' || st.t - (b.open || -9) < 1.3; b.lift = ease(st, (b.lift === undefined ? 1 : b.lift) * 100, open ? 100 : 0, 8) / 100;
+    const up = b.lift, sit = b.y + y; if (st.phase === 'show' && up > 0.5) for (const [dx, k] of [[-24, 0], [26, 2]]) { c.save(); c.beginPath();
+      c.rect(x - 90, sit - 150, 180, 124); c.clip(); fruit(c, b.need, x + dx, sit - 44 + k, 58 * e); c.restore(); }
+    if (up < 0.98) { c.globalAlpha = 1 - up; paste(c, cut('lid', 260, 170, (d) => { d.translate(0, 45); D.lid(d); }), x, sit - up * 60, 250 * e, 163 * e);
+      c.globalAlpha = 1; } return up; };
+
+  // ---- ต่อชิ้นกระดาษ กรอบรูปอยู่ขวา ชิ้นกระจายอยู่ซ้าย
+  const MID = [836, 282], hole = (kit, k) => { const { cols, w, h } = kit; return { x: MID[0] + ((k % cols) - (cols - 1) / 2) * w,
+    y: MID[1] + (Math.floor(k / cols) - 0.5) * h }; };
+  // ช่องที่อยู่ใต้ชิ้นที่ถือ
+  const under = (st, p) => { const { cols, w, h } = st.kit; for (let k = 0; k < cols * 2; k++) { const q = hole(st.kit, k);
+    if (Math.abs(q.x - p.x) < w / 2 && Math.abs(q.y - p.y) < h / 2) return k; } return -1; };
+  const snap = (st, t) => Object.assign(t, hole(st.kit, t.k), { wait: 0 });
+  // รูปวาดครั้งเดียวต่อฉาก แล้วตัดเป็นชิ้น  สองแถวเสมอ
+  const shot = (kit) => { if (kit.img) return kit.img; const [v, c] = Art.paper.canvas(612, 408); c.scale(1.5, 1.5); D.JIG[kit.pic].draw(c);
+    return (kit.img = v); };
+  const tile = (c, st, t, x, y, a, z) => { const { cols, w, h } = st.kit, img = shot(st.kit); c.save(); c.translate(x, y); c.rotate(a); c.scale(z, z);
+    U.put(c, 'tile' + w, w + 50, h + 50, 0, 0, 1, (d) => V.piece(d, V.box2(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 8), '#fff8e6', 7));
+    c.drawImage(img, (t.k % cols) * w * 1.5, Math.floor(t.k / cols) * h * 1.5, w * 1.5, h * 1.5, -w / 2, -h / 2, w, h); c.restore(); };
+  A.jig = {
+    how: 'hold', hole, begin: (st) => { st.held = null; light(st, MID[0], 2); },
+    down: (e, st) => { if (!left(e)) return null; const t = at(st, e.x, e.y); if (!t) return 'miss'; A.drag.grab = { x: t.x - e.x, y: t.y - e.y };
+      t.home = t.home || { x: t.x, y: t.y }; t.wait = 0; st.press = { x: e.x, y: e.y }; take(st, t); return null; },
+    up: (e, st) => { if (!st.held) return null; const t = lay(st), k = under(st, t); if (far(st.press, e.x, e.y) < 16) return 'miss'; // แค่คลิก
+      if (k < 0 || st.targets.some((o) => o.done && o.k === k)) return null; // วางพักไว้ตรงไหนก็ได้
+      if (k !== t.k) { Object.assign(t, t.home); t.shake = 0.5; return 'miss'; }
+      snap(st, t); if (!st.free(t)) { t.wait = 1; return null; } return t; },
+    // ตรงช่องแล้วแต่ยังเอียง รอเพื่อนหมุน
+    tick: (st) => { if (st.held && In.button !== 'left') lay(st); return st.targets.filter((t) => t.wait && !t.done && t !== st.held && st.mate(t)).slice(0, 1)
+      .map((t) => snap(st, t)); },
+    above: (c, st) => {
+      const { cols, w, h: s } = st.kit, y = -slide(st), W = cols * w, h = st.held, p = h && seat(), e = show(st.targets[0]), full = st.phase !== 'play';
+      U.put(c, 'album' + cols, W + 100, s * 2 + 100, MID[0], MID[1] + y, 1, (d) => { V.piece(d, V.box2(-W / 2 - 20, -s - 20, W + 40, s * 2 + 40, 16),
+        '#a8683c', 9);
+        d.fillStyle = '#6b4a63'; V.box2(-W / 2 - 6, -s - 6, W + 12, s * 2 + 12, 8)(d); d.fill(); d.setLineDash([12, 10]); d.lineWidth = 4;
+        d.strokeStyle = 'rgba(255,246,214,.5)'; for (let k = 0; k < cols * 2; k++) { V.box2(-W / 2 + (k % cols) * w + 10, (k < cols ? -s : 0) + 10, w - 20,
+          s - 20,
+          10)(d); d.stroke(); } });
+      const k = p ? under(st, p) : -1; if (k >= 0) { const q = hole(st.kit, k); c.strokeStyle = '#ffcf4a'; c.lineWidth = 8; c.setLineDash([14, 10]);
+        V.box2(q.x - w / 2 + 9, q.y - s / 2 + 9, w - 18, s - 18, 10)(c); c.stroke(); c.setLineDash([]); }
+      const got = st.targets.filter((t) => t.done), rest = st.targets.filter((t) => !t.done && t !== h);
+      got.forEach((t) => tile(c, st, t, t.x, t.y + y, 0, 1 + Math.sin(t.jump * 3.14) * 0.08));
+      if (full) { const a = soft((st.t - Math.max(...got.map((t) => t.at))) * 1.6); c.globalAlpha = a; c.drawImage(shot(st.kit), MID[0] - W / 2,
+        MID[1] - s + y, W,
+        s * 2); c.globalAlpha = 1; }
+      rest.forEach((t) => { const x = t.x + (t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0), next = !st.plan.secret && t === st.targets[st.next];
+        tile(c, st, t, x, t.y, spin(st, t) + (t.wait ? 0 : t.tilt), (t.wait ? 1 : 0.86) * e * (next ? 1.03 : 1)); });
+    },
+    front: (c, st) => { const h = st.held; if (h) { const p = seat(); tile(c, st, h, p.x, p.y, spin(st, h), 1); } },
+    point: (st, t, h) => { const q = hole(st.kit, t.k); if (st.held) return teach(st, h) && st.mate(t) ? { ...q, r: 60, side: 'up' } : null;
+      return t.wait ? null : { x: t.x, y: t.y, r: t.s * 0.5, path: [[t.x, t.y], [q.x, q.y]] }; },
+    bot: (st, t) => { const q = hole(st.kit, t.k); return t.wait ? null : [{ do: 'drag', x: t.x, y: t.y, to: [[q.x, q.y]] }]; }
+  };
+  // มุมของชิ้น เล่นคนเดียวตั้งตรงเสมอ
+  const spin = (st, t) => { const want = two() ? (t.turns || 0) * 90 : 0; t.ang = ease(st, t.ang === undefined ? want : t.ang, want, 12);
+    return (t.ang * 3.1416) / 180; };
+
+  // ---- เป็ดแม่ลูกข้ามทาง  คนเดียว: เดินเมื่อรถมาจอดรอและเด็กยังกดค้าง  สองคน: เดินไปมาเอง คนแป้นกด Space ให้รอข้างทาง (งาน quack)
+  const cross = () => C.zones.s3z3.move.cross[Game.rounds.level('s3z3')], side = (t) => t.walk === 0 || t.walk === 1;
+  const near = (st, t) => t === st.targets[st.next] && t.d - st.cart.d < 90;
+  Object.assign(A.road, {
+    crossed: (st, t) => (two() ? !!st.hush && side(t) : t.walk >= 1), near, left: (t) => ((1 - t.walk) * cross() * 1150) / C.speed + 120,
+    march: (st, t, dt) => { if (!t.ducks || t.done || st.phase !== 'play') return; if (two()) { if (t.rest > 0) { t.rest -= dt; return; }
+      if (st.hush && side(t)) return; if (side(t)) t.dir = t.walk ? -1 : 1; t.walk = Math.max(0, Math.min(1, t.walk + ((t.dir || 1) * dt) / cross()));
+      if (side(t)) t.rest = 0.5; } else if (near(st, t) && st.held) { t.walk = Math.min(1, t.walk + dt / cross()); Hint.busy(); } },
+    flock: (c, st, t) => { // แม่นำ ลูกสามตัวตามห่าง ๆ พ้นทางแล้วค่อย ๆ เดินจากไป
+      const { x, back, front } = t.ducks, y = slide(st), gone = t.done ? Math.max(0, 1 - (st.t - t.at) / 1.1) : 1; if (!gone || t.show < 0.5) return;
+      const move = !Scene.lite && !side(t) && (two() || st.held), list = [3, 2, 1, 0].map((i) => { const u = soft(t.walk * 1.45 - i * 0.15); return [i,
+        x + i * 30 + 10 - (t.done && !two() ? (1 - gone) * 50 : 0), back + (front - back) * u - (move ? Math.abs(Math.sin(st.t * 9 + i)) * 6 : 0)]; });
+      c.globalAlpha = gone; list.sort((a, b) => a[2] - b[2]).forEach(([i, dx, dy]) => paste(c, cut('duck' + !i, 170, 140, D.duck(i > 0)), dx, dy + y - 24, 160,
+        132)); c.globalAlpha = 1; if (st.phase !== 'play' || t.done || !near(st, t)) return; const say = two() ? st.hush && side(t) ? T.ducks.ok : ''
+        : t.walk < 1 ? T.ducks.quack : ''; if (say) U.put(c, 'say' + say, 240, 80, Math.min(1010, x + 176), back - 56 + y, 1, (d) => { const w = U.width(d,
+          say, 27) + 32;
+        V.piece(d, V.box2(-w / 2, -25, w, 50, 14), two() ? '#9adcf4' : '#fff6e2', 6); U.text(d, say, 0, 10, 27); });
+      if (!two() && t.walk < 1) { const b = A.road.body(st); U.putSign(c, b.x, b.y - 66, 'up', st.held ? T.ducks.wait : T.ducks.hold, ''); } }
+  });
+
+  // ---- วาดทางเอง: กดค้างลากจากธงเริ่มไปธงตลาด ทางเลี้ยวได้ไม่แคบเกินไป ปล่อยแล้วต่อจากปลายได้  สองคน: รถเดินตามทางที่วาดได้เลย (งาน drive)
+  const tail = (R) => R[R.length - 1], MAX = 700;
+  const extend = (st, x, y) => { const k = st.kit, R = k.road; x = Math.max(196, Math.min(1080, x)); y = Math.max(458, Math.min(592, y));
+    for (let i = 0; i < 300 && R.length < MAX; i++) { const e = tail(R), dx = x - e[0], dy = y - e[1]; if (Math.hypot(dx, dy) < 26) break;
+      let d = Math.atan2(dy, dx) - k.aim; d = Math.atan2(Math.sin(d), Math.cos(d)); k.aim += Math.max(-0.24, Math.min(0.24, d));
+      R.push([e[0] + Math.cos(k.aim) * STEP, Math.max(456, Math.min(594, e[1] + Math.sin(k.aim) * STEP))]); }
+    const e = tail(R), g = k.goal; if (far({ x: g[0], y: g[1] }, x, y) > 62 && far({ x: g[0], y: g[1] }, ...e) > 40) return;
+    const n = Math.max(1, Math.round(Math.hypot(g[0] - e[0], g[1] - e[1]) / STEP)); for (let i = 1; i <= n; i++) R.push([e[0] + ((g[0] - e[0]) * i) / n,
+      e[1] + ((g[1] - e[1]) * i) / n]); k.full = true; st.held = null; Hint.busy(); };
+  const measure = (st) => { st.targets[0].d = (st.kit.road.length - 1) * STEP; };
+  A.sketch = {
+    how: 'hold', begin: (st) => { A.road.begin(st); measure(st); },
+    // ลบทางทั้งหมด รถกลับมาที่ธงเริ่ม
+    clear: (st) => { const k = st.kit; k.road = k.tail = [k.start.slice()]; k.full = false; k.aim = 0; k.pile = []; k.fruits.forEach((f) => { f.got = 0; });
+      st.held = null; st.cart = { d: 0, out: 0, told: 0 }; measure(st); },
+    down: (e, st) => { if (!left(e)) return null; const k = st.kit; if (k.full) { if (two()) { st.free(st.targets[0]); return null; } return A.road.down(e,
+      st); }
+      const q = tail(k.road); if (far({ x: q[0], y: q[1] - 20 }, e.x, e.y) > 96) return 'miss'; st.held = st.targets[0]; Hint.busy(); return null; },
+    move: (e, st) => { if (!st.held) return null; if (st.kit.full) return A.road.move(e, st); extend(st, e.x, e.y); measure(st); return null; },
+    up: (e, st) => { if (st.held && st.kit.full) return A.road.up(e, st); st.held = null; return null; },
+    tick: (st) => { const k = st.kit, p = A.road.on(k.road, st.cart.d); k.fruits.forEach((f) => { if (!f.got && k.road.length > 3 && far(f,
+      ...p) < 56) { // รถผ่านผลไม้ก็เก็บไปด้วย
+        f.got = st.t; k.pile = [...k.pile, f.need]; } }); if (!k.full) { if (In.button !== 'left') st.held = null; return []; } return A.road.tick(st); },
+    above: (c, st) => { const k = st.kit, y = slide(st), flag = (p, t, col) => U.put(c, 'flag' + t, 240, 240, p[0], p[1] + y, show(st.targets[0]) || 0.01,
+      (d) => D.wayFlag(t, col)(d)); if (st.phase === 'play' && !k.full) { const e = tail(k.road); c.strokeStyle = 'rgba(255,246,214,.7)'; c.lineWidth = 6;
+        c.setLineDash([14, 14]); c.beginPath(); c.moveTo(...e); c.quadraticCurveTo((e[0] + k.goal[0]) / 2, Math.min(e[1], k.goal[1]) - 40, ...k.goal);
+          c.stroke();
+        c.setLineDash([]); }
+      const fruits = () => k.fruits.forEach((f) => { const u = f.got ? Math.min(1, (st.t - f.got) / 0.3) : 0, b = A.road.body(st); if (u < 1) fruit(c, f.need,
+        f.x + (b.x - f.x) * u, f.y + y + (b.y - 20 - f.y) * u, 50 * show(st.targets[0])); });
+      A.road.above(c, st); flag([k.start[0] - 22, k.start[1]], T.sketch.from, '#a8e4b8');
+      flag([k.goal[0] + 18, k.goal[1] + 8], T.sketch.to, '#ffcf4a'); fruits(); },
+    point: (st, t, h) => { const k = st.kit; if (k.full) return two() ? null : A.road.point(st, t, h); if (st.held) return null; const e = tail(k.road),
+      g = k.goal;
+      return { x: e[0], y: e[1], r: 58, side: 'up', path: [0, 0.25, 0.5, 0.75, 1].map((u) => [e[0] + (g[0] - e[0]) * u, e[1] + (g[1] - e[1]) * u
+        - Math.sin(u * 3.14) * 40]) }; },
+    bot: (st, t) => { const k = st.kit; if (k.full) return two() ? null : A.road.bot(st, t); const e = tail(k.road), g = k.goal;
+      return [{ do: 'drag', x: e[0], y: e[1] - 10, to: [[(e[0] + g[0]) / 2, 500], g], steps: 8 }]; }
+  };
+  ['jig', 'sketch'].forEach(timed);
 })();
 </script>
 <script>
@@ -3656,7 +3930,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
   let shown = 0; // ปิดหน้าต่างเป็นมากี่ครั้งแล้ว สองครั้งแรกชี้ปุ่ม ✕ ให้เห็นเลย
   Desk.neat = (t) => { let left = false; return { ...t, at: t.at, begin: () => { left = false; if (t.begin) t.begin(); },
-    ask: () => (left ? T.desk.neat : t.ask), pic: t.pic, now: () => (left ? Desk.last() : t.now ? t.now() : t.at), how: () => (left ? 'left' : t.how()),
+    ask: () => (left ? T.desk.neat : typeof t.ask === 'function' ? t.ask() : t.ask), pic: t.pic,
+    now: () => (left ? Desk.last() : t.now ? t.now() : t.at), how: () => (left ? 'left' : t.how()),
     to: t.to && (() => (left ? null : t.to())), show: () => left && shown < 2,
     ok: (e) => { if (left) { if (Desk.last()) return null; shown++; return true; } const r = t.ok(e); if (r !== true) return r;
       left = true; return Desk.last() ? 'step' : true; },
@@ -3864,7 +4139,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const Game = window.Game, Art = window.Art, D = Art.paperProps, shuffle = Game.rounds.shuffle, Z = Game.config.zones, F = Game.stage.acts.liftAt.base;
   const mole = (c, mood, x, y, w) => c.drawImage(Art.friend('mole', mood).img, x - w / 2, y - w / 2, w, w), icon = (c, on) => mole(c, on ? 'awake' : 'sleep',
     0, -8, 150);
-  const wab = (S, c, s) => s.duo || (s.show && s.way === 'make') || S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
+  const wab = (S, c, s) => s.duo || S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
   // ประตู 5 แบบ สองแบบหลังเป็นกระดิ่ง
   const DOORS = [['knock', 0], ['knock', 1], ['knock', 2], ['bell', 2], ['bell', 0]];
   const door = (c, k, kind, sym) => { const [n, col] = DOORS[kind]; c.save(); c.translate(0, 118); D.door(k === 'on' ? 'open' : n, col, sym)(c); c.restore();
@@ -3900,10 +4175,28 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
     return { list: at.map((p, i) => { const kind = homeKind(pick[i], set); return { s, kind, bell: kind % 5 > 2, ask: D.marks[pick[i]],
       x: Math.round(744 + (p - (all - 1) / 2) * wide + (rnd() - 0.5) * 6), y: Math.round((p % 2 ? 498 : 512) - s * 1.18) }; }),
     order: [...Array(len).keys()] }; };
-  // เพลง: ห่วง 3 บาน กระดิ่ง 1 บาน สลับที่ทุกเพลง
-  const TINT = ['#3fb3ae', '#ff7a55', '#8f7cf0', '#ffb52e'], band = ({ size }, rnd, n, set) => { const at = shuffle([0, 1, 2, 3], rnd), bell = 3 + (set % 2);
-    return { list: at.map((p, i) => ({ s: size, kind: i < 3 ? i : bell, bell: i === 3, tint: TINT[i], x: Math.round(472 + p * 170 + (rnd() - 0.5) * 16),
-      y: Math.round((p % 2 ? 484 : 496) - size * 1.18) })) }; };
+  // ขบวนช่าง: ห่วง 3 บาน กระดิ่ง 1 บาน สลับที่ทุกขบวน หมวกเหนือประตูบอกว่าใครจะออกมา
+  const band = ({ size }, rnd, n, set) => { const at = shuffle([0, 1, 2, 3], rnd), bell = 3 + (set % 2);
+    return { list: at.map((p, i) => ({ s: size, kind: i < 3 ? i : bell, bell: i === 3, x: Math.round(472 + p * 170 + (rnd() - 0.5) * 16),
+      y: Math.round((p % 2 ? 330 : 322) + (rnd() - 0.5) * 6) })) }; };
+  const slot = (i) => 300 + i * 118, soft = (u) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+  // ช่างเดินจากประตูมาเข้าแถว ครบแล้วเดินพาเหรดไปทางขวา มีกระดาษโปรย
+  const parade = (c, st, up) => { const fin = st.phase !== 'play', go = fin ? st.t - st.show : 0, still = Game.scene.lite; if (st.phase === 'over') return;
+    st.targets.forEach((t, i) => { if (t.show >= 1) U.put(c, 'hat' + i, 120, 70, t.x, t.y - 1.2 * t.s - 24 + up - (t.jump && !still ? Math.sin(t.jump * 3.14)
+      * 14 : 0), 0.74, D.cap(i)); });
+    for (let i = fin ? 9 : st.made.length; i < st.plan.len(); i++) { c.setLineDash([10, 9]); c.strokeStyle = 'rgba(255,246,214,.65)'; c.lineWidth = 5;
+      V.disc(slot(i), 600 + up, 40, 11)(c); c.stroke(); c.setLineDash([]); }
+    st.made.forEach((m, i) => { const u = still ? 1 : (st.t - m.at) / 0.9, e = soft(u), x = m.t.x + (slot(i) - m.t.x) * e + Math.min(130, go * 52),
+      hop = still ? 0 : fin ? Math.abs(Math.sin(go * 5 + i * 1.57)) * 18 : u < 1 ? Math.abs(Math.sin(u * 12.6)) * 12 : 0, k = 0.5 + 0.28 * e;
+      U.put(c, ['worker', m.k, m.tool].join(), 260, 260, x, 420 + 186 * e - 64 * k + up - hop, k, (d) => { d.translate(0, 64);
+        D.worker(m.k, m.tool)(d); }); });
+    if (fin) for (let i = 0; i < 40; i++) { const y = still ? 110 + ((i * 131) % 330) : 100 + ((i * 131 + go * (80 + (i % 5) * 18)) % 420); c.save();
+      c.translate(210 + ((i * 397) % 860), y); c.rotate(i + (still ? 0 : go * 2)); c.fillStyle = D.CAP[i % 4]; c.fillRect(-8, -4, 16, 8); c.restore(); } };
+  // ประตูเปิดแล้วเห็นบ้านว่าง เพราะช่างออกมาเข้าแถวแล้ว
+  const row = { layout: band, above: parade, slot, duo: 'gear', shown: T.parade,
+    look: (c, k, kind) => { if (k !== 'on') { door(c, k, kind); return; } c.save(); c.translate(0, 118); D.door('open', DOORS[kind][1])(c); c.restore(); },
+    card: (c) => [0, 1, 3].forEach((k, i) => { c.save(); c.translate(-62 + i * 62, 54); c.scale(0.5, 0.5); D.worker(k, [1, 3, 4][i])(c); c.restore(); }),
+    cast: (c, S, s) => { if (!s.duo) Game.duo.fly(c, 232, 400, 96, s.fin || s.clear ? 'happy' : 'normal', s.t); } };
   // ชั้นละหนึ่งคน go = ลำดับชั้น  code เลือกลำดับกับฝั่ง คนละชุดได้คนละแบบ
   const PERM = [[0, 2, 1], [1, 0, 2], [2, 1, 0], [0, 1, 2], [2, 0, 1], [1, 2, 0]], stops = ({ len, size }, rnd, n,
     set) => { const code = (set * 7 + n * 5) % 48,
@@ -3968,7 +4261,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
       z1: { act: 'knock', duo: 'porch', ways: { main: {},
         order: { kinds: (set) => [0, 1, 2, 3, 4, 5].map((j) => homeKind(j, set)), look: (c, k, kind) => door(c, k, kind % 5, D.marks[Math.floor(kind / 5)]),
           layout: homes, page: { title: title('s2z1'), row: (c, t) => D.mark(t.ask, 0, 0, 0.72)(c) } },
-        make: { layout: band, tint: (t) => ({ t: t.bell ? '1' : '2', col: t.tint }) } }, kinds: 5, box: [168, 236], firstY: 372, layout: street,
+        make: row }, kinds: 5, box: [168, 236], firstY: 372, layout: street,
           leave: 'down', look: (c, k, kind) => door(c, k, kind), icon,
         props: [{ art: 'toolrack', x: -330, z: 1.95, k: 1.1, at: 0.3 }, { art: 'bench', x: 520, z: 1.5, k: 1, at: 0.6 }],
         cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'mole', 'awake', 180, 1010, 1.12, s.hop(0)); } },
@@ -4004,9 +4297,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 })();
 </script>
 <script>
-// ด่าน 3 สวนผลไม้: เก็บลงตะกร้า ลากใส่รถ ไปตลาด จอจริง  ท่าทั้งหมดอยู่ใน js/drag.js
+// ด่าน 3 สวนผลไม้: เก็บลงตะกร้า ลากใส่รถ ไปตลาด จอจริง  ท่าทั้งหมดอยู่ใน js/drag.js และ js/drag-more.js
 (function () {
-  const Game = window.Game, Art = window.Art, D = Art.paperProps, shuffle = Game.rounds.shuffle, Z = Game.config.zones, A = Game.stage.acts;
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, shuffle = Game.rounds.shuffle, C = Game.config,
+    Z = C.zones, A = Game.stage.acts, Scene = Game.scene;
   const KIND = ['apple', 'pear', 'plum'], own = { bare: true, kinds: 1, look: () => 0 }; // own = ท่าวาดของเองทั้งหมด
   const wab = (S, c, s) => s.duo || S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
   // ผลไม้ n ผล มีครบทุกชนิดใน list อย่างน้อยอย่างละผล
@@ -4023,10 +4317,13 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // z2: ผลไม้อยู่ห่างรถตามช่วง far ของฉาก บนต้นหรือตกอยู่บนหญ้า ไม่ทับรถ อืด และวับ
   const CARTS = [[640], [480, 760], [560, 780], [470, 800], [800, 460]], Y = 505,
     CROWN = [[350, 248, 136, 62], [698, 268, 84, 38], [927, 276, 76, 38]], // พุ่มไม้สามต้น
-    free = (x, y, cx) => CROWN.some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((y - b) / h) ** 2 < 1) || (y > 440 && x > 370 && Math.abs(x - cx) > 170
-    && !(x > cx && x < cx + 350));
-  const haul = (sizes, avoid, rnd, n, set) => { const cx = CARTS[n][set % CARTS[n].length] + Math.round((rnd() - 0.5) * 20), [lo, hi] = Z.s3z2.far[n],
-    need = mix(sizes.length, KIND, rnd); let list = [];
+    onGround = (x, y, cx) => CROWN.some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((y - b) / h) ** 2 < 1) || (y > 440 && x > 370 && Math.abs(x - cx) > 170
+    && !(x > cx && x < cx + 350)),
+    // ตามใบสั่ง: ต้นไม้หลบไปขวา ใบสั่งอยู่ซ้ายบน
+    offSlip = (x, y, cx) => (((x - 520) / 132) ** 2 + ((y - 250) / 62) ** 2 < 1 && x > 442) || ((x - 927) / 76) ** 2 + ((y - 276) / 38) ** 2 < 1
+      || (y > 440 && y < 540 && x > 380 && x < cx - 170);
+  const haul = (sizes, avoid, rnd, n, set, bill) => { const cx = bill ? 800 + (set % 3) * 14 : CARTS[n][set % CARTS[n].length] + Math.round((rnd() - 0.5) * 20),
+    [lo, hi] = bill ? Z.s3z2.order.far : Z.s3z2.far[n], free = bill ? offSlip : onGround, need = bill || mix(sizes.length, KIND, rnd); let list = [];
     const fill = () => { list = []; sizes.forEach((s, i) => { let best = null; for (let k = 0; k < 400; k++) {
       const x = 215 + rnd() * 850, y = 180 + rnd() * 370, d = Math.hypot(x - cx, y - Y + 40); if (!free(x, y, cx) || d < lo || d > hi) continue;
       const room = Math.min(160, ...list.map((o) => Math.hypot(o.x - x, o.y - y))); if (!best || room > best.room) best = { x: Math.round(x), y: Math.round(y),
@@ -4037,13 +4334,14 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   // z3: ความสูงของทางที่ 7 จุด 0 = ริมรั้ว 1 = หน้าเวที กลับบนล่างได้อีกเท่าตัว
   const WAVE = [[0.9, 0.95, 0.1, 0.1, 0.8, 0.9, 0.5], [0.1, 0.1, 0.9, 0.2, 0.95, 0.3, 0.5], [0.9, 0.2, 0.2, 0.95, 0.9, 0.1, 0.6],
     [0.5, 0, 0.6, 1, 0.3, 0.1, 0.7], [0.2, 0.9, 0.1, 0.9, 0.1, 0.9, 0.6], [0.6, 0.6, 0, 0.7, 1, 0.4, 0.2]];
+  // เส้นทางผ่าน 7 จุด deep = ลงจากริมรั้วได้กี่พิกเซล  lane = ช่วงที่รถวิ่ง all = วาดทั้งเส้น
+  const path = (h, rnd, deep) => { const q = h.map((v, i) => [260 + i * 110 + (rnd() - 0.5) * 24, 474 + v * deep + (rnd() - 0.5) * 8]),
+    all = A.road.trace([[150, q[0][1]], ...q, [1030, 560], [1130, 570]]), from = all.findIndex((p) => p[0] >= 264), to = all.findIndex((p) => p[0] >= 850);
+    return { all, lane: all.slice(from, to + 1) }; };
   const lane = (sizes, avoid, rnd, n, set) => {
     const k = (set * 5 + n * 3) % 12, up = k > 5, h = n ? WAVE[k % 6].map((v) => (up ? 1 - v : v)) : Array(7).fill(0.12 + set * 0.07),
       lv = Game.rounds.level('s3z3'),
-      wide = Z.s3z3.wide[n] * (n > 1 ? [1.15, 1, 0.92][lv] : 1), q = h.map((v, i) => [260 + i * 110 + (rnd() - 0.5) * 24, 474 + v * 100 + (rnd() - 0.5) * 8]);
-    const all = A.road.trace([[150, q[0][1]], ...q, [1030, 560], [1130, 570]]),
-      from = all.findIndex((p) => p[0] >= 264), to = all.findIndex((p) => p[0] >= 850),
-      road = all.slice(from, to + 1), L = (road.length - 1) * A.road.step;
+      wide = Z.s3z3.wide[n] * (n > 1 ? [1.15, 1, 0.92][lv] : 1), { all, lane: road } = path(h, rnd, 100), L = (road.length - 1) * A.road.step;
     return { kit: { road, tail: all, wide }, list: sizes.map((s, i) => { const d = i === sizes.length - 1 ? L : Math.round(L * ((i + 1) / sizes.length
       + (rnd() - 0.5) * 0.08)), p = A.road.on(road, d), e = A.road.on(road, d - 12), a = Math.atan2(p[1] - e[1], p[0] - e[0]) + 1.571, r = wide / 2 + 12;
     return { s, d, x: Math.round(p[0]), y: Math.round(p[1]), a: [p[0] - Math.cos(a) * r, p[1] - Math.sin(a) * r],
@@ -4052,6 +4350,78 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const keeper = (c) => { const st = Game.stage.now, i = Math.max(0, st.next), t = st.targets[i], p = i ? st.targets[i - 1] : t,
     u = Math.min(1, i ? (st.t - p.at) / 0.6 : 1), e = Game.scene.lite ? 1 : u * u * (3 - 2 * u), open = A.road.open(st, t);
   Game.duo.fly(c, p.a[0] + (t.a[0] - p.a[0]) * e - 6, p.a[1] + (t.a[1] - p.a[1]) * e - (open ? 74 : 58), 88, open ? 'happy' : 'normal', st.t); };
+
+  // ---- วิธีเล่นซ้ำ
+  const Q = Art.paper, V = Art.view, U = Art.board, T = Game.text, R = Game.rounds;
+  // ใบสั่ง len ผล ชนิดละไม่เกิน 3 และผลหลอกอีก  คืนชนิดของผลทั้งหมด len ผลแรกคือที่สั่ง
+  const bill = (len, all, rnd) => { const kinds = shuffle(KIND, rnd).slice(0, Math.min(3, len)), want = [...kinds]; while (want.length < len) {
+    const k = kinds[Math.floor(rnd() * kinds.length)]; if (want.filter((q) => q === k).length < 3) want.push(k); }
+  return [...want, ...mix(all - len, shuffle(KIND, rnd).slice(0, 2), rnd)]; };
+  const page = (id) => ({ title: T.slip[id], w: 226, h: 250, sum: (c, k) => { c.scale(0.5, 0.5); D.fruit(k)(c); } });
+  const GROVE = TREE.map(([x, y], i) => (i < 7 ? [x + 118, y] : [x, y])); // ต้นซ้ายขยับหลบใบสั่ง
+  const pickList = ({ len, all, size }, rnd) => { const need = bill(len, all, rnd), at = shuffle(GROVE, rnd); return { order: [...Array(len).keys()],
+    kit: { want: true, bins: [{ need: 'apple', sign: T.who3, x: 780, y: 520 }] }, list: need.map((k, i) => ({ s: size, need: k,
+      x: at[i][0] + Math.round((rnd() - 0.5) * 4), y: at[i][1] + Math.round((rnd() - 0.5) * 4) })) }; };
+  const shipList = ({ len, all, size }, rnd, n, set) => { const need = bill(len, all, rnd), got = haul(Array(all).fill(size), [], rnd, n, set, need);
+    const list = got.list, order = []; need.slice(0, len).forEach((k) => order.push(list.findIndex((t, i) => t.need === k && !order.includes(i))));
+    return { list, order, kit: { ...got.kit, want: true } }; };
+  // จำว่าอยู่ใบไหน: เปิดให้ดูทุกใบ ปิดฝา แล้ววาง
+  const recall = (st) => { const cfg = { ...C.ways.memo, ...Z.s3z1.memo }, lv = () => R.level('s3z1'); let wait = 0; const look = () => { st.phase = 'show';
+    wait = cfg.look[lv()]; st.fresh = true; }; return { count: cfg.lens.length, secret: true, begin: look, look: () => { if (st.phase === 'play') look(); },
+    make: (n, rnd) => { const kinds = shuffle(KIND, rnd), at = shuffle(TREE, rnd), need = mix(cfg.lens[n], kinds, rnd); return { kit: { lids: true,
+      bins: kinds.map((k, i) => ({ need: k, x: ROW[2][i], y: 520 })) }, list: need.map((k, i) => ({ s: cfg.size[lv()], need: k,
+        x: at[i][0] + Math.round((rnd() - 0.5) * 4), y: at[i][1] + Math.round((rnd() - 0.5) * 4) })) }; },
+    tick: (dt) => { if (st.phase !== 'show' || Scene.open < 0.95 || st.targets.some((t) => t.show < 1)) return; wait -= dt; if (wait > 0) return;
+      st.phase = 'play'; st.fresh = true; st.intro(); },
+    low: () => (/play|show/.test(st.phase) ? { at: 'corner', say: '', look: T.peek, off: st.phase !== 'play' } : null) }; };
+  // ต่อชิ้นกระดาษ: รูปของชุดเดียวกันห่างกัน 4 รอบถัดไปจึงไม่ได้รูปเดิม
+  const CELL = { 2: [[300, 224], [508, 224], [300, 414], [508, 414]], 3: [250, 395, 540].flatMap((x) => [196, 338, 480].map((y) => [x, y])) };
+  const jigsaw = (st) => { const cfg = Z.s3z2.pic; return { count: cfg.cols.length, clear: cfg.clear, end: cfg.clear,
+    get secret() { return st.n > 0; }, make: (n, rnd) => { const cols = cfg.cols[n],
+    at = shuffle(CELL[cols], rnd); return { kit: { cols, w: 408 / cols, h: 136, pic: (st.set + n * 4) % 12 }, list: shuffle([...Array(cols * 2).keys()], rnd)
+      .map((k, i) => ({ k, ask: (st.set + n * 4) % 12, s: cols === 2 ? 150 : 117, x: at[i][0] + Math.round((rnd() - 0.5) * 10), y: at[i][1]
+        + Math.round((rnd() - 0.5) * 10), tilt: (rnd() - 0.5) * 0.24, turns: 1 + Math.floor(rnd() * 3) })) }; },
+    low: () => (/clear|end/.test(st.phase) ? { say: T.jig[D.JIG[st.kit.pic].name] + '!', big: true } : null) }; };
+  // เป็ดข้ามทาง: ทางไม่ลงต่ำเกิน เป็ดจึงมีที่ยืนทั้งสองข้าง  เป้าสุดท้ายคือตลาด
+  const pond = (st) => { const cfg = Z.s3z3.move; return { count: cfg.lens.length, tick: (dt) => st.targets.forEach((t) => A.road.march(st, t, dt)),
+    above: (c) => st.targets.forEach((t) => { if (t.ducks) A.road.flock(c, st, t); }), make: (n, rnd) => { const k = (st.set * 5 + n * 3) % 12, m = cfg.lens[n],
+      wide = cfg.wide[n], road = path(WAVE[k % 6].map((v) => (k > 5 ? 1 - v : v)), rnd, 62), L = (road.lane.length - 1) * A.road.step, list = [];
+    for (let i = 0; i < m; i++) { const d = Math.round(L * ((i + 0.62) / (m + 0.35) + (rnd() - 0.5) * 0.06)), p = A.road.on(road.lane, d),
+      q = A.road.on(road.lane, d
+      + 96), ys = [0, 30, 60, 90, 120].map((e) => A.road.on(road.lane, d + 60 + e)[1]); list.push({ s: 80, d, x: Math.round(p[0]), y: Math.round(p[1]),
+        walk: 0, rest: i * 0.7, ducks: { x: q[0] - 34, back: Math.min(...ys) - wide / 2 - 26,
+        front: Math.min(606, Math.max(...ys) + wide / 2 + 34) } }); }
+    const e = road.lane[road.lane.length - 1]; list.push({ s: 80, d: L, x: Math.round(e[0]), y: Math.round(e[1]) });
+    return { kit: { road: road.lane, tail: road.all, wide }, list }; } }; };
+  // วาดทางเอง: ธงสองฝั่งกับผลไม้ข้างทางเปลี่ยนที่ทุกครั้ง
+  const sketch = (st) => { const cfg = Z.s3z3.make, S = A.sketch; return { count: cfg.fruits.length, tally: false, clear: cfg.clear, end: cfg.end,
+    look: () => { if (st.phase === 'play') { S.clear(st); st.fresh = true; } }, low: () => (st.phase !== 'play' ? null : { at: 'corner', say: '',
+      look: T.sketch.redo, off: false }), make: (n, rnd) => { const y = () => Math.round(480 + rnd() * 92), start = [326 + Math.round(rnd() * 20), y()],
+      goal = [806 + Math.round(rnd() * 24), y()], m = cfg.fruits[n]; road = [start.slice()]; return { kit: { road, tail: road, start, goal, wide: cfg.wide,
+        aim: 0,
+        full: false, pile: [], fruits: mix(m, KIND, rnd).map((need, i) => ({ need, got: 0, x: Math.round(326 + (480 * (i + 1)) / (m + 1)), y: y() })) },
+      list: [{ s: 80, d: 0, x: goal[0], y: goal[1] }] }; } }; };
+  const card = (x, y, k, f) => (c) => { c.save(); c.translate(x, y); c.scale(k, k); f(c); c.restore(); }, side = (S, c, s) => s.duo || S.actor(c, 'wab', s.fin
+    || s.clear ? 'happy' : 'normal', 104, 924, 1.16, s.hop(1)); // กรอบรูปอยู่ขวาบน วับยืนใต้กรอบ
+  const slipProps = (x, z) => [{ art: 'orchard', x, z, k: 1.5, h: 380 }, { art: 'orchard', x: 520, z: 1.95, k: 1.3, h: 380 }];
+  const WAYS = {
+    pick: { ...own, layout: pickList, page: page('s3z1'), props: slipProps(-152, 1.5) },
+    recall: { ...own, plan: recall, duo: 'place', low: 1, card: (c) => { card(0, 54, 1, D.crate('plum'))(c); card(0, 54, 1, D.lid)(c); } },
+    ship: { ...own, layout: shipList, page: page('s3z2'), duo: 'ship', send: true, props: slipProps(-174, 1.45) },
+    jig: { ...own, plan: jigsaw, act: 'jig', duo: 'spin', props: [], cast: (c, S, s) => side(S, c, s), word: (t, st) => (st.held
+      ? T.place : T.play.s3z2.word(t, st)),
+      card: (c) => { const [v, d] = Q.canvas(408, 272); D.JIG[0].draw(d); [0, 1, 2, 3, 4, 5].forEach((k) => { const x = (k % 3) * 60 - 60 + (k === 5 ? 14 : 0),
+        y = (k > 2 ? 30 : -30) + (k === 5 ? 12 : 0); c.save(); c.translate(x, y); c.rotate(k === 5 ? 0.2 : 0); V.piece(c, V.box2(-29, -29, 58, 58, 5),
+          '#fff8e6', 4);
+        c.drawImage(v, (k % 3) * 136, k > 2 ? 136 : 0, 136, 136, -26, -26, 52, 52); c.restore(); }); } },
+    ducks: { ...own, plan: pond, duo: 'quack', cast: (c, S, s) => { S.friend(c, 'snail', 'awake', 242, 992, 1.12, s.hop(0)); wab(S, c, s); },
+      card: (c) => { [[-6, -8, 0], [-52, 14, 1], [-82, 22, 1], [-112, 30, 1]].forEach(([x, y, k]) => card(x + 34, y, 1.05, D.duck(k))(c)); } },
+    sketch: { ...own, plan: sketch, act: 'sketch', duo: 'drive', word: (t, st) => (st.kit.full ? T.play.s3z3.word(t, st) : T.sketch.draw),
+      cast: (c, S, s) => { S.friend(c, 'snail', 'awake', 200, 1034, 1.4, s.hop(0)); if (!s.duo) S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 100,
+        226, 1.5, s.hop(1)); }, card: (c) => { Q.curve(c, [-84, 40, -30, -80, 20, 110, 70, -4], 30, '#e2ae72'); c.setLineDash([12, 10]);
+        Q.curve(c, [-84, 40, -30, -80, 20, 110, 70, -4], 4, '#fff3d2'); c.setLineDash([]); card(-84, 44, 0.8, D.wayFlag(T.sketch.from, '#a8e4b8'))(c);
+        card(46, 4, 0.8, D.wayFlag(T.sketch.to, '#ffcf4a'))(c); } }
+  };
 
   // ---- จอจริง: ลากรูปผลไม้ใส่แฟ้ม แฟ้มไกลขึ้นทุกข้อ แล้วลากคลุมบรรทัดในรายการซื้อ
   const J = Game.text.desk.fruit, Desk = Game.desktop, NAME = Object.keys(J.pics), REACH = [[8, 9, 10, 11], [16, 17, 18, 19], [24, 25, 26, 27, 28, 30]];
@@ -4084,18 +4454,19 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   Game.stage.add('s3', {
     set: 's3',
     zones: {
-      z1: { act: 'carry', duo: 'belt', ways: { main: own }, keep: true, layout: orchard, leave: 'down',
+      z1: { act: 'carry', duo: 'belt', ways: { main: own, order: WAYS.pick, memo: WAYS.recall }, keep: true, layout: orchard, leave: 'down',
         look: (c) => { c.save(); c.translate(0, 50); D.crate('apple')(c); c.restore(); c.save(); c.translate(0, -48); D.fruit('apple')(c); c.restore(); },
         icon: (c, on) => { c.globalAlpha = on ? 1 : 0.38; c.translate(0, 6); D.fruit('apple')(c); },
         props: [{ art: 'orchard', x: -330, z: 1.5, k: 1.5, h: 380 }, { art: 'orchard', x: 520, z: 1.95, k: 1.3, h: 380 }],
         cast: (c, S, s) => { wab(S, c, s); if (s.fin) S.friend(c, 'snail', 'awake', 230, 1010, 1.05, s.hop(0)); } },
-      z2: { act: 'drag', duo: 'haul', ways: { main: own }, keep: true, layout: haul, leave: 'up',
+      z2: { act: 'drag', duo: 'haul', ways: { main: own, order: WAYS.ship, pic: WAYS.jig }, keep: true, layout: haul, leave: 'up',
         look: (c) => { c.translate(-10, 58); c.scale(0.86, 0.86); D.cart(5)(c); },
         icon: (c, on) => { c.globalAlpha = on ? 1 : 0.38; c.translate(0, 6); D.fruit('pear')(c); },
         props: [{ art: 'orchard', x: -420, z: 1.45, k: 1.5, h: 380 }, { art: 'orchard', x: 560, z: 1.95, k: 1.2, h: 380 },
           { art: 'orchard', x: 120, z: 2.05, k: 1.4, h: 380 }], cast: (c, S, s) => wab(S, c, s) },
-      z3: { act: 'road', duo: 'bar', ways: { main: own }, keep: true, layout: lane, leave: 'down',
-        look: (c) => { D.stall(c); }, icon: (c, on) => { c.globalAlpha = on ? 1 : 0.38; c.translate(-8, 40); c.scale(0.58, 0.58); D.cart(5)(c); },
+      z3: { act: 'road', duo: 'bar', ways: { main: own, move: WAYS.ducks, make: WAYS.sketch }, keep: true, layout: lane, leave: 'down',
+        look: (c) => { c.translate(0, 66); c.scale(0.62, 0.62); D.stall(c); }, icon: (c, on) => { c.globalAlpha = on ? 1 : 0.38; c.translate(-8, 40);
+          c.scale(0.58, 0.58); D.cart(5)(c); },
         props: [{ art: 'stall', x: 470, z: 1.35, k: 1.25 }, { art: 'orchard', x: -520, z: 1.7, k: 1.25, h: 380 },
           { art: 'orchard', x: 60, z: 2.05, h: 380 }],
         cast: (c, S, s) => { S.friend(c, 'snail', 'awake', 242, 992, 1.12, s.hop(0)); if (s.duo) return;
@@ -4187,11 +4558,10 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   function low(e, o) {
     e.hidden = !o; if (!o) return; e.classList.toggle('big', !!o.big);
     e.classList.toggle('up', o.at === 'up'); e.classList.toggle('side', o.at === 'side'); e.classList.toggle('corner', o.at === 'corner');
-      if (e.children.length !== (o.dots ?
-      o.dots.length + 2 : 1)) e.innerHTML = `<span></span>
+    if (e.children.length !== 1 + (o.dots || []).length + !!o.look) e.innerHTML = `<span></span>
       ${(o.dots || []).map((_, i) => `<i>${i + 1}</i>`).join('')}${o.look ? btn('look', o.look, o.icon || 'again') : ''}`, icons(e);
     e.firstChild.textContent = o.say; (o.dots || []).forEach((d, i) => { const b = e.querySelectorAll('i')[i], l = b.classList;
-      if (d && d.t !== undefined) { b.textContent = d.t; b.style.background = d.col; l.toggle('now', d.now); l.toggle('ink', !!d.t); return; } l.toggle('on', !!d); // ช่องของคิดเอง
+      l.toggle('on', !!d);
       l.toggle('blue', !!o.blue && o.blue(i)); });
     if (o.look) e.lastElementChild.disabled = o.off;
   }
@@ -4730,7 +5100,8 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
   const then = (fn) => { if (!after) { fn(); return; } const f = after; after = () => { f(); fn(); }; };
   function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { open('book', sid); then(() => S.say(ui, T.soon)); return; }
-    behind(() => { leave(); Scene.load(Stage.all[sid].set, def.props, sid + z); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
+    behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
+      Scene.load(Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')); Scene.dark = 0.8; const st = Stage.start(sid, z, fresh, way);
       Scene.over = st.over; show('play'); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม

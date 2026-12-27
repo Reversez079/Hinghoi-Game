@@ -150,9 +150,6 @@
       bot: () => { if (!turn()) return null; const k = row().indexOf(want()) - at; return [{ do: 'key', key: k ? LR[+(k > 0)] : 'Space' }]; } };
   };
   Duo.jobs.pick = (st) => frame(st, T.duo.pick, () => mine(st), () => st.next, (t) => st.hit(t)); // จำลำดับ
-  // เล่นตามที่เพื่อนแต่ง
-  Duo.jobs.echo = (st) => frame(st, T.duo.echo, () => st.phase === 'play' && !!st.echo && st.beat < st.made.length, () => st.made[st.beat],
-    (t) => st.plan.beat(t));
   Duo.jobs.steer = (st) => { // ต่อเป็นภาพ: กดลูกศรไปทางดวงถัดไป เส้นเฉียงรับทั้งสองทิศที่ใกล้
     const turn = () => mine(st), way = () => { const a = st.targets[st.next - 1], b = st.targets[st.next], x = b.x - a.x, y = b.y - a.y,
       s = [[Math.abs(x), LR[+(x > 0)]], [Math.abs(y), y > 0 ? 'ArrowDown' : 'ArrowUp']].sort((m, n) => n[0] - m[0]); return s[1][0] > s[0][0] * 0.4
@@ -164,7 +161,8 @@
         Duo.cap(c, way()[0], t.x + (t.x > 640 ? 1 : -1) * (t.s * 0.5 + 46), t.y, st.t); },
       bot: () => (turn() ? [{ do: 'key', key: way()[0] }] : null) };
   };
-  Duo.BY = { memo: 'pick', pic: 'steer', move: 'hush', dark: 'torch', order: 'slip', make: 'echo' }; // งานประจำวิธีเล่น
+  Duo.BY = { memo: 'pick', pic: 'steer', move: 'hush', dark: 'torch', order: 'slip' }; // งานประจำวิธีเล่น คิดเองใส่ duo ของวิธีเอง
+  Duo.kit = { KEY, LR, ALL, BLUE, held, space, left }; // ให้ js/duo-more.js ใช้
 
   // ---- ของที่ใช้ร่วม
   // ปุ่มใหญ่บนเวที เด้งบอกว่าต้องกดอะไร

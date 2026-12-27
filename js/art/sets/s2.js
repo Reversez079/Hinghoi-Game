@@ -99,4 +99,12 @@
     c.beginPath(); if (on) { c.arc(0, y + 14, 10, 0.15, 3); c.closePath(); c.fillStyle = '#c23b3f'; c.fill(); } else { c.arc(0, y + 30, 9, 3.5, 5.93);
       c.lineWidth = 4.5;
       c.strokeStyle = I; c.stroke(); } };
+  // ขบวนช่าง: หมวกสีเดียวกับประตู และของที่ถือ tool 0 = ค้อนของช่างเอง  จุด 0,0 อยู่ที่เท้า
+  D.CAP = ['#3fb3ae', '#ff7a55', '#8f7cf0', '#ffcf4a'];
+  D.cap = (k) => (c) => { P(c, (d) => { d.beginPath(); d.arc(0, 0, 36, 3.14, 0); d.closePath(); }, D.CAP[k], 5); P(c, B(-46, -4, 92, 12, 5), D.CAP[k], 4); };
+  D.hold = [null, (c) => { Q.line(c, [[0, 34], [0, -50]], 6, '#8a5430'); P(c, Y([[2, -50], [52, -34], [2, -16]]), '#ffcf4a', 4); },
+    (c) => { c.scale(0.6, 0.6); D.lamp(c, true); }, (c) => { Q.line(c, [[0, 34], [0, -26]], 6, '#8a5430'); c.translate(0, -40); c.scale(0.62, 0.62);
+      D.starDraw(c); }, (c) => { c.scale(0.56, 0.56); D.bloom(true, 0)(c); }];
+  D.worker = (k, tool) => (c) => { c.drawImage(Art.friend('mole', 'awake').img, -88, -162, 176, 176); c.save(); c.translate(-2, -112); D.cap(k)(c);
+    c.restore(); if (tool) { c.translate(58, -62); D.hold[tool](c); } };
 })();
