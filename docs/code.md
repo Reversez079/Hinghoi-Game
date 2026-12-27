@@ -17,7 +17,7 @@
 | js/acts.js | ท่าที่เหลือ `knock` เคาะสองทีหรือกดทีเดียว `lift` หมุนล้อ `tool` เมนูคลิกขวา ช่องทั้งหมดอยู่หัวไฟล์ | มีแล้ว |
 | js/stages/s1.js ถึง s9.js, sp.js, sx.js | แต่ละด่าน ไฟล์ละด่าน | s1, s2, s3, s4 (z2) |
 | js/screens.js | หน้าแรก พัก จบโซน ตั้งค่า ถามวับ | มีแล้ว |
-| js/map.js | แผนที่ รายการโซน และลิงก์ `#s4z2` `#s4z2-2p` | มีแล้ว |
+| js/map.js | แผนที่ หน้าเลือกโซนกับแบบฝึก (ใช้เป็นหน้าจบด้วย) และลิงก์ `#s4z2` `#s4z2-2p` | มีแล้ว |
 | js/app.js | เริ่มเกม วนลูป เปลี่ยนหน้า ตัวชี้ | มีแล้ว |
 | js/art/ | วาดหิ่งห้อย ฉาก ป้าย แป้นพิมพ์ (`paper-board.js`) | มีแล้ว |
 | js/desktop.js, css/desktop.css, js/art/desk-icons.js | จอคอมจำลอง ใช้ร่วมทุกด่าน | มีแล้ว |
@@ -27,7 +27,7 @@
 | js/rounds.js | วิธีเล่นซ้ำ แจกโจทย์ไม่ซ้ำ ปรับระดับ มี `main memo pic move dark` | มีแล้ว |
 | js/rounds-order.js | วิธีกลาง `order` ตามใบสั่ง และ `make` คิดเอง (เรียงแถว หรือแต่งของ) ช่องที่ด่านต้องส่งอยู่หัวไฟล์ | มีแล้ว |
 | js/pics.js | จุดของ 16 รูปในวิธีต่อเป็นภาพ | มีแล้ว |
-| js/players.js | คนเดียว/สองคน หน้าเลือกกี่คน หน้าสลับที่ `Game.players` (`two()` `who()` `due(st)`) | มีแล้ว |
+| js/players.js | คนเดียว/สองคน หน้าสลับที่ `Game.players` (`two()` `who()` `due(st)`) | มีแล้ว |
 | js/duo.js, js/duo-more.js, js/art/paper-wind.js | งานของคนแป้น `Duo.jobs`: `wind warm hush torch porch gate steady beam deck belt haul bar gear ship spin quack drive` ทำพร้อมกัน `pick steer slip place` ผลัดกัน | มีแล้ว |
 | js/panes.js, js/pane-rooms.js, js/duo-pane.js | หน้าต่างกระดาษบนเวที (ท่า `pane`) กติกา `visit clear fit wake` และงานคนแป้น `wave down enter out` | มีแล้ว ด่าน 6-8 ใช้ต่อได้ |
 | js/pane-again.js, js/pane-tiles.js | วิธีเล่นซ้ำของด่าน 5 กติกา `meet pairs seek join` และ `count tile recall roam` อยู่ใน `Pane.ways` งานคนแป้น `notice door glue grow tell freeze` | มีแล้ว |

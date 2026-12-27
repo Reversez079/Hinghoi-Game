@@ -55,8 +55,8 @@
         0, 0.9);
         Game.duo.cap(c, 'KeyC', -48, 92, 0); Game.duo.cap(c, 'KeyV', 48, 92, 0); } }),
       z6: { ways: { main: {} }, keep: true, props: [], desk: { files: true, icons: ['pc', 'bin', 'folder'], pins: ['explorer', 'web', 'note', 'paint'],
-        place: Game.config.zones.s6z6.place }, tasks: files, look: (c) => { at(c, 0, -20, 1.5, D.saveBtn); box(c, 'แมว', 'แมว', 'glow', 0, 66, 0.7); },
-      cast: (c, A, s) => { cast(c, A, s); if (s.fin) window.Art.board.putSign(c, 960, 440, 'up', V.tip, 'key'); } }
+        place: Game.config.zones.s6z6.place }, tasks: files,  cast: (c, A, s) => { cast(c, A, s); if (s.fin) window.Art.board.putSign(c, 960, 440, 'up',
+          V.tip, 'key'); } }
     }
   });
 })();

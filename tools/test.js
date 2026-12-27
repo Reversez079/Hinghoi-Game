@@ -157,16 +157,20 @@ async function dealCheck() {
       false)].join() !== '0,1,2,2,1,1,1,1') out.push('ปรับระดับผิด');
     return [...new Set(out)]; }); need(!bad.length, bad.join('\n')); clean(p);
 }
-async function pickWay() { // จบโซนแล้วเลือกการ์ด พักกลางทาง กลับเข้ามาเล่นต่อ
-  const p = await open({ hash: '#s1z2', speed: 8 });
-  await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); need(await p.locator('.way').count() === Object.keys(await p.evaluate(() =>
-    window.Game.stage.now.def.ways)).length && await p.locator('.way.go').getAttribute('data-go') === 'play:s1:2:memo', 'การ์ดที่ยังไม่ได้เล่นต้องเด่น');
+async function pickWay() { // เลือกแบบไหนก่อนก็ได้ จบแล้วกลับมาหน้าเดิมพร้อมดาวใหม่ พักกลางทาง กลับเข้ามาเล่นต่อ
+  const p = await open({ hash: '#s1', speed: 8 }), page = () => p.evaluate(() => [window.Game.app.page, document.querySelector('.book h2').textContent,
+    [...document.querySelectorAll('.book [data-star]')].map((e) => e.dataset.star).join('')].join(' '));
+  await onPage(p, 'book'); await press(p, 'zone:s1:2'); need(/^book 2\. .* 000$/.test(await page()) && !(await p.evaluate(() => window.Game.save.any())),
+    'กดโซนแล้วต้องเห็นการ์ดของโซนนั้นครบทุกแบบ ' + await page());
+  await press(p, 'play:s1:2:dark'); await onPage(p, 'play'); need(await p.evaluate(() => window.Game.stage.now.way) === 'dark', 'เริ่มที่แบบ 3 เลยต้องได้');
+  await bot(p); await onPage(p, 'done'); need(/^done 2\. .* 001$/.test(await page()), 'จบแล้วต้องกลับหน้าเดิมและดาวติด ' + await page());
+  await press(p, 'zone:s1:3'); need(/^done 3\. .* 000$/.test(await page()), 'หน้าจบต้องเปลี่ยนโซนได้ ' + await page()); await press(p, 'zone:s1:2');
   const shots = sheet ? [await p.screenshot()] : []; await press(p, 'play:s1:2:memo'); await onPage(p, 'play'); need(await p.evaluate(() =>
     window.Game.stage.now.way) === 'memo', 'การ์ดต้องพาไปวิธีที่เลือก'); await bot(p, 20000, (n) => n > 6); await press(p, 'pause'); await press(p,
       'book:s1');
-  await onPage(p, 'book'); await press(p, 'play:s1:2'); await onPage(p, 'ways'); await press(p, 'play:s1:2:memo'); await onPage(p, 'play');
+  await onPage(p, 'book'); need(/^book 2\./.test(await page()), 'กลับจากโซน 2 ต้องเปิดที่โซน 2'); await press(p, 'play:s1:2:memo'); await onPage(p, 'play');
   need(await p.evaluate(() => window.Game.stage.now.n > 0), 'วิธีที่เล่นค้างไว้ต้องเล่นต่อ'); await bot(p); await onPage(p, 'done');
-  need(await p.evaluate(() => window.Game.save.data.stars.s1z2.join()) === 'main,memo', 'ต้องได้ดาววิธีละดวง'); clean(p); return shots;
+  need(await p.evaluate(() => window.Game.save.data.stars.s1z2.join()) === 'dark,memo', 'ต้องได้ดาววิธีละดวง'); clean(p); return shots;
 }
 async function needBoth(way) { // คนเมาส์คนเดียวทำเป้าที่ต้องช่วยกันไม่ได้ และไม่นับว่าพลาด พอเพื่อนไปแล้วเล่นต่อคนเดียวได้
   const p = await open({ hash: `#s1${way}-2p`, speed: 3 }), g = (fn) => p.evaluate(fn), hits = () => g(() => window.Game.stage.now.hits); await onPage(p,
@@ -312,7 +316,8 @@ const SUITES = {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
     await onPage(p, 'home'); await shot(); await press(p, 'map:1'); await onPage(p, 'map'); await shot();
     need(await p.locator('.place').count() === 9 && await p.locator('.spot').count() === 3, 'แผนที่ต้องมี 9 ด่านกับ 3 ที่พิเศษ');
-    await press(p, 'book:s1'); await onPage(p, 'book'); await shot(); await press(p, 'play:s1:3'); await onPage(p, 'play'); await bot(p, 20000, (n) => n === 3);
+    await press(p, 'book:s1'); await onPage(p, 'book'); await shot(); await press(p, 'zone:s1:3'); await press(p, 'play:s1:3:main'); await onPage(p, 'play');
+    await bot(p, 20000, (n) => n === 3);
     const at = () => p.evaluate(() => { const s = window.Game.stage.now; return [s.id, s.n, s.hits].join(); }), was = await at();
     await p.keyboard.press('Escape'); await onPage(p, 'pause', 5000).catch(() => 0); need(await p.locator('[data-go=resume]').count(), 'Esc ต้องพักเกม');
       await shot();
@@ -329,8 +334,9 @@ const SUITES = {
     const p = await open(), shots = [], shot = async () => { await p.waitForTimeout(700); if (sheet) shots.push(await p.screenshot()); };
     const st = (k) => p.evaluate((q) => window.Game.stage.now[q], k), who = () => p.evaluate(() => window.Game.players.who().mouse);
     const two = () => p.evaluate(() => window.Game.players.two()), late = () => p.evaluate(() => { window.Game.save.data.duo.time = 999; });
-    await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await press(p, 'book:s1'); await onPage(p, 'book'); await press(p, 'play:s1:3');
-    await onPage(p, 'who'); await shot(); await press(p, 'mode:1:s1:3'); await onPage(p, 'play'); need(!await two(), 'เลือกคนเดียวต้องได้คนเดียว');
+    await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await press(p, 'book:s1'); await onPage(p, 'book'); await press(p, 'zone:s1:3');
+    await press(p, 'mode:2'); need(await two(), 'เลือกสองคนที่หน้าเลือกโซนได้'); await press(p, 'mode:1'); await press(p, 'play:s1:3:main');
+    await onPage(p, 'play'); need(!await two(), 'เลือกคนเดียวต้องได้คนเดียว');
     await bot(p, 20000, (n) => n === 3); const was = [await st('n'), await st('hits')].join(); await press(p, 'pause'); await shot(); await press(p, 'mode:2');
     await onPage(p, 'play'); need(await two() && [await st('n'), await st('hits')].join() === was, 'เพื่อนมาแล้วด่านต้องไม่เริ่มใหม่');
     await p.waitForTimeout(200); need(await p.evaluate(() => window.Game.app.page) === 'play', 'ต้องไม่สลับกลางฉาก'); await late();
@@ -342,7 +348,7 @@ const SUITES = {
     await late(); await bot(p); await onPage(p, 'swap'); await press(p, 'pause'); await press(p, 'mode:1');
     await onPage(p, 'play'); need(await st('n') > n, 'เพื่อนไปแล้วต้องเล่นต่อที่เดิม'); await bot(p);
     await onPage(p, 'done'); need(!await two(), 'ต้องเหลือคนเดียว');
-    await press(p, 'mode:2'); need(await two() && await p.locator('.way').count() === 3, 'เปลี่ยนจำนวนคนที่หน้าเลือกวิธีได้'); await shot();
+    await press(p, 'mode:2'); need(await two() && await p.locator('.way').count() === 3, 'เปลี่ยนจำนวนคนที่หน้าจบได้'); await shot();
     await press(p, 'play:s1:3:pic'); await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); await press(p, 'play:s1:3:main');
     await onPage(p, 'swap'); clean(p); await p.context().close();
     for (const set of [['z1', 'z2', 'z3-memo'], ['z1-move', 'z2-dark', 'z3-pic'], ['z3', 'z2-memo', 'z1-pic']]) await Promise.all(set.map(needBoth));
@@ -375,7 +381,8 @@ const SUITES = {
         ['#sl-shift-th-2p', 'play', 'sl']); await p.evaluate(() => { window.Game.config.speed = 12; });
     for (const [hash, page, sid] of all) { await p.evaluate((h) => { location.hash = h; }, hash); await onPage(p, page);
       if (page === 'play') need(await p.evaluate(() => window.Game.stage.now.sid) === sid, hash);
-      if (page === 'book') need((await p.locator('.book h2').textContent()).startsWith(sid.slice(1) + '.'), hash + ' เปิดผิดด่าน'); }
+      if (page === 'book') need((await p.locator('.book h2').textContent()).startsWith((/z(\d)/.exec(hash) || [0, 1])[1] + '.')
+        && await p.locator('.rail [data-go^="zone:' + sid + ':"]').count(), hash + ' เปิดผิดด่าน'); }
     clean(p); const q = await open({ hash: '#zzz' }); await onPage(q, 'home'); clean(q);
   },
   // เบราว์เซอร์ไม่ให้เก็บข้อมูล และปิดภาพเคลื่อนไหวของ Windows
@@ -408,10 +415,12 @@ const SUITES = {
         need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
       await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
         await onPage(p, 'map');
-      await check('map'); for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); await check(id); await press(p, 'map');
+      await check('map'); for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); const n = await p.locator('.rail .btn').count();
+        for (let z = 1; z <= n; z++) { await press(p, `zone:${id}:${z}`); await check(id + 'z' + z); } await press(p, 'map');
         await onPage(p, 'map'); }
         await press(p, 'home'); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await p.evaluate(() => {
-          window.Game.players.set(0); window.Game.app.go('play:s1:3'); }); await onPage(p, 'who'); await check('who'); await press(p, 'mode:2:s1:3');
+          window.Game.players.set(0); window.Game.app.go('book:s1:3'); }); await onPage(p, 'book'); await press(p, 'mode:2'); await check('book สองคน');
+        await press(p, 'play:s1:3:main');
         await onPage(p, 'play'); await p.evaluate(() => { window.Game.save.data.duo.turn = true; window.Game.stage.now.rest = true; });
         await onPage(p, 'swap'); await p.keyboard.press('Space'); await check('swap'); await press(p, 'pause'); await check('pause สองคน');
         for (const h of ['#sl', '#sl-shift', '#sl-say', '#sl-shift-en', '#sl-say-th', '#sl-num', '#sl-mix']) { await p.evaluate((x) => { location.hash = x;
@@ -429,7 +438,6 @@ const SUITES = {
       await press(p, 'resume'); await p.evaluate(() => { window.Game.config.speed = 6; }); await bot(p); await check('done');
       await press(p, 'play:s1:3:memo'); await onPage(p, 'play'); await check('memo'); await p.evaluate(() => { location.hash = '#s1'; }); await onPage(p,
         'book');
-      await press(p, 'play:s1:3'); await onPage(p, 'ways'); await check('ways');
       for (const z of ['#s1z4-2p', '#s1z3-memo-2p']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play'); await check(z);
         await p.evaluate(() => window.Game.app.done(window.Game.stage.now)); await check(z + ' จบ'); } clean(p); }));
   },
@@ -457,7 +465,7 @@ const SUITES = {
     for (let i = 1; i <= 10; i++) { await onPage(p, 'play'); await bot(p); await c.send('HeapProfiler.collectGarbage');
       const m = (await c.send('Runtime.getHeapUsage')).usedSize / 1e6;
       const px = await p.evaluate(() => window.made.reduce((n, w) => { const v = w.deref(); return n + (v ? v.width * v.height * 4 : 0); }, 0) / 1e6);
-      log.push([m.toFixed(1), Math.round(px)]); if (i < 10) await press(p, i % 3 ? 'play:s1:3:' + ['main', 'memo', 'pic'][i % 3] : 'next:s1:3');
+      log.push([m.toFixed(1), Math.round(px)]); if (i < 10) await press(p, 'play:s1:3:' + ['main', 'memo', 'pic'][i % 3]);
         if (i % 3 === 0 && i < 10) await p.evaluate(() => {
         location.hash = ''; location.hash = '#s1z3'; }); }
     const [a, b] = [log[3], log[9]]; if (args.includes('--log')) console.log('  หน่วยความจำ [JS MB, ภาพ MB]', JSON.stringify(log));

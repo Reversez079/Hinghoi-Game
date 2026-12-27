@@ -67,24 +67,10 @@
   color: #fff6e2; background: linear-gradient(#3fb3ae, #14686f); border-radius: 10px; box-shadow: 0 0 0 2px var(--gold); }
 @keyframes pin { from { transform: scale(.8) rotate(-4deg); opacity: 0; } }
 
-/* แผ่นพับรายการแสดง: ซ้ายภาพ ขวารายการโซน */
-.book { left: 50%; top: 104px; width: 1060px; height: 566px; display: grid; grid-template-columns: 440px 1fr; gap: 30px; padding: 28px 30px; }
-.book h2 { margin: 12px 0 0; font-size: 42px; line-height: 1.35; }
-.book p { margin: 0; font: 500 26px/1.5 'Noto Sans Thai Looped', sans-serif; }
-.book canvas.big { width: 440px; border-radius: 12px; }
-.zones { display: flex; flex-direction: column; justify-content: center; gap: 24px; }
-.zones .btn { justify-content: flex-start; font-size: 28px; min-height: 72px; padding: 4px 20px; }
-.zones .btn span { flex: none; width: 46px; height: 46px; line-height: 46px; text-align: center; border-radius: 50%; color: #fff6e2;
-  background: linear-gradient(#ff936a, #cf4038); }
-.zones.n5 { gap: 20px; } .zones.n5 .btn { min-height: 66px; }
-
 .panel { top: 150px; padding: 26px 44px 38px; text-align: center; }
 .panel h2 { margin: 0 0 14px; font-size: 44px; line-height: 1.4; }
 .panel p { margin: 0 0 18px; font-size: 30px; }
 .panel .rows .btn { min-width: 320px; }
-.stars { display: flex; justify-content: center; gap: 8px; margin: -6px 0 2px; }
-.stars canvas { width: 92px; height: 92px; animation: pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
-.stars canvas:nth-child(2) { animation-delay: .15s; } .stars canvas:nth-child(3) { animation-delay: .3s; }
 @keyframes pop { from { transform: scale(0) rotate(-60deg); } }
 
 /* ตั้งค่า: เลือกแบบปุ่มติดกัน */

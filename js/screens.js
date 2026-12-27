@@ -27,22 +27,6 @@
     ? btn('mode:1', T.alone) : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
   H.ask = () => `<div class="hang card panel"><h2>${T.askTitle}</h2><p>${T.askBody}</p><p>${T.askTip}</p><div class="row">${btn('resume', T.askBack,
     'play', 'go')}</div></div>`;
-  // เลือกวิธีเล่นรอบต่อไป หลังจบโซน หรือเข้าโซนที่เคยเล่นจบแล้ว วิธีที่ยังไม่ได้เล่นใบแรกเป็นสีอำพัน
-  H.ways = ({ id, sid, z, def }) => { const got = Game.save.data.stars[id] || [], keys = Object.keys(def.ways), next = keys.find((w) => !got.includes(w));
-    return `${S.bar('book:' + sid, 'map', T.zones)}<div class="hang card goal">${T.which}<span class="stars mini" role="img" aria-label="${T.stars}
-      ${got.length}/${keys.length}"></span></div><div class="ways n${keys.length}">${keys.map((w) => `<button class="btn way${w === next ? ' go' : ''}"
-      data-go="play:${sid}:${z}:${w}"><span class="pic" data-way="${w}"></span><b>${w === 'main' ? T.play[id].n : T.ways[w]}</b><em${got.includes(w)
-      ? ' class="on"' : ''}><i data-star="${+got.includes(w)}"></i>${got.includes(w) ? T.got : T.tryIt}</em></button>`).join('')}</div>
-      <div class="ways last">${Game.players.two() ? btn('mode:1', T.one)
-      : btn('mode:2', `<span data-duo></span>${T.two}`)}${btn('map', T.toMap)}${btn(`next:${sid}:${z}`, T.next,
-        '',
-      'nav')}</div>${Game.players.strip()}`; };
-  // มีวิธีให้เลือกหลายวิธีไหม
-  S.many = (def) => Object.keys(def.ways).length > 1;
-  H.done = (st) => (S.many(st.def) ? H.ways(st) : one(st));
-  const one = (st) => `${S.sound()}<div class="hang card panel end"><div class="stars" role="img" aria-label="${T.stars}"></div><h2>${T.done}</h2>
-    <p>${T.can}${st.can}</p><div class="row">${btn('again', T.replay, 'again')}${btn('map', T.toMap, 'map')}${btn(`next:${st.sid}:${st.z}`, T.next, 'play',
-      'go')}</div></div>${Game.players.strip()}`;
   H.set = () => `${S.sq('home', 'home', T.home, 'tl')}<div class="hang card panel"><h2>${T.setTitle}</h2><div class="set">${T.settings.map(([t, k,
     v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
     aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div></div>`;
@@ -71,10 +55,27 @@
   }
   const icons = (box) => box.querySelectorAll('[data-icon]').forEach((e) => { const px = +e.dataset.px, v = U.icon(e.dataset.icon, px, e.dataset.c);
     v.style.width = v.style.height = px + 'px'; e.append(v); });
-  // ภาพบนการ์ดวิธีเล่น วิธีหลักใช้เป้าของโซน
-  const wayArt = (w, st) => { const [v, c] = Art.paper.canvas(472, 352); c.translate(236, 176); c.scale(1.9, 1.9);
-    if (w === 'main') { c.scale(0.95, 0.95); st.def.look(c, 'on', 0, 0); } else (st.def.ways[w].card || Art.paperProps.way[w])(c);
-    return v; };
+  // ภาพของโซนจอจริงทุกด่าน: จอคอมที่มีหน้าต่างเปิดอยู่
+  const monitor = (c) => { const V = Art.view, bit = (x, y, w, h, r, k, lift) => V.piece(c, V.box2(x, y, w, h, r), k, lift || 0);
+    bit(-15, 46, 30, 34, 4, '#8f86a8', 3); bit(-46, 74, 92, 13, 6, '#a9a0c0', 4); bit(-98, -74, 196, 126, 10, '#3d3357', 6); c.save(); c.beginPath();
+    c.rect(-90, -66, 180, 110); c.clip(); ['#2f5bb5', '#8a55c4', '#ec6a78', '#ffb25e'].forEach((k, i) => { c.beginPath();
+      c.arc(-50, 60, 220 - i * 48, 0, Math.PI * 2); c.fillStyle = k; c.fill(); }); c.fillStyle = '#eef1fa'; c.fillRect(-90, 32, 180, 12); c.restore();
+    ['#ffc23e', '#4aa7e8', '#5cc47c'].forEach((k, i) => bit(-22 + i * 16, 34, 9, 8, 2, k)); bit(-40, -48, 98, 62, 5, '#ffffff', 4);
+    bit(-40, -48, 98, 13, 5, '#cfe0fa'); bit(46, -45, 8, 7, 2, '#ec6a52'); [70, 52, 62].forEach((w, i) => bit(-32, -26 + i * 12, w, 5, 2, '#b9c2d6'));
+    V.piece(c, V.poly([[48, 2], [48, 38], [57, 30], [63, 43], [70, 40], [64, 27], [76, 26]]), '#ffffff', 3); };
+  // ภาพบนการ์ดแบบฝึก: เวทีเล็ก มีผ้าใบ ผนัง แสงไฟ และพื้นไม้  แบบหลักใช้เป้าของโซน
+  const wayArt = (id, w) => { const def = Game.stage.zone(id.slice(0, 2), +id.slice(3)), [v, c] = Art.paper.canvas(448, 392), fill = (x, y, a, b, k) => {
+    c.fillStyle = k; c.fillRect(x, y, a, b); }, fade = (y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a);
+      g.addColorStop(1, b); return g; };
+  fill(0, 0, 448, 306, fade(0, 306, '#5a3f86', '#a8649a')); fill(0, 306, 448, 86, fade(306, 392, '#c07a48', '#8a4c34'));
+  const spot = c.createRadialGradient(224, 206, 20, 224, 206, 240); spot.addColorStop(0, 'rgba(255,236,176,.9)'); spot.addColorStop(0.5,
+    'rgba(255,214,150,.42)');
+  spot.addColorStop(1, 'rgba(255,214,150,0)'); fill(0, 0, 448, 392, spot);
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64 + 64, 0); c.lineTo(i * 64 + 64, 22); c.arc(i * 64 + 32, 22, 32, 0, Math.PI);
+    c.fillStyle = i % 2 ? '#fff0d0' : '#ec6a52'; c.fill(); }
+  c.translate(224, 222); c.scale(1.62, 1.62); if (def.desk) monitor(c);
+  else if (w === 'main') { c.scale(0.95, 0.95); def.look(c, 'on', 0, 0); }
+  else (def.ways[w].card || Art.paperProps.way[w])(c); return v; };
   let title = null; const posters = {};
   const face = (who) => { const [v, c] = Art.paper.canvas(236, 200); if (who === 'star') { c.translate(118, 104); c.scale(1.9, 1.9); Art.paperProps.starDraw(c);
   } else c.drawImage(Art.friend(who, 'awake').img, 0, -18, 236, 236); return v; };
@@ -84,9 +85,10 @@
     ui.innerHTML = `<section class="scr" data-name="${name}">${H[name === 'play' && Game.stage.now.desk ? 'desk' : name](arg)}</section>`;
     const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
     icons(ui); all('[data-star]', (e) => e.append(U.star(+e.dataset.star, 44)));
-    all('[data-way]', (e) => { const k = 'w' + arg.id + e.dataset.way; e.append(copy(posters[k] || (posters[k] = wayArt(e.dataset.way, arg)))); });
-    all('[data-duo]', (e) => { const [v, c] = Art.paper.canvas(200, 132); ['wib', 'wab'].forEach((w, i) => { const s = 110 * Art.PAPER_PAD;
-      c.drawImage(Art.paperDuo(w, 'happy', 110, 0, false).img, 56 + i * 88 - s / 2, 66 - s / 2, s, s); }); e.append(v); });
+    all('[data-way]', (e) => { const k = e.dataset.way; e.append(copy(posters[k] || (posters[k] = wayArt(...k.split(':'))))); });
+    all('[data-duo]', (e) => { const one = e.dataset.duo === '1', [v, c] = Art.paper.canvas(one ? 116 : 200, 132); ['wib', 'wab'].slice(0, one ? 1 : 2)
+      .forEach((w, i) => { const s = 110 * Art.PAPER_PAD; c.drawImage(Art.paperDuo(w, 'happy', 110, 0, false).img, 56 + i * 88 - s / 2, 66 - s / 2, s, s); });
+    e.append(v); });
     all('[data-pic]', (e) => { const k = 'p' + e.dataset.pic, v = copy(posters[k] || (posters[k] = S.pics[e.dataset.pic]()));
       v.style.cssText = posters[k].style.cssText; e.append(v); });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });
@@ -95,7 +97,6 @@
     e.append(copy(posters[key])); });
     all('[data-poster]', (e) => { const v = U.poster(+e.dataset.poster, 440, 290); v.className = 'big'; e.append(v); });
     all('.title', (e) => e.append(title || (title = U.title(T.title, 104, 1280, 226))));
-    all('.stars', (e) => { const got = Game.save.data.stars[arg.id] || []; Object.keys(arg.def.ways).forEach((w) => e.append(U.star(got.includes(w), 92))); });
   };
   S.say = (ui, t) => { ui.querySelectorAll('.toast').forEach((e) => e.remove()); const d = document.createElement('div'); d.className = 'card toast';
     d.setAttribute('role', 'status'); d.textContent = t; ui.append(d); clearTimeout(S.timer); S.timer = setTimeout(() => d.remove(), 2600); };

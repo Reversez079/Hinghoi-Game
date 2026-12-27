@@ -60,8 +60,10 @@
         L.filter((x) => x === n).length));
         return { skin: K.recall, pad: true, per: 1, words, goal: (st) => (st.phase === 'show' ? T.watch : !Game.players.two() ? T.play.s4z4.memo : st.locked()
           ? T.duo.mouseTurn : T.duo.keysTurn) }; } } } },
-    z5: { type: true, props: [...two(1.1), { art: 'post', x: -440, z: 1.75, k: 1.1 }, { art: 'post', x: 440, z: 1.75, k: 1.1 }], look: (c) => K.bridge.icon(c,
-      true),
+    z5: { type: true, props: [...two(1.1), { art: 'post', x: -440, z: 1.75, k: 1.1 }, { art: 'post', x: 440, z: 1.75, k: 1.1 }],
+      look: (c) => ['ก', 'า', 'ร'].forEach((ch, i) => {
+      window.Art.view.piece(c, window.Art.view.box2(-94 + i * 66, -30 + (i % 2) * 12, 56, 64, 10), '#7fd070', 7);
+      window.Art.board.text(c, ch, -66 + i * 66, 15 + (i % 2) * 12, 42); }),
       ways: { main: { run: (o) => { const B = T.bridge, say = Game.lines.th[0].filter((s) => s.length < 15), main = o.n, words = [...o.deal('plain', B.plain,
         1),
         ...sorted(o.deal('tone', B.tone, 2)), ...sorted(o.deal('vowel', B.vowel, main - 3)), ...o.deal('say', say, 1)[0].split('|')];

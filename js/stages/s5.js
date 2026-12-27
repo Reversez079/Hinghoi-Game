@@ -134,9 +134,7 @@
         look: mini(2, 240, 190, 0, (c) => { owl(c, 0, 84, 120, 'sleep'); }), cast: (c, S, s) => wab(S, c, s, now().kit.wab) },
       z5: { ways: { main: {} }, keep: true, desk: { icons: ['pc', 'bin', 'folder', { art: 'note', name: J.note, id: J.note }], pins: ['explorer', 'web',
         'note', 'paint'],
-        place: Z.s5z5.place }, tasks: (n, rnd) => paint(Z.s5z5, rnd), props: [], look: (c) => { c.save(); c.translate(-34, -26); c.scale(0.8, 0.8);
-          mini(1, 200, 160, -1, () => {})(c); c.restore();
-          c.translate(30, 24); c.scale(0.8, 0.8); mini(3, 200, 160, -1, () => {})(c); },
+        place: Z.s5z5.place }, tasks: (n, rnd) => paint(Z.s5z5, rnd), props: [],
       cast: (c, S, s) => { wab(S, c, s, 1000); } }
     }
   });

@@ -19,23 +19,30 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .spot b { display: block; font-size: 32px; line-height: 1.4; } .spot small { display: block; font-size: 24px; line-height: 1.4; opacity: .9; }
 .mark { width: 66px; font-size: 88px; line-height: 1; color: #c9484e; }
 
-/* รายการโซน */
-.book p { white-space: nowrap; }
-.book canvas.big { height: 290px; }
-.zones .btn .no { flex: none; width: 46px; height: 46px; line-height: 46px; text-align: center; border-radius: 50%; color: #fff6e2;
+/* เลือกโซนและแบบฝึก: ซ้ายโซน ขวาการ์ดภาพ ล่างจำนวนคน ใช้เป็นหน้าจบด้วย */
+.rail { position: absolute; left: 84px; top: 112px; z-index: 1; display: grid; gap: 12px; }
+.rail .btn { width: 330px; min-height: 0; height: 84px; padding: 0 14px; justify-content: flex-start; gap: 14px; font-size: 27px; line-height: 1.25; }
+.rail.n6 .btn { height: 72px; } .rail .btn.go { width: 362px; } .rail .later { filter: saturate(.55) brightness(.93); }
+.rail .no { flex: none; width: 48px; height: 48px; line-height: 48px; border-radius: 50%; font-size: 28px; color: #fff6e2;
   background: linear-gradient(#ff936a, #cf4038); }
-.zones .btn .got { width: auto; margin-left: auto; border-radius: 0; background: none; color: #c9502c; font-size: 34px; }
-.zones .later { filter: saturate(.55) brightness(.93); }
-.zones .later em { margin-left: auto; font: 500 24px 'Noto Sans Thai Looped', sans-serif; }
-.zones.n6 { gap: 18px; } .zones.n6 .btn { min-height: 60px; }
-.panel.end { top: 104px; }
+.rail .name { text-align: left; } .rail .got { display: flex; gap: 4px; height: 28px; margin-top: 1px; } .rail .got canvas { width: 25px; height: 25px; }
+.rail .got em { font: 500 24px/28px 'Noto Sans Thai Looped', sans-serif; }
+.book { left: 436px; top: 104px; position: absolute; width: 762px; height: 500px; padding: 20px 26px; }
+.book h2 { margin: 0 0 14px; font-size: 38px; line-height: 1.35; } .book > p { margin: 14px 0 0; font-size: 30px; text-align: center; }
+.book canvas.big { display: block; width: 440px; height: 290px; margin: 12px auto 0; border-radius: 12px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.trio.n1 { grid-template-columns: 222px; justify-content: center; }
+.book .way { height: 376px; padding: 12px; } .book .way .pic { overflow: hidden; } .book .way .pic canvas { display: block; width: 198px; height: 173px; }
+.book .way small { display: block; margin-top: 12px; font: 600 26px/1.3 'Noto Sans Thai Looped', sans-serif; color: #8f3f2a; }
+.book .way b { margin: 0; font-size: 33px; line-height: 1.4; } .book .way i { display: grid; place-items: center; margin-top: 4px; }
+.book .way i canvas { width: 50px; height: 50px; } .book .way.new i canvas { animation: pop .7s .3s cubic-bezier(.2, 1.6, .4, 1) both; }
+.crew { position: absolute; left: 436px; top: 624px; width: 762px; display: flex; justify-content: center; gap: 20px; }
+.crew .btn { height: 72px; min-width: 232px; padding: 0 18px 0 10px; gap: 8px; font-size: 30px; }
+.crew canvas { display: block; height: 66px; } .crew.mini { left: 916px; width: 282px; } .crew.mini .t { display: none; }
+.crew.mini .btn { min-width: 0; padding: 0 12px; }
 
-/* เลือกวิธีเล่นรอบต่อไป */
+/* การ์ดภาพของลานซ้อม */
 .ways { position: absolute; left: 212px; top: 116px; display: grid; grid-template-columns: repeat(3, 272px); gap: 20px; justify-content: center; width: 856px; }
-.ways.n2 { grid-template-columns: repeat(2, 272px); }
-.ways.last { top: 484px; }
-.ways.last .btn { min-height: 84px; padding: 4px 16px; font-size: 31px; }
-.ways.last canvas { width: 100px; height: 66px; }
 .way { display: block; height: 334px; padding: 18px; text-align: center; border-radius: 20px; animation: pin .4s both; }
 .way .pic { display: block; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 2px rgba(168, 104, 60, .4); }
 .way .pic canvas { width: 236px; height: 176px; }
@@ -43,9 +50,6 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .way em { display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 28px; color: #a34f33; }
 .way em.on { color: #2c7a3c; }
 .way i canvas { width: 44px; height: 44px; }
-.way.go em { color: #7a3018; }
-.stars.mini { margin: 0; gap: 2px; }
-.stars.mini canvas { width: 46px; height: 46px; }
 
 /* แผ่นล่างของจอในโซน */
 .low { position: absolute; left: 56.5%; top: 520px; translate: -50% 0; display: flex; align-items: center; gap: 14px; padding: 8px 12px 8px 28px;
@@ -62,12 +66,6 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .low .btn:disabled { opacity: .45; }
 
 /* วันนี้เล่นกี่คน และหน้าสลับที่ */
-.seats { position: absolute; left: 212px; top: 116px; display: flex; gap: 32px; }
-.seat { display: block; width: 412px; height: 372px; padding: 14px 10px; border-radius: 22px; animation: pin .4s both; }
-.seat b { display: block; font-size: 46px; line-height: 1.35; color: #c9502c; } .seat.go b { color: #8a2f3c; }
-.seat canvas { margin: -4px auto 0; } .seat small { display: block; font-size: 30px; line-height: 1.4; }
-.note { position: absolute; left: 50%; top: 520px; translate: -50% 0; padding: 14px 40px; font-size: 29px; white-space: nowrap; color: #f4fffb;
-  background: var(--grain), linear-gradient(#3fb3ae, #14686f); }
 .swap { position: absolute; left: 236px; top: 116px; width: 808px; height: 338px; padding: 12px 24px; text-align: center; border-radius: 22px; }
 .swap b { display: block; margin-top: 2px; font-size: 34px; line-height: 1.3; color: #c9502c; }
 .both { position: absolute; left: 252px; top: 484px; display: flex; gap: 40px; }
@@ -81,7 +79,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
 /* สองคน: เลขของคนแป้น แถบสรุปในหน้าจบ และป้ายในโซนจอจริง */
 .low i.blue { box-shadow: 0 0 0 4px #2c8ad0; } .low i.blue.on { background: #7fd0f4; }
-.had { position: absolute; left: 212px; top: 590px; width: 856px; height: 74px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 26px;
+.had { position: absolute; left: 84px; top: 624px; width: 806px; height: 74px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 26px;
   font-size: 28px; white-space: nowrap; }
 .had i { display: block; opacity: .28; filter: saturate(.3); } .had i.on { opacity: 1; filter: none; }
 .had i + span { margin-left: 26px; } .had .btn { min-height: 52px; margin-left: auto; padding: 0 18px; font-size: 27px; }
