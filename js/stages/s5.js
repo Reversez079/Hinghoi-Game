@@ -89,18 +89,48 @@
     bot: () => { const k = t.now(), p = k && Desk.at(k); return p && [{ do: t.how() === 'double' ? 'dblclick' : 'click', x: p.x, y: p.y }]; } };
   return i === cfg.tasks - 1 ? Desk.neat(t) : t; }); };
 
+  // ---- วิธีเล่นซ้ำ: กติกาอยู่ js/pane-again.js และ js/pane-tiles.js  way = วิธี + ที่ยืนของวับ + ภาพบนการ์ด
+  const way = (k, [x, card]) => ({ ...Pane.ways[k], props: [], cast: (c, S, s) => { if (x || s.fin) wab(S, c, s, x || 1040); }, card });
+  const at = (c, x, y, s, fn) => { c.save(); c.translate(x, y); c.scale(s, s); fn(c); c.restore();
+    }, box = (c, app, x, y, w, h, fn) => at(c, x, y, 0.5, (d) => { D.pane(app, w, h)(d);
+    if (fn) { d.beginPath(); d.rect(0, 51, w, h - 51); d.clip(); fn(d); } }), hot = (c, x, y, s, hat, m) => D.hatOwl(c, x, y, s, hat, m);
+  const cardMeet = [0, (c) => { box(c, 0, -116, -78, 200, 170); box(c, 2, -60, -30, 200, 190, (d) => owl(d, 100, 186, 130));
+    at(c, 72, 0, 1, (d) => { Art.board.card(d, -38, -72, 76, 144, 'cream', 12);
+    [0, 2, 3].forEach((k, i) => at(d, 0, -44 + i * 44, 0.36, D.appIcon(D.ROOM[k].bar, D.ROOM[k].art))); }); }];
+  const cardPairs = [0, (c) => { at(c, -92, -34, 0.6, D.roomDoor(1)); at(c, -92, 40, 0.6, D.roomDoor(2)); hot(c, -8, 62, 104, 'red');
+    hot(c, 78, 62, 104, 'red'); }];
+  const cardSeek = [0, (c) => { c.fillStyle = '#1c1244'; Art.view.box2(-120, -84, 240, 168, 16)(c); c.fill(); at(c, 0, 0, 1, (d) => { d.beginPath();
+    d.arc(0, 4, 76, 0, 7); d.clip(); d.fillStyle = '#4a3a90';
+    d.fillRect(-90, -90, 180, 180); at(d, -26, 22, 0.8, D.lost.key); box(d, 3, 2, -44, 200, 190); }); }];
+  const VIEW = [0, 1, 'red', 'blue'], cut = (dx, dy) => (d) => { d.translate(-dx, -dy); D.view(VIEW)(d, 400, 300); };
+  const cardJoin = [0, (c) => { box(c, 0, -112, -76, 200, 150, cut(0, 0)); box(c, 3, -10, -76, 200, 150, cut(200, 0));
+    box(c, 2, -112, 0, 200, 150, cut(0, 150)); at(c, 14, 12, 1, (d) => { d.rotate(0.1);
+    box(d, 1, 0, 0, 200, 150, cut(200, 150)); }); }];
+  const cardCount = [0, (c) => { box(c, 2, -116, -76, 300, 250, (d) => { for (let i = 0; i < 6;
+    i++) at(d, 56 + (i % 3) * 94, 130 + (i > 2 ? 80 : 0), 1.2, D.feet); }); at(c, 36, 50, 0.9, D.grip('se'));
+    owl(c, 84, 84, 74); owl(c, 90, 20, 62); }];
+  const cardTile = [0, (c) => { box(c, 0, -110, -76, 200, 300, cut(0, 0)); box(c, 3, -10, -76, 220, 150, cut(200, 0));
+    box(c, 2, -10, 0, 150, 150, cut(200, 150)); at(c, 66, 42, 0.9, D.grip('e')); }];
+  const icons = (c, y, up) => [0, 1, 2].forEach((k) => at(c, -76 + k * 76, y - (k === up ? 14 : 0), 0.58, D.appIcon(D.ROOM[k].bar, D.ROOM[k].art)));
+  const cardRecall = [1040, (c) => { Art.board.card(c, -58, -84, 116, 108, 'cream', 14); hot(c, 0, 18, 90, 'gold'); icons(c, 60, -1); }];
+  const cardRoam = [1040, (c) => { owl(c, 0, 26, 96); icons(c, 56, 1); at(c, -52, -30, 0.8, D.feet); at(c, -88, -4, 0.8, D.feet); at(c, 56, -30, 0.8, D.feet);
+    }];
+
   Game.stage.add('s5', {
     set: 's5',
     zones: {
-      z1: { act: 'pane', duo: 'wave', ways: { main: own }, keep: true, layout: visit, icon, props: [],
+      z1: { act: 'pane', duo: 'wave', ways: { main: own, order: way('meet', cardMeet), memo: way('pairs', cardPairs) }, keep: true, layout: visit, icon,
+        props: [],
         look: mini(0, 240, 190, 2, (c) => owl(c, 10, 84, 130)), cast: (c, S, s) => wab(S, c, s, 1030) },
-      z2: { act: 'pane', duo: 'down', ways: { main: own }, keep: true, layout: block, icon, props: [],
+      z2: { act: 'pane', duo: 'down', ways: { main: own, dark: way('seek', cardSeek), pic: way('join', cardJoin) }, keep: true, layout: block, icon, props: [],
         look: mini(3, 240, 190, 3, (c) => { c.save(); c.translate(-10, 84); c.scale(0.32, 0.32); D.stairs(c); c.restore(); owl(c, 66, 84, 90); }),
         cast: (c, S, s) => wab(S, c, s, now().kit.wab) },
-      z3: { act: 'pane', duo: 'enter', ways: { main: own }, keep: true, layout: narrow, icon, props: [],
+      z3: { act: 'pane', duo: 'enter', ways: { main: own, order: way('count', cardCount), pic: way('tile', cardTile) }, keep: true, layout: narrow, icon,
+        props: [],
         look: mini(0, 240, 190, 1, (c) => { owl(c, -44, 84, 110); owl(c, 44, 84, 110); c.translate(122, 97); D.grip('se')(c); }), cast: (c, S, s) => {
           if (s.fin || s.clear) wab(S, c, s, 1040); } },
-      z4: { act: 'pane', duo: 'out', ways: { main: own }, keep: true, layout: sleepy, icon, props: [],
+      z4: { act: 'pane', duo: 'out', ways: { main: own, memo: way('recall', cardRecall), move: way('roam', cardRoam) }, keep: true, layout: sleepy, icon,
+        props: [],
         look: mini(2, 240, 190, 0, (c) => { owl(c, 0, 84, 120, 'sleep'); }), cast: (c, S, s) => wab(S, c, s, now().kit.wab) },
       z5: { ways: { main: {} }, keep: true, desk: { icons: ['pc', 'bin', 'folder', { art: 'note', name: J.note, id: J.note }], pins: ['explorer', 'web',
         'note', 'paint'],

@@ -5,6 +5,7 @@
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, V = Art.view, C = Game.config, T = Game.text, In = Game.input,
     Scene = Game.scene,
     Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132] },
+    NUM = [1, 2, 3, 4, 5, 6].map((n) => { KEY['Digit' + n] = [String(n), 46]; return 'Digit' + n; }),
     LR = ['ArrowLeft', 'ArrowRight'], ALL = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'], held = (k) => In.keys.has(k), BLUE = '#7fd0f4';
   const top = (st, t) => t.y - t.up * (st.def.leave === 'down' ? -1 : 1), left = (st) => st.targets.filter((t) => !t.done);
 
@@ -162,7 +163,7 @@
       bot: () => (turn() ? [{ do: 'key', key: way()[0] }] : null) };
   };
   Duo.BY = { memo: 'pick', pic: 'steer', move: 'hush', dark: 'torch', order: 'slip' }; // งานประจำวิธีเล่น คิดเองใส่ duo ของวิธีเอง
-  Duo.kit = { KEY, LR, ALL, BLUE, held, space, left }; // ให้ js/duo-more.js ใช้
+  Duo.kit = { KEY, NUM, LR, ALL, BLUE, held, space, left }; // ให้ js/duo-more.js ใช้
 
   // ---- ของที่ใช้ร่วม
   // ปุ่มใหญ่บนเวที เด้งบอกว่าต้องกดอะไร
@@ -175,17 +176,19 @@
     : [0, 1, 2, 1][Math.floor(t * 11) % 4], false), x, y + Math.sin(t * 4) * 3, w, w, 6); };
   // ห่องานให้ stage.js ใช้: จำว่าเตือนเมื่อไร วับอยู่ไหน และวาดแถบล่างนอกเวที
   Duo.make = (st, name) => {
-    if (!Duo.jobs[name]) return null; const j = Duo.jobs[name](st), home = [262, Scene.floor(1.16) - 59, 108], pos = home.slice(); let nag = -9, wide = 0;
+    if (!Duo.jobs[name]) return null; const j = Duo.jobs[name](st), home = [262, Scene.floor(1.16) - 59, 108], pos = home.slice(); let nag = -9, wide = {};
     j.nag = () => { nag = st.t; }; j.nagged = () => st.t - nag < 0.8;
     j.fly = (dt) => { const g = (st.phase === 'play' && j.at && j.at()) || home, k = Scene.lite ? 1 : Math.min(1, dt * 11); pos.forEach((v, i) => {
       pos[i] = Math.abs(g[i] - v) < 1 ? g[i] : v + (g[i] - v) * k; }); j.away = g !== home || pos[0] !== home[0] || pos[1] !== home[1]; };
     j.actor = (c, s) => { const happy = s.fin || s.clear || j.away, mood = happy ? 'happy' : j.nagged() ? 'oops' : 'normal';
       if (!j.away) { Scene.actor(c, 'wab', mood, 108, 262, 1.16, s.hop(1)); return; } Duo.fly(c, pos[0], pos[1], pos[2] > 80 ? 108 : 60, mood, st.t); };
     j.bar = (c) => { // ปุ่มที่กดอยู่ยุบลง ปุ่มที่ต้องกดสว่าง
-      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : []; wide = wide || j.keys.reduce((n, k) => n + KEY[k][1], 0) + U.width(c, j.word,
-        27) + 44; U.put(c, 'bar' + j.word, wide + 60, 130, 218 + wide / 2, 674, 1, (d) => { U.card(d, -wide / 2, -34, wide, 68, 'nav', 14); U.text(d, j.word,
-        wide / 2 - 20, 10, 27, '#fff', 'right'); });
-      let x = 230; j.keys.forEach((k) => { const [s, w] = KEY[k], on = hot.includes(k), 
+      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : []; const keys = j.keys;
+        if (wide.n !== keys.length) wide = { n: keys.length, w: keys.reduce((n, k) => n + KEY[k][1], 0) + U.width(c, j.word,
+        27) + 44 }; const w0 = wide.w; U.put(c, 'bar' + j.word + keys.length, w0 + 60, 130, 218 + w0 / 2, 674, 1, (d) => { U.card(d, -w0 / 2, -34, w0, 68,
+          'nav', 14); U.text(d, j.word,
+        w0 / 2 - 20, 10, 27, '#fff', 'right'); });
+      let x = 230; keys.forEach((k) => { const [s, w] = KEY[k], on = hot.includes(k), 
         y = 677 + (held(k) ? 4 : on && j.nagged() ? -Math.abs(Math.sin(st.t * 14)) * 9 : 0);
         U.put(c, 'key' + k + on + held(k), w + 20, 80, x + w / 2, y, 1, (d) => U.key(d, -w / 2, -29, w, 58, s, null, on || held(k) ? 'hot' : 'on')); x += w; });
       Duo.tag(c, 116, who.keys, T.keys, '#9adcf4'); Duo.tag(c, 1042, who.mouse, T.mouse, '#ffd86a'); };

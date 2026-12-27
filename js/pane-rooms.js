@@ -135,4 +135,5 @@
       st.phase !== 'play' ? hopping(st, t.rank) : 0); return; } o.off = !!t.go; if (t.go) { const p = flight(st, t);
         Pane.owl(c, st, p.x, p.y, p.size, 'awake'); } }); }
   };
+  Pane.kit = { of, go, btn, soft, cry, swap, nest, hopping, FLOOR }; // ให้ js/pane-again.js และ js/pane-tiles.js ใช้
 })();

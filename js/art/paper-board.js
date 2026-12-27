@@ -99,7 +99,7 @@
   U.drop = () => { baked = {}; };
   U.put = (c, key, w, h, x, y, s, fn) => { s = s || 1; c.drawImage(bake(key, w, h, fn), Math.round(x - (w * s) / 2), Math.round(y - (h * s) / 2), w * s,
     h * s); };
-  U.putSign = (c, x, y, side, word, how) => U.put(c, ['sign', side, word, how].join(), 640, 240, x, y, 1, (d) => sign(d, 0, 0, side, word, how));
+  U.putSign = (c, x, y, side, word, how) => U.put(c, ['sign', side, word, how].join(), 860, 240, x, y, 1, (d) => sign(d, 0, 0, side, word, how));
   // down = ปุ่มที่เด็กกดอยู่ตอนนี้ (left right) ปุ่มที่กดยุบและเข้มลง
   U.putMouse = (c, x, y, s, how, down) => U.put(c, ['mouse', how, down].join(), 220, 250, x, y + (down ? 4 : 0), s, (d) => { mouse(d, 0, 0, 1.05, how);
     if (!down) return; const e = down === 'left' ? -1 : 1; d.scale(1.05, 1.05); d.beginPath(); d.moveTo(e * 2, -56); d.arcTo(e * 38, -56, e * 38, -18, 36);
