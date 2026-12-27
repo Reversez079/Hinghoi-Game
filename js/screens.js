@@ -18,7 +18,8 @@
   H.play = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
     <div class="card low" hidden></div>`;
   // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
-  H.desk = () => `<div class="task"><span class="say" aria-live="polite"></span><span class="pic" role="img"></span><span class="got"></span>
+  H.desk = () => `<div class="task"><span class="role" hidden></span><span class="say" aria-live="polite"></span>
+    <span class="pic" role="img"></span><span class="got"></span>
     ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
     'again')}${btn('book:' + id, T.zones, 'map')}${Game.players.two()
@@ -34,13 +35,13 @@
       <div class="ways last">${Game.players.two() ? btn('mode:1', T.one)
       : btn('mode:2', `<span data-duo></span>${T.two}`)}${btn('map', T.toMap)}${btn(`next:${sid}:${z}`, T.next,
         '',
-      'nav')}</div>`; };
+      'nav')}</div>${Game.players.strip()}`; };
   // มีวิธีให้เลือกหลายวิธีไหม
   S.many = (def) => Object.keys(def.ways).length > 1;
   H.done = (st) => (S.many(st.def) ? H.ways(st) : one(st));
   const one = (st) => `${S.sound()}<div class="hang card panel end"><div class="stars" role="img" aria-label="${T.stars}"></div><h2>${T.done}</h2>
     <p>${T.can}${st.can}</p><div class="row">${btn('again', T.replay, 'again')}${btn('map', T.toMap, 'map')}${btn(`next:${st.sid}:${st.z}`, T.next, 'play',
-      'go')}</div></div>`;
+      'go')}</div></div>${Game.players.strip()}`;
   H.set = () => `${S.sq('home', 'home', T.home, 'tl')}<div class="hang card panel"><h2>${T.setTitle}</h2><div class="set">${T.settings.map(([t, k,
     v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
     aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div></div>`;
@@ -61,7 +62,8 @@
     e.hidden = !o; if (!o) return; e.classList.toggle('big', !!o.big);
     e.classList.toggle('up', o.at === 'up'); if (e.children.length !== (o.dots ? o.dots.length + 2 : 1)) e.innerHTML = `<span></span>
       ${(o.dots || []).map((_, i) => `<i>${i + 1}</i>`).join('')}${o.look ? btn('look', o.look, 'again') : ''}`, icons(e);
-    e.firstChild.textContent = o.say; (o.dots || []).forEach((d, i) => e.querySelectorAll('i')[i].classList.toggle('on', !!d));
+    e.firstChild.textContent = o.say; (o.dots || []).forEach((d, i) => { const l = e.querySelectorAll('i')[i].classList; l.toggle('on', !!d);
+      l.toggle('blue', !!o.blue && o.blue(i)); });
     if (o.look) e.lastElementChild.disabled = o.off;
   }
   const icons = (box) => box.querySelectorAll('[data-icon]').forEach((e) => { const px = +e.dataset.px, v = U.icon(e.dataset.icon, px, e.dataset.c);

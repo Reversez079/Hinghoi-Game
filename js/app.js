@@ -45,6 +45,7 @@
     // เปลี่ยนจำนวนคนได้ทุกเมื่อ ด่านไม่เริ่มใหม่  มาจากหน้าเลือกกี่คน = เข้าโซนที่เลือกไว้
     mode: (n, sid, z, way) => { Duo.set(+n); if (sid) { GO.play(sid, z, way); return; } if (App.page === 'pause') { back = []; show('play'); }
       else show(App.page, arg); if (!Stage.now || !Stage.now.desk) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
+    turn: () => { Duo.turn(); show(App.page, arg); }, 
     ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
     fresh: () => { Game.save.clear(); show('home'); S.say(ui, T.cleared); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); const b = ui.querySelector('.tr');

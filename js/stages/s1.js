@@ -25,14 +25,14 @@
   // หาในที่มืด: 10 ที่ซ่อนทั่วสนามหญ้า สองแถวเหลื่อมกัน
   const hide = (sizes, avoid, rnd) => shuffle(sizes.map((s, i) => ({ s, x: Math.round(262 + (i % 5) * 172 + (i > 4 ? 78 : 0) + (rnd() - 0.5) * 44),
     y: Math.round((i > 4 ? 500 : 366) + (rnd() - 0.5) * 36) })), rnd);
-  // เพื่อนบนเวที: วับยืนซ้ายเสมอ
-  const wab = (S, c, s) => S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
+  // เพื่อนบนเวที: วับยืนซ้ายเสมอ (สองคน js/duo.js วาดเอง)
+  const wab = (S, c, s) => s.duo || S.actor(c, 'wab', s.fin || s.clear ? 'happy' : 'normal', 108, 262, 1.16, s.hop(1));
   // ตัวอย่างโซน ด่านอื่นใช้ช่องเดียวกันนี้
   Game.stage.add('s1', {
     set: 's1', // ฉากใน Art.sets
     zones: {
       z1: { // บินแตะให้บาน ไม่ต้องคลิก
-        act: 'move', ways: { main: {},
+        act: 'move', duo: 'wind', ways: { main: {},
           // ผีเสื้อละเมอ plain = ตอนหลับหน้าตาเดียวกันทุกสี card = ภาพบนการ์ดเลือกวิธี
           move: { kinds: 4, plain: true, word: Game.text.follow, look: (c, k, kind) => flies[kind][+(k === 'on')](c), leave: 'up',
             icon: (c, on) => { c.scale(0.86, 0.86); flies[0][+on](c); }, card: (c) => [[-44, 22, 0.62, 1, 1], [46, -14, 0.8, 0, 0]].forEach(([x, y, s, k,
@@ -47,7 +47,8 @@
         cast: (c, S, s) => wab(S, c, s)
       },
       z2: { // หยุดนิ่งให้ไข่ฟัก
-        act: 'still', ways: { main: {}, memo: { layout: row, low: 'up' }, dark: { layout: hide, cast: (c, S, s) => { if (s.fin || s.clear) wab(S, c, s);
+        act: 'still', duo: 'warm',
+        ways: { main: {}, memo: { layout: row, low: 'up' }, dark: { layout: hide, cast: (c, S, s) => { if (s.fin || s.clear) wab(S, c, s);
           } } }, parts: 4, layout: nests, firstY: 450, leave: 'down',
         look: (c, k, kind, part) => { c.save(); c.translate(0, 72); c.scale(1.15, 1.15); D.nest(c); c.restore();
           if (k === 'on') awake(c, 88); else eggs[part](c); },
@@ -61,7 +62,8 @@
         cast: (c, S, s) => wab(S, c, s)
       },
       z3: {
-        act: 'click', // ท่าใน Stage.acts: click move still
+        act: 'click', duo: 'wind', // duo = งานของคนแป้นในเรื่องหลัก ชื่ออยู่ใน js/duo.js วิธีเล่นซ้ำมีงานประจำอยู่แล้ว
+        // ท่าใน Stage.acts: click move still
         // ใส่เพิ่มได้: kinds จำนวนชนิดของเป้า, parts จำนวนภาพระหว่างทำ (ไข่ร้าว), layout(ขนาด, avoid, rnd, ฉากที่) วางเป้าเอง, firstY ความสูงของเป้าลองเอง,
         // leave 'down' จบฉากแล้วจมลงใต้เวที
         // วิธีเล่น วิธีละ 1 ดาว กติกาอยู่ใน js/rounds.js ใส่ layout avoid ของวิธีนั้นได้ (memo ต้องเว้นแผ่นล่างของจอ)
@@ -79,7 +81,8 @@
         ],
         // ตัวละครบนเวที วาดทุกเฟรม
         // จุดร้องนำในวิธีจำลำดับ และมาดูรูปในวิธีต่อเป็นภาพ
-        cast: (c, S, s) => { if (s.way === 'memo') { S.friend(c, 'chick', 'awake', 190, 262, 1.16, s.fin ? s.hop(0) : s.show && !S.lite
+        cast: (c, S, s) => { if (s.way === 'memo') { // สองคน: ถอยให้วับยืน
+          S.friend(c, 'chick', 'awake', s.duo ? 130 : 190, s.duo ? 352 : 262, s.duo ? 1.5 : 1.16, s.fin ? s.hop(0) : s.show && !S.lite
           ? Math.abs(Math.sin(s.t * 6)) * 10 : 0); return; }
         wab(S, c, s); if (s.fin || s.way === 'pic') S.friend(c, 'chick', 'awake', 170, 1000, 1.2, s.hop(0)); }
       },
