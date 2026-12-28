@@ -44,6 +44,7 @@
         Art.paperProps[PROP[k][0]](c); return; } const z = h * 0.86, q = z * Art.PAPER_PAD;
       c.drawImage(Art.paperDuo('wab', 'happy', Math.round(z * 2), 0, false).img, -q / 2, -z * 0.545 - q / 2 + 2, q, q); })); });
     ui.querySelectorAll('[data-cast]').forEach((e) => { const [w, mood, s] = e.dataset.cast.split(':'), z = +s * Art.PAPER_PAD, b = Math.round(s * 1.3);
-      e.append(keep('c' + e.dataset.cast, b, b, (c) => c.drawImage(Art.paperDuo(w, mood, Math.round(s * 1.5), 0, false).img, (b - z) / 2, (b - z) / 2, z, z))); });
+      e.append(keep('c' + e.dataset.cast, b, b, (c) => c.drawImage(Art.paperDuo(w, mood, Math.round(s * 1.5), 0, false).img, (b - z) / 2, (b - z) / 2, z,
+        z))); });
   };
 })();

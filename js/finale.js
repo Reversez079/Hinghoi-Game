@@ -32,7 +32,8 @@
       done: false, i }; });
     const near = (x, y) => st.targets.filter((t) => Math.abs(t.x - x) < t.w / 2 + 6 && y > t.f - t.h - 8 && y < t.f + 12).sort((a, b) => a.z - b.z)[0];
     st.event = (kind, e) => { if (kind !== 'down' || e.el || st.phase !== 'play') return; const t = near(e.x, e.y); if (!t || st.t - t.at < C.sign.act) return;
-      t.at = st.t; st.talk = t; Game.sound.fx('wake', t.i); if (!t.done) { t.done = true; st.hits++; st.fresh = true; } st.bursts.push({ x: t.x, y: t.y, at: st.t }); };
+      t.at = st.t; st.talk = t; Game.sound.fx('wake', t.i); if (!t.done) { t.done = true; st.hits++; st.fresh = true;
+        } st.bursts.push({ x: t.x, y: t.y, at: st.t }); };
     // จบด่าน: ได้ดาวเมื่อไปดูใบสรุป
     st.end = () => { Game.save.star(st.id, 'main'); Game.players.done(st); };
     st.update = (dt) => { st.t += dt; const d = 0 - Scene.dark; Scene.dark = Scene.lite || Math.abs(d) < 0.01 ? 0 : Scene.dark + d * Math.min(1, dt * 2.5);

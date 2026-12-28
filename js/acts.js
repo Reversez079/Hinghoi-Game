@@ -40,7 +40,7 @@
   };
 
   // ---- ลิฟต์: หมุนล้อขึ้นลง หยุดแล้วลิฟต์เข้าชั้นเอง  เป้าต้องมี f = ชั้น (0 ล่างสุด) และ side = -1 ซ้าย 1 ขวา
-  const L = (A.liftAt = { x: 640, base: [582, 451, 320], gear: [972, 512], up: [1066, 474], down: [1066, 552] }), TOP = L.base.length - 1,
+  const L = (A.liftAt = { x: 640, base: [582, 451, 320], gear: [1018, 498], up: [962, 294], down: [1066, 294] }), TOP = L.base.length - 1,
     floorY = (f) => L.base[0] + (L.base[TOP] - L.base[0]) * (f / TOP), over = (e, p) => Math.hypot(e.x - p[0], e.y - p[1]) < 38;
   const steer = (st, d) => { const v = st.lift; v.to = Math.max(0, Math.min(TOP, v.to + d)); v.way = Math.sign(d); v.idle = 0; v.used = true;
     v.told = -1; };
@@ -54,16 +54,18 @@
   v.y = Math.min(TOP, v.y + dt * C.lift.rise); };
   A.lift = {
     how: (t, st) => 'wheel' + (st.plan.secret && !Hint.state().trail ? '' : t.f > st.lift.to ? 'up' : t.f < st.lift.to ? 'down' : ''), seek: true,
-    begin: (st) => { const v = st.lift || { y: 0, spin: 0 }, t = st.targets[st.next]; Object.assign(v, { way: 0, idle: 9, used: false, rest: 0 });
+    begin: (st) => { const v = st.lift || { y: 0, spin: 0 }, t = st.targets[st.next]; Object.assign(v, { way: 0, idle: 9, used: false, rest: 0, nag: '',
+      show: !!v.hand });
       if (!st.own.cargo) { st.plan.clear = C.lift.clear; st.plan.end = C.lift.end; } v.to = Math.round(v.back === undefined ? v.y : v.back);
         v.back = undefined; if (t && t.f === v.to) v.to = t.f > TOP / 2 ? 0 : TOP;
       if (!st.lift) v.y = v.to; st.lift = v; }, // ห้ามเริ่มตรงชั้นที่ต้องไป
-    wheel: (e, st) => { steer(st, (-Math.max(-300, Math.min(300, e.dy)) / 100) * C.lift.notch); return null; },
-    // เมาส์ที่ล้อเสีย กดลูกศรข้างเฟืองแทนได้
-    down: (e, st) => { const d = over(e, L.up) ? 1 : over(e, L.down) ? -1 : 0; if (e.button !== 'left' || !d) return null; const v = st.lift;
+    wheel: (e, st) => { st.lift.hand = false; A.liftHelp.clear(st); steer(st, (-Math.max(-300, Math.min(300, e.dy)) / 100) * C.lift.notch); return null; },
+    // คลิกแทนหมุน = บอกวิธีและโชว์ปุ่มลูกศร เมาส์ที่ล้อเสียกดลูกศรแทนได้
+    down: (e, st) => { const v = st.lift, d = !v.show || e.button !== 'left' ? 0 : over(e, L.up) ? 1 : over(e, L.down) ? -1 : 0;
+      if (!d) { if (st.phase === 'play' && !boarding(st)) A.liftHelp.nag(st, 'click'); return null; } v.hand = true; A.liftHelp.clear(st);
       steer(st, 0); v.to = Math.max(0, Math.min(TOP, Math.round(v.to) + d)); v.way = 0; v.idle = 9; return null; },
     tick: (st, dt) => {
-      const v = st.lift, was = v.y; v.idle += dt;
+      const v = st.lift, was = v.y; v.idle += dt; A.liftHelp.tick(st);
       if (v.idle > C.lift.rest && v.to % 1) { const f = Math.floor(v.to), u = v.to - f; v.to = f + +(u > (v.way > 0 ? 0.3 : 0.7)); } // ดูดไปทางที่หมุน
       if (!boarding(st)) v.y += (v.to - v.y) * Math.min(1, dt * (Scene.lite ? 30 : 8)); if (Math.abs(v.to - v.y) < 0.02) v.y = v.to;
         v.spin += (v.y - was) * 2.6;
@@ -74,7 +76,7 @@
       if (here.length && !here.some(st.ok) && !st.turn() && v.rest > C.lift.wrong && v.told !== v.to) { v.told = v.to; st.miss(here[0]); }
       return here;
     },
-    above: (c, st) => { // ลิฟต์ เฟือง และช่างที่เดินเข้าลิฟต์
+    above: (c, st) => { // ลิฟต์ ภาพเมาส์ และช่างที่เดินเข้าลิฟต์
       if (st.phase === 'over') return; rise(st); // หน้าจบเป็นการ์ดเต็มจอ
       const v = st.lift, y = floorY(v.y), on = st.targets.filter((t) => t.done), t = st.targets[st.next], cargo = st.own.cargo, h = Hint.state(),
         d = t && st.phase === 'play' && (!st.plan.secret || h.trail || h.demo) ? t.f - v.to : 0;
@@ -98,18 +100,16 @@
         60]) Art.paper.line(g,
         [[x, -46],
         [x, -10]], 5, '#e2882c'); Art.paper.line(g, [[-60, -46], [60, -46]], 6, '#e2882c'); });
-      c.save(); c.translate(...L.gear); c.rotate(v.spin); U.put(c, 'gear', 170, 170, 0, 0, 0.9, D.gear); c.restore();
-      [[L.up, -1, d > 0], [L.down, 1, d < 0]].forEach(([p, e, hot]) => U.put(c, 'updown' + e + hot, 90, 90, p[0], p[1], 1, (g) => {
-        U.card(g, -31, -31, 62, 62, hot ? 'go' : 'nav', 14); V.poly([[-15, -e * 9], [15, -e * 9], [0, e * 13]])(g); g.fillStyle = hot ? U.PLUM : '#fff';
-        g.fill(); })); cries(c, st);
+      A.liftHelp.box(c, st, d); cries(c, st);
     },
     front: (c, st) => { const t = st.targets[st.next], v = st.lift, d = t ? Math.sign(t.f - v.to) : 0, h = Hint.state(); // ลูกศรบอกว่าต้องขึ้นหรือลง
+      A.liftHelp.front(c, st, st.plan.secret && !h.trail ? 0 : d);
       if (!d || boarding(st) || (st.plan.secret && !h.trail) || !(st.n === 0 || h.trail || st.hits < 3)) return; const y = floorY(v.y) - 60,
         b = Math.abs(Math.sin(st.t * 4)) * 12;
       U.put(c, 'way' + d, 90, 130, L.x + 118, y - d * (18 + b), 1, (g) => { V.piece(g, V.poly([[-13, d * 44], [13, d * 44], [13, -d * 6], [32, -d * 6], [0,
         -d * 46],
         [-32, -d * 6], [-13, -d * 6]]), '#ffe07a', 7); }); },
-    point: (st) => (boarding(st) ? null : { x: L.gear[0], y: L.gear[1], r: 64, near: true, side: 'up' }), // ป้ายอยู่เหนือเฟือง ไม่บังช่างชั้นล่าง
+    point: () => null, // ภาพเมาส์ข้างลิฟต์บอกวิธีอยู่แล้ว (js/lift-help.js)
     bot: (st, t) => { const v = st.lift; if (v.y !== v.to || v.to % 1 || v.idle < C.lift.rest || t.f === v.to) return null;
       return [{ do: 'wheel', x: L.gear[0], y: L.gear[1], dy: t.f > v.to ? -100 : 100 }]; }
   };

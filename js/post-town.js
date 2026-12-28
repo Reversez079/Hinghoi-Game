@@ -17,7 +17,7 @@
   sorted(P.now().town).forEach((o) => put(c, o)); c.restore(); };
 
   const start = (o) => {
-    const p = P.now(), st = { ...o, type: true, page: 'town', sig: () => [], look: null, how: '', t: 0, n: 0, hits: 0, phase: 'play', mood: 'normal',
+    const p = P.now(), st = { ...o, type: true, screen: 'town', sig: () => [], look: null, how: '', t: 0, n: 0, hits: 0, phase: 'play', mood: 'normal',
       targets: [], bursts: [], fresh: true,
       rest: false, goal: W.free, can: '', held: null, sel: null, menu: null, clip: null, zoom: 1, cx: 640, cy: 420, log: [], ver: 0, note: null },
         town = () => P.now().town;

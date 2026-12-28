@@ -42,7 +42,8 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     await goes(p, 'card'); await onPage(p, 'card'); need(await no() === '9', 'เหลือข้อเดียวต้องขึ้นข้อ 9'); await end(p); };
 
   // เช็กฝีมือ: ทำได้หมด = ด่าน 5  พลาดที่ลาก = ด่าน 3  ข้าม = ยังไม่ได้ลอง ไม่ได้ดาว ไม่ค้างในข้อมูล
-  const play = async (two, spoil) => { const p = await open({ speed: 2 }); await onPage(p, 'home'); await press(p, 'mode:' + (two ? 2 : 1)); await press(p, 'map'); await onPage(p,
+  const play = async (two, spoil) => { const p = await open({ speed: 2 }); await onPage(p, 'home'); await press(p, 'mode:' + (two ? 2 : 1));
+    await press(p, 'map'); await onPage(p,
     'map');
     await press(p, 'check'); for (let z = 1; z <= 4; z++) { await until(p, (n) => window.Game.app.page === 'play' && window.Game.stage.now.z === n
       && window.Game.scene.open > 0.96, z); need(await p.locator('.steps .on').count() === 1 && await p.locator('.steps .ok').count() === z - 1,

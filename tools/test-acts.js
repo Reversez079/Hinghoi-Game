@@ -10,8 +10,12 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
     await until(p, () => window.Game.hint.state().miss === 1).catch(() => need(false, 'เคาะช้าไปต้องนับว่าพลาด'));
     need((await now(p)).hits === 0, 'เคาะทีเดียวประตูต้องไม่เปิด'); await DO.dblclick(p, t);
     await until(p, () => window.Game.stage.now.hits === 1).catch(() => need(false, 'เคาะสองทีประตูต้องเปิด')); clean(p); await p.context().close(); };
-  // เมาส์ล้อเสีย: กดลูกศรบนจอจนส่งช่างได้
-  const lift = async () => { const p = await start('#s2z2'); for (let i = 0; i < 4 && !(await now(p)).hits; i++) {
+  // คลิกแทนหมุน: เกมบอกวิธีและโชว์ปุ่ม แล้วกดลูกศรบนจอจนส่งช่างได้
+  const lift = async () => { const p = await start('#s2z2'), v = () => p.evaluate(() => { const q = window.Game.stage.now.lift;
+    return [q.nag, !!q.show, q.to].join(); });
+    const was = (await v()).split(',')[2]; await DO.click(p, { x: 640, y: 440 }); need(await v() === 'click,true,' + was,
+      'คลิกแทนหมุนต้องบอกวิธีและโชว์ปุ่ม ' + await v());
+    for (let i = 0; i < 4 && !(await now(p)).hits; i++) {
     const at = await p.evaluate(() => { const s = window.Game.stage.now, L = window.Game.stage.acts.liftAt, d = s.targets[s.next].f - s.lift.to;
       const q = d > 0 ? L.up : L.down; return d ? { x: q[0], y: q[1] } : null; }); if (at) await DO.click(p, at); await p.waitForTimeout(1500); }
     need((await now(p)).hits >= 1, 'กดลูกศรแทนล้อต้องส่งช่างได้'); clean(p); await p.context().close(); };

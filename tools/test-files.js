@@ -71,6 +71,25 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
     await click('q:drop'); need(!await has('.win') && !await has('[data-art=note].dicon'), 'ไม่บันทึกแล้วไฟล์ต้องไม่มี'); await play(p,
       () => window.Game.stage.now.phase === 'over' || window.Game.app.page === 'done' || window.Game.stage.now.n === 4, 'พิมพ์ใหม่แล้วต้องเล่นต่อได้');
         await end(p); };
+  // ดาวขึ้นเมื่อพิมพ์ตรงทุกตัว ชื่อครบแล้วบันทึก และเปลี่ยนชื่อครบแล้วกด Enter เท่านั้น
+  const naming = async () => { const p = await start('s6z6'), at = (id) => p.locator(`#desk [data-id="${id}"]`), n = () => g(p, () => window.Game.stage.now.n),
+      type = async (t) => { await p.keyboard.type(t); await p.waitForTimeout(120); },
+        tip = () => p.locator('.dtip:not([hidden])').textContent().catch(() => ''),
+      on = async (k) => { await until(p, (i) => window.Game.stage.now.n === i && window.Game.stage.now.phase === 'play', k); };
+    const [word, name, next] = await g(p, () => window.Game.text.desk.save.jobs[window.Game.stage.now.set % 6]), star = () => g(p,
+      () => window.Game.stage.now.phase);
+    await at('note').click(); await at('paper').click(); await type(word.slice(0, -1) + 'ก'); need(await star() === 'play' && /Backspace/.test(await tip()),
+      'พิมพ์ผิดตัวต้องยังไม่ได้ดาวและบอกให้ลบ'); await p.keyboard.press('Backspace'); await type('');
+        need(await star() === 'play', 'พิมพ์ไม่ครบต้องยังไม่ได้ดาว');
+    await type(word.slice(-1)); await on(1); await p.keyboard.press('Control+s'); await type(name.slice(0, -1)); await p.keyboard.press('Enter');
+    need(await n() === 1 && /ยังไม่ครบ/.test(await p.locator('#desk .why').textContent()), 'ชื่อไม่ครบต้องบันทึกไม่ได้และบอกเหตุผล');
+    await p.keyboard.press('Control+a'); await type(name); need(await n() === 1 && await star() === 'play', 'ชื่อครบแต่ยังไม่กดบันทึก ต้องยังไม่ได้ดาว');
+    await p.keyboard.press('Enter'); await on(2); await at('x:note').click(); await on(3); await at(name).dblclick(); await at('x:note').click(); await on(4);
+    await at(name).click({ button: 'right' }); await at('menu:name').click(); await type(next.slice(0, -1)); await p.keyboard.press('Enter');
+      await p.waitForTimeout(200);
+    need(await n() === 4 && /ยังไม่ครบ/.test(await tip()), 'เปลี่ยนชื่อไม่ครบต้องยังไม่ผ่าน ' + await tip()); await type(next.slice(-1));
+    need(await star() === 'play', 'ยังไม่กด Enter ต้องยังไม่ได้ดาว'); await p.keyboard.press('Enter'); await on(5); need(await at(next).count() === 1,
+      'ไฟล์ต้องมีชื่อใหม่'); await end(p); };
   // ---- วิธีเล่นซ้ำ
   const key = (p, k) => p.keyboard.press(k), kit = (p) => g(p, () => { const st = window.Game.stage.now, k = { ...st.kit }; delete k.all; return { ...k,
     next: st.next, need:
@@ -173,7 +192,7 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
       const made = st.plan.make(n, R.rng(id, s, n)); if (made.kit.rule === 'guess') continue; // ถามจากชื่อที่เด็กตั้งเอง
         const k = JSON.stringify(made.list.map((t) => [t.x, t.y, t.need]).concat(made.kit.hue)); if (k in seen && seen[k] !== s)
         out.push(`${id} ชุด ${seen[k]} กับ ${s} มีฉากเหมือนกัน`); seen[k] = s; } }); })); G.stage.now = null; return out; });
-    need(!bad.length, bad.join(' ')); await end(p); };  await Promise.all([sets(), box(), storm(), sort(), mate(), walk(), clone(), desk()]);
+    need(!bad.length, bad.join(' ')); await end(p); };  await Promise.all([sets(), box(), storm(), sort(), mate(), walk(), clone(), desk(), naming()]);
   await Promise.all([bill(), own(), drift(), blow(), recall(), serve(), left()]);
   await Promise.all([stash(), grope(), hide(), tiles(), garden()]);
 };

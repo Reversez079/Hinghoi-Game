@@ -143,11 +143,13 @@
   }
   function right(e) {
     e.preventDefault(); const b = e.target.closest('[data-id]:not(.x)'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
-    const list = b && opt.fileMenu ? opt.fileMenu.map((k) => [T.files[k], () => { if (k === 'open') b.run(); else tell('file', b.dataset.art,
+    const list = b && opt.fileMenu && (!opt.menuFor || b.matches(opt.menuFor)) ? opt.fileMenu.map((k) => [T.files[k], () => { if (k === 'open') b.run();
+      else if (k === 'name' && opt.files) Desk.rename(b); else tell('file', b.dataset.art,
       { id: b.dataset.id, act: k }); }, k]) : e.target === pc && (opt.menu || []).map(([art, name, id]) => [I[art] + name, () => tell('menu', art, { id }),
         id]);
     ctx.hidden = true; if (!list || !list.length) return; if (b) { unpick(b.parentNode); b.classList.add('sel'); } ctx.textContent = '';
-    list.forEach(([html, fn, k]) => { const i = add(ctx, 'button', '', html); i.dataset.act = k; i.onclick = () => { ctx.hidden = true; fn(); }; });
+    list.forEach(([html, fn, k]) => { const i = add(ctx, 'button', '', html); i.dataset.act = k; if (typeof k === 'string') i.dataset.id = 'menu:' + k;
+      i.onclick = () => { ctx.hidden = true; fn(); }; });
     const [x, y] = spot(e); toggle(false); ctx.hidden = false; ctx.style.left = Math.min(W - 340, x) + 'px'; ctx.style.top = Math.min(FLOOR - 20
       - list.length * 50, y) + 'px';
   }

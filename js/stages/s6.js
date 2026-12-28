@@ -10,35 +10,9 @@
   const icon = (c, on) => { c.scale(0.62, 0.62); D.fbox('', null, on ? 'glow' : '')(c); };
   const zone = (o) => ({ act: 'store', duo: 'store', ways: { main }, keep: true, props: [], icon, cast, ...o });
 
-  // z6 จอจริง: สองรอบ รอบละ 4 ขั้น พิมพ์ บันทึก ปิด แล้วเปิดกลับมาหลังไฟดับ  รอบแรกชี้ให้ทุกขั้น รอบสองไม่มีคำใบ้จนกว่าจะติด
-  const Desk = Game.desktop, V = T.desk.save;
-  // kept = ชื่อที่เด็กตั้งจริง
-  const files = (n, rnd, desk, again, set) => { const one = set % 6, jobs = [V.jobs[one], V.jobs[(one + 1 + Math.floor(set / 6)) % 6]],
-    kept = jobs.map((j) => j[1]); Desk.docs = {};
-    const win = () => Desk.pc && Desk.pc.querySelector('.win[data-app=note]'), q = (s) => { const w = win(); return w && w.querySelector(s); },
-      text = () => { const t = q('textarea'); return t ? t.value.trim() : ''; }, menu = () => { const d = q('.drop'); return d && !d.hidden; },
-      put = (w, k) => { w.querySelector('textarea').value = jobs[k][0]; }, keep = (k) => { const name = kept[k]; if (name in Desk.docs) return;
-        Desk.docs[name] = jobs[k][0]; Desk.icon('note', name, Desk.opt.icons.length + Object.keys(Desk.docs).length - 1, name); };
-    // แก้ข้อความแล้วกดปิด โปรแกรมถามอยู่
-    const quiz = () => (q('.quiz') ? 'q:yes' : null), write = (k) => (!win() ? 'note' : win().classList.contains('min') ? 'note' : quiz() || 'paper');
-    const saving = () => { const d = q('.dlg.save');
-      return quiz() || (d ? (d.querySelector('input').value.trim() ? 'd:ok' : 'd:name') : menu() ? 'm:save' : 'm:file'); };
-    return Array.from({ length: n }, (_, i) => { const k = Math.floor(i / 4), step = i % 4, [word] = jobs[k], full = (s) => s.includes(word)
-      || [...s].length >= [...word].length + 3; const old = () => { for (let j = 0; j < k; j++) keep(j); }, t = [
-      { ask: () => V.type(word), now: () => write(k),
-        ok: (e) => (e.do === 'type' ? (full(e.text) ? true : null) : e.do === 'open' && e.art !== 'note' ? false : null),
-        begin: old },
-      { ask: () => (text() ? V.keep(jobs[k][1]) : V.type(word)), now: () => (text() ? saving() : write(k)), ok: (e) => { if (e.do === 'saved') {
-        kept[k] = e.id; return true; } return e.do === 'close' || e.do === 'badname' ? false : null; }, begin: () => { old();
-          if (!win()) put(Desk.run('note'), k); } },
-      { ask: () => V.shut, now: () => quiz() || (win() ? 'x:note' : null), ok: (e) => (e.do === 'close' ? true : null),
-        begin: () => { old(); keep(k); if (!win()) Desk.run('note', kept[k]); } },
-      Desk.neat({ ask: () => V.again(kept[k]), now: () => kept[k], how: () => 'double', ok: (e) => (e.do === 'open' ? e.id === kept[k] : null),
-        begin: () => { old(); keep(k); const d = document.createElement('div'); d.className = 'dark-out'; Desk.pc.append(d); } })][step];
-    const now = t.now, how = t.how || (() => 'left'); t.pic = 'note'; t.at = word + step; if (!k) { const s = t.show;
-      t.show = () => (s && s()) || (step < 3 ? now() !== 'paper' || document.activeElement !== q('textarea') : now() === kept[k]); }
-    t.how = how; t.bot = () => { const id = now(), p = id && Desk.at(id); return p && [{ do: how() === 'double' ? 'dblclick' : 'click', x: p.x, y: p.y },
-      ...(id === 'paper' ? [{ do: 'type', text: word }] : id === 'd:name' ? [{ do: 'type', text: jobs[k][1] }] : [])]; }; return t; }); };
+  // z6 จอจริง: สองรอบ พิมพ์ บันทึก ปิด แล้วเปิดกลับมาหลังไฟดับ  รอบแรกชี้ให้ทุกขั้น และปิดท้ายด้วยเปลี่ยนชื่อไฟล์
+  // ได้ดาวเมื่อพิมพ์ตรงทุกตัว และเมื่อชื่อไฟล์ตรงแล้วกดบันทึกหรือ Enter เท่านั้น  อยู่ใน js/desk-save.js
+  const V = T.desk.save;
 
   // วิธีเล่นซ้ำ กติกาอยู่ js/store-more.js js/store-more2.js  ภาพ card ขึ้นบนการ์ดแบบฝึก
   const cfg = Game.config.zones, way = (z, k, layout, card, more) => ({ ...main, duo: 'store', layout, card, each: true,
@@ -87,7 +61,8 @@
           S.flower(c, 1, 48,
         0, 0.9); cap(c, 'KeyC', -48, 92); cap(c, 'KeyV', 48, 92); } }),
       z6: { ways: { main: {} }, keep: true, props: [], desk: { files: true, icons: ['pc', 'bin', 'folder'], pins: ['explorer', 'web', 'note', 'paint'],
-        place: Game.config.zones.s6z6.place }, tasks: files,  cast: (c, A, s) => { cast(c, A, s); if (s.fin) window.Art.board.putSign(c, 960, 440, 'up',
+        place: Game.config.zones.s6z6.place, fileMenu: ['open', 'copy', 'del', 'name'], menuFor: '.dicon[data-art=note]' }, right: true,
+          tasks: Game.desktop.saving, cast: (c, A, s) => { cast(c, A, s); if (s.fin) window.Art.board.putSign(c, 960, 440, 'up',
           V.tip, 'key'); } }
     }
   });

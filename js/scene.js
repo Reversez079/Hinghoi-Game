@@ -70,7 +70,8 @@
   const [wingL, wingR] = document.querySelectorAll('.drape'), front = document.querySelector('.front').getContext('2d');
   // ม่านและกรอบโรงละครอยู่คนละ canvas กับฉาก
   function curtains() {
-    if (shut < 0) { const f = set.parts.front; front.drawImage(f, 0, 0); for (let i = 0; i < 14; i++) front.drawImage(Art.paperGuide.spark, 65 + i * 86, 627, 34, 34);
+    if (shut < 0) { const f = set.parts.front; front.drawImage(f, 0, 0); for (let i = 0; i < 14; i++) front.drawImage(Art.paperGuide.spark, 65 + i * 86, 627,
+      34, 34);
       [wingL, wingR].forEach((v) => Art.stageParts.drape(v.getContext('2d'), 330, 560)); }
     if (shut === S.open) return; shut = S.open; const k = ((118 + 480 * (1 - shut)) / 598).toFixed(4);
     [wingL, wingR].forEach((v) => { v.style.visibility = shut < 1 ? '' : 'hidden'; v.style.transform = `scaleX(${k})`; });
@@ -100,6 +101,7 @@
     c.globalAlpha = 1 - hop / 90; const s = w * 0.62; c.drawImage(shadow(), x - s / 2, f - s * 0.11, s, s * 0.22); c.globalAlpha = 1;
     V.paste(c, art, x, f - foot - hop, w, w, 0, dim);
   };
-  S.actor = (c, who, mood, size, x, z, hop, dim) => S.stand(c, Art.paperDuo(who, mood, size, 0, false), size * Art.PAPER_PAD, x, z, hop || 0, size * 0.545, dim);
+  S.actor = (c, who, mood, size, x, z, hop, dim) => S.stand(c, Art.paperDuo(who, mood, size, 0, false), size * Art.PAPER_PAD, x, z, hop || 0, size * 0.545,
+    dim);
   S.friend = (c, name, mood, size, x, z, hop) => S.stand(c, Art.friend(name, mood), size, x, z, hop || 0, size * 0.364);
 })();

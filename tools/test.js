@@ -26,7 +26,7 @@ async function open(o = {}) {
   await p.addInitScript(BADTEXT); if (o.init) await p.addInitScript(o.init); await p.goto(URL + (o.hash || '')); await p.waitForSelector('html[data-ready]',
     { timeout: p.errors.length ? 1 : 30000 })
     .catch((e) => { throw new Error('เปิดเกมไม่ขึ้น ' + (p.errors[0] || e.message)); });
-  await p.evaluate((s) => { window.Game.config.speed = s; }, o.speed || 4); return p;
+  await p.evaluate(([s, news]) => { window.Game.config.speed = s; window.Game.config.news.on = news; }, [o.speed || 4, !!o.news]); return p;
 }
 const until = (p, fn, a, ms) => p.waitForFunction(fn, a, { timeout: ms || 20000, polling: 40 });
 const onPage = (p, name, ms) => until(p, (n) => window.Game.app.page === n && window.Game.scene.open > 0.5, name, ms);
@@ -191,7 +191,8 @@ async function needBoth(way) { // คนเมาส์คนเดียวท�
 }
 async function slowZone(id) {
   const p = await open({ speed: 1 }), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  if (!args.includes('--mute')) { await p.evaluate(() => { window.Game.save.data.opt.sound = 1; }); await p.keyboard.press('Shift'); } // วัดตอนเปิดเสียง (หนักกว่า)
+  if (!args.includes('--mute')) { await p.evaluate(() => { window.Game.save.data.opt.sound = 1; }); await p.keyboard.press('Shift');
+    } // วัดตอนเปิดเสียง (หนักกว่า)
   await p.evaluate((h) => { location.hash = '#' + h; }, id); await onPage(p, 'play', 40000);
   const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(), stop = Date.now() + 7000;
     // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 7 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
@@ -334,7 +335,7 @@ const SUITES = {
     await p.keyboard.press('Escape'); await onPage(p, 'play'); await press(p, 'ask'); await shot(); await press(p, 'unask');
       need(await at() === was, 'พักแล้วกลับมาไม่เหมือนเดิม');
     const n = await p.evaluate(() => window.Game.stage.now.n); await press(p, 'pause'); await press(p, 'book:s1'); await onPage(p, 'book');
-    await p.reload(); await p.waitForSelector('html[data-ready]'); await p.evaluate(() => { window.Game.config.speed = 4; location.hash = '#s1z3'; });
+    await p.reload(); await p.waitForSelector('html[data-ready]'); await p.evaluate(() => { window.Game.config.speed = 4; window.Game.config.news.on = false; location.hash = '#s1z3'; });
     await onPage(p, 'play'); need(await p.evaluate(() => window.Game.stage.now.n) === n, 'เปิดใหม่แล้วไม่ต่อจากเดิม'); await bot(p);
     await press(p, 'map'); await onPage(p, 'map'); await press(p, 'home'); await onPage(p, 'home'); await press(p, 'fresh');
     need(await p.evaluate(() => !window.Game.save.any()), 'คนใหม่มาเล่นต้องล้างดาว'); await press(p, 'set'); await shot(); clean(p); return shots;
@@ -358,8 +359,10 @@ const SUITES = {
     await late(); await bot(p); await onPage(p, 'swap'); await press(p, 'pause'); await press(p, 'mode:1');
     await onPage(p, 'play'); need(await st('n') > n, 'เพื่อนไปแล้วต้องเล่นต่อที่เดิม'); await bot(p);
     await onPage(p, 'done'); need(!await two(), 'ต้องเหลือคนเดียว');
-    need(await p.locator('.fin .big[data-go^="play:s1:"]').count() === 1, 'หน้าจบต้องมีปุ่มไปต่อ'); await shot(); await press(p, 'book:s1:3'); await onPage(p, 'book');
-    await press(p, 'mode:2'); need(await two() && await p.locator('.way').count() === 3, 'เปลี่ยนจำนวนคนที่หน้าเลือกโซนได้'); await press(p, 'play:s1:3:pic'); await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); await press(p, 'book:s1:3');
+    need(await p.locator('.fin .big[data-go^="play:s1:"]').count() === 1, 'หน้าจบต้องมีปุ่มไปต่อ'); await shot(); await press(p, 'book:s1:3');
+      await onPage(p, 'book');
+    await press(p, 'mode:2'); need(await two() && await p.locator('.way').count() === 3, 'เปลี่ยนจำนวนคนที่หน้าเลือกโซนได้'); await press(p, 'play:s1:3:pic');
+      await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); await press(p, 'book:s1:3');
     await onPage(p, 'book'); await press(p, 'play:s1:3:main'); await onPage(p, 'swap'); clean(p); await p.context().close();
     for (const set of [['z1', 'z2', 'z3-memo'], ['z1-move', 'z2-dark', 'z3-pic'], ['z3', 'z2-memo', 'z1-pic']]) await Promise.all(set.map(needBoth));
     return shots;
@@ -432,7 +435,8 @@ const SUITES = {
         need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
       await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map');
         await onPage(p, 'map');
-      await check('map'); if (part === 'ask') { await press(p, 'ask'); for (let i = 1; i < 7; i++) { await press(p, 'askcat:' + i); await check('ถามวับหมวด ' + i); }
+      await check('map'); if (part === 'ask') { await press(p, 'ask'); for (let i = 1; i < 7; i++) { await press(p, 'askcat:' + i);
+        await check('ถามวับหมวด ' + i); }
       for (const no of await p.evaluate(() => window.Game.text.asks.map((a) => a[0]))) { await p.evaluate((n) => window.Game.app.go('ask:' + n), no);
         await check('ถามวับข้อ ' + no); } await press(p, 'asklist'); await press(p, 'poster'); await check('โปสเตอร์'); await press(p, 'asklist');
       await press(p, 'unask'); await onPage(p, 'map'); clean(p); await p.context().close(); return; }
@@ -480,6 +484,7 @@ const SUITES = {
     () => require('./test-ask.js')(part, { open, onPage, until, press, clean, need, DO, bot })])),
   post: () => require('./test-post.js')({ open, onPage, until, press, clean, need, DO, bot }), // งาน วงรอบ และเมืองของไปรษณีย์
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
+  ...require('./test-news.js')({ open, onPage, until, press, clean, need, DO }), // การ์ดของใหม่
   lesson: () => require('./test-lesson.js')({ open, onPage, until, press, clean, need, DO, bot }), // โคมบอกเวลา บัตรภารกิจ เช็กฝีมือ ใบพิมพ์
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {
@@ -502,7 +507,8 @@ const SUITES = {
           's7z4-order', 's7z4-make', 's7z4-make-2p', 's7z1-2p', 's7z2-2p', 's7z3-2p',
             's7z4-2p', 's8z1', 's8z2', 's8z3', 's8z4', 's8z1-order', 's8z1-memo', 's8z2-order', 's8z2-memo', 's8z3-order', 's8z3-make', 's8z3-make-2p',
               's8z1-2p', 's8z2-2p', 's8z3-2p', 's9z1', 's9z1-menu', 's9z2', 's9z3', 's9z4',
-              'spz13', 'spz23', 'spz23-2p', 'spz31', 'spz32', 'spz32-2p', 'spz41', 'spz43', 'spz43-2p', 'spz83', 'spz92']) await slowZone(id).catch((e) => late.push(e.message));
+              'spz13', 'spz23', 'spz23-2p', 'spz31', 'spz32', 'spz32-2p', 'spz41', 'spz43', 'spz43-2p', 'spz83',
+                'spz92']) await slowZone(id).catch((e) => late.push(e.message));
     need(!late.length, late.join('\n'));
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ

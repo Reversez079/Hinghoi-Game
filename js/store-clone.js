@@ -26,7 +26,7 @@
       : say(st).plant); },
     focus: (st, next) => { const k = st.kit, bad = live(st), W = say(st), t = st.targets.includes(k.sel) && !k.sel.done && k.sel.need === k.clip ? k.sel : next,
       seed = k.seeds.includes(k.sel) && k.sel.k === t.need ? k.sel : k.seeds.find((s) => s.k === t.need); S.goal(st, bad ? W.wrongOne : W.plant);
-      if (bad) return { ...press(st, 'KeyZ'), ...over(k, bad, 200) };
+      st.wants = bad ? 'undo' : ''; if (bad) return { ...press(st, 'KeyZ'), ...over(k, bad, 200) };
       if (k.clip === t.need) return k.sel === t ? { ...press(st, 'KeyV'), ...over(k, t, 190) } : { x: t.x, y: t.y, r: 60, word: W.pot };
       return k.sel === seed ? { ...press(st, 'KeyC'), ...over(k, seed, 130) } : { x: seed.x, y: seed.y, r: 62, word: W.seed }; },
     down: (st, e) => { const k = st.kit, [w, h, q] = k.tile ? [86, 86, 86] : [104, 170, 130], a = k.seeds.find((s) => S.near(e, s.x, s.y, w, h)),

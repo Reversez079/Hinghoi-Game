@@ -8,7 +8,8 @@
   // ภาพที่ยังไม่ได้วาดจะวาดทันทีที่มีคนเรียกใช้ จึงใช้เหมือนภาพปกติได้ทุกที่
   V.todo = []; V.warm = []; // todo ต้องเสร็จก่อนม่านเปิด  warm ทำเผื่อไว้ตอนเมาส์นิ่ง
   V.draft = false; // true = แค่จดว่าต้องวาดชิ้นไหน ยังไม่วาด
-  V.lazy = (o, names, make, skip) => { let got = null; const run = () => { if (got) return; got = make(); make = null; names.forEach((n) => { o[n] = got[n]; }); };
+  V.lazy = (o, names, make, skip) => { let got = null; const run = () => { if (got) return; got = make(); make = null; names.forEach((n) => { o[n] = got[n];
+    }); };
     names.forEach((n) => Object.defineProperty(o, n, { configurable: true, enumerable: true, get: () => { run(); return got[n]; },
       set: (v) => Object.defineProperty(o, n, { value: v, writable: true, enumerable: true, configurable: true }) }));
     if (!skip) V.todo.push(run); return o; };
@@ -50,7 +51,8 @@
   V.paste = (c, s, x, y, w, h, d, dim) => {
     const a = c.globalAlpha; let img = s.img;
     if (d) { // เงากับชิ้นงานรวมเป็นภาพเดียว เก็บไว้ใช้ซ้ำ
-      if (!s.both) { const [v, e] = Q.canvas(img.width, img.height), k = Math.min(3, img.width / w); e.globalAlpha = 0.42; e.drawImage(s.shade, d * 0.6 * k, d * k);
+      if (!s.both) { const [v, e] = Q.canvas(img.width, img.height), k = Math.min(3, img.width / w); e.globalAlpha = 0.42;
+        e.drawImage(s.shade, d * 0.6 * k, d * k);
         e.globalAlpha = 1; e.drawImage(img, 0, 0); s.both = v; }
       img = s.both;
     }
