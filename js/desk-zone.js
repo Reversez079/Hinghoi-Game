@@ -57,7 +57,7 @@
       st.wait = end ? cfg.next + tail : cfg.next;
     };
     // โซนที่ไม่มีคำใบ้เอง: ดูว่าทำถึงขั้นไหนแล้ว ติดนานค่อยขึ้นปุ่มให้ขอ
-    const quiet = (dt) => { const k = task().step(); if (k !== st.step) { if (k > st.step) st.bursts.push(st.t); st.step = k; st.stuck = 0;
+    const quiet = (dt) => { const k = task().step(); if (k !== st.step) { if (k > st.step) { st.bursts.push(st.t); Game.sound.hit(); } st.step = k; st.stuck = 0;
       st.offer = st.tip = false;
       st.fresh = true; } if (task().met()) { Desk.mark(null); st.bursts.push(st.t); st.fresh = true; win(); return; }
       st.stuck += dt; if (st.stuck > C.sign.clue && !st.offer && !st.tip) st.offer = st.fresh = true; Desk.mark(st.tip ? spot() : null); };

@@ -5,11 +5,11 @@
   H.reset = (k) => { idle = miss = demo = wrong = 0; slow = k || 1; }; // k = ให้เวลาคิดนานขึ้นกี่เท่าก่อนใบ้
   H.update = (dt) => { idle += dt; demo = Math.max(0, demo - dt); wrong = Math.max(0, wrong - dt); };
   H.touch = () => { idle = 0; };
-  H.hit = () => { idle = miss = demo = 0; };
-  H.miss = () => { idle = 0; miss++; };
+  H.hit = () => { idle = miss = demo = 0; Game.sound.hit(); };
+  H.miss = () => { idle = 0; miss++; Game.sound.miss(); };
   H.stuck = (n) => { miss = Math.max(miss, n); }; // หาเป้าไม่เจอนาน นับเหมือนพลาด n ครั้ง
   H.busy = () => { idle = demo = 0; }; // กำลังทำถูกอยู่
-  H.wrongButton = (side) => { wrong = 2; which = side || 'left'; }; // กดปุ่มเมาส์ผิดข้าง side = ปุ่มที่ถูก
+  H.wrongButton = (side) => { wrong = 2; which = side || 'left'; Game.sound.miss(); }; // กดปุ่มเมาส์ผิดข้าง side = ปุ่มที่ถูก
   H.show = (t) => { demo = t || N.demoTime; }; // สาธิตตอนเปิดโซน
   H.state = () => ({ trail: miss >= N.trail || idle >= N.idle * slow, blink: idle >= N.idle * slow, late: Math.floor(idle / (N.idle * slow)),
     demo: demo > 0 || miss >= N.demo, big: miss >= N.big, miss, idle });

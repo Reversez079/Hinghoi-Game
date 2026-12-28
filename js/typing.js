@@ -25,7 +25,8 @@
     caps: /^[A-Z]{2,}$/.test(w) }; }; // caps = ใหญ่ทั้งคำ ควรใช้ Caps Lock
   Ty.tail = (k) => k.ch[k.i] === '\n' || (k.i > 0 && k.ch[k.i - 1] === '\n'); // พิมพ์คำครบแล้ว เหลือ Enter หรือ Space
   const next = (k) => { k.why = ''; k.tried = k.typed = false; k.bad = null; k.i++; return k.i === k.ch.length ? 'word' : 'hit'; };
-  Ty.press = (k, e) => {
+  Ty.press = (k, e) => { const r = judge(k, e); if (r) Game.sound.typed(r, k.i); return r; };
+  const judge = (k, e) => {
     if (e.repeat) return null; const one = [...e.key].length === 1, want = k.ch[k.i];
     if (k.stuck) { if (e.code !== 'Backspace') return one ? 'stuck' : null; k.stuck = false; k.why = ''; k.bad.t = 0.7; return 'eat'; }
     if (Ty.tail(k)) { if (want === '\n' ? /Enter$/.test(e.code) : e.code === 'Space') return next(k); if (!one || e.mod) return null; k.why = 'tail';

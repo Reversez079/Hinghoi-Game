@@ -3,7 +3,7 @@
   const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
     Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
-    Duo = Game.players, Post = Game.post, Ask = Game.ask, ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
+    Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
   let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
@@ -14,7 +14,7 @@
     ['play',
     'pause', 'done',
     'ask', 'answer', 'poster', 'swap', 'yardDone'].includes(App.page);
-  function show(name, a) { App.page = name; arg = a; hover = 0; shown = performance.now(); if (!ASK.test(name) && name !== 'pause') back = [];
+  function show(name, a) { if (!/^(done|post|stamps)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now(); if (!ASK.test(name) && name !== 'pause') back = [];
     const over = ASK.test(name); game.classList.toggle('asking', over); // ถามวับเต็มจอ ซ่อนเป้าของโซนที่พักไว้
     if (Stage.now) { Scene.over = over ? null : Stage.now.over; Scene.stamp = 'หน้า' + name; }
     S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
@@ -30,18 +30,18 @@
   const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); };
   // จัดฉากของโซน จำไว้ใน st.scene เพื่อจัดใหม่ได้เมื่อกลับจากถามวับ
   const stand = (scene, make) => { Scene.load(...scene); const st = make(); st.scene = scene; Scene.over = st.over; return st; };
-  function behind(fn) { ui.innerHTML = ''; App.page = 'moving'; want = 0; after = fn; }
+  function behind(fn) { Sound.fx('curtain'); Sound.hush(); ui.innerHTML = ''; App.page = 'moving'; want = 0; after = fn; }
   // ทำต่อทันทีที่หน้าใหม่เปิด
   const then = (fn) => { if (!after) { fn(); return; } const f = after; after = () => { f(); fn(); }; };
   function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { GO.book(sid, z); then(() => S.say(ui, T.soon)); return; }
     behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
       Scene.dark = 0.8; stand([def.set || Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')], () => Stage.start(sid, z, fresh, way));
-        show('play'); });
+        show('play'); Sound.zone(Stage.now); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
-    if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st); open(got.big ? 'stamps' : 'post', { got }); return; } Duo.done(st); show('done',
+    if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st); open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); show('done',
       { sid: st.sid, z: st.z, st }); };
 
   const GO = {
@@ -142,20 +142,20 @@
       In.moved < shown)) pointer(App.page !== 'play' ? C.wib.menu : live && st.menu ? C.wib.tiny : C.wib.play,
         live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
-    App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
+    Sound.tick(st, App.page); App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();
     requestAnimationFrame(frame); } });
 
   const send = (kind) => (e) => { if (App.page === 'play' && Stage.now && Scene.open > 0.95) Stage.now.event(kind, e); };
-  In.on = { down: send('down'), up: send('up'), wheel: send('wheel'), swap: send('swap'), move: (() => { let x = 640; return (e) => {
+  In.on = { down: (e) => { if (App.own && !(e.el && ui.contains(e.el))) Sound.fx('desk'); send('down')(e); }, up: send('up'), wheel: send('wheel'), swap: send('swap'), move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
   key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play' || App.page === 'swap') GO.pause();
     else if (App.page === 'pause' || ASK.test(App.page)) GO.resume(); }
   else if (App.page === 'swap') { if (e.code === 'Space' && !e.repeat) GO.ready('keys'); }
   else if (App.page === 'ask') Ask.key(e); else send('key')(e); } };
   // ปุ่มทั้งหมดกดผ่านที่นี่ ปุ่มที่คลิกแล้วไม่ค้างโฟกัส เพื่อให้ Space ใช้ในเกมได้
-  ui.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b || App.page === 'moving') return; b.blur(); App.go(b.dataset.go); };
+  ui.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b || App.page === 'moving') return; b.blur(); App.go(b.dataset.go); Sound.fx('press'); };
 
   const FONTS = [['Kodchasan', T.name], ['Noto Sans Thai Looped', 'ACPU'], ['Noto Sans Thai Looped', 'คลิก']];
   Promise.all(FONTS.map(([f, t]) => document.fonts.load(`700 24px '${f}'`, t))).catch(() => 0).then(() => {

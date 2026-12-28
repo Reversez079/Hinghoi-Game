@@ -191,6 +191,7 @@ async function needBoth(way) { // คนเมาส์คนเดียวท�
 }
 async function slowZone(id) {
   const p = await open({ speed: 1 }), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  if (!args.includes('--mute')) { await p.evaluate(() => { window.Game.save.data.opt.sound = 1; }); await p.keyboard.press('Shift'); } // วัดตอนเปิดเสียง (หนักกว่า)
   await p.evaluate((h) => { location.hash = '#' + h; }, id); await onPage(p, 'play', 40000);
   const now = () => p.evaluate(() => [window.Game.app.frames, performance.now() / 1000]), a = await now(), stop = Date.now() + 7000;
     // s1z3 เล่นจนจบ โซนอื่นวัดแค่ 7 วินาที (จบโซนมีบอตปกติตรวจแล้ว)
@@ -308,6 +309,7 @@ const SUITES = {
   why: whyCheck,
   type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeThai(), typeWords()]); },
   yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
+  sound: () => require('./test-sound.js')({ open, onPage, until, press, clean, need, DO, bot }), // เปิดเสียงแล้วดังถูกจังหวะ ปิดแล้วเงียบจริง
   acts: () => require('./test-acts.js')({ open, onPage, until, clean, need, DO }),
   drag: () => require('./test-drag.js')({ open, onPage, until, clean, need, DO }),
   forest: () => require('./test-forest.js')({ open, onPage, until, good, clean, need, DO }), // ทำพลาดในด่าน 4
