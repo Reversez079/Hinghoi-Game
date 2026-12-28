@@ -121,7 +121,7 @@ async function hintMemo() { // ดูลำดับก่อน คลิกผ
 }
 async function hintRoam() { // ผีเสื้อบินพ้นม่านแล้ววนกลับ ป้ายชี้ตัวที่เห็นอยู่ ตามไม่ทันนาน ๆ ก็บินช้าลง
   const p = await open({ hash: '#s1z1-move', speed: 12 }); await onPage(p, 'play'); await p.mouse.move(640, 650); await until(p,
-    () => window.Game.stage.now.bot());
+    () => window.Game.scene.open > 0.97 && window.Game.stage.now.bot());
   const xs = () => p.evaluate(() => { const s = window.Game.stage.now; return { x: s.targets.map((t) => t.x), t: s.t,
     off: s.targets.map((t) => !!t.done) }; }); // ตัวที่ตื่นแล้วหยุดอยู่กับที่ ไม่เอามาวัด
   const a = await xs(); await p.waitForTimeout(250); const b = await xs(); let wrap = false, last = b; for (let i = 0; i < 160 && !wrap; i++) {
@@ -166,8 +166,10 @@ async function pickWay() { // เลือกแบบไหนก่อนก�
   await onPage(p, 'book'); await press(p, 'zone:s1:2'); need(/^book 2\. .* 000$/.test(await page()) && !(await p.evaluate(() => window.Game.save.any())),
     'กดโซนแล้วต้องเห็นการ์ดของโซนนั้นครบทุกแบบ ' + await page());
   await press(p, 'play:s1:2:dark'); await onPage(p, 'play'); need(await p.evaluate(() => window.Game.stage.now.way) === 'dark', 'เริ่มที่แบบ 3 เลยต้องได้');
-  await bot(p); await onPage(p, 'done'); need(/^done 2\. .* 001$/.test(await page()), 'จบแล้วต้องกลับหน้าเดิมและดาวติด ' + await page());
-  await press(p, 'zone:s1:3'); need(/^done 3\. .* 000$/.test(await page()), 'หน้าจบต้องเปลี่ยนโซนได้ ' + await page()); await press(p, 'zone:s1:2');
+  await bot(p); await onPage(p, 'done'); need(await p.locator('.big[data-go="play:s1:3:main"]').count() === 1,
+    'จบแล้วปุ่มใหญ่ต้องพาไปโซนถัดไป'); await press(p, 'book:s1:2'); await onPage(p, 'book'); need(/^book 2\. .* 001$/.test(await page()),
+    'กลับมาหน้าเลือกโซนแล้วดาวต้องติด ' + await page()); await press(p, 'zone:s1:3');
+  need(/^book 3\. .* 000$/.test(await page()), 'ต้องเปลี่ยนโซนได้ ' + await page()); await press(p, 'zone:s1:2');
   const shots = sheet ? [await p.screenshot()] : []; await press(p, 'play:s1:2:memo'); await onPage(p, 'play'); need(await p.evaluate(() =>
     window.Game.stage.now.way) === 'memo', 'การ์ดต้องพาไปวิธีที่เลือก'); await bot(p, 20000, (n) => n > 6); await press(p, 'pause'); await press(p,
       'book:s1');
