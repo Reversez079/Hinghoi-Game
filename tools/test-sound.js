@@ -1,0 +1,53 @@
+// เสียง (ชุด sound ใน tools/test.js): ฟังไม่ได้ จึงตรวจว่าเรียกเสียงไหน เพลงแบบไหน และเครื่องเสียงทำงานหรือหยุดจริง
+module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) => {
+  // นับเครื่องเสียงที่เกมสร้าง
+  const spy = () => { const A = window.AudioContext; window.made = []; window.AudioContext = class extends A { constructor(...a) { super(...a);
+    window.made.push(this); } }; };
+  const get = (p) => p.evaluate(() => ({ ...window.Game.sound.heard, mode: window.Game.sound.mode, ctx: window.made.map((c) => c.state).join() }));
+  const loud = async (hash, speed) => { const p = await open({ hash, speed: speed || 2, init: spy }); await p.evaluate(() => {
+    window.Game.save.data.opt.sound = 1; }); await p.keyboard.press('Shift'); return p; };
+  const mode = (p, m, why) => until(p, (v) => window.Game.sound.mode === v, m, 8000).catch(async () => need(false, `${why} เพลงต้องเป็น "${m}" แต่เป็น ${
+    JSON.stringify(await get(p))}`));
+  const bye = async (p) => { clean(p); await p.context().close(); };
+
+  // ปิดเสียงอยู่ (ค่าเริ่มต้น): เล่นจบโดยไม่สร้างเครื่องเสียงเลย
+  const off = async () => { const p = await open({ hash: '#s1z3', init: spy }); await onPage(p, 'play'); await bot(p); const h = await get(p);
+    need(!h.ctx && !h.wake, 'ปิดเสียงต้องไม่สร้างเครื่องเสียง ' + JSON.stringify(h)); await bye(p); };
+  // กดปุ่มลำโพงเปิดและปิด เพลงตามหน้า และเสียงครบทั้งโซน
+  const zone = async () => { const p = await open({ speed: 2, init: spy }); await onPage(p, 'home'); await press(p, 'map:1'); await onPage(p, 'map');
+    await press(p, 'sound'); await mode(p, 'full', 'แผนที่'); need((await get(p)).press, 'กดปุ่มต้องมีเสียง'); await press(p, 'book:s1'); await onPage(p, 'book');
+    await press(p, 'zone:s1:3'); await press(p, 'play:s1:3:main'); await onPage(p, 'play'); await mode(p, 'lite', 'ด่านเมาส์');
+    await until(p, () => window.Game.scene.open > 0.97 && window.Game.stage.now.bot()); await DO.click(p, { x: 200, y: 600 }); { const h = await get(p);
+      need(h.near === 1, 'คลิกพลาดต้องมีเสียงขำหนึ่งครั้ง ' + JSON.stringify(h)); }
+    await p.keyboard.press('Escape'); await mode(p, '', 'หน้าพัก'); await press(p, 'resume'); await mode(p, 'lite', 'เล่นต่อ');
+    const hits = await p.evaluate(() => window.Game.stage.now.targets.length); await bot(p); const h = await get(p);
+    need(h.wake >= hits && h.clear >= 3 && h.star === 1 && h.curtain, 'จบโซนเสียงไม่ครบ ' + JSON.stringify(h)); await mode(p, 'full', 'หน้าจบโซน');
+    await press(p, 'sound'); await until(p, () => window.made[0].state === 'suspended', null, 5000).catch(() => need(false, 'ปิดแล้วเครื่องเสียงต้องหยุด'));
+    const was = (await get(p)).press; await press(p, 'zone:s1:1'); const end = await get(p); need(end.press === was && !end.ctx.includes(','), 'ปิดแล้วยังมีเสียง');
+    await bye(p); };
+  // โซนพิมพ์ไม่มีเพลง พิมพ์ถูก ผิด และจบคำเสียงต่างกัน
+  const type = async () => { const p = await loud('#s4z1'); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot() && window.Game.scene.open > 0.97);
+    await mode(p, '', 'โซนพิมพ์'); await p.evaluate(() => { const c = window.Game.stage.now.w.ch[0] === 'q' ? 'KeyZ' : 'KeyQ'; document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { code: c, key: c === 'KeyQ' ? 'ๆ' : 'ผ', bubbles: true })); }); let h = await get(p);
+    need(h.off === 1 && !h.near, 'พิมพ์ผิดต้องมีเสียงทึบอย่างเดียว ' + JSON.stringify(h)); await bot(p); h = await get(p);
+    // บอตกดถี่กว่า 45 มิลลิวินาที เสียงซ้ำจึงรวมเป็นครั้งเดียว จำนวนที่ได้น้อยกว่าจำนวนตัวอักษร
+    need(h.key >= 3 && h.word >= 4 && h.star === 1 && !h.wake, 'เสียงพิมพ์ไม่ครบ ' + JSON.stringify(h)); await bye(p); };
+  // หยิบ วาง และจอคอมจำลอง
+  const hand = async () => { const p = await loud('#s3z2', 4); await onPage(p, 'play'); await bot(p); const h = await get(p);
+    need(h.grab >= 4 && h.drop >= 4 && h.wake >= 4, 'ลากต้องมีเสียงหยิบและวาง ' + JSON.stringify(h)); await bye(p); };
+  const desk = async () => { const p = await loud('#s1z4', 4); await onPage(p, 'play'); await mode(p, '', 'จอจริง'); await bot(p); const h = await get(p);
+    need(h.desk >= 5 && h.wake >= 5 && h.star === 1, 'จอจริงเสียงไม่ครบ ' + JSON.stringify(h)); await bye(p); };
+  // เสียงพูด: มีไฟล์ก็พูดพร้อมป้าย ออกจากโซนแล้วหยุด ไฟล์เสียแล้วเกมไม่พัง
+  const voice = async () => { const p = await loud('', 4); await onPage(p, 'home'); await p.evaluate(() => { const n = 4000, b = new Uint8Array(44 + n * 2),
+      d = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true);
+      w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true);
+      d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true); const u = 'data:audio/wav;base64,' + btoa(
+        String.fromCharCode(...b)); window.Game.voices = { s1z1: u, 's1z1-move': u, s1z3: 'data:audio/wav;base64,AAAA' };
+      window.location.hash = '#s1z1-move'; });
+    await until(p, () => window.Game.sound.heard['พูด s1z1-move'] === 1, null, 9000).catch(() => need(false, 'เริ่มโซนต้องพูดคำสั่งของแบบนั้น'));
+    need(!(await get(p))['พูด s1z1'], 'ต้องไม่พูดคำสั่งของแบบอื่น'); await p.evaluate(() => { window.location.hash = '#s1z3'; });
+    await until(p, () => window.Game.stage.now && window.Game.stage.now.id === 's1z3' && window.Game.stage.now.bot()); await bye(p); };
+  await Promise.all([off(), zone(), type(), hand(), desk(), voice()]);
+  try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'voice.js'), '--check'], { stdio: 'pipe' }); }
+  catch (e) { need(false, String(e.stderr || e)); }
+};

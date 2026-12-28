@@ -36,7 +36,8 @@
       if ((e.repeat && !back) || (!end && !back && (e.mod || [...e.key].length !== 1))) return null;
       if (!st.focus) { S.note(st, 640, 182, T.barFirst); return null; } if (end) return go(st);
       if (back) { st.name = st.name.slice(0, -1); if (clean(st)) st.bad = false; return null; } if (/[\u0E01-\u0E5B]/.test(ch)) return 'miss';
-      if (!/[a-z0-9./:-]/.test(ch) || st.name.length > st.kit.url.length + 2) return null; st.name += ch; if (clean(st)) Hint.hit(); return null; },
+      if (!/[a-z0-9./:-]/.test(ch) || st.name.length > st.kit.url.length + 2) return null; st.name += ch;
+      Game.sound.typed(clean(st) ? 'hit' : 'off', st.name.length); if (clean(st)) Hint.hit(); return null; },
     tick: (st) => { st.w.i = clean(st) ? st.name.length : same(st); if (st.lost !== null && !away(st)) { st.lost = null; const i = same(st); Hint.busy();
       S.note(st, TX + 14 + i * 27, 182, i >= st.name.length ? T.less : i >= st.kit.url.length ? T.extra : T.badChar); } return []; },
     draw: (c, st) => { const k = st.kit, done = st.phase !== 'play'; if (done || away(st)) { sail(c, st, done); return; }

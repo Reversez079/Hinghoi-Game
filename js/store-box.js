@@ -27,7 +27,8 @@
   // พิมพ์ชื่อที่คิดเอง เครื่องหมายที่ Windows ไม่ให้ใช้ เกมกันให้และบอกเหตุผล
   const typed = (st, e) => { if (e.code === 'Backspace') { st.name = [...st.name].slice(0, -1).join(''); return null; }
     if (e.mod || [...e.key].length !== 1) return null; if (/[\\/:*?"<>|]/.test(e.key)) return field(st, T.badSign(e.key));
-    if ([...st.name].length >= 12) return field(st, T.long); st.name += e.key; Hint.touch(); return null; };
+    if ([...st.name].length >= 12) return field(st, T.long); st.name += e.key; Game.sound.typed('hit', [...st.name].length);
+    Hint.touch(); return null; };
   // พิมพ์คำที่กำหนด บอกเหตุผลเมื่อลืม Shift หรือติด Caps
   S.typing = (st, e, at) => { if (st.w.i >= st.w.ch.length) return null; const why = Game.typing.press(st.w, e); if (why === null) return null;
     if (why === 'hit' || why === 'word') { Hint.hit(); return null; } if (why === 'caps') field(st, Game.text.type.caps, at);
