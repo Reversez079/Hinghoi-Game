@@ -324,7 +324,7 @@ const SUITES = {
   // หน้าแรก > แผนที่ > ด่าน > โซน ด้วยการคลิกจริง พัก ถามวับ ออกแล้วกลับมาที่เดิม
   async flow() {
     const p = await open(), shots = [], shot = async () => { if (sheet) { await p.waitForTimeout(600); shots.push(await p.screenshot()); } };
-    await onPage(p, 'home'); await shot(); await press(p, 'map:1'); await onPage(p, 'map'); await shot();
+    await onPage(p, 'home'); await shot(); await press(p, 'map'); await onPage(p, 'map'); await shot();
     need(await p.locator('.place').count() === 9 && await p.locator('.spot').count() === 3, 'แผนที่ต้องมี 9 ด่านกับ 3 ที่พิเศษ');
     await press(p, 'book:s1'); await onPage(p, 'book'); await shot(); await press(p, 'zone:s1:3'); await press(p, 'play:s1:3:main'); await onPage(p, 'play');
     await bot(p, 20000, (n) => n === 3);
@@ -358,9 +358,9 @@ const SUITES = {
     await late(); await bot(p); await onPage(p, 'swap'); await press(p, 'pause'); await press(p, 'mode:1');
     await onPage(p, 'play'); need(await st('n') > n, 'เพื่อนไปแล้วต้องเล่นต่อที่เดิม'); await bot(p);
     await onPage(p, 'done'); need(!await two(), 'ต้องเหลือคนเดียว');
-    await press(p, 'mode:2'); need(await two() && await p.locator('.way').count() === 3, 'เปลี่ยนจำนวนคนที่หน้าจบได้'); await shot();
-    await press(p, 'play:s1:3:pic'); await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); await press(p, 'play:s1:3:main');
-    await onPage(p, 'swap'); clean(p); await p.context().close();
+    need(await p.locator('.fin .big[data-go^="play:s1:"]').count() === 1, 'หน้าจบต้องมีปุ่มไปต่อ'); await shot(); await press(p, 'book:s1:3'); await onPage(p, 'book');
+    await press(p, 'mode:2'); need(await two() && await p.locator('.way').count() === 3, 'เปลี่ยนจำนวนคนที่หน้าเลือกโซนได้'); await press(p, 'play:s1:3:pic'); await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); await press(p, 'book:s1:3');
+    await onPage(p, 'book'); await press(p, 'play:s1:3:main'); await onPage(p, 'swap'); clean(p); await p.context().close();
     for (const set of [['z1', 'z2', 'z3-memo'], ['z1-move', 'z2-dark', 'z3-pic'], ['z3', 'z2-memo', 'z1-pic']]) await Promise.all(set.map(needBoth));
     return shots;
   },
@@ -430,7 +430,7 @@ const SUITES = {
           if (e && e !== top) out.push('บังตัวชี้ ' + n); });
         top.style.pointerEvents = ''; return out; });
         need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
-      await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
+      await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map');
         await onPage(p, 'map');
       await check('map'); if (part === 'ask') { await press(p, 'ask'); for (let i = 1; i < 7; i++) { await press(p, 'askcat:' + i); await check('ถามวับหมวด ' + i); }
       for (const no of await p.evaluate(() => window.Game.text.asks.map((a) => a[0]))) { await p.evaluate((n) => window.Game.app.go('ask:' + n), no);

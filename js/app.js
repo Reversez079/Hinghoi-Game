@@ -92,11 +92,11 @@
       then(() => Post.watch(Stage.now)); },
     // เปลี่ยนจำนวนคนได้ทุกเมื่อ ด่านไม่เริ่มใหม่
     mode: (n) => { Duo.set(+n); if (App.page === 'pause') { back = []; show('play'); }
-      else show(App.page, arg); if (!Stage.now || !Stage.now.desk) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
+      else show(App.page, arg); if (App.page !== 'home' && (!Stage.now || !Stage.now.desk)) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
     turn: () => { Duo.turn(); show(App.page, arg); }, 
     ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
     fresh: () => { Game.save.clear(); Game.sign.clear(); show('home'); S.say(ui, T.cleared); },
-    sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); const b = ui.querySelector('.tr');
+    sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set'); return; } const b = ui.querySelector('.tr');
       if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
         v.style.width = v.style.height = '42px'; e.append(v); } },
     opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); } show('set');
@@ -123,12 +123,13 @@
     ct.save(); ct.translate(x, 0); ct.scale(k, 1); ct.translate(-x, 0); Art.view.paste(ct, Art.paperDuo('wib', mood, size, flap, true),
       x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 9); ct.restore(); G.dot(ct, x, y);
   }
-  function home(t) { // ตัวละครในสปอตไลต์คือปุ่ม
-    Scene.spots = [[364, 1], [916, 2]].map(([x, w]) => ({ x, y: 430, f: Scene.floor(1.36), w: 1.5,
-      a: Scene.open > 0.9 ? (hover && hover !== w ? 0.55 : 1) : 0 }));
-    const m = (w) => (hover === w ? 'happy' : 'normal'), h = (w, p) => (hover === w && !Scene.lite ? Math.abs(Math.sin(t * 5 + p)) * 14 : 0);
-    if (Scene.open < 0.9) return; Scene.actor(ct, 'wib', m(1), 184, 364, 1.36, h(1, 0)); Scene.actor(ct, 'wib', m(2), 170, 846, 1.36, h(2, 0));
-    Scene.actor(ct, 'wab', m(2), 170, 990, 1.36, h(2, 1.5));
+  const lit = [0, 0];
+  function home(t) { // แสงส่องคนที่เล่น เล่นคนเดียววับอยู่ในเงา ตัวละครคือปุ่มเลือกจำนวนคน
+    const on = [1, +Duo.two()], up = Scene.open > 0.9; lit.forEach((v, i) => { const g = up ? on[i] : 0; lit[i] = Scene.lite || Math.abs(g - v) < 0.02 ? g : v
+      + (g - v) * 0.16; });
+    Scene.spots = [292, 492].map((x, i) => ({ x, y: 430, f: Scene.floor(1.36), w: 1.45, a: lit[i] })); if (!up) return;
+    ['wib', 'wab'].forEach((w, i) => { const hop = hover === i + 1 && !Scene.lite ? Math.abs(Math.sin(t * 5 + i)) * 12 : 0;
+      Scene.actor(ct, w, on[i] ? 'happy' : 'normal', 184, 292 + i * 200, 1.36, hop, 0.78 * (1 - lit[i])); });
   }
   // เมาส์นิ่งอยู่ในหน้าเมนู: วาดฉากที่น่าจะไปต่อเผื่อไว้ทีละชิ้น
   let warmed = '';

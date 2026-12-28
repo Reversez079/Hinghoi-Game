@@ -93,13 +93,13 @@
 
   // ตัวละครยืนบนเวที วาดบน canvas บน มีเงาและภาพสะท้อน x = ตำแหน่งบนจอ z = ลึก hop = กระโดดสูงเท่าไร
   S.floor = (z) => V.Y + V.H / z;
-  S.stand = (c, art, w, x, z, hop, foot) => { // foot = ระยะจากกลางภาพถึงเท้า
+  S.stand = (c, art, w, x, z, hop, foot, dim) => { // foot = ระยะจากกลางภาพถึงเท้า
     const f = S.floor(z); if (set.shine > 0.3) { c.save(); c.beginPath(); c.rect(168, 430, 944, S.name === 'home' ? 112 : 196); c.clip();
       c.translate(0, f * 2); c.scale(1, -1);
       c.globalAlpha = 0.3; V.paste(c, art, x, f - foot - hop, w, w, 0); c.restore(); }
     c.globalAlpha = 1 - hop / 90; const s = w * 0.62; c.drawImage(shadow(), x - s / 2, f - s * 0.11, s, s * 0.22); c.globalAlpha = 1;
-    V.paste(c, art, x, f - foot - hop, w, w, 0);
+    V.paste(c, art, x, f - foot - hop, w, w, 0, dim);
   };
-  S.actor = (c, who, mood, size, x, z, hop) => S.stand(c, Art.paperDuo(who, mood, size, 0, false), size * Art.PAPER_PAD, x, z, hop || 0, size * 0.545);
+  S.actor = (c, who, mood, size, x, z, hop, dim) => S.stand(c, Art.paperDuo(who, mood, size, 0, false), size * Art.PAPER_PAD, x, z, hop || 0, size * 0.545, dim);
   S.friend = (c, name, mood, size, x, z, hop) => S.stand(c, Art.friend(name, mood), size, x, z, hop || 0, size * 0.364);
 })();

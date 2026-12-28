@@ -14,7 +14,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   const off = async () => { const p = await open({ hash: '#s1z3', init: spy }); await onPage(p, 'play'); await bot(p); const h = await get(p);
     need(!h.ctx && !h.wake, 'ปิดเสียงต้องไม่สร้างเครื่องเสียง ' + JSON.stringify(h)); await bye(p); };
   // กดปุ่มลำโพงเปิดและปิด เพลงตามหน้า และเสียงครบทั้งโซน
-  const zone = async () => { const p = await open({ speed: 2, init: spy }); await onPage(p, 'home'); await press(p, 'map:1'); await onPage(p, 'map');
+  const zone = async () => { const p = await open({ speed: 2, init: spy }); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map');
     await press(p, 'sound'); await mode(p, 'full', 'แผนที่'); need((await get(p)).press, 'กดปุ่มต้องมีเสียง'); await press(p, 'book:s1'); await onPage(p, 'book');
     await press(p, 'zone:s1:3'); await press(p, 'play:s1:3:main'); await onPage(p, 'play'); await mode(p, 'lite', 'ด่านเมาส์');
     await until(p, () => window.Game.scene.open > 0.97 && window.Game.stage.now.bot()); await DO.click(p, { x: 200, y: 600 }); { const h = await get(p);
@@ -23,7 +23,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     const hits = await p.evaluate(() => window.Game.stage.now.targets.length); await bot(p); const h = await get(p);
     need(h.wake >= hits && h.clear >= 3 && h.star === 1 && h.curtain, 'จบโซนเสียงไม่ครบ ' + JSON.stringify(h)); await mode(p, 'full', 'หน้าจบโซน');
     await press(p, 'sound'); await until(p, () => window.made[0].state === 'suspended', null, 5000).catch(() => need(false, 'ปิดแล้วเครื่องเสียงต้องหยุด'));
-    const was = (await get(p)).press; await press(p, 'zone:s1:1'); const end = await get(p); need(end.press === was && !end.ctx.includes(','), 'ปิดแล้วยังมีเสียง');
+    const was = (await get(p)).press; await press(p, 'book:s1:3'); await onPage(p, 'book'); await press(p, 'zone:s1:1'); const end = await get(p); need(end.press === was && !end.ctx.includes(','), 'ปิดแล้วยังมีเสียง');
     await bye(p); };
   // โซนพิมพ์ไม่มีเพลง พิมพ์ถูก ผิด และจบคำเสียงต่างกัน
   const type = async () => { const p = await loud('#s4z1'); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot() && window.Game.scene.open > 0.97);

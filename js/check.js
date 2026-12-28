@@ -39,5 +39,4 @@
       class="${r[i + 1] === 'ok' ? 'ok' : i + 1 === to ? 'to' : ''}"><span data-face="${T.stages[i].who}"></span><b>${t}</b><small>${say(i + 1)}</small></div>`)
       .join('')}</div><div class="next"><span>${W.start}</span>${S.btn(`book:s${to}:1`, W.stage(to, T.stages[to - 1].n), '', 'go')}</div></div>
       <div class="mgo">${S.btn('map', W.pick)}${S.btn('check', W.again)}</div>`; };
-  Ch.tile = () => `<button class="btn nav ctile" data-go="check"><span data-star="1"></span><b>${W.where}</b><b>${W.check}</b></button>`;
 })();

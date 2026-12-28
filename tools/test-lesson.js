@@ -6,7 +6,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   const goes = (p, go) => g(p, (t) => window.Game.app.go(t), go);
 
   // ตั้งเวลา โคมค่อย ๆ ลด ชวนเมื่อเหลือ 7 นาทีเฉพาะตอนไม่ได้เล่นอยู่ ครั้งเดียว และหายเองเมื่อเลยคาบ
-  const time = async () => { const p = await open(); await onPage(p, 'home'); await press(p, 'map:1'); await onPage(p, 'map');
+  const time = async () => { const p = await open(); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map');
     need(!await jar(p), 'ยังไม่ตั้งเวลาต้องไม่มีโคม'); await press(p, 'home'); await onPage(p, 'home'); await press(p, 'set'); await onPage(p, 'set');
     await press(p, 'opt:time:2'); need(await p.locator('[data-go="opt:time:2"][aria-pressed=true]').count(), 'เลือก 40 แล้วปุ่มต้องติด');
     await g(p, () => { location.hash = '#s1z3'; }); await onPage(p, 'play'); need(await jar(p) === 1, 'ในโซนต้องมีโคม');
@@ -19,7 +19,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     await press(p, 'map'); await onPage(p, 'map'); await p.waitForTimeout(2300); need(!await p.locator(veil).count(), 'ชวนได้ครั้งเดียว');
     // คนใหม่มาเล่น คาบยังเดินต่อ
     await press(p, 'home'); await onPage(p, 'home'); await press(p, 'fresh'); need(await g(p, () => window.Game.lesson.low()), 'คนใหม่มาเล่น โคมต้องเดินต่อ');
-    await past(p, 30); await press(p, 'map:1'); await onPage(p, 'map'); need(!await jar(p), 'เลยคาบไปนานแล้วโคมต้องหาย'); await end(p); };
+    await past(p, 30); await press(p, 'map'); await onPage(p, 'map'); need(!await jar(p), 'เลยคาบไปนานแล้วโคมต้องหาย'); await end(p); };
 
   // ลิงก์ตั้งเวลาได้ รีเฟรชแล้วไม่เริ่มใหม่ จอจริงมีโคมในแถบ และชวนที่หน้าอื่น
   const link = async () => { const p = await open({ hash: '#s1z4-30' }); await onPage(p, 'play'); need(await p.locator('.task .jar').count() === 1,
@@ -42,7 +42,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     await goes(p, 'card'); await onPage(p, 'card'); need(await no() === '9', 'เหลือข้อเดียวต้องขึ้นข้อ 9'); await end(p); };
 
   // เช็กฝีมือ: ทำได้หมด = ด่าน 5  พลาดที่ลาก = ด่าน 3  ข้าม = ยังไม่ได้ลอง ไม่ได้ดาว ไม่ค้างในข้อมูล
-  const play = async (two, spoil) => { const p = await open({ speed: 2 }); await onPage(p, 'home'); await press(p, two ? 'map:2' : 'map:1'); await onPage(p,
+  const play = async (two, spoil) => { const p = await open({ speed: 2 }); await onPage(p, 'home'); await press(p, 'mode:' + (two ? 2 : 1)); await press(p, 'map'); await onPage(p,
     'map');
     await press(p, 'check'); for (let z = 1; z <= 4; z++) { await until(p, (n) => window.Game.app.page === 'play' && window.Game.stage.now.z === n
       && window.Game.scene.open > 0.96, z); need(await p.locator('.steps .on').count() === 1 && await p.locator('.steps .ok').count() === z - 1,

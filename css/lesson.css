@@ -22,9 +22,6 @@
 .mgo { position: absolute; left: 0; right: 0; top: 630px; display: flex; gap: 26px; justify-content: center; } .mgo .btn { min-height: 66px;
   min-width: 220px; }
 
-.ctile { flex-direction: column; gap: 0; height: 142px; min-height: 0; padding: 0; border-radius: 14px; animation: pin .4s both; }
-.ctile canvas { width: 62px; height: 62px; } .ctile b { font-size: 25px; line-height: 34px; }
-.tosheet { position: absolute; right: 24px; bottom: 20px; min-height: 60px; font-size: 27px; }
 .steps { display: flex; gap: 9px; margin: 0 6px 0 4px; } .steps i { width: 26px; height: 26px; border-radius: 50%; background: #d9c3b4; }
 .steps .on { background: #ffb03a; box-shadow: 0 0 0 3px #c9502c; } .steps .ok { background: #3f9a68; }
 .checked { position: absolute; left: 170px; top: 112px; width: 940px; padding: 26px 34px 32px; } .checked .four { display: grid;
