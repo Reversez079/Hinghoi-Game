@@ -118,7 +118,7 @@
         left ? 'left' : 'right', task().tip(), ''); }
       else if (at && task().how) U.putMouse(c,
         at.x + (at.x > (task().how() === 'left' ? 1150 : 1000) ? -1 : 1) * (at.r + (task().to && task().to() ? 116 : 76)), at.y,
-        0.95, at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
+        0.95, at.low ? (at.low > 0 ? 'wheeldown' : 'wheelup') : task().how()); // ภาพเมาส์บอกท่าที่ถูก
       if (st.phase === 'play' && Desk.full() && task().to && task().to() && !shut() && (def.quiet ? st.tip : (first && !st.n) || Hint.state().trail)) road(c);
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
         });

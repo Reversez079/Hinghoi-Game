@@ -475,6 +475,7 @@ const SUITES = {
       await p.locator('#desk .app').first().click(); await check('เมนูเริ่ม');
       await p.evaluate(() => { location.hash = '#s1z3'; }); await onPage(p, 'play'); await check('play'); await press(p, 'pause'); await check('pause');
       await press(p, 'resume'); await p.evaluate(() => { window.Game.config.speed = 6; }); await bot(p); await check('done');
+      await press(p, 'book:s1:3'); await onPage(p, 'book');
       await press(p, 'play:s1:3:memo'); await onPage(p, 'play'); await check('memo'); await p.evaluate(() => { location.hash = '#s1'; }); await onPage(p,
         'book');
       for (const z of ['#s1z4-2p', '#s1z3-memo-2p']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play'); await check(z);
@@ -522,7 +523,8 @@ const SUITES = {
     for (let i = 1; i <= 10; i++) { await onPage(p, 'play'); await bot(p); await c.send('HeapProfiler.collectGarbage');
       const m = (await c.send('Runtime.getHeapUsage')).usedSize / 1e6;
       const px = await p.evaluate(() => window.made.reduce((n, w) => { const v = w.deref(); return n + (v ? v.width * v.height * 4 : 0); }, 0) / 1e6);
-      log.push([m.toFixed(1), Math.round(px)]); if (i < 10) await press(p, 'play:s1:3:' + ['main', 'memo', 'pic'][i % 3]);
+      log.push([m.toFixed(1), Math.round(px)]); if (i < 10) { await press(p, 'book:s1:3'); await onPage(p, 'book');
+        await press(p, 'play:s1:3:' + ['main', 'memo', 'pic'][i % 3]); }
         if (i % 3 === 0 && i < 10) await p.evaluate(() => {
         location.hash = ''; location.hash = '#s1z3'; }); }
     const [a, b] = [log[3], log[9]]; if (args.includes('--log')) console.log('  หน่วยความจำ [JS MB, ภาพ MB]', JSON.stringify(log));

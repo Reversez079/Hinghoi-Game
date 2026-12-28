@@ -104,7 +104,8 @@
       if (e.do !== 'move' || !e.moved) { W.glow = st.t; return 'miss'; } if (st.targets.some((t) => !t.done && !under(st, t))) Hint.hit(); return null; },
     focus: (st, t) => { const W = under(st, t); if (!W) return { x: t.x, y: t.y, r: 40, word: T.pane.take, secret: true, keep: true };
       const [o, x, y] = grab(st, W), L = t.x - o.w - 60, K = t.x + 60,
-      [a, , w] = Pane.AREA, ok = (v) => v > a - o.w + 160 && v < a + w - 160, to = (ok(L) && Math.abs(L - o.x) < Math.abs(K - o.x)) || !ok(K) ? L : K;
+      [a, , w] = Pane.AREA, ok = (v) => v > a - o.w + 160 && v < a + w - 160, far = (v) => Math.abs(v - o.x),
+      to = [L, K].sort((m, n) => (ok(n) && far(n) > 40) - (ok(m) && far(m) > 40) || far(m) - far(n))[0]; // ห้ามชี้ให้ลากไปที่เดิม
     return haul(st, o, x, y, [x + to - o.x, y], { keep: true }); },
     back: (c, st) => st.targets.forEach((t) => { if (!t.done) U.put(c, 'lost' + t.need, 110, 110, t.x, t.y, 1, D.lost[t.need]); })
   };

@@ -5768,7 +5768,8 @@ window.Game.voices = {
       if (e.do !== 'move' || !e.moved) { W.glow = st.t; return 'miss'; } if (st.targets.some((t) => !t.done && !under(st, t))) Hint.hit(); return null; },
     focus: (st, t) => { const W = under(st, t); if (!W) return { x: t.x, y: t.y, r: 40, word: T.pane.take, secret: true, keep: true };
       const [o, x, y] = grab(st, W), L = t.x - o.w - 60, K = t.x + 60,
-      [a, , w] = Pane.AREA, ok = (v) => v > a - o.w + 160 && v < a + w - 160, to = (ok(L) && Math.abs(L - o.x) < Math.abs(K - o.x)) || !ok(K) ? L : K;
+      [a, , w] = Pane.AREA, ok = (v) => v > a - o.w + 160 && v < a + w - 160, far = (v) => Math.abs(v - o.x),
+      to = [L, K].sort((m, n) => (ok(n) && far(n) > 40) - (ok(m) && far(m) > 40) || far(m) - far(n))[0]; // ห้ามชี้ให้ลากไปที่เดิม
     return haul(st, o, x, y, [x + to - o.x, y], { keep: true }); },
     back: (c, st) => st.targets.forEach((t) => { if (!t.done) U.put(c, 'lost' + t.need, 110, 110, t.x, t.y, 1, D.lost[t.need]); })
   };
@@ -6189,7 +6190,8 @@ window.Game.voices = {
   // จุดกลางของไอคอนเป็นพิกัดเกม ใช้กับคำใบ้และบอต
   const find = (id) => pc && [...pc.querySelectorAll('[data-id]')].find((e) => e.dataset.id === id && e.offsetParent);
   Desk.at = (id) => { const e = find(id); if (!e) return null; const r = e.getBoundingClientRect(), g = layer.getBoundingClientRect(), k = 1280 / g.width;
-    const f = e.closest('.files'), low = f ? r.top + r.height * 0.7 > f.getBoundingClientRect().bottom : false; // low = ต้องเลื่อนลงก่อนจึงเห็น
+    const f = e.closest('.files'), q = f && f.getBoundingClientRect(); // low = ต้องเลื่อนก่อนจึงเห็น 1 เลื่อนลง -1 เลื่อนขึ้น 0 เห็นอยู่
+    const low = !q ? 0 : r.top + r.height * 0.7 > q.bottom ? 1 : r.top + r.height * 0.3 < q.top ? -1 : 0;
     return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, r: (r.width / 2) * k, low }; };
   Desk.where = (e) => { const r = e.getBoundingClientRect(), g = layer.getBoundingClientRect(), k = 1280 / g.width;
     return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, w: r.width * k, h: r.height * k }; };
@@ -6873,7 +6875,7 @@ window.Game.voices = {
         left ? 'left' : 'right', task().tip(), ''); }
       else if (at && task().how) U.putMouse(c,
         at.x + (at.x > (task().how() === 'left' ? 1150 : 1000) ? -1 : 1) * (at.r + (task().to && task().to() ? 116 : 76)), at.y,
-        0.95, at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
+        0.95, at.low ? (at.low > 0 ? 'wheeldown' : 'wheelup') : task().how()); // ภาพเมาส์บอกท่าที่ถูก
       if (st.phase === 'play' && Desk.full() && task().to && task().to() && !shut() && (def.quiet ? st.tip : (first && !st.n) || Hint.state().trail)) road(c);
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
         });
@@ -7179,7 +7181,7 @@ window.Game.voices = {
       bot: () => { const to = step(), p = Desk.at(to), menu = Desk.pc.querySelector('.ctx:not([hidden]) [data-act=del]'); if (!p) return null;
         if (menu) { const r = Desk.where(menu); return [{ do: 'click', x: r.x, y: r.y }];
           } const w = p.low && Desk.where(Desk.pc.querySelector('.win.act .files'));
-        if (w) return [{ do: 'wheel', x: w.x, y: w.y, dy: 200 }];
+        if (w) return [{ do: 'wheel', x: w.x, y: w.y, dy: p.low * 200 }];
         return [{ do: how() === 'right' ? 'right' : 'dblclick', x: p.x, y: p.y }]; } }; };
 
   Game.stage.add('s2', {

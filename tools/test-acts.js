@@ -77,5 +77,10 @@ module.exports = async ({ open, onPage, until, clean, need, DO }) => {
   await p.locator('#desk .wctl button').first().click(); await p.waitForTimeout(300); need((await n()).startsWith('0|0|1'), 'ย่อไว้ต้องยังไม่จบ');
   for (let i = 0; i < 2; i++) await DO.click(p, await g(p, () => window.Game.desktop.at(window.Game.desktop.last())));
   await until(p, () => window.Game.stage.now.n === 1).catch(() => need(false, 'ปิดแล้วต้องไปข้อถัดไป')); clean(p); await p.context().close(); };
-  await Promise.all([knock(), lift(), board(), tool(), order(), row(), paint(), neat()]);
+  // จอจริง: เลื่อนรายการไฟล์เลยเป้าไปแล้ว คำใบ้ต้องบอกให้เลื่อนขึ้น ไม่ชี้ค้างนอกหน้าต่าง
+  const over = async () => { const p = await start('#s2z4'), at = (y) => p.evaluate((v) => { const D = window.Game.desktop, w = D.pc.querySelector('.win.act .files');
+      w.scrollTop = v; const all = w.querySelectorAll('[data-id]'); return [all[0], all[all.length - 1]].map((e) => D.at(e.dataset.id).low).join(); }, y);
+    for (const a of await p.evaluate(() => window.Game.stage.now.bot())) await DO[a.do](p, a); await until(p, () => window.Game.desktop.pc.querySelector('.win.act .files'));
+    need(await at(0) === '0,1' && await at(9999) === '-1,0', 'ต้องรู้ว่าไฟล์อยู่เหนือหรือใต้ที่เห็น ' + await at(9999)); clean(p); await p.context().close(); };
+  await Promise.all([knock(), over(), lift(), board(), tool(), order(), row(), paint(), neat()]);
 };

@@ -118,7 +118,7 @@
       bot: () => { const to = step(), p = Desk.at(to), menu = Desk.pc.querySelector('.ctx:not([hidden]) [data-act=del]'); if (!p) return null;
         if (menu) { const r = Desk.where(menu); return [{ do: 'click', x: r.x, y: r.y }];
           } const w = p.low && Desk.where(Desk.pc.querySelector('.win.act .files'));
-        if (w) return [{ do: 'wheel', x: w.x, y: w.y, dy: 200 }];
+        if (w) return [{ do: 'wheel', x: w.x, y: w.y, dy: p.low * 200 }];
         return [{ do: how() === 'right' ? 'right' : 'dblclick', x: p.x, y: p.y }]; } }; };
 
   Game.stage.add('s2', {
