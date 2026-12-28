@@ -9,7 +9,7 @@
   Sky.count = () => W.names.filter((_, i) => Sky.state(i + 1) === 2).length;
 
   // ที่ของดาวและเส้นที่โยงถึงกัน ตามภาพร่าง
-  const AT = [[300, 164], [520, 236], [740, 160], [960, 232], [330, 338], [570, 400], [800, 346], [1000, 398]],
+  const AT = [[300, 164], [520, 236], [740, 160], [960, 184], [330, 338], [546, 400], [776, 346], [1004, 398]],
     LINE = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [1, 5], [5, 6], [6, 7], [3, 7]];
   H.sky = (arg) => { const two = Game.players.two(), got = arg && arg.got;
     const star = (t, i) => { const n = i + 1, s = Sky.state(n), on = Sky.has(n); return `<button class="star8 s${s}${on ? '' : ' later'}${got === n ? ' new' : ''}"
