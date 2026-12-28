@@ -78,3 +78,12 @@
 .dotrow .ok { color: #fff; background: #2f8a5a; } .dotrow .on { background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 5px #fff3d0, 0 0 0 9px #e2603a; }
 .dotrow u { width: 34px; height: 10px; background: #e8c89a; }
 .scr[data-name=done] .had { left: 237px; top: 522px; } .scr[data-name=done] .foot { gap: 32px; } .scr[data-name=done] .foot .btn { padding: 2px 24px 2px 18px; }
+
+/* ตั้งค่า: แท็บทั่วไปกับเสียง และระดับเสียง */
+.sheets { width: 860px; min-height: 470px; } .sheets .set { justify-content: center; }
+.picks { display: flex; justify-content: center; gap: 22px; margin: 2px 0 22px; } .picks .btn { min-width: 210px; min-height: 56px; }
+.loud { display: flex; align-items: center; gap: 18px; } .loud .btn { width: 66px; min-height: 54px; padding: 0; font-size: 38px; line-height: 1; }
+.loud .btn:disabled { opacity: .45; } .loud i { display: flex; align-items: flex-end; gap: 8px; height: 54px; }
+.loud u { width: 28px; height: 22px; border-radius: 7px; background: #e3c79c; } .loud u.on { background: linear-gradient(#ffcf4a, #f08a2a); }
+.loud u:nth-child(2) { height: 30px; } .loud u:nth-child(3) { height: 38px; } .loud u:nth-child(4) { height: 46px; } .loud u:nth-child(5) { height: 54px; }
+.loud em { width: 44px; font-style: normal; font-size: 26px; color: #a34f33; }

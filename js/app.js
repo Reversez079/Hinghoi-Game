@@ -57,7 +57,7 @@
       { sid: st.sid, z: st.z, st }); };
 
   const GO = {
-    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, set: () => open('set'),
+    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, set: (tab) => (App.page === 'set' ? show : open)('set', +tab || 0),
     // กลับจากโซนไหน หน้าเลือกเปิดที่โซนนั้น
     book: (sid, z) => { const st = Stage.now; open('book', { sid, z: +z || (st && st.sid === sid ? st.z : 1) }); },
     zone: (sid, z) => { arg.z = +z; show(App.page, arg); ui.querySelector(`[data-go="zone:${sid}:${z}"]`).focus(); },
@@ -102,12 +102,13 @@
     turn: () => { Duo.turn(); show(App.page, arg); }, 
     ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
     fresh: () => { Game.save.clear(); Game.sign.clear(); News.drop(); show('home'); S.say(ui, T.cleared); },
-    sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set'); return;
+    sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
       } const b = ui.querySelector('.tr');
       if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
         v.style.width = v.style.height = '42px'; e.append(v); } },
-    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); } show('set');
-      if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); }
+    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); } show('set', arg);
+      if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); },
+    vol: (k, v) => { Sound.level(k, +v); show('set', arg); Sound.sample(k); }, tryout: () => { Sound.level(); show('set', arg); Sound.sample(); }
   };
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
@@ -122,21 +123,22 @@
       else if (l.to === 'book') GO.book(l.sid, l.z); else open(l.to === 'sum' ? 'sum' : 'map');
   }
 
-  function pointer(size, mood, t) { // วิบคือตัวชี้ จุดขาวที่ปลายไม้คือจุดที่คลิกจริง
+  function pointer(size, mood, t) { // ลูกศรที่มีวิบเกาะท้าย ปลายลูกศรคือจุดที่คลิกจริง สว่างขึ้นเมื่ออยู่บนเป้า
     const { x, y } = In.tip, w = size * Art.PAPER_PAD, flap = Scene.lite ? 0 : [0, 1, 2, 1][Math.floor(t * 13) % 4], k = Math.abs(turn) < 0.98 ? Math.max(0.12,
       Math.abs(turn)) : 1, lost = Math.max(0, 1.2 - (performance.now() / 1000 - In.shake));
     if (lost) { const r = 150 + Math.sin(lost * 14) * 24; Scene.halo(ct, x, y, r, Math.min(1, lost * 2)); Scene.halo(ct, x, y, r * 0.6, Math.min(1, lost * 2));
       }
     ct.save(); ct.translate(x, 0); ct.scale(k, 1); ct.translate(-x, 0); Art.view.paste(ct, Art.paperDuo('wib', mood, size, flap, true),
-      x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 9); ct.restore(); G.dot(ct, x, y);
+      x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 9); ct.restore(); const st = App.page === 'play' && Stage.now,
+        on = st && st.phase === 'play' && st.near && st.near(x, y); G.dot(ct, x, y, !!on && !on.done);
   }
   const lit = [0, 0];
   function home(t) { // แสงส่องคนที่เล่น เล่นคนเดียววับอยู่ในเงา ตัวละครคือปุ่มเลือกจำนวนคน
-    const on = [1, +Duo.two()], up = Scene.open > 0.9; lit.forEach((v, i) => { const g = up ? on[i] : 0; lit[i] = Scene.lite || Math.abs(g - v) < 0.02 ? g : v
+    const on = [1, +(Duo.two() || hover === 2)], up = Scene.open > 0.9; lit.forEach((v, i) => { const g = up ? on[i] : 0; lit[i] = Scene.lite || Math.abs(g - v) < 0.02 ? g : v
       + (g - v) * 0.16; });
     Scene.spots = [292, 492].map((x, i) => ({ x, y: 430, f: Scene.floor(1.36), w: 1.45, a: lit[i] })); if (!up) return;
-    ['wib', 'wab'].forEach((w, i) => { const hop = hover === i + 1 && !Scene.lite ? Math.abs(Math.sin(t * 5 + i)) * 12 : 0;
-      Scene.actor(ct, w, on[i] ? 'happy' : 'normal', 184, 292 + i * 200, 1.36, hop, 0.78 * (1 - lit[i])); });
+    ['wib', 'wab'].forEach((w, i) => { const glad = hover > i, hop = glad && !Scene.lite ? Math.abs(Math.sin(t * 5 + i * 1.5)) * 22 : 0; // ชี้ 2 คน ดีใจทั้งคู่
+      Scene.actor(ct, w, glad ? 'happy' : 'normal', 184, 292 + i * 200, 1.36, hop, 0.78 * (1 - lit[i])); });
   }
   // เมาส์นิ่งอยู่ในหน้าเมนู: วาดฉากที่น่าจะไปต่อเผื่อไว้ทีละชิ้น
   let warmed = '';

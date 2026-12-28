@@ -28,7 +28,7 @@
     if (ch === '\n') q.push('enter'); if (ch === ' ') q.push('space'); if (at && at.shift && !w.caps) q.push('shift'); return q; };
   const list = (st) => { if (st.type) return typing(st); const q = []; let how = st.how;
     if (st.desk) { const id = st.spot(), t = st.targets[st.n]; if (!id) return q; how = t.how ? (typeof t.how === 'function' ? t.how() : t.how) : 'left';
-      q.push(HOW[how]); DESK.forEach(([re, k]) => { if (re.test(id)) q.push(k); }); } else q.push(/^wheel/.test(how) ? 'wheel' : HOW[how]);
+      q.push(HOW[how]); DESK.forEach(([re, k]) => { if (re.test(id)) q.push(k); }); } else q.push(...(/^wheel/.test(how) ? ['wheel'] : how === 'move' || how === 'still' ? ['move', 'point'] : HOW[how] ? ['point', HOW[how]] : []));
     const z = ZONE[st.id]; return [st.wants, ...q, ...(typeof z === 'function' ? z(st) : z || [])]; };
   // เรียกทุกเฟรมตอนเล่น คืนชื่อเรื่องที่ต้องขึ้นการ์ดตอนนี้
   N.due = (st, dt) => { soon -= dt; if (!C.on || soon > 0) return ''; soon = 0.2; if (st.sid === 'sc' || st.sid === 'sq' || st.phase !== 'play' ||
@@ -57,7 +57,8 @@
     if (!old || p.live) { const [v, c] = Art.paper.canvas(p.w * 2, p.h * 2); c.scale(2, 2); v.style.cssText = `width:${p.w}px;height:${p.h}px`;
       p.pic(c, now.i, now.t);
       if (old) old.replaceWith(v); else z.prepend(v); z.style.left = (980 - p.w) / 2 + 'px'; }
-    hot.hidden = !Array.isArray(s); if (!hot.hidden) hot.style.cssText = `left:${s[1]}px;top:${s[2]}px;width:${s[3]}px;height:${s[4]}px`;
+    hot.hidden = !Array.isArray(s); if (!hot.hidden) hot.style.cssText = `left:${s[1]}px;top:${s[2]}px;width:${s[3]}px;height:${s[4]}px${
+      s[0] === 'touch' ? ';border-radius:50%' : ''}`;
     const tag = z.querySelector('b'); if (tag) tag.hidden = !!p.live && now.i > 0;
     if (Array.isArray(say) && say[now.i]) q('.do p').textContent = say[now.i]; if (!s) q('.do small').textContent = W.well;
     q('.lights').querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < now.i)); const b = q('.nskip');
@@ -80,6 +81,7 @@
         && !e.mod : false) { if (k === 'char') now.t = [...now.t, e.key].join('').slice(0, 8); if (now.k === 'caps' && now.i === 1 && In.caps) return; hit(); }
       else if (!/^(Shift|Control|Meta|Alt|Backquote|CapsLock|Escape)/.test(e.code)) shy(); return; }
     if (/^key|^shift|^ctrl|^char$|^pad$|^swap$/.test(k)) return;
+    if (k === 'touch') { if (kind === 'move' && inside(s, e)) hit(); else if (kind === 'down') shy(); return; }
     if (kind === 'move') { if (k === 'move') { const [x, y] = now.a || [e.x, e.y]; now.a = [e.x, e.y]; now.far = (now.far || 0) + Math.hypot(e.x - x, e.y - y);
       if (now.far > C.move) { now.far = 0; hit(); } } return; }
     if (kind === 'wheel') { const up = e.dy < 0; if (!/^wheel/.test(k)) return; if (up !== (k === 'wheelup')) { shy(); return;
@@ -106,6 +108,6 @@
     key: 'Backquote' } : { do: 'key',
     key: 'Meta+Space' }) : k === 'char' ? { do: 'key', key: 'a' } : k === 'pad' ? { do: 'key', key: 'Numpad5' } : /^wheel/.test(k) ? { do: 'wheel', x, y,
       dy: k === 'wheelup' ? -100 : 100 }
-    : k === 'move' ? { do: 'move', x: In.tip.x < 640 ? 1000 : 300, y } : { do: { left: 'click', double: 'dblclick', right: 'right', drag: 'drag' }[k], x, y,
+    : k === 'touch' ? { do: 'move', x, y } : k === 'move' ? { do: 'move', x: In.tip.x < 640 ? 1000 : 300, y } : { do: { left: 'click', double: 'dblclick', right: 'right', drag: 'drag' }[k], x, y,
       to: [[x + 130, y + 20]] }]; };
 })();

@@ -25,10 +25,16 @@
       T.yard.other, 'keys')
     : id === 'sp' ? btn('post', T.post.post, 'map') : id === 'sc' ? btn('map', T.lesson.leave, 'map') : btn('book:' + id, T.zones, 'map')}${Game.players.two()
     ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
-  H.set = () => `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight"><h2>${T.setTitle}</h2><div class="set">${T.settings.map((
-    [t,
-    k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
-    aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div></div>${btn('teach', T.lesson.teach, '', 'toteach')}
+  const pickOne = ([t, k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
+    aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`;
+  // ระดับเสียง 0-5 กดบวกลบ ไม่ต้องลาก
+  const level = ([t, k]) => { const n = Game.save.data.opt[k], b = (to, x, name) => `<button class="btn" data-go="vol:${k}:${to}" aria-label="${t} ${name}"${
+    to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
+    [1, 2, 3, 4, 5].map((i) => `<u${i <= n ? ' class="on"' : ''}></u>`).join('')}</i>${b(n + 1, '+', T.louder)}<em>${n ? '' : T.level(0)}</em></span>`; };
+  H.set = (tab) => `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
+    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div><div class="set">${tab ? pickOne(T.allSound)
+    + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div></div>${
+    btn('teach', T.lesson.teach, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน

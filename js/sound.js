@@ -4,13 +4,14 @@
 (function () {
   const Game = window.Game, Save = Game.save, S = (Game.sound = { heard: {}, mode: '' }), N = () => Game.config.sound;
   let ctx = null, syn = null, woke = false, run = null, last = {}, wakes = 0, typed = -99, talk = null, old = {};
-  const now = () => performance.now() / 1000, on = () => !!Save.data.opt.sound;
+  const now = () => performance.now() / 1000, on = () => !!Save.data.opt.sound,
+    vol = (k) => N()[k] * N().steps[Save.data.opt[k]]; // ความดังตามระดับในหน้าตั้งค่า
   // เบราว์เซอร์ให้เริ่มเสียงหลังคลิกหรือกดปุ่มครั้งแรก  ไม่เปิดเสียงก็ไม่สร้างเครื่องเสียงเลย
   ['pointerdown', 'keydown'].forEach((n) => window.addEventListener(n, () => { woke = true; }, true));
   function ready() {
     if (!on() || !woke || document.hidden) return false;
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { woke = false; return false; }
-      syn = Game.synth(ctx); syn.music.gain.value = N().music; syn.fx.gain.value = N().fx; }
+      syn = Game.synth(ctx); syn.music.gain.value = vol('music'); syn.fx.gain.value = vol('fx'); }
     if (ctx.state === 'suspended' && now() - (last.resume || -9) > 0.5) { last.resume = now(); ctx.resume().catch(() => 0); }
     return ctx.state === 'running' || (ctx.state === 'suspended' && ctx.currentTime < 0.1); // เพิ่งเปิด เสียงที่จองไว้จะดังเมื่อเครื่องพร้อม
   }
@@ -53,18 +54,22 @@
 
   // ---- เสียงพูด (AI สังเคราะห์ หรือคนอัด): ไฟล์อยู่ใน voice/ รวมเป็น js/voice-data.js ด้วย tools/voice.js  ไม่มีไฟล์ก็เงียบ มีแต่ข้อความ
   const hush = () => { if (!talk) return; talk.off = true; if (talk.src) { talk.src.onended = null; talk.src.stop(); } talk = null;
-    syn.music.gain.setTargetAtTime(N().music, ctx.currentTime, 0.2); };
+    syn.music.gain.setTargetAtTime(vol('music'), ctx.currentTime, 0.2); };
   S.has = (id) => !!(Game.voices && Game.voices[id]);
-  S.say = (id, wait) => { if (!S.has(id) || !ready()) return; hush(); const me = (talk = { id, off: false }), raw = atob(Game.voices[id].split(',')[1]),
+  S.say = (id, wait) => { if (!S.has(id) || !vol('voice') || !ready()) return; hush(); const me = (talk = { id, off: false }), raw = atob(Game.voices[id].split(',')[1]),
       b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i);
     // ถอดรหัสทีละไฟล์ตอนใช้ แล้วทิ้ง ไม่เก็บค้างในหน่วยความจำ
-    ctx.decodeAudioData(b.buffer).then((buf) => { if (me.off) return; const g = ctx.createGain(); g.gain.value = N().voice; g.connect(ctx.destination);
+    ctx.decodeAudioData(b.buffer).then((buf) => { if (me.off) return; const g = ctx.createGain(); g.gain.value = vol('voice'); g.connect(ctx.destination);
       me.src = ctx.createBufferSource(); me.src.buffer = buf; me.src.connect(g); me.src.start(ctx.currentTime + (wait || 0));
-      S.heard['พูด ' + id] = (S.heard['พูด ' + id] || 0) + 1; syn.music.gain.setTargetAtTime(N().music * N().duck, ctx.currentTime + (wait || 0), 0.1);
+      S.heard['พูด ' + id] = (S.heard['พูด ' + id] || 0) + 1; syn.music.gain.setTargetAtTime(vol('music') * N().duck, ctx.currentTime + (wait || 0), 0.1);
       me.src.onended = hush; }).catch(() => { if (talk === me) talk = null; }); };
   // เริ่มโซน: พูดคำสั่งเดียวกับที่อยู่บนป้าย
   S.zone = (st) => { const own = st.way && st.way !== 'main' && (Game.text.play[st.id] || {})[st.way]; S.say(own ? `${st.id}-${st.way}` : st.id, 0.8); };
   S.hush = () => hush();
+  // หน้าตั้งค่า: ปรับระดับ (ปรับแล้วเปิดเสียงให้เลย) และให้ฟังตัวอย่าง  k = music fx voice ไม่ใส่ = ลองฟังทุกอย่าง
+  S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); o.sound = 1; Save.write();
+    if (syn) ['music', 'fx'].forEach((n) => syn[n].gain.setTargetAtTime(vol(n), ctx.currentTime, 0.05)); };
+  S.sample = (k) => { if (k !== 'music' && k !== 'voice') S.fx('word'); if (!k || k === 'voice') S.say('s1z1', k ? 0 : 0.5); };
 
   // app.js เรียกทุกเฟรม
   S.tick = (st, page) => { watch(st, page); if (ready()) { if (ctx.state === 'running') music(mood(st, page)); return; }

@@ -26,7 +26,7 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
       const got = [];
     for (let i = 0; i < 4; i++) { const ok = await until(p, () => window.Game.app.page === 'news', null, 3500).then(() => 1, () => 0); if (!ok) break;
       got.push(await k()); await step(p); }
-    need(got.join() === 'left,shut', 'หอหน้าต่างแนะนำผิด ' + got); clean(p); await p.context().close(); };
+    need(got.join() === 'point,left,shut', 'หอหน้าต่างแนะนำผิด ' + got); clean(p); await p.context().close(); };
   // ปุ่มข้ามขึ้นเมื่อทำไม่ได้นาน และโซนพิมพ์แนะนำทีละปุ่มตอนถึงตา
   const skip = async () => { const p = await open({ hash: '#s4z1', speed: 6, news: true }); await onPage(p, 'news');
     need(await now(p, () => window.Game.news.now().k) === 'home', 'ต้องแนะนำแป้นเหย้าก่อน');

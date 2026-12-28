@@ -52,16 +52,22 @@
   const btn = S.btn, POSTER = [0, 1, 2, 3, 4, 5, 6, 8, 7], COL = ['mouse', 'mouse', 'mouse', 'keys', 'file', 'file', 'net', 'net', 'all'];
   const two = () => Game.players.two(), who = (k, t, on) => `<button class="pick p${k}" data-go="mode:${k}" data-who="${k}" aria-pressed="${on}"><span class="btn${on ? ' go' : ''}">${t}</span></button>`;
   const head = (snd) => `<h1 class="title" aria-label="${T.name}"></h1><div class="nook">${S.sq('set', 'gear', T.set, '')}${snd || S.sound()}</div>${who(1, T.one, !two())}${who(2, T.two, two())}`;
-  const foot = (map) => `<div class="foot">${map ? btn('map', 'ดูทุกด่าน') : ''}${btn('post', T.specials[0].n, '', 'hp post')}${btn('soon', T.specials[1].n, '', 'hp sky')}${btn('ask', T.ask, '', 'hp wab')}</div>`;
+  const foot = (map, fresh) => `<div class="foot">${map ? btn('map', 'ดูทุกด่าน') : ''}${btn('post', T.specials[0].n, '', 'hp post')}${btn('soon', T.specials[1].n, '', 'hp sky')}${btn('ask', T.ask, '', 'hp wab')}${fresh ? btn('fresh', T.fresh, 'again') : ''}</div>`;
   const skills = (i, px) => `<div class="sks">${W.does[i].map(([k, t]) => `<span>${K.html(k, px)}<small>${t}</small></span>`).join('')}</div>`;
   const poster = (i) => `<div class="pst"><span data-poster="${POSTER[i]}"></span></div>`, play = (t) => btn(`play:${st[stage].id}:1:main`, t || W.play, 'play', 'go bigp');
   const name = (i) => `<div class="nm"><i class="no">${i + 1}</i><b>${st[i].s}</b></div>`;
+  const old = () => `<div class="old"><span data-face="${st[stage].who || 'star'}"></span><span><b>${W.stage(stage + 1, st[stage].s)}</b><small>${W.train(W.long[stage])}</small></span></div>`;
+  const all = (c) => btn('map', 'ดูทุกด่าน', 'map', 'allb ' + c);
   const HOME = {
     1: () => `${head()}<div class="card pan">${poster(stage)}<button class="btn nav ar l" data-d="-1" aria-label="ด่านก่อน">‹</button><button class="btn nav ar r" data-d="1" aria-label="ด่านถัดไป">›</button>
       <div class="mid">${name(stage)}${skills(stage, 58)}</div>${play()}<div class="dots">${st.map((_, i) => `<button data-s="${i}" class="${i === stage ? 'on' : ''}">${i + 1}</button>`).join('')}</div></div>${foot(1)}`,
     2: () => `${head()}<div class="card pan p2"><div class="g9">${st.map((s, i) => `<button data-s="${i}" class="${COL[i]}${i === stage ? ' on' : ''}"><b>${i + 1}</b><span data-face="${s.who || 'star'}"></span></button>`).join('')}</div>
       <div class="mid">${name(stage)}${skills(stage, 54)}</div>${play()}</div>${foot(1)}`,
-    3: () => `${head()}<div class="card pan p3">${poster(stage)}<div class="mid">${name(stage)}${skills(stage, 62)}</div><div class="duo2">${btn('map', T.pick, 'map')}${play()}</div></div>${foot()}`
+    3: () => `${head()}<div class="card pan p3">${poster(stage)}<div class="mid">${name(stage)}${skills(stage, 62)}</div><div class="duo2">${btn('map', T.pick, 'map')}${play()}</div></div>${foot()}`,
+    // รอบสอง ตามกรอบแดงในภาพของผู้ใช้: คล้ายหน้าเดิม ปุ่มดูทุกด่านย้ายเข้ามาในกรอบ
+    4: () => `${head()}<div class="card box ka">${old(136)}${play()}${all('')}</div>${foot(0, 1)}`,
+    5: () => `${head()}<div class="box kb">${old(136)}${play()}${all('')}</div>${foot(0, 1)}`,
+    6: () => `${head()}<div class="card box kc"><div class="sky">${old(150)}</div>${play()}${all('')}</div>${foot(0, 1)}`
   };
 
   // ---- เสียง
@@ -104,6 +110,10 @@
   .sks{display:flex;gap:10px}.sks>span{display:grid;justify-items:center}.sks small{font-size:24px;line-height:1.2;white-space:nowrap}.sks .sk{height:56px!important}.sks small{margin-top:-2px}
   .btn.bigp{width:100%;min-height:82px;font-size:44px}.dots{display:flex;justify-content:space-between;margin-top:20px}.dots button,.g9 button{border:0;font:inherit;color:var(--plum);cursor:none}.dots button{width:42px;height:42px;border-radius:50%;font-size:25px;line-height:1;padding:0;background:#f3d6a6}.dots button:hover,.g9 button:hover{filter:brightness(1.1);translate:0 -2px}.dots .on{background:linear-gradient(#ff936a,#cf4038);color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 6px #cf4038}
   .g9{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.g9 button{position:relative;height:62px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:30px;padding:0}.g9 canvas{width:66px;height:56px}.g9 .mouse{background:linear-gradient(#ff9a6a,#d4553c)}.g9 .keys{background:linear-gradient(#6fb0f0,#3a6cc0)}.g9 .file{background:linear-gradient(#a58cf0,#6a50c0)}.g9 .net{background:linear-gradient(#4cc3b4,#1c7a78)}.g9 .all{background:linear-gradient(#ffd05a,#e08a2a)}.g9 .on{box-shadow:0 0 0 4px #fff,0 0 0 8px #e2603a;z-index:1}
+  .box{position:absolute;left:640px;top:200px;width:462px;height:416px;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between}.box .bigp{min-height:124px;font-size:58px}.box .allb{width:100%;min-height:66px;font-size:32px}
+  .old{display:flex;align-items:center;gap:14px;height:126px}.old>span:first-child{width:130px}.old canvas{width:190px;height:161px;margin:-34px -30px -8px}.old b{display:block;font-size:38px;line-height:1.35;white-space:nowrap}.old small{font-size:27px;color:#8f3f2a;white-space:nowrap}
+  .kb{border-radius:26px;color:#fff3da;background:linear-gradient(rgba(58,34,110,.96),rgba(30,16,70,.96));box-shadow:0 0 0 4px var(--gold),0 0 0 11px #8a4a2c,0 0 0 14px var(--gold),0 20px 26px rgba(20,4,44,.6)}.kb .old small{color:#ffdf9a}
+  .kc{padding:0 0 22px}.kc .sky{position:relative;height:158px;padding:10px 24px;border-radius:16px 16px 0 0;color:#fff;text-shadow:0 2px 4px rgba(30,10,60,.6);background:radial-gradient(circle at 20% 60%,rgba(255,224,122,.55),transparent 42%),linear-gradient(#3d2f8e,#a050a4)}.kc .sky::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(#4f9a5c,#2f7a4a);border-radius:60% 60% 0 0/100% 100% 0 0}.kc .old{position:relative;z-index:1}.kc .old small{color:#ffe9a8}.kc>.btn{width:calc(100% - 48px);margin:0 24px}.kc .bigp{min-height:112px}
   .p2 .mid{height:104px;margin-top:2px}.p3 .pst{height:172px}.p3 .mid{height:112px}.duo2{display:grid;grid-template-columns:190px 1fr;gap:18px}.duo2 .btn{min-height:88px;padding:0 10px;font-size:28px}.duo2 .bigp{font-size:42px}
   .vol{display:flex;align-items:center;gap:16px}.vol .btn{width:62px;min-height:54px;padding:0;font-size:38px;line-height:1}.vol i{display:flex;align-items:flex-end;gap:8px;height:54px}.vol u{width:26px;border-radius:7px;background:#e3c79c}.vol u.on{background:linear-gradient(#ffcf4a,#f08a2a)}.vol em{font-style:normal;font-size:26px;color:#a34f33;width:40px}
   .tabs{display:flex;justify-content:center;gap:20px;margin-bottom:20px}.tabs .btn{min-width:200px}.pop{position:absolute;right:20px;top:104px;z-index:5;padding:18px 22px;display:flex;align-items:center;gap:20px}.pop .vol em:empty{display:none}
@@ -112,7 +122,7 @@
 
   // ---- แถบเลือกแบบ
   const bar = document.createElement('div'); bar.id = 'bar'; document.body.prepend(bar);
-  const L = [['เมาส์', 'tip', ['ตอนนี้', '1 โคมใหญ่', '2 ลูกศร', '3 วงเล็ง', '4 ทั้งตัว']], ['หน้าแรก', 'home', ['ตอนนี้', '1', '2', '3']], ['เสียง', 'vol', ['ตอนนี้', '1', '2', '3']]];
+  const L = [['เมาส์', 'tip', ['ตอนนี้', '1 โคมใหญ่', '2 ลูกศร', '3 วงเล็ง', '4 ทั้งตัว']], ['หน้าแรก', 'home', ['ตอนนี้', '1', '2', '3', 'ก', 'ข', 'ค']], ['เสียง', 'vol', ['ตอนนี้', '1', '2', '3']]];
   const paint = () => { bar.innerHTML = L.map(([t, k, v]) => `<b>${t}</b>` + v.map((x, i) => `<button data-k="${k}" data-i="${i}" class="${D[k] === i ? 'on' : ''}">${x}</button>`).join('')).join('') + `<b></b><button data-k="card" class="${D.view === 'card' ? 'on' : ''}">การ์ดก่อนเล่น</button>`; };
   D.open = (k, i) => { if (k === 'tip') { setTip(i); if (D.view !== 'egg') { D.view = 'egg'; Game.save.data.at.s1z2 = 1; Game.app.go('play:s1:2:main'); } }
     else { D.view = k === 'card' ? 'card' : k === 'vol' && i === 3 ? 'pop' : k; if (k !== 'card') D[k] = i; const p = k === 'home' || D.view === 'pop' ? 'home' : 'set'; Game.app.go(p); } paint(); };

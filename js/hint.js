@@ -2,7 +2,8 @@
 (function () {
   const Game = window.Game, Art = window.Art, B = Art.board, G = Art.paperGuide, H = (Game.hint = {}), N = Game.config.hint;
   let idle = 0, miss = 0, demo = 0, wrong = 0, slow = 1, which = '';
-  H.reset = (k) => { idle = miss = demo = wrong = 0; slow = k || 1; }; // k = ให้เวลาคิดนานขึ้นกี่เท่าก่อนใบ้
+  let spot = null, since = 0; // ปลายลูกศรหยุดอยู่ตรงไหน ตั้งแต่เมื่อไร
+  H.reset = (k) => { spot = null; idle = miss = demo = wrong = 0; slow = k || 1; }; // k = ให้เวลาคิดนานขึ้นกี่เท่าก่อนใบ้
   H.update = (dt) => { idle += dt; demo = Math.max(0, demo - dt); wrong = Math.max(0, wrong - dt); };
   H.touch = () => { idle = 0; };
   H.hit = () => { idle = miss = demo = 0; Game.sound.hit(); };
@@ -45,6 +46,16 @@
     Art.view.paste(c, Art.paperDuo('wib', hold ? 'happy' : 'normal', size, 0, true), x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 0);
     c.globalAlpha = 1; B.putMouse(c, x - (y > 400 ? 0 : 130), y + (y > 400 ? -150 : 10), 1.15, how, hold ? 'left' : '');
   }
+  // เด็กเอาตัววิบไปวางบนเป้า แต่ปลายลูกศรยังไม่ถึง คืนเป้านั้น  ใช้กับท่าที่ชี้เป้าตรง ๆ เท่านั้น
+  const AIM = /^(move|click|still|knock|tool)$/;
+  H.off = (st, act) => { const I = Game.input, p = I.tip, w = Game.config.wib.play, a = Art.PAPER_TIP, b = Art.PAPER_BODY;
+    if (!AIM.test(act) || !I.touched || I.button) { spot = null; return null; }
+    if (!spot || st.t < since || Math.hypot(p.x - spot.x, p.y - spot.y) > N.slack) { spot = { ...p }; since = st.t; } if (st.t - since < N.body ||
+      st.near(p.x, p.y)) return null; const t = st.near(p.x + (b.x - a.x) * w, p.y + (b.y - a.y) * w); return t && !t.done && st.ok(t) ? t : null; };
+  H.body = (c, t, tip, clock) => { const up = t.y - t.s * 0.9 > 190; c.save(); c.lineCap = 'round'; c.setLineDash([3, 15]); c.lineDashOffset = -clock * 25;
+    [['#5a1f3c', 13], ['#ffe07a', 8]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(tip.x, tip.y);
+      c.quadraticCurveTo(t.x - 6, tip.y - 14, t.x, t.y - t.s * 0.3); c.stroke(); }); c.restore();
+    B.putSign(c, t.x, t.y + (up ? -1 : 1) * (t.s * 0.75 + 8), up ? 'up' : 'down', Game.text.useTip, ''); };
   // near = ชี้ตรงไหนก็ทำได้ (ล้อ) ไม่ต้องมีจุดนำทาง
   // o: { p: เป้า (p.path = เส้นที่ต้องลากไป), r: รัศมีเป้า, tip, how, word, sign: ยังขึ้นป้ายไหม, t }
   H.draw = (c, o) => {
