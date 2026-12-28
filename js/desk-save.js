@@ -17,6 +17,13 @@
       const saving = () => { const d = q('.dlg.save'); return quiz() || (d ? (named() === name ? 'd:ok' : 'd:name') : menu() ? 'm:save' : 'm:file'); };
       const old = (must) => { Desk.must = must || ''; if (k) { kept[0] = jobs[0][2]; keep(0); } }, typing = { part: () => [text(), word],
         note: () => wrong(text(), word) };
+      const app = { k: 'app', pic: 'note', say: V.app, card: 'task' }, typed = { k: 'type', pic: 'key:' + word[0], say: V.word(word), word };
+      const PLAN = [{ plan: [app, typed], on: () => (write() === 'note' ? 0 : 1) }, { plan: [{ k: 'file', pic: 'file', say: V.file }, { k: 'save',
+        pic: 'save', say: V.click }, { k: 'name',
+        pic: 'key:' + name[0], say: V.named(name), word: name }, { k: 'ok', pic: 'ok', say: V.click }], on: () => ({ 'm:file': 0, 'm:save': 1, 'q:yes': 1,
+          'd:name': 2, 'd:ok': 3 }[saving()] || 0) }, { plan: [Desk.SHUT], on: () => 0, goal: V.own }, { plan: [{ k: 'open', pic: 'note', say: V.again(name) }],
+        on: () => 0 }, { plan: [{ k: 'right', pic: 'note', say: V.renames[0](name), card: 'rename1' }, { k: 'menu', pic: 'menu', say: V.renames[1] },
+          { k: 'rename', pic: 'key:' + (next || 'ก')[0], say: V.renames[2](next), word: next }], on: () => (box() ? 2 : ctx() ? 1 : 0) }][step];
       const t = [
         // ต้องพิมพ์ตรงทุกตัว
         { ...typing, ask: () => V.type(word), now: write, ok: (e) => (e.do === 'type' ? (e.text.trim() === word ? true : null) : e.do === 'open' &&
@@ -29,17 +36,16 @@
           begin: () => { old(name); if (!win()) put(Desk.run('note'), k); } },
         { ask: () => V.shut, now: () => quiz() || (win() ? 'x:note' : null), ok: (e) => (e.do === 'close' ? true : null),
           begin: () => { old(name); keep(k); if (!win()) Desk.run('note', name); } },
-        Desk.neat({ ask: () => V.again(name), now: () => name, how: () => 'double', ok: (e) => (e.do === 'open' ? e.id === name : null),
+        Desk.neat({ ...PLAN, ask: () => V.again(name), now: () => name, how: () => 'double', ok: (e) => (e.do === 'open' ? e.id === name : null),
           begin: () => { old(name); keep(k); const d = document.createElement('div'); d.className = 'dark-out'; Desk.pc.append(d); } }),
         // แบบ Windows: คลิกขวา เลือกเปลี่ยนชื่อ พิมพ์ แล้ว Enter
-        { ask: () => V.rename(name, next), now: () => (box() ? null : ctx() ? 'menu:name' : name), how: () => (ctx() ? 'left' : 'right'),
+        { ask: () => V.rename(name, next), now: () => (box() ? 'rename' : ctx() ? 'menu:name' : name), how: () => (ctx() ? 'left' : 'right'),
           part: () => [box() && box().value !== name ? box().value.trim() : '', next],
-          note: () => (box() ? Desk.why || wrong(box().value === name ? '' : box().value.trim(), next) || V.renames[2] : V.renames[ctx() ? 1 : 0]),
+          note: () => (box() && box().value !== name ? Desk.why || wrong(box().value.trim(), next) || V.renames[3] : ''),
           ok: (e) => (e.do === 'renamed' ? e.id === next : e.do === 'file' ? (e.act === 'name' ? 'step' : false) : /^(open|badname)$/.test(
             e.do) ? false : null),
-          begin: () => { old(next); keep(0); const st = Game.stage.now; if (st) st.wants = 'rename1'; }, show: () => true }][step];
-      const now = t.now, how = t.how || (() => 'left'), show = t.show; t.pic = 'note'; t.at = word + step;
-      if (!k) t.show = () => (show && show()) || (step < 3 ? now() !== 'paper' || document.activeElement !== q('textarea') : step === 3 && now() === name);
+          begin: () => { old(next); keep(0); const st = Game.stage.now; if (st) st.wants = 'rename1'; } }][step];
+      const now = t.now, how = t.how || (() => 'left'); t.pic = 'note'; t.at = word + step; if (step !== 3) Object.assign(t, PLAN);
       t.how = how; t.bot = () => { if (box()) return [{ do: 'type', text: next }, { do: 'key', key: 'Enter' }]; const id = now(), p = id && Desk.at(id);
         return p && [{ do: { double: 'dblclick', right: 'right' }[how()] || 'click', x: p.x, y: p.y }, ...(id === 'paper' ? [{ do: 'type', text: word }]
           : id === 'd:name' ? [{ do: 'type', text: name }] : [])]; };

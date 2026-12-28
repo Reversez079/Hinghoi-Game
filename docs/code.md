@@ -39,6 +39,7 @@
 | js/panes.js, js/pane-rooms.js, js/duo-pane.js | หน้าต่างกระดาษบนเวที (ท่า `pane`) กติกา `visit clear fit wake` และงานคนแป้น `wave down enter out` | มีแล้ว ด่าน 6-8 ใช้ต่อได้ |
 | js/store.js, js/store-box.js, js/store-file.js, js/store-clone.js, js/store-more.js, js/store-more2.js | ท่า `store` ของด่าน 6 กติกาละหนึ่งก้อนใน `Game.store.rules` (ช่องของกติกาดูหัวไฟล์ store.js) สองไฟล์หลังเป็นวิธีเล่นซ้ำ | มีแล้ว |
 | js/pane-again.js, js/pane-tiles.js | วิธีเล่นซ้ำของด่าน 5 กติกา `meet pairs seek join` และ `count tile recall roam` อยู่ใน `Pane.ways` งานคนแป้น `notice door glue grow tell freeze` | มีแล้ว |
+| js/desk-teach.js, js/art/desk-steps.js | สอนบนจอจริง: รูปทีละขั้นในป้าย ลูกศรสาธิต ป้ายบอกท่า `Desk.guide` / รูปของแต่ละขั้น `Art.stepPic` | มีแล้ว |
 | js/desk-paint.js | โปรแกรมระบายสีในจอคอมจำลอง (s5z5 และ s6) | มีแล้ว |
 | js/sites.js | เว็บจำลองทั้งหมด (`Game.web`): 12 เกาะ หน้าในเกาะ ผลค้นหา และโจทย์ค้นหา ใช้ร่วมด่าน 7 ด่าน 8 หอดูดาว | มีแล้ว |
 | js/port.js, js/port-type.js | กติกาด่าน 7 บนท่า `store`: `dock tour` และ `url beacon` ของที่ใช้ร่วมอยู่ใน `Game.store.port` | มีแล้ว |
@@ -96,6 +97,8 @@
 3. ทุกอย่างที่เด็กทำบนจอส่งมาเป็น `e = { do, art, id }` รายชื่อ `do` อยู่หัวไฟล์ `js/desktop.js` มีลากไอคอน `drop` และคลุมข้อความ `select` แล้ว (ตัวอย่าง s3z4) ท่าใหม่ให้เพิ่มที่นั่น
 4. งานที่เปิดหน้าต่างต้องครอบด้วย `Desk.neat(งาน)` และโซนใส่ `right` หรือ `keep` หน้าต่างจึงไม่ปิดเอง เด็กต้องกด ✕ จนหมดงานจึงจบ `ask` เป็นฟังก์ชันได้ และ `ok` คืน `'step'` เมื่อถูกหนึ่งขั้น
 5. โปรแกรมใหม่ใส่ `Desk.apps.ชื่อ = (หน้าต่าง, arg) => {}` ไฟล์ในแฟ้มใส่ `Desk.files['ชื่อแฟ้ม'] = [[ไอคอน, ชื่อ]]` ตัวเลือกจอ `fileMenu` เปิดเมนูคลิกขวาบนไฟล์ และ `Desk.drop(แฟ้ม, ชื่อ)` ลบไฟล์
+
+6. การสอน: งานใส่ `plan: [ขั้น]` กับ `on()` ขั้นที่อยู่ และ `goal` ข้อความตอนลองเอง (แบบของขั้นอยู่หัวไฟล์ `js/desk-teach.js`) ข้อที่สอนอยู่ใน `config.zones[โซน].teach` ข้ออื่นและรอบเล่นซ้ำเป็นลองเอง รูปของขั้นต้องตรงกับของที่ `now()` ชี้ ชุดทดสอบ `teach1` `teach2` `teach3` `teachduo` `teachask` `teachcard` เดินตรวจทุกขั้น โซนใหม่ให้เพิ่มใน `tools/test-teach.js`
 
 ## รู้ไว้ก่อนแก้โค้ด
 - วิธีเล่นซ้ำที่ต่างจากวิธีกลางมาก ใส่ `plan: (st, def, own) => แผน` ในวิธีนั้นของด่าน (ตัวอย่าง `recall jigsaw pond sketch` ใน `js/stages/s3.js`) และใส่ `props` ของวิธีเองได้ เมื่อของในฉากต้องหลบใบสั่ง

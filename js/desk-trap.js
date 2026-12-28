@@ -30,14 +30,17 @@
   // กดตามป้าย ป้ายงอกเพิ่มสองใบ แล้วปุ่มเรียกผู้ใหญ่สว่าง
   Trap.tasks = (n, rnd, desk, again, set) => Array.from({ length: n }, (_, i) => { const k = (set + i) % 3, at = (Math.floor(set / 3) + i) % 4,
     kind = T.list[i % 5],
-    o = { tier: i % 5, text: kind.text[k], stuck: !!kind.stuck }, say = (t) => Game.screens.say(document.getElementById('ui'), t); let bad = false;
-  const help = () => bad || o.stuck;
+    o = { tier: i % 5, text: kind.text[k], stuck: !!kind.stuck }, say = (t) => Game.screens.say(document.getElementById('ui'), t);
+      let bad = false, shaky = false;
+  const help = () => bad || shaky; // shaky = ลองกด ✕ แล้วปิดไม่ได้
   return { at: `trap${i}:${k}:${at}`, ask: () => (bad ? T.many : Game.text.play.s8z4.goal), show: () => bad, how: () => 'left',
-    begin: () => { bad = false; Trap.clear(); if (!Desk.web.now()) Desk.run('chrome'); Desk.web.visit('chrome',
+    plan: [{ k: 'x', pic: 'shut', say: T.first }, ...(o.stuck ? [{ k: 'adult', pic: 'adult', say: () => (bad ? T.many : T.help), card: 'adult1' }] : [])],
+    on: () => +help(),
+    begin: () => { bad = shaky = false; Trap.clear(); if (!Desk.web.now()) Desk.run('chrome'); Desk.web.visit('chrome',
       Game.web.url(Game.web.keys[(set * 5 + i) % 12]));
       Trap.open(o, at); }, now: () => (help() ? 'adult' : Trap.top()),
     ok: (e) => { if (e.do !== 'trap') return null; if (e.act === 'early') return null; if (e.act === 'adult') { say(T.came); return true; }
-      if (e.act === 'stuck') { bad = true; say(T.stuck); return false; } if (e.act === 'take') { bad = true; say(T.grew); return false; }
+      if (e.act === 'stuck') { shaky = true; say(T.stuck); return null; } if (e.act === 'take') { bad = true; say(T.grew); return false; }
       if (Trap.left()) return 'step'; say(kind.why); return true; },
-    bot: () => { const p = Desk.at(help() ? 'adult' : Trap.top()); return p && [{ do: 'click', x: p.x, y: p.y }]; } }; });
+    bot: () => { const p = Desk.at(help() || o.stuck ? 'adult' : Trap.top()); return p && [{ do: 'click', x: p.x, y: p.y }]; } }; });
 })();

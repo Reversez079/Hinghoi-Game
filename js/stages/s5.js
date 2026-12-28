@@ -72,17 +72,23 @@
     x: 300 + i * 322, y: 66, s: 116 }))];
   Desk.notes[J.note] = all.map((k) => J.line(name(k), T.desk.inks[want[name(k)]]));
   const pic = (id) => Desk.pics.find((q) => q.id === id), done = {}, rest = () => all.map(name).find((n) => !done[n]); let read = false;
+    // read = เปิดดูสีของรูปนี้แล้ว
   const win = (k) => Desk.pc && Desk.pc.querySelector(`.win[data-app=${k}]`),
     up = (k) => { const w = win(k); return !!w && w.classList.contains('act') && (k !== 'note' || w.dataset.dir === J.note); },
     open = () => { const w = win('note'); return !!w && w.dataset.dir === J.note; };
-  return Array.from({ length: cfg.tasks }, (_, i) => { const t = { pic: 'paint', at: name(all[i]),
+  return Array.from({ length: cfg.tasks }, (_, i) => { const shape = () => { const q = pic(rest() || name(all[i]));
+    return Desk.shape(q.art, q.col && Desk.INKS[q.col]); },
+    t = { pic: shape, at: name(all[i]), goal: () => J.fill(rest() || name(all[i])),
+    plan: [{ k: 'open', pic: 'note', say: J.open(J.note) }, { k: 'task', pic: 'paint', say: J.app, card: 'task' }, { k: 'ink', pic: 'inks',
+      say: () => J.ink(rest()), tx: () => J.line(rest(), T.desk.inks[want[rest()]]) }, { k: 'dab', pic: shape, say: () => J.dab(rest()) }],
+    on: () => { const k = t.now(); return k === 'paint' ? 1 : /^ink:/.test(k) ? 2 : k && Desk.pics.some((q) => q.id === k) ? 3 : 0; },
     // เล่นต่อจากเดิม
-    begin: () => { read = up('note'); for (let k = 0; Object.keys(done).length < i; k++) { const n = name(all[k]); done[n] = true; pic(n).col = want[n]; } },
-    now: () => { const n = rest(); if (!n) return null;
+    begin: () => { read = false; for (let k = 0; Object.keys(done).length < i; k++) { const n = name(all[k]); done[n] = true; pic(n).col = want[n]; } },
+    now: () => { const n = rest(); if (!n) return null; if (up('note')) read = true; if (Desk.ink === want[n] && up('paint')) return n;
       if (!read) return open() ? 'note' : win('paint') && win('paint').classList.contains('max') ? 'x:paint' : J.note; if (!up('paint')) return 'paint';
       return Desk.ink === want[n] ? n : 'ink:' + want[n]; },
     how: () => (t.now() === J.note ? 'double' : 'left'),
-    ask: () => { const n = rest(); if (up('note')) read = true; return !read && !open() ? J.open(J.note) : win('paint') ? J.fill(n) : J.app; },
+    ask: () => { const n = rest(); return !read && !open() ? J.open(J.note) : win('paint') ? J.fill(n) : J.app; },
     ok: (e) => { if (e.do !== 'fill') return e.do === 'open' && !/note|paint/.test(e.art) ? false : null;
       if (done[e.id]) return want[e.id] === e.ink ? null : false;
       if (want[e.id] !== e.ink) return false; done[e.id] = true; return true; },

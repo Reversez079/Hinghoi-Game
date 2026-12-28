@@ -8,14 +8,14 @@
   // ของที่โซนนั้นใช้ตั้งแต่ต้น นอกจากท่าเมาส์ซึ่งดูจาก st.how  ชื่อเดียวกับใน news-pics
   const ZONE = { s5z1: ['shut'], s5z2: (st) => { const t = st.targets[st.next], w = st.way === 'main' && t && t.wins;
     return w ? [w.some((o) => o.max) && 'max', w.some((o) => o.big) && 'min'] : []; },
-     s5z3: ['edge'], s5z4: ['task'], s5z5: ['task'], s6z1: (st) => ((st.kit.rule === 'bill' ? st.kit.got.length > 1 : st.pic || (st.pen && st.pen.length &&
+     s5z3: ['edge'], s5z4: ['task'], s6z1: (st) => ((st.kit.rule === 'bill' ? st.kit.got.length > 1 : st.pic || (st.pen && st.pen.length &&
        !st.held)) ? ['name1'] : []),
      s6z2: ['keep'], s6z3: ['folder1'],
     s6z4: ['folder1'], s6z5: ['copy', 'paste'], s7z1: ['browser'], s7z2: ['link1', 'back'], s7z3: ['url'], s7z4: ['find'], s8z2: ['tab'], s8z3: ['copy',
       'paste'],
     s8z4: ['shut'] };
   // จอจริง: ของที่ต้องกดตอนนี้คืออะไร
-  const DESK = [[/^x:/, 'shut'], [/^d:name$/, 'name1'], [/^(m:file|m:save|save)$/, 'keep'], [/^menu:name$/, 'rename1'], [/:url$/, 'url'], [/:find$/, 'find'],
+  const DESK = [[/^x:/, 'shut'], [/^d:name$/, 'name1'], [/^(m:file|m:save|save)$/, 'keep'], [/^menu:name$/, 'rename1'], [/:addr$/, 'url'], [/:box$/, 'find'],
     [/:r:/, 'link1']];
   const HOW = { move: 'move', still: 'move', left: 'left', double: 'double', right: 'right', hold: 'hold' };
   // โซนพิมพ์: ปุ่มที่ต้องใช้กดตัวต่อไป
@@ -26,8 +26,11 @@
       if (w.caps && In.caps !== true) q.push('caps');
     if (ch === '\n') q.push('enter'); if (ch === ' ') q.push('space'); if (at && at.shift && !w.caps) q.push('shift'); return q; };
   const list = (st) => { if (st.type) return typing(st); const q = []; let how = st.how;
-    if (st.desk) { const id = st.spot(), t = st.targets[st.n]; if (!id) return q; how = t.how ? (typeof t.how === 'function' ? t.how() : t.how) : 'left';
-      q.push(HOW[how]); DESK.forEach(([re, k]) => { if (re.test(id)) q.push(k); }); } else q.push(...(/^wheel/.test(how) ? ['wheel'] : how === 'move' || how === 'still' ? ['move', 'point'] : HOW[how] ? ['point', HOW[how]] : []));
+    if (st.desk) { const s = st.need(); if (!s) return q; const { id, word, card } = s; how = s.how; if (s.low) return ['wheel'];
+      if (how === 'type') return [/[ก-๙]/.test(word) || /[a-z]/i.test(word) ? 'lang' : '', /^[A-Z]+$/.test(word) && In.caps !== true ? 'caps' : ''];
+      if (how === 'enter') return ['enter']; const own = card !== 'enter' && card; if (!(SAME[own] || []).includes(HOW[how])) q.push(HOW[how]);
+      q.push(own); DESK.forEach(([re, k]) => { if (re.test(id)) q.push(k); }); } else q.push(...(/^wheel/.test(how) ? ['wheel'] : how === 'move' ||
+        how === 'still' ? ['move', 'point'] : HOW[how] ? ['point', HOW[how]] : []));
     const z = ZONE[st.id]; return [st.wants, ...q, ...(typeof z === 'function' ? z(st) : z || [])]; };
   // เรียกทุกเฟรมตอนเล่น คืนชื่อเรื่องที่ต้องขึ้นการ์ดตอนนี้
   N.due = (st, dt) => { soon -= dt; if (!C.on || soon > 0) return ''; soon = 0.2; if (st.sid === 'sc' || st.sid === 'sq' || st.phase !== 'play' ||
@@ -37,7 +40,7 @@
   N.about = (st) => { if (!st || st.sid === 'sc' || st.phase !== 'play') return ''; const q = list(st).filter((k) => k && P[k]); return q[q.length - 1] || '';
     };
 
-  const SAME = { rename1: ['right'], shift: [] }; // ใบนี้สอนอีกเรื่องไปด้วยแล้ว
+  const SAME = { rename1: ['right'], del1: ['right'], mark1: ['hold'], shift: [] }; // ใบนี้สอนอีกเรื่องไปด้วยแล้ว
   N.open = (k, view) => { const a = document.activeElement; now = { k, i: 0, t: '', view, end: 0, idle: 0, a: null, d: null, box: a &&
     /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null };
     if (k === 'lang') L.open(now); if (now.box) a.blur(); N.last = k; };

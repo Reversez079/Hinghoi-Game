@@ -109,13 +109,22 @@
   const files = (rnd) => { const all = {}; J.folders.forEach((f) => { const p = shuffle(J.pics, rnd), two = p[Math.floor(rnd() * 3)], twin = J.twin(two),
     top = shuffle([...p.slice(0, 6), twin, ...shuffle(J.notes, rnd).slice(0, 2)], rnd); // แถวบน ๆ มีรูปซ้ำ แถวล่างมีรูปที่ต้องหา
     all[f] = { twin, deep: p.slice(8, 11), list: [...top, ...p.slice(6)].map((n) => [J.notes.includes(n) ? 'note' : 'photo', n]) }; }); return all; };
-  const task = (kind, f, box, n) => { const want = kind === 'open' ? f : kind === 'find' ? n : box.twin, step = () => (inside(f) || kind === 'open' ? want : f);
-    const how = () => (step() === want && kind === 'del' ? 'right' : 'double'); // ท่าที่ต้องใช้ตอนนี้
-    return { ask: kind === 'del' ? J.del(f) : kind === 'open' ? J.open(f) : J.find(f, n), at: want, now: step, how,
+  const task = (kind, f, box, n) => { const want = kind === 'open' ? f : kind === 'find' ? n : box.twin, picked = () => { const m = Desk.pc &&
+    Desk.pc.querySelector('.ctx:not([hidden]) [data-act=del]'),
+      s = m && Desk.pc.querySelector('.win.act .files .sel'); return !!s && s.dataset.id === want; }, // คลิกขวาที่รูปที่ถูกแล้ว เมนูเปิดอยู่
+      step = () => (!inside(f) && kind !== 'open' ? f : kind === 'del' && picked() ? 'menu:del' : want), low = () => { const p = Desk.at(want);
+        return !!p && !!p.low; };
+    // ขั้นในป้าย  ครั้งแรกบอกชื่อรูปที่ซ้ำ ข้อลองเองให้หาเอง
+    const plan = [{ k: 'open', pic: 'folder', say: J.open(f) }, ...(kind === 'find' ? [{ k: 'roll', pic: 'wheel', say: J.roll(n) }, { k: 'open', pic: 'photo',
+      say: J.pick(n) }] : kind === 'del' ? [{ k: 'right', pic: 'photo', say: J.right(want), card: 'del1' }, { k: 'menu', pic: 'menu', say: J.gone }] : [])];
+    const on = () => (kind === 'open' || !inside(f) ? 0 : kind === 'find' ? (low() ? 1 : 2) : picked() ? 2 : 1);
+    const how = () => (kind !== 'del' || step() === f ? 'double' : step() === want ? 'right' : 'left'); // ท่าที่ต้องใช้ตอนนี้
+    return { ask: kind === 'del' ? J.del(f) : kind === 'open' ? J.open(f) : J.find(f, n), at: want, now: step, how, plan, on,
       ok: (e) => { if (e.do === 'open') return e.id === want && kind !== 'del' ? true : e.id === undefined || e.id === f ? null : false;
-        if (e.do === 'right') return how() === 'right' && e.id === want ? null : false; if (e.do !== 'file') return null;
+        if (e.do === 'right') return kind === 'del' && inside(f) && e.id === want ? null : false; if (e.do !== 'file') return null;
         if (e.act !== 'del' || e.id !== want || kind !== 'del') return false; Desk.drop(f, want); return true; },
-      bot: () => { const to = step(), p = Desk.at(to), menu = Desk.pc.querySelector('.ctx:not([hidden]) [data-act=del]'); if (!p) return null;
+      bot: () => { const to = step() === 'menu:del' ? want : step(), p = Desk.at(to), menu = Desk.pc.querySelector('.ctx:not([hidden]) [data-act=del]');
+        if (!p) return null;
         if (menu) { const r = Desk.where(menu); return [{ do: 'click', x: r.x, y: r.y }];
           } const w = p.low && Desk.where(Desk.pc.querySelector('.win.act .files'));
         if (w) return [{ do: 'wheel', x: w.x, y: w.y, dy: p.low * 200 }];

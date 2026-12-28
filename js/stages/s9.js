@@ -7,12 +7,14 @@
 
   // งานหนึ่งข้อ = หลายขั้น [{ at id ที่ต้องทำ, how ท่า, tip ข้อความเมื่อขอคำใบ้, ok() ทำแล้วหรือยัง, to ลากไปไหน, bot(จุด) }]  ขั้นที่ทำแล้วข้ามไปเอง
   const tap = (p) => [{ do: 'click', x: p.x, y: p.y }], twice = (p) => [{ do: 'dblclick', x: p.x, y: p.y }];
-  const OPEN = { at: 'sign', how: 'double', tip: T.tip.open, ok: () => !!Desk.signer(), bot: twice };
+  const OPEN = { k: 'open', pic: 'sign', at: 'sign', how: 'double', tip: T.tip.open, ok: () => !!Desk.signer(), bot: twice };
   const job = (o) => {
     // หน้าต่างถูกปิดหรือย่อไป ต้องเปิดกลับมาก่อน
     const cur = () => { const s = o.steps.find((e) => !e.ok()); return s && !o.loose && s !== OPEN && !Desk.signer() ? OPEN : s
       || o.steps[o.steps.length - 1]; };
-    return { pic: o.pic, ask: o.ask, at: o.steps[0].at, sig: o.sig, pair: o.pair, now: () => { const a = cur().at; return typeof a === 'function' ? a() : a; },
+    const show = o.steps.filter((e) => e.pic !== undefined); // CLEAR ไม่ใช่ขั้นของงาน ไม่ขึ้นในป้าย
+    return { pic: o.pic, plan: show, on: () => { const i = show.indexOf(cur()); return i < 0 ? 0 : i;
+      }, ask: o.ask, at: o.steps[0].at, sig: o.sig, pair: o.pair, now: () => { const a = cur().at; return typeof a === 'function' ? a() : a; },
       how: () => cur().how || 'left', tip: () => cur().tip || T.tip.click, to: () => cur().to || null, begin: o.begin,
         step: () => o.steps.filter((e) => e.ok()).length,
       met: () => o.steps.every((e) => e.ok()), ok: () => null, bot: () => { const s = cur(), at = typeof s.at === 'function' ? s.at() : s.at, p = Desk.at(at)
@@ -20,11 +22,15 @@
         return p && (s.bot || tap)(p); } };
   };
   // พิมพ์หนึ่งช่อง และเลือกสีให้ช่องนั้น (สองคน)
-  const write = (id) => ({ at: 'f:' + id, tip: T.tip.field, ok: () => S.done(S.now, id), bot: (p) => { const n = box('f:' + id), t = S.eg(S.now, id);
+  const write = (id) => ({ k: 'type', get key() { const b = S.box(S.now, id); return b.word ? b.word[0] : { num: '1 2', en: 'a b' }[b.lang] || 'ก ข';
+    }, pic() { return 'key:' + this.key; }, get word() { return S.eg(S.now, id); },
+    tx: () => { const w = S.box(S.now, id).word; return w ? Game.text.desk.how.type(w) : T.tip.type;
+      }, at: 'f:' + id, tip: T.tip.field, ok: () => S.done(S.now, id), bot: (p) => { const n = box('f:' + id), t = S.eg(S.now, id);
     if (n.value && n.value !== t) return [...tap(p), { do: 'key', key: 'Control+a' }, { do: 'key', key: 'Backspace' }];
       if (n.value) return [...tap(p), { do: 'key', key: 'Enter' }];
     return [...tap(p), { do: 'type', text: t }, { do: 'key', key: 'Enter' }]; } });
-  const tint = (id, i) => ({ at: 'c:' + i, tip: T.tip.hue, ok: () => S.now.hue[id] !== undefined, bot: (p) => { const q = Desk.at('f:' + id);
+  const tint = (id, i) => ({ k: 'ink', pic: 'ink:' + S.HUES[i], at: 'c:' + i, tip: T.tip.hue, ok: () => S.now.hue[id] !== undefined, bot: (p) => {
+    const q = Desk.at('f:' + id);
     return [...tap(q), ...tap(p)]; } });
   const typing = (ask, ids, hue, sig) => job({ ask, sig, pair: T.pair.type, steps: ids.flatMap((id) => (hue && id === hue[0] && S.now.duo ? [tint(...hue),
     write(id)] : [write(id)])) });
@@ -41,12 +47,13 @@
       school: [['event'], ['day', 'time']] }[kind], ask = { main: s.duo ? [T.ask.mine, T.ask.yours] : [T.ask.name, like(0)], menu: T.ask.item,
         school: [T.ask.event, T.ask.when] }[kind];
     if (o.at) S.fill(s, list.slice(0, o.at - 1).flat()); // ข้อที่ทำไปแล้ว
-    const pick = job({ ask: T.ask.friend, pair: T.pair.friend, steps: [{ at: () => 't:' + a.friend, ok: () => !!s.friend }] }),
+    const pick = job({ ask: T.ask.friend, pair: T.pair.friend, steps: [{ k: 'friend', pic: 'friend', at: () => 't:' + a.friend, ok: () => !!s.friend }] }),
       mid = kind === 'pal' ? [pick, typing(() => T.ask.skill(T.friends[s.friend] || ''), ['skill'])] : list.map((ids, i) => typing(ask[i], ids,
         kind === 'main' ? [ids[0], i] : null));
     return [first, ...mid, eng];
   };
-  const drag = (ask, need) => job({ ask, pair: T.pair.drag, steps: [{ at: () => { const s = S.now, w = s.tray.find((k) => !s.pics.some((p) => p.w === k))
+  const drag = (ask, need) => job({ ask, pair: T.pair.drag, steps: [{ k: 'drag', pic: 'drag', at: () => { const s = S.now,
+    w = s.tray.find((k) => !s.pics.some((p) => p.w === k))
     || s.tray[0]; return 't:' + w; },
     how: 'hold', tip: T.tip.drag, to: 'board', ok: () => S.now.pics.length >= need, bot: (p) => { const b = Desk.where(box('board')), [x,
       y] = S.free(S.now)[Math.min(1, S.now.pics.length)];
@@ -57,10 +64,13 @@
       s.pics = []; s.file = '';
       s.dirty = true; } else S.decor(s, Math.min(2, o.at)); if (o.at > 2 && !s.file) S.keep(s, S.name(s));
     const show = () => { if (!Desk.signer()) Desk.run('sign', Game.text.desk.name.sign); }, saved = () => !!s.file, asking = () => !!box('d:name');
-    const keep = job({ ask: T.ask.save, pic: 'sign', pair: T.pair.save, steps: [{ at: 'save', ok: () => saved() || asking() }, { at: 'd:name',
+    const keep = job({ ask: T.ask.save, pic: 'sign', pair: T.pair.save, steps: [{ k: 'save', pic: 'save', at: 'save', ok: () => saved() || asking() }, {
+      k: 'name', pic: 'key:ก ข', key: 'ก ข', word: S.name(s), tx: () => T.tip.name, at: 'd:name',
       tip: T.tip.name, ok: () => saved()
-      || !!(asking() && box('d:name').value.trim()), bot: (p) => [...tap(p), { do: 'type', text: S.name(s) }] }, { at: 'd:ok', ok: saved }] });
-    const tasks = [drag(T.ask.drag, 1), drag(T.ask.drag2, 2), keep, job({ ask: T.ask.shut, pair: T.pair.shut, loose: true, steps: [{ at: () => Desk.last()
+      || !!(asking() && box('d:name').value.trim()), bot: (p) => [...tap(p), { do: 'type', text: S.name(s) }] }, { k: 'ok', pic: 'ok', at: 'd:ok',
+        ok: saved }] });
+    const tasks = [drag(T.ask.drag, 1), drag(T.ask.drag2, 2), keep, job({ ask: T.ask.shut, pair: T.pair.shut, loose: true, steps: [{ k: 'close', pic: 'shut',
+      at: () => Desk.last()
       || 'sign',
       ok: () => !Desk.pc.querySelector('.signer') }] })]; tasks[0].sig = [a.tray, set]; tasks.slice(0, 3).forEach((t) => { t.begin = show; }); return tasks;
   };
@@ -73,11 +83,12 @@
       rest.splice(at, 0, ['sign', s.file]);
     Desk.files[HOME] = rest; const list = () => { const w = Desk.pc.querySelector('.win[data-app=explorer]:not(.min)'); return !!w && w.dataset.dir === HOME; },
       up = () => { const w = Desk.signer(); return !!w && w.dataset.dir === s.file; }, pair = T.pair.lift, hold = (p) => (two() && !Game.input.keys.has('Space')
-        ? [{ do: 'hold', key: 'Space' }] : twice(p)), dir = { at: 'folder', how: 'double', tip: T.tip.open, ok: () => list() || up(), bot: hold };
+        ? [{ do: 'hold', key: 'Space' }] : twice(p)), dir = { k: 'open', pic: 'folder', at: 'folder', how: 'double', tip: T.tip.open, ok: () => list() ||
+          up(), bot: hold };
     return [job({ ask: T.ask.folder, pic: 'folder', pair, loose: true, sig: [rest, set], steps: [CLEAR, dir] }), job({ ask: T.ask.file(s.file), pic: 'sign',
       pair,
       loose: true,
-      steps: [CLEAR, dir, { at: () => s.file, how: 'double', tip: T.tip.open, ok: up, bot: hold }] })];
+      steps: [CLEAR, dir, { k: 'open', pic: 'sign', at: () => s.file, how: 'double', tip: T.tip.open, ok: up, bot: hold }] })];
   };
   const pair = (st) => ({ rows: st.targets[st.n].pair, lamps: st.id === 's9z3' ? [!!Desk.pc.querySelector('[data-id]:hover'),
     Game.input.keys.has('Space')] : null });
