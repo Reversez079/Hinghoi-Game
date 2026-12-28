@@ -1,7 +1,7 @@
 // เมาส์และแป้นพิมพ์ทั้งเกมอยู่ที่นี่ที่เดียว แปลงเป็นพิกัด 1280x720 แล้วส่งต่อให้ app.js ด่านห้ามฟัง event เอง
 (function () {
   const Game = window.Game, I = (Game.input = {
-    tip: { x: 640, y: 420 }, touched: false, // ปลายไม้แสงของวิบ และเด็กเริ่มขยับเมาส์หรือยัง
+    tip: { x: 640, y: 420 }, touched: false, // จุดที่ชี้จริง และเด็กเริ่มขยับเมาส์หรือยัง
     button: '', // ปุ่มเมาส์ที่กดค้างอยู่: left right middle
     keys: new Set(), // ปุ่มที่กดค้างอยู่ (code)
     caps: null, num: null, lang: null, // null = ยังไม่รู้ จนกว่าจะกดปุ่มแรก
@@ -29,6 +29,7 @@
   ROWS.forEach(([codes, ...sets]) => codes.split(' ').forEach((k, i) => { L[k] = sets.map((s) => [...s][i]); }));
   const thai = (ch) => /[\u0E01-\u0E5B]/.test(ch), side = (code, key) => { const k = L[code]; if (!k) return null; // ได้ตัวของภาษาไหน null = บอกไม่ได้
     const en = k.indexOf(key) >= 0 && k.indexOf(key) < 2, th = k.lastIndexOf(key) > 1; return en === th ? null : th ? 'th' : 'en'; };
+  I.side = side;
   // ต้องกดปุ่มไหน { code, shift }
   I.find = (want) => { const from = thai(want) ? 2 : 0; for (const code in L) for (const n of [0, 1]) if (L[code][from + n] === want) return { code,
     shift: !!n };

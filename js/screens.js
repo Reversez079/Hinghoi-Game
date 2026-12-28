@@ -3,9 +3,14 @@
   const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {}, pics: {} }), H = S.html;
   const icon = (n, px, col) => `<span data-icon="${n}" data-px="${px}"${col ? ` data-c="${col}"` : ''}></span>`;
   S.icon = icon;
-  S.btn = (go, label, ic, cls) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38) : ''}${label}</button>`;
+  S.btn = (go, label, ic, cls, col) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38, col) : ''}${label}</button>`;
   S.sq = (go, ic, label, cls) => `<button class="btn nav sq ${cls}" data-go="${go}" aria-label="${label}" title="${label}">${ic === '?'
     ? '<b class="q">?</b>' : icon(ic, 42, '#f4fffb')}</button>`;
+  // เต็มจอ: เกมใหญ่ขึ้นเมื่อแถบเบราว์เซอร์กินที่ (ห้องคอมเหลือสูง 591 จาก 720)  ฝังอยู่ในหน้าที่ไม่ให้ใช้ก็ไม่มีปุ่ม
+  S.full = () => (document.fullscreenEnabled ? S.sq('full', document.fullscreenElement ? 'small' : 'full', T.menu.full[+!!document.fullscreenElement], 'tl') : '');
+  // ปุ่มฟังคำสั่งซ้ำบนป้าย มีเฉพาะโซนที่มีเสียงพูด
+  S.hear = () => (Game.sound.line(Game.stage.now) ? `<button class="spk" data-go="hear" aria-label="${T.menu.hear}" title="${T.menu.hear}">${
+    icon('sound', 38)}</button>` : '');
   S.sound = () => S.sq('sound', Game.save.data.opt.sound ? 'sound' : 'mute', T.soundBtn, 'tr');
   // แถบบน: ปุ่มซ้าย ปุ่มถามวับ และปุ่มเสียง อยู่ที่เดิมทุกจอ
   S.bar = (go, ic, label) => S.sq(go, ic, label, 'tl') + S.sq('ask', '?', T.ask, 'tl two') + S.sound();
@@ -13,22 +18,34 @@
 
   // งานของไปรษณีย์หยุดได้ทันทีทุกหน้า และข้ามข้อเช็กฝีมือได้
   const enough = () => { const id = Game.stage.now.sid; return id === 'sp' ? Game.post.enough() : id === 'sc' ? Game.check.skip() : ''; };
-  H.play = () => `${S.bar('pause', 'pause', T.pause)}${enough()}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
+  H.play = () => `${S.bar('pause', 'pause', T.pause)}${enough()}<div class="hang card goal">${S.hear()}<span class="say"></span><span class="lamps"></span></div>
     <div class="card low" hidden></div>`;
   // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
-  H.desk = () => `<div class="task"><span class="role" hidden></span><span class="say" aria-live="polite"></span>
+  H.desk = () => `<div class="task"><span class="role" hidden></span>${S.hear()}<span class="say" aria-live="polite"></span>
     <span class="pic" role="img"></span><button class="btn go help" data-go="clue" hidden>${T.sign.clue}</button><span class="got"></span>
     ${enough()}${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   // รอบลองของถามวับ (sq) พักแล้วกลับไปโซนเดิมได้เลย
-  H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
-    'again')}${id === 'sq' ? btn('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? btn('yard',
+  // หน้าหยุด: เล่นต่อใหญ่สุด ที่เหลือเป็นปุ่มภาพ  กรอบต้องอยู่ในเวที (ชุดทดสอบ pause วัดให้)
+  const tile = (go, t, icon) => `<button class="tile4" data-go="${go}">${S.icon(icon, 58)}<b>${t}</b></button>`;
+  H.pause = (id) => `<div class="hang card panel rest"><h2>${T.rest}</h2>${btn('resume', T.resume, 'play', 'go')}<div class="four">${tile('again', T.again,
+    'again')}${id === 'sq' ? tile('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? tile('yard',
       T.yard.other, 'keys')
-    : id === 'sp' ? btn('post', T.post.post, 'map') : id === 'sc' ? btn('map', T.lesson.leave, 'map') : btn('book:' + id, T.zones, 'map')}${Game.players.two()
-    ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
-  H.set = () => `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight"><h2>${T.setTitle}</h2><div class="set">${T.settings.map((
-    [t,
-    k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
-    aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div></div>${btn('teach', T.lesson.teach, '', 'toteach')}
+    : id === 'sp' ? tile('post', T.post.post, 'map') : id === 'sc' ? tile('map', T.lesson.leave, 'map') : tile('book:' + id, T.zones, 'map')}${
+    tile('set', T.set, 'gear')}${tile('home', T.menu.home, 'home')}</div>${Game.players.two()
+    ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div>`;
+  const pickOne = ([t, k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
+    aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`;
+  // ระดับเสียง 0-5 กดบวกลบ ไม่ต้องลาก
+  const level = ([t, k]) => { const n = Game.save.data.opt[k], b = (to, x, name) => `<button class="btn" data-go="vol:${k}:${to}" aria-label="${t} ${name}"${
+    to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
+    [1, 2, 3, 4, 5].map((i) => `<u${i <= n ? ' class="on"' : ''}></u>`).join('')}</i>${b(n + 1, '+', T.louder)}<em>${n ? '' : T.level(0)}</em></span>`; };
+  const mice = () => `<div class="mps" role="group" aria-label="${T.setTabs[2]}">${T.points.map((p, i) => `<button class="mp" data-go="opt:mouse:${i}" aria-pressed="${
+    Game.save.data.opt.mouse === i}"><canvas data-ptr="${i}" width="476" height="410"></canvas><b>${p.n}</b></button>`).join('')}</div>`;
+  // เปิดจากหน้าหยุด (ยังมีโซนค้างอยู่): มีปุ่มกลับแทนหน้าแรก
+  H.set = (tab) => `${Game.stage.now ? btn('resume', T.goBack, 'play', 'goback') : S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
+    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound)
+    + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div>`}</div>${
+    Game.stage.now ? '' : btn('teach', T.lesson.teach, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน
@@ -82,7 +99,8 @@
   const copy = (src) => { const v = document.createElement('canvas'); v.width = src.width; v.height = src.height; v.getContext('2d').drawImage(src, 0, 0);
     return v; };
   S.show = (ui, name, arg) => {
-    ui.innerHTML = `<section class="scr" data-name="${name}">${
+    const same = ui.firstElementChild && ui.firstElementChild.dataset.name === name && !/^(news|done)$/.test(name); // วาดหน้าเดิมใหม่ ไม่เล่นท่าเปิดหน้าซ้ำ
+    ui.innerHTML = `<section class="scr${same ? ' still' : ''}" data-name="${name}">${
       H[name !== 'play' ? name : Game.stage.now.screen || (Game.stage.now.desk ? 'desk' : name)](arg)}</section>`;
     const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
     icons(ui); all('[data-star]', (e) => e.append(U.star(+e.dataset.star, 44)));
@@ -92,6 +110,7 @@
     e.append(v); });
     all('[data-pic]', (e) => { const k = 'p' + e.dataset.pic, v = copy(posters[k] || (posters[k] = S.pics[e.dataset.pic]()));
       v.style.cssText = posters[k].style.cssText; e.append(v); });
+    all('[data-ptr]', (e) => { const c = e.getContext('2d'); c.scale(e.width / 300, e.width / 300); Art.pointerPic(c, +e.dataset.ptr); });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });
     all('[data-art]', (e) => { const [k, s, y] = e.dataset.art.split(':'), key = 'a' + k; if (!posters[key]) { const [v, c] = Art.paper.canvas(200, 200);
       c.translate(100, 100 + +y); c.scale(+s, +s); (k === 'sx' ? Art.paperProps.topicStar(1) : Art.paperProps.envelope)(c); posters[key] = v; }

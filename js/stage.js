@@ -212,7 +212,8 @@
         if (!t.shake) paint(c, t, st.next, st.busy ? 1.02 : k, look(t, st.next)); c.restore(); if (act.how === 'still') ring(c, t);
           // point = จุดที่คำใบ้ชี้ ถ้าไม่ใช่ตัวเป้า { x, y, r, side, near } ไม่คืนค่า = ตอนนี้ไม่ต้องใบ้
           const at = act.point ? act.point(st, t, h) : { x: t.x, y: t.y, r: act.how === 'still' ? r * 1.85 : r }, say = def.word || word.word;
-          if (at && !st.busy && !st.turn()) Hint.draw(c, { p: at, r: at.r, side: at.side, near: at.near,
+          const off = !st.busy && !st.turn() && !plan.air && Hint.off(st, def.act); st.offTip = !!off; // offTip ให้ชุดทดสอบดู
+          if (off) Hint.body(c, off, Game.input.tip, st.t); else if (at && !st.busy && !st.turn()) Hint.draw(c, { p: at, r: at.r, side: at.side, near: at.near,
             tip: Game.input.tip, how: st.how, word: typeof say === 'function' ? say(t, st) : say, sign: signed(), t: st.t });
       }
       if (act.front && ((st.phase === 'play' && t && t.show >= 1) || st.phase === 'show')) act.front(c, st);

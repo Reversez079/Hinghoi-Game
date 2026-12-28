@@ -1,6 +1,6 @@
 // การ์ดของใหม่: ภาพและท่าที่ต้องลองของแต่ละเรื่อง  ข้อความอยู่ js/text-news.js  ตัวเดินเรื่องอยู่ js/news.js
 // เรื่องหนึ่ง = { w, h ขนาดภาพ, pic(c, ขั้นที่, ตัวที่พิมพ์แล้ว), tag: [x, y, ทิศที่ป้ายชี้ L R U D], steps: [ท่า], live: ภาพเปลี่ยนตามขั้น }
-//   ท่า: move left double right wheelup wheeldown drag key:<code> shift:<code> ctrl:<code> pad swap char  [ท่า, x, y, w, h] = ต้องทำในกรอบนี้ของภาพ
+//   ท่า: move touch (แตะด้วยปลายลูกศร) left double right wheelup wheeldown drag key:<code> shift:<code> ctrl:<code> pad swap char  [ท่า, x, y, w, h] = ต้องทำในกรอบนี้ของภาพ
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.board, I = Art.deskIcons, T = Game.text.news, N = (Game.newsPics = {}), hand = Art.hand, RED = '#d9493d';
   const rep = (s, n) => Array(n).fill(s), fill = (c, k, ...p) => { c.fillStyle = k; c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.fill(); };
@@ -13,6 +13,18 @@
       c.scale(1.3, 1.3);
     U.mouse(c, 0, 0, 1, plain); if (more) more(c); hand(c, 19, 28, 0.86, { pose: pose || 'rest', act: act ? [act] : [] }); c.restore(); } });
   N.move = mouse('move', '', [0, 92, 'R'], rep('move', 3), (c) => fill(c, RED, [76, -10], [92, 0], [76, 10]));
+  // ปลายลูกศรคือจุดที่ชี้: ภาพโดนกับไม่โดน แล้วแตะไฟทีละดวง
+  const LAMP = [[700, 70], [850, 165], [700, 262]];
+  N.point = { w: 920, h: 330, live: true, steps: LAMP.map(([x, y]) => ['touch', x - 40, y - 40, 80, 80]), pic: (c, step) => { const P = Art.paperProps, z = 118,
+      a = Art.PAPER_TIP, b = Art.PAPER_BODY; [true, false].forEach((ok, i) => { const x = 8 + i * 304, ex = x + (ok ? 124 : 174), ey = ok ? 118 : 158;
+      const f = c.createLinearGradient(0, 0, 0, 312); f.addColorStop(0, '#5a3f86'); f.addColorStop(1, '#a8649a'); c.fillStyle = f; c.beginPath();
+      c.roundRect(x, 6, 288, 312, 18); c.fill(); c.save(); c.translate(ex, ey); c.save(); c.translate(0, 72); c.scale(1.15, 1.15); P.nest(c); c.restore();
+      P.egg(0)(c); c.restore(); const tx = ok ? ex : ex + (a.x - b.x) * z, ty = ok ? ey : ey + (a.y - b.y) * z, w = z * Art.PAPER_PAD;
+      c.drawImage(Art.pointer(ok ? 'happy' : 'oops', z).img, tx - a.x * z - w / 2, ty - a.y * z - w / 2, w, w); const k = ok ? '#2f8a5a' : '#cf4038';
+      c.strokeStyle = k; c.lineWidth = 5; c.beginPath(); c.arc(tx, ty, 20, 0, 7); c.stroke(); c.fillStyle = k; c.beginPath(); c.roundRect(x + 64, 262, 160, 46, 13);
+      c.fill(); U.text(c, ok ? T.hit : T.off, x + 144, 295, 29, '#ffffff'); });
+    LAMP.forEach(([x, y], i) => { c.save(); if (i < step) { c.shadowColor = '#ffc13a'; c.shadowBlur = 22; } c.fillStyle = i < step ? '#ffd23c' : '#dcc6c0';
+      c.beginPath(); c.arc(x, y, 30, 0, 7); c.fill(); c.restore(); c.strokeStyle = i < step ? '#e08a2a' : '#b98f80'; c.lineWidth = 5; c.stroke(); }); } };
   N.left = mouse('left', 'index', [6, 92, 'R'], rep('left', 3), (c) => tap(c, -19, -34, 1));
   N.double = mouse('double', 'index', [6, 92, 'R'], rep('double', 3), (c) => tap(c, -19, -34, 2));
   N.right = mouse('right', 'mid', [324, 74, 'L'], rep('right', 3), (c) => tap(c, 19, -36, 1));
@@ -39,8 +51,7 @@
   N.space = kb(['Space'], [...over('Space', -106, -94), 'D'], rep('key:Space', 3), [['Space', 0, -10, 70]]);
   N.shift = kb(['Shift', 'a'], [...over('ShiftR', -120, -92), 'D'], rep('shift:KeyA', 3), [['ShiftR', 0, -16, 14], ['a', 1]]);
   N.caps = kb(['Caps'], [...over('Caps', 70, -24), 'L'], rep('key:CapsLock', 2), [['Caps', 1]]);
-  N.lang = kb(['`'], [118, 19, 'L'], ['swap', 'swap'], [['`', 1, 14]]);
-  N.langwin = kb(['Win', 'Space'], [...over('Win', -50, -92), 'D'], ['swap', 'swap'], [['Win', 1, -8], ['Space', 0, -10, 70]]);
+  N.lang = { w: 936, h: 318, steps: ['lang'] }; // ทั้งใบอยู่ js/news-lang.js
   [['copy', 'c'], ['paste', 'v'], ['undo', 'z']].forEach(([k, n]) => { const dx = { c: 34, v: 34, z: 26 }[n]; N[k] = kb(['Ctrl', n], [60, 131, 'D'],
     rep('ctrl:Key' + n.toUpperCase(), 2), [['Ctrl', 1, 4, -8], [n, 0, -16, dx - 34]]); });
   const num = (hot, act, tag, steps, off) => ({ w: 840, h: 316, tag, steps, pic: (c) => { c.save(); c.translate(-112, 66); c.scale(0.6, 0.6);

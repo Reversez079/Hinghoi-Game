@@ -1,23 +1,37 @@
 /* หน้าแรก หน้าเลือกด่าน หน้าจบโซน และเครดิตในหน้าตั้งค่า */
-.stage { --post: #ff8a66, #c93a3a; --sky: #5a62d0, #2a2a7a; --wab: #3fc4d8, #146f94; }
+.stage { --post: #ff8a66, #c93a3a; --sky: #5a62d0, #2a2a7a; --wab: #3fc4d8, #146f94; --pad: #62bd74, #26764a; }
 .sk { display: inline-grid; place-items: center; flex: none; } .sk svg { display: block; width: 82%; height: 82%; }
 .sk > i { display: block; width: 100%; height: 100%; } .sk > i canvas { width: 100%; height: 100%; }
 .scr small { font-family: 'Noto Sans Thai Looped', sans-serif; font-weight: 600; }
 .nook { position: absolute; right: 24px; top: 14px; display: flex; gap: 14px; } .nook .tr { position: static; }
 .btn.hp { color: #fff; text-shadow: 0 2px 3px rgba(20, 4, 44, .5); }
 .hp.post { background: linear-gradient(var(--post)); } .hp.sky { background: linear-gradient(var(--sky)); } .hp.wab { background: linear-gradient(var(--wab)); }
+.hp.pad { background: linear-gradient(var(--pad)); }
 /* big ใช้ในกล่องของวิธีคิดเองด้วย จึงต้องระบุว่าเป็นปุ่ม */
 .btn.go.big { width: 100%; min-height: 96px; font-size: 46px; }
 
 /* หน้าแรก: แสงส่องบอกว่าเล่นกี่คน */
 .scr[data-name=home] .title { transform: scale(.8); transform-origin: 50% 0; }
-.scr[data-name=home] .foot { gap: 32px; } .scr[data-name=home] .foot .btn { padding: 2px 24px; }
+.scr[data-name=home] .foot { gap: 24px; } .scr[data-name=home] .foot .btn { padding: 2px 24px; }
 .pick.p1, .pick.p2 { top: 292px; width: 200px; height: 322px; } .pick.p1 { left: 192px; } .pick.p2 { left: 392px; }
 .pick.p1 .btn, .pick.p2 .btn { min-width: 164px; min-height: 60px; font-size: 30px; }
-.goes { position: absolute; left: 664px; top: 306px; width: 436px; }
-.nx { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; color: #fff3da; text-shadow: 0 3px 5px #1d1340; white-space: nowrap; }
-.nx b { display: block; font-size: 38px; line-height: 1.35; } .nx small { font-size: 26px; } .nx canvas { width: 112px; height: 95px; }
-.goes .btn.big { min-height: 132px; font-size: 62px; }
+.goes { position: absolute; left: 644px; top: 200px; width: 426px; height: 404px; padding: 0 0 22px; display: flex; flex-direction: column;
+  align-items: center; justify-content: space-between; } /* ห่างม่านขวา 43 เท่ากับปุ่มคนเดียวห่างม่านซ้าย */
+.nx { position: relative; width: 100%; height: 150px; padding: 8px 14px; display: flex; align-items: center; gap: 6px; overflow: hidden; color: #fff;
+  white-space: nowrap; border-radius: 16px 16px 0 0; text-shadow: 0 2px 4px rgba(30, 10, 60, .6);
+  background: radial-gradient(circle at 20% 60%, rgba(255, 224, 122, .55), transparent 42%), linear-gradient(#3d2f8e, #a050a4); }
+.nx::after { content: ''; position: absolute; left: -5%; right: -5%; bottom: -16px; height: 30px; border-radius: 50%; background: #3f8f58; }
+.nx > span { position: relative; z-index: 1; } .nx > span:first-child { flex: none; width: 104px; }
+.nx canvas { width: 164px; height: 139px; margin: -22px -30px -12px; }
+.nx b { display: block; font-size: 34px; line-height: 1.35; } .nx small { font-size: 24px; color: #ffe7a6; }
+.goes .btn { width: calc(100% - 44px); } .goes .btn.big { width: calc(100% - 44px); min-height: 116px; font-size: 56px; }
+.goes .allb { min-height: 64px; font-size: 32px; }
+/* ป้ายชื่อเหนือหัว เว้นที่ให้กระโดด */
+.named { position: absolute; top: 220px; height: 58px; padding: 0 16px; display: flex; align-items: center; gap: 8px; translate: -50% 0; border-radius: 14px;
+  color: var(--plum); font-size: 36px; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 3px #fff6e2, 0 6px 10px rgba(20, 4, 44, .45); }
+.named::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -11px; border: 11px solid transparent; border-bottom: 0;
+  border-top: 14px solid #fff6e2; }
+.n1 { left: 292px; background: linear-gradient(#ffe38a, #ffc13a); } .n2 { left: 492px; background: linear-gradient(#a8ecf6, #55c8de); }
 
 /* หน้าเลือกด่าน: กล่องสีตามหมวด ขวาคือไปรษณีย์ หอดูดาว ถามวับ */
 .town { position: absolute; left: 78px; top: 109px; width: 806px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; }
@@ -37,7 +51,8 @@
 .slot .n { position: absolute; pointer-events: none; right: -5px; top: -11px; width: 36px; height: 36px; border-radius: 50%; background: #fff3da; font-style: normal; font-size: 24px;
   line-height: 35px; text-align: center; box-shadow: 0 2px 4px rgba(40, 10, 40, .4); }
 .slot .n.ok { color: #fff; background: #2f8a5a; }
-.tag { position: absolute; left: 14px; top: -26px; padding: 0 16px; font-style: normal; font-size: 25px; line-height: 38px; color: #fff6e2; border-radius: 11px;
+/* ใต้การ์ด ไม่ทับชื่อหมวดหรือชื่อด่าน */
+.tag { position: absolute; pointer-events: none; left: 50%; bottom: -27px; translate: -50% 0; z-index: 1; padding: 0 16px; font-style: normal; font-size: 25px; line-height: 32px; color: #fff6e2; border-radius: 11px;
   background: linear-gradient(#3fb3ae, #14686f); box-shadow: 0 0 0 3px var(--gold), 0 5px 10px rgba(20, 4, 44, .5); white-space: nowrap; }
 .extra { position: absolute; left: 912px; top: 109px; width: 290px; display: grid; gap: 18px; }
 .spot { display: flex; align-items: center; gap: 10px; height: 158px; padding: 0 8px 0 12px; border: 0; border-radius: 24px; color: #fff; font: inherit; text-align: left;
@@ -59,22 +74,53 @@
 .made small { display: block; font-size: 24px; line-height: 1.2; color: #8f3f2a; } .made b { display: block; font-size: 34px; line-height: 1.25; }
 
 /* หน้าจบโซนและจบด่าน */
-.fin { position: absolute; left: 180px; top: 116px; width: 920px; height: 384px; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center;
-  padding: 20px 34px; }
-.fin .l { padding-right: 26px; text-align: center; border-right: 4px dashed #e8c89a; } .fin .l canvas { margin: 0 auto; }
-.fin .l > i { display: block; margin-top: -6px; } .fin .l > i canvas { width: 80px; height: 80px; animation: pop .7s .3s cubic-bezier(.2, 1.6, .4, 1) both; }
-.fin .l small { font-size: 26px; } .fin .hi canvas { width: 200px; height: 170px; }
-.fin .r { padding-left: 38px; } .fin .r > small { font-size: 28px; line-height: 1.4; color: #b8431f; }
-.fin .r > h2:first-child { justify-content: center; margin-bottom: 26px; }
-.fin h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; font-size: 44px; line-height: 1.4; white-space: nowrap; }
-.fin .no { flex: none; width: 48px; height: 48px; font-style: normal; font-size: 28px; line-height: 48px; text-align: center; color: #fff6e2; border-radius: 50%;
+.fin { position: absolute; left: 118px; top: 104px; width: 1044px; height: 400px; padding: 10px 30px; text-align: center; }
+.fin h2 { margin: 0 0 6px; font-size: 38px; line-height: 1.4; }
+.fin .two { position: static; display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; }
+.box { padding: 6px 16px 18px; border-radius: 20px; background: #f3dcb4; }
+.lab { display: flex; justify-content: center; align-items: center; gap: 12px; height: 52px; font-size: 30px; white-space: nowrap; }
+.st3 { display: inline-flex; } .st3 canvas { display: block; width: 34px; height: 34px; }
+.st3 .new canvas { animation: pop .7s .3s cubic-bezier(.2, 1.6, .4, 1) both; }
+.ws { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+.btn.wy { display: grid; justify-items: center; align-content: center; gap: 4px; height: 246px; min-width: 0; padding: 8px; border-radius: 18px; font-size: 28px;
+  line-height: 1.3; white-space: nowrap; }
+.two.slim { grid-template-columns: 2.1fr 1fr; } .two.slim .ws { gap: 12px; } .two.slim .wy { padding: 8px 2px; font-size: 26px; letter-spacing: -.3px; }
+.wy .pic { display: grid; place-items: center; height: 158px; } .wy .pic[data-way] canvas { display: block; width: 180px; height: 158px; border-radius: 12px; }
+.wy .st3 canvas { width: 30px; height: 30px; }
+.fin.one { padding-top: 24px; } .fin.one h2 { margin-bottom: 14px; font-size: 48px; } .big3 { gap: 12px; } .big3 canvas { width: 104px; height: 104px; }
+.fin.one .big { width: 560px; min-height: 124px; margin: 0 auto; justify-content: center; font-size: 42px; line-height: 1.3; }
+.fin.one .big small { display: block; font-size: 30px; }
+/* ดาวของทุกโซนในด่าน */
+.dz { position: absolute; left: 50%; top: 518px; translate: -50% 0; display: flex; gap: 8px; padding: 9px 14px; border-radius: 24px; }
+.dz > span { display: flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 20px; } .dz .me { background: #ffd873; }
+.dz b { width: 40px; height: 40px; font-size: 25px; line-height: 40px; text-align: center; color: #fff6e2; border-radius: 50%;
   background: linear-gradient(#ff936a, #cf4038); }
-.skl { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; font-size: 29px; } .skl .x { text-align: center; }
-.skl.many { gap: 22px; } .skl small { display: block; font-size: 24px; line-height: 1.3; white-space: nowrap; } .skl .fr { margin-left: auto; }
-.skl .fr canvas { width: 130px; height: 110px; }
-.dotrow { position: absolute; left: 50%; top: 518px; translate: -50% 0; display: flex; align-items: center; padding: 16px 30px; border-radius: 46px;
-  background: rgba(24, 12, 60, .8); }
-.dotrow span { display: grid; place-items: center; width: 58px; height: 58px; font-size: 30px; border-radius: 50%; background: #fff3da; box-shadow: 0 0 0 4px var(--kraft); }
-.dotrow .ok { color: #fff; background: #2f8a5a; } .dotrow .on { background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 5px #fff3d0, 0 0 0 9px #e2603a; }
-.dotrow u { width: 34px; height: 10px; background: #e8c89a; }
+.dz .st3 canvas { width: 27px; height: 27px; }
 .scr[data-name=done] .had { left: 237px; top: 522px; } .scr[data-name=done] .foot { gap: 32px; } .scr[data-name=done] .foot .btn { padding: 2px 24px 2px 18px; }
+
+/* ตั้งค่า: แท็บทั่วไปกับเสียง และระดับเสียง */
+.sheets { width: 860px; min-height: 470px; } .sheets .set { justify-content: center; }
+.picks { display: flex; justify-content: center; gap: 22px; margin: 2px 0 22px; } .picks .btn { min-width: 210px; min-height: 56px; }
+.loud { display: flex; align-items: center; gap: 18px; } .loud .btn { width: 66px; min-height: 54px; padding: 0; font-size: 38px; line-height: 1; }
+.loud .btn:disabled { opacity: .45; } .loud i { display: flex; align-items: flex-end; gap: 8px; height: 54px; }
+.loud u { width: 28px; height: 22px; border-radius: 7px; background: #e3c79c; } .loud u.on { background: linear-gradient(#ffcf4a, #f08a2a); }
+.loud u:nth-child(2) { height: 30px; } .loud u:nth-child(3) { height: 38px; } .loud u:nth-child(4) { height: 46px; } .loud u:nth-child(5) { height: 54px; }
+.loud em { width: 44px; font-style: normal; font-size: 26px; color: #a34f33; }
+/* ตั้งค่า: เลือกตัวชี้ */
+.mps { display: flex; justify-content: center; gap: 20px; } .picks .btn { min-width: 190px; }
+.mp { padding: 8px 8px 6px; border: 0; border-radius: 18px; font: inherit; color: var(--plum); background: #f3dcb4; cursor: none; }
+.mp canvas { display: block; width: 238px; height: 205px; border-radius: 12px; background: linear-gradient(#5a3f86, #a8649a); }
+.mp b { font-size: 30px; line-height: 46px; } .mp:hover { background: #ffe9b8; }
+.mp[aria-pressed='true'] { background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 5px #b8602a; }
+/* หน้าหยุด: กว้างไม่ถึงม่านที่ปิดครึ่งหนึ่ง และไม่เลยขอบไฟเวที */
+.rest { top: 128px; width: 740px; padding: 12px 36px 28px; } .rest h2 { margin: 0 0 8px; } .rest > .btn { min-height: 60px; }
+.rest > .btn.go { width: 100%; min-height: 96px; font-size: 48px; } .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0 22px; }
+.tile4 { height: 142px; padding: 0 4px; border: 0; border-radius: 18px; display: grid; place-items: center; align-content: center; gap: 6px; font: inherit;
+  color: var(--plum); background: var(--grain), linear-gradient(#fffaf0, #f6dcb0); box-shadow: 0 0 0 3px #e0b070, 0 7px 0 #c98a50; cursor: none; }
+.tile4 b { font-size: 28px; line-height: 1.25; } .tile4:hover { background: var(--grain), linear-gradient(#fffdf6, #ffe9b8); }
+.goback { position: absolute; left: 24px; top: 14px; min-height: 70px; font-size: 30px; } .goback [data-icon] { scale: -1 1; }
+.spk { flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin: -4px 0 -4px -18px; padding: 0; border: 0; font-size: 30px; border-radius: 14px;
+  background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 3px #e0a050; pointer-events: auto; cursor: none; }
+.spk.on { box-shadow: 0 0 0 4px #fff6e2, 0 0 0 9px #e2603a; } .spk:active { translate: 0 3px; } .task .spk { margin: 0; }
+/* หน้าเดิมที่วาดใหม่เพราะกดปุ่ม (ตั้งค่า เลือกโซน) ต้องอยู่นิ่ง ไม่หล่นลงมาอีก */
+.still, .still *, .still *::before { animation: none !important; }

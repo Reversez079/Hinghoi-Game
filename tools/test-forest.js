@@ -86,5 +86,15 @@ module.exports = async ({ open, onPage, until, good, clean, need, DO }) => {
       await DO.drag(p, await at(0)); s = await p.see();
     need(!s.locked && !s.miss, 'สะพานสองคน: วางถูกแล้วต้องพิมพ์ได้ ' + JSON.stringify(s)); await good(p);
       need((await p.see()).i === 1, 'สะพานสองคน: พิมพ์แผ่นที่วางแล้ว'); await end(p); };
-  await Promise.all([data(), tree(), leaf(), tower()]); await Promise.all([cave(), seek(), bridge(), plank()]);
+  // โน้ตบุ๊กไม่มีแป้นตัวเลข และไฟ Num ดับตลอด: กดเลขแถวบนซ้ำ 4 ครั้งแรกแล้วผ่าน จากนั้นกดครั้งเดียวผ่านจนจบคำต่อ ๆ ไป
+  const lap = async () => { const p = await start('#s4z4'); await until(p, () => window.Game.stage.now.phase === 'play'); let s = await p.see(), n = 0;
+    const row = async () => { const c = await p.evaluate(() => { const w = window.Game.stage.now.w; return w.ch[w.i]; });
+      if (c === '\n') await p.hit('Enter', 'Enter', false); else await p.hit('Digit' + c, c, false); n++; };
+    while ((await p.see()).i === 0 && n < 9) await row(); need(n === 4, 'โน้ตบุ๊ก: กดซ้ำ 4 ครั้งต้องผ่าน ' + n); s = await p.see();
+    need(s.hot !== 'Num' && await p.evaluate(() => !window.Game.typing.dim(window.Game.stage.now)), 'โน้ตบุ๊ก: ต้องไม่ชี้ปุ่ม Num ที่ไม่มี');
+    const end2 = Date.now() + 25000; let hits = 0, len = 0; while ((await p.see()).k < 2 && Date.now() < end2) { const a = await p.evaluate(() => {
+      const st = window.Game.stage.now; return st.phase === 'play' && st.bot() ? st.k + ':' + st.w.i : ''; }); if (!a) { await p.waitForTimeout(30); continue; }
+      await row(); const b = await p.evaluate(() => { const st = window.Game.stage.now; return st.k + ':' + st.w.i; }); len++; if (a !== b) hits++; }
+    s = await p.see(); need(s.k >= 2 && hits >= len - 1, `โน้ตบุ๊ก: คำต่อไปต้องกดครั้งเดียวผ่าน ${s.k} ${hits}/${len}`); await end(p); };
+  await Promise.all([data(), tree(), leaf(), tower(), lap()]); await Promise.all([cave(), seek(), bridge(), plank()]);
 };

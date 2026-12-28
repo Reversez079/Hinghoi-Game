@@ -17,9 +17,9 @@
     checked: 'sqmap', teach: 'home' }, playing = () => !!Stage.now &&
     ['play',
     'pause', 'done',
-    'ask', 'answer', 'poster', 'swap', 'yardDone', 'news'].includes(App.page);
+    'ask', 'answer', 'poster', 'swap', 'yardDone', 'news', 'set'].includes(App.page);
   function show(name, a) { if (!/^(done|post|stamps)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now();
-    if (!ASK.test(name) && name !== 'pause') back = [];
+    if (!ASK.test(name) && name !== 'pause' && !(name === 'set' && Stage.now)) back = []; // ตั้งค่าที่เปิดจากหน้าหยุด โซนยังค้างอยู่
     const over = ASK.test(name); game.classList.toggle('asking', over); // ถามวับเต็มจอ ซ่อนเป้าของโซนที่พักไว้
     if (Stage.now) { Scene.over = over ? null : Stage.now.over; Scene.stamp = 'หน้า' + name; }
     S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
@@ -49,15 +49,16 @@
       show('play'); Sound.zone(Stage.now); rehearse(Stage.now); });
   }
   const newer = (k, view) => { News.open(k, view); show('news'); };
+  App.finish = (st) => show('done', { sid: st.sid, z: st.z, st });
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
     if (st.sid === 'sc') { GO.checked(Check.done(st)); return; }
     if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st);
-      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); show('done',
-      { sid: st.sid, z: st.z, st }); };
+      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); App.finish(st); };
 
   const GO = {
-    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, set: () => open('set'),
+    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, 
+    set: (tab) => { if (App.page === 'pause') back.push(['pause', arg]); (/^(set|pause)$/.test(App.page) ? show : open)('set', +tab || 0); },
     // กลับจากโซนไหน หน้าเลือกเปิดที่โซนนั้น
     book: (sid, z) => { const st = Stage.now; open('book', { sid, z: +z || (st && st.sid === sid ? st.z : 1) }); },
     zone: (sid, z) => { arg.z = +z; show(App.page, arg); ui.querySelector(`[data-go="zone:${sid}:${z}"]`).focus(); },
@@ -102,13 +103,20 @@
     turn: () => { Duo.turn(); show(App.page, arg); }, 
     ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
     fresh: () => { Game.save.clear(); Game.sign.clear(); News.drop(); show('home'); S.say(ui, T.cleared); },
-    sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set'); return;
-      } const b = ui.querySelector('.tr');
-      if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
-        v.style.width = v.style.height = '42px'; e.append(v); } },
-    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); } show('set');
-      if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); }
+    hear: () => { const was = Game.save.data.opt.sound; Sound.hear(Stage.now); if (!was) knob(); },
+    full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
+    sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
+      } knob(); },
+    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); if (k === 'mouse') aim(); } show('set', arg);
+      if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); },
+    vol: (k, v) => { Sound.level(k, +v); show('set', arg); Sound.sample(k); }, tryout: () => { Sound.level(); show('set', arg); Sound.sample(); }
   };
+  // วาดปุ่มลำโพงมุมขวาบนใหม่ปุ่มเดียว
+  const knob = () => { const b = ui.querySelector('.tr'); if (!b) return; b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'),
+    v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c); v.style.width = v.style.height = '42px'; e.append(v); };
+  // กด Esc ตอนเต็มจอ เบราว์เซอร์ออกจากเต็มจอโดยไม่ส่งปุ่มมาให้ จึงพักเกมให้เหมือนกด Esc ปกติ
+  document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home');
+    else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; }
@@ -122,21 +130,22 @@
       else if (l.to === 'book') GO.book(l.sid, l.z); else open(l.to === 'sum' ? 'sum' : 'map');
   }
 
-  function pointer(size, mood, t) { // วิบคือตัวชี้ จุดขาวที่ปลายไม้คือจุดที่คลิกจริง
+  function pointer(size, mood, t) { // ลูกศรที่มีวิบเกาะท้าย ปลายลูกศรคือจุดที่คลิกจริง สว่างขึ้นเมื่ออยู่บนเป้า
     const { x, y } = In.tip, w = size * Art.PAPER_PAD, flap = Scene.lite ? 0 : [0, 1, 2, 1][Math.floor(t * 13) % 4], k = Math.abs(turn) < 0.98 ? Math.max(0.12,
       Math.abs(turn)) : 1, lost = Math.max(0, 1.2 - (performance.now() / 1000 - In.shake));
     if (lost) { const r = 150 + Math.sin(lost * 14) * 24; Scene.halo(ct, x, y, r, Math.min(1, lost * 2)); Scene.halo(ct, x, y, r * 0.6, Math.min(1, lost * 2));
       }
-    ct.save(); ct.translate(x, 0); ct.scale(k, 1); ct.translate(-x, 0); Art.view.paste(ct, Art.paperDuo('wib', mood, size, flap, true),
-      x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 9); ct.restore(); G.dot(ct, x, y);
+    ct.save(); ct.translate(x, 0); ct.scale(k, 1); ct.translate(-x, 0); Art.view.paste(ct, Art.pointer(mood, size, flap),
+      x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 9); ct.restore(); const st = App.page === 'play' && Stage.now,
+        on = st && st.phase === 'play' && st.near && st.near(x, y); G.dot(ct, x, y, !!on && !on.done);
   }
   const lit = [0, 0];
   function home(t) { // แสงส่องคนที่เล่น เล่นคนเดียววับอยู่ในเงา ตัวละครคือปุ่มเลือกจำนวนคน
-    const on = [1, +Duo.two()], up = Scene.open > 0.9; lit.forEach((v, i) => { const g = up ? on[i] : 0; lit[i] = Scene.lite || Math.abs(g - v) < 0.02 ? g : v
+    const on = [1, +(Duo.two() || hover === 2)], up = Scene.open > 0.9; lit.forEach((v, i) => { const g = up ? on[i] : 0; lit[i] = Scene.lite || Math.abs(g - v) < 0.02 ? g : v
       + (g - v) * 0.16; });
     Scene.spots = [292, 492].map((x, i) => ({ x, y: 430, f: Scene.floor(1.36), w: 1.45, a: lit[i] })); if (!up) return;
-    ['wib', 'wab'].forEach((w, i) => { const hop = hover === i + 1 && !Scene.lite ? Math.abs(Math.sin(t * 5 + i)) * 12 : 0;
-      Scene.actor(ct, w, on[i] ? 'happy' : 'normal', 184, 292 + i * 200, 1.36, hop, 0.78 * (1 - lit[i])); });
+    ['wib', 'wab'].forEach((w, i) => { const glad = hover > i, hop = glad && !Scene.lite ? Math.abs(Math.sin(t * 5 + i * 1.5)) * 22 : 0; // ชี้ 2 คน ดีใจทั้งคู่
+      Scene.actor(ct, w, glad ? 'happy' : 'normal', 184, 292 + i * 200, 1.36, hop, 0.78 * (1 - lit[i])); });
   }
   // เมาส์นิ่งอยู่ในหน้าเมนู: วาดฉากที่น่าจะไปต่อเผื่อไว้ทีละชิ้น
   let warmed = '';
@@ -168,14 +177,17 @@
       if (st.rest) { st.rest = false; if (!st.yard && !Ask.on && st.sid !== 'sc' && Duo.due(st)) show('swap'); }
       if (App.page === 'play') { const k = News.due(st, dt); if (k) newer(k); } } // ถึงจุดพัก  กำลังจะใช้ของที่ยังไม่รู้จัก
     if (App.page === 'news' && News.tick(dt)) GO.newsoff();
-    const cards = App.page === 'swap' || App.page === 'news' || App.page === 'done' || App.page === 'yardDone' || ASK.test(App.page),
+    const cards = App.page === 'swap' || App.page === 'news' || App.page === 'done' || App.page === 'yardDone' || App.page === 'set' ||
+      ASK.test(App.page),
       // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
       acting = live && Scene.open > 0.9 && App.page !== 'pause' && !cards; if (live) st.onTop = acting;
-    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
+    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) {
+      if (st.wait && App.page === 'play' && Sound.hold(st, dt)) st.wait += dt; // พูดคำสั่งให้จบก่อน
+      st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];
-    const card = live && st.above && /^(pause|swap|done|news)$/.test(App.page); Scene.still = card ? st.above : null;
+    const card = live && st.above && /^(pause|swap|done|news|set)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card && !ASK.test(App.page)) st.above(ct);
     if (acting) st.draw(ct, false);
     if (App.page === 'answer' && Scene.open > 0.9) Ask.draw(ct, clock);
@@ -189,6 +201,8 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();
     requestAnimationFrame(frame); } });
 
+  // ตัวชี้ที่เลือกในตั้งค่า คำในการ์ดและป้ายเตือนเปลี่ยนตาม
+  const aim = () => { const p = T.points[Art.usePointer(Game.save.data.opt.mouse)]; T.useTip = p.use; T.news.point = [p.card, '', p.touch]; };
   const send = (kind) => (e) => { if (App.page === 'news') News.event(kind, e); else if (App.page === 'play' && Stage.now &&
     Scene.open > 0.95) Stage.now.event(kind, e); };
   In.on = { down: (e) => { if (App.own && !(e.el && ui.contains(e.el))) Sound.fx('desk'); send('down')(e);
@@ -196,7 +210,7 @@
     move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
   key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (/^(play|swap|news)$/.test(App.page)) GO.pause();
-    else if (App.page === 'pause' || ASK.test(App.page)) GO.resume(); }
+    else if (App.page === 'pause' || (App.page === 'set' && Stage.now) || ASK.test(App.page)) GO.resume(); }
   else if (App.page === 'swap') { if (e.code === 'Space' && !e.repeat) GO.ready('keys'); }
   else if (App.page === 'ask') Ask.key(e); else send('key')(e); } };
   // ปุ่มทั้งหมดกดผ่านที่นี่ ปุ่มที่คลิกแล้วไม่ค้างโฟกัส เพื่อให้ Space ใช้ในเกมได้
@@ -204,7 +218,7 @@
 
   const FONTS = [['Kodchasan', T.name], ['Noto Sans Thai Looped', 'ACPU'], ['Noto Sans Thai Looped', 'คลิก']];
   Promise.all(FONTS.map(([f, t]) => document.fonts.load(`700 24px '${f}'`, t))).catch(() => 0).then(() => {
-    game.style.setProperty('--grain', `url(${Art.paperUI.grain()})`); In.init(game); Game.newsPics.load(); Scene.lite = calm; Scene.load('home'); follow();
+    game.style.setProperty('--grain', `url(${Art.paperUI.grain()})`); In.init(game); Game.newsPics.load(); aim(); Scene.lite = calm; Scene.load('home'); follow();
     window.addEventListener('hashchange', follow); App.ready = true; document.documentElement.dataset.ready = 1; last = performance.now();
       requestAnimationFrame(frame);
   });

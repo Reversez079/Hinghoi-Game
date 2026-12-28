@@ -2,7 +2,8 @@
 (function () {
   const Game = window.Game, Art = window.Art, B = Art.board, G = Art.paperGuide, H = (Game.hint = {}), N = Game.config.hint;
   let idle = 0, miss = 0, demo = 0, wrong = 0, slow = 1, which = '';
-  H.reset = (k) => { idle = miss = demo = wrong = 0; slow = k || 1; }; // k = ให้เวลาคิดนานขึ้นกี่เท่าก่อนใบ้
+  let spot = null, since = 0; // ปลายลูกศรหยุดอยู่ตรงไหน ตั้งแต่เมื่อไร
+  H.reset = (k) => { spot = null; idle = miss = demo = wrong = 0; slow = k || 1; }; // k = ให้เวลาคิดนานขึ้นกี่เท่าก่อนใบ้
   H.update = (dt) => { idle += dt; demo = Math.max(0, demo - dt); wrong = Math.max(0, wrong - dt); };
   H.touch = () => { idle = 0; };
   H.hit = () => { idle = miss = demo = 0; Game.sound.hit(); };
@@ -21,7 +22,7 @@
     const u = (t % 2.4) / 2.4, fly = Math.min(1, u / 0.45), e = 1 - Math.pow(1 - fly, 3), side = p.x < 500 ? 1 : -1, x = p.x + side * 190 * (1 - e),
       y = p.y + 150 * (1 - e), tap = !/move|still|wheel/.test(how), two = how === 'double', press = two ? (u > 0.5 && u < 0.58) || (u > 0.65 && u < 0.73)
         : u > 0.52 && u < 0.72, size = 112, w = size * Art.PAPER_PAD, far = r + 100;
-    c.globalAlpha = 0.6 * Math.min(1, (1 - u) * 5); Art.view.paste(c, Art.paperDuo('wib', 'normal', size, 0, true), x - Art.PAPER_TIP.x * size,
+    c.globalAlpha = 0.6 * Math.min(1, (1 - u) * 5); Art.view.paste(c, Art.pointer('normal', size), x - Art.PAPER_TIP.x * size,
       y - Art.PAPER_TIP.y * size, w, w, 0); c.globalAlpha = 1;
     if (how === 'still' && u > 0.45) { c.strokeStyle = '#ffe07a'; c.lineWidth = 12; c.beginPath(); c.arc(p.x, p.y, r * 0.93, -1.571,
       -1.571 + Math.min(1, (u - 0.45) / 0.42) * 6.283); c.stroke(); }
@@ -42,9 +43,19 @@
       d = Math.min(0.9, 52 / (Math.hypot(b[0] - q[0], b[1] - q[1]) || 1)); // เว้นไม่ทับของ
       c.moveTo(q[0] + (b[0] - q[0]) * d, q[1] + (b[1] - q[1]) * d); } }); c.stroke(); c.setLineDash([]);
     if (hold) { c.lineWidth = 7; c.beginPath(); c.arc(x, y, 34, 0, 7); c.stroke(); }
-    Art.view.paste(c, Art.paperDuo('wib', hold ? 'happy' : 'normal', size, 0, true), x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 0);
+    Art.view.paste(c, Art.pointer(hold ? 'happy' : 'normal', size), x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 0);
     c.globalAlpha = 1; B.putMouse(c, x - (y > 400 ? 0 : 130), y + (y > 400 ? -150 : 10), 1.15, how, hold ? 'left' : '');
   }
+  // เด็กเอาตัววิบไปวางบนเป้า แต่ปลายลูกศรยังไม่ถึง คืนเป้านั้น  ใช้กับท่าที่ชี้เป้าตรง ๆ เท่านั้น
+  const AIM = /^(move|click|still|knock|tool)$/;
+  H.off = (st, act) => { const I = Game.input, p = I.tip, w = Game.config.wib.play, a = Art.PAPER_TIP, b = Art.PAPER_BODY;
+    if (!AIM.test(act) || !I.touched || I.button) { spot = null; return null; }
+    if (!spot || st.t < since || Math.hypot(p.x - spot.x, p.y - spot.y) > N.slack) { spot = { ...p }; since = st.t; } if (st.t - since < N.body ||
+      st.near(p.x, p.y)) return null; const t = st.near(p.x + (b.x - a.x) * w, p.y + (b.y - a.y) * w); return t && !t.done && st.ok(t) ? t : null; };
+  H.body = (c, t, tip, clock) => { const up = t.y - t.s * 0.9 > 190; c.save(); c.lineCap = 'round'; c.setLineDash([3, 15]); c.lineDashOffset = -clock * 25;
+    [['#5a1f3c', 13], ['#ffe07a', 8]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(tip.x, tip.y);
+      c.quadraticCurveTo(t.x - 6, tip.y - 14, t.x, t.y - t.s * 0.3); c.stroke(); }); c.restore();
+    B.putSign(c, t.x, t.y + (up ? -1 : 1) * (t.s * 0.75 + 8), up ? 'up' : 'down', Game.text.useTip, ''); };
   // near = ชี้ตรงไหนก็ทำได้ (ล้อ) ไม่ต้องมีจุดนำทาง
   // o: { p: เป้า (p.path = เส้นที่ต้องลากไป), r: รัศมีเป้า, tip, how, word, sign: ยังขึ้นป้ายไหม, t }
   H.draw = (c, o) => {

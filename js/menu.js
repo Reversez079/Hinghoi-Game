@@ -14,17 +14,18 @@
   H.home = () => { const two = Game.players.two(), n = M.next() || { i: 0, sid: 's1', z: 1 },
     who = (k, t, on) => `<button class="pick p${k}" data-go="mode:${k}" data-who="${k}" aria-pressed="${on}"><span class="btn${on ? ' go' : ''}">${
       t}</span></button>`;
-  return `<h1 class="title" aria-label="${T.name}"></h1><div class="nook">${S.sq('set', 'gear', T.set, '')}${S.sound()}</div>${who(1, T.one, !two)}${who(2,
-    T.two, two)}<div class="goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
-    <button class="btn go big" data-go="play:${n.sid}:${n.z}:main">${S.icon('play', 60)}${W.play}</button></div>
-    <div class="foot">${S.btn('map', T.pick)}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('soon', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
+  return `<h1 class="title" aria-label="${T.name}"></h1>${S.full()}<div class="nook">${S.sq('set', 'gear', T.set, '')}${S.sound()}</div>${who(1, T.one, !two)}${who(2,
+    T.two, two)}${W.names.map(([t, k], i) => `<div class="named n${
+    i + 1}"><b>${t}</b>${K.html(k, 42)}</div>`).join('')}<div class="card goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
+    <button class="btn go big" data-go="play:${n.sid}:${n.z}:main">${S.icon('play', 60)}${W.play}</button>${S.btn('map', W.every, 'map', 'allb')}</div>
+    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('soon', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
     T.ask, '', 'hp wab')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
 
   H.map = () => { const n = M.next(), tile = (i) => { const on = n && n.i === i, ok = M.full(i);
-    return `<div class="slot"><button class="btn place${on ? ' first' : ''}" data-go="book:${st[i].id}">${on ? `<em class="tag">${W.next}</em>` : ''}${face(
+    return `<div class="slot"><button class="btn place${on ? ' first' : ''}" data-go="book:${st[i].id}">${face(
       i)}<span class="tx"><b>${
       st[i].s}</b><small>${W.short[i]}</small></span></button><i class="n${ok ? ' ok' : ''}"${ok ? ` role="img" aria-label="${W.ok}"` : ''}>${
-        ok ? '✓' : i + 1}</i></div>`; };
+        ok ? '✓' : i + 1}</i>${on ? `<em class="tag">${W.next}</em>` : ''}</div>`; };
   const group = ([t, k, l, c]) => `<div class="group ${c}" style="grid-column:span ${l.length}"><div class="hd">${K.html(k, 46)}<b>${t}</b></div><div
     class="in3">${l.map(tile).join('')}</div></div>`;
   const spot = (s, go, c) => `<button class="spot ${c}" data-go="${go}"><span data-prop="${c}:104:126"></span><span><b>${s.n}</b><small>${
@@ -34,25 +35,27 @@
     <div class="extra">${spot(a, 'post', 'post')}${spot(b, 'soon', 'sky')}${spot(c, 'ask', 'wab')}</div>
     <div class="foot">${S.btn('yard', W.yard, 'keys')}${S.btn('check', T.lesson.check)}${sum()}</div>`; };
 
-  // หน้าจบโซน: ปุ่มใหญ่ปุ่มเดียวพาไปต่อ  a = { sid, z, st }
-  H.done = (a) => { const i = st.findIndex((s) => s.id === a.sid), s = st[i], n = M.next(i, a.z), same = n && n.i === i, two = Game.players.two(),
-    low = Game.lesson.low(), got = stars(a.sid, a.z).length, all = ways(a.sid, a.z).length;
-  const dot = (cls, t) => `<span class="${cls}">${t}</span>`, row = same || !n ? s.z.map((_, k) => dot(stars(a.sid, k + 1).length ? 'ok' : n &&
-    k + 1 === n.z ? 'on'
-    : '', stars(a.sid, k + 1).length ? '✓' : k + 1)) : st.map((_, k) => dot(M.full(k) ? 'ok' : k === n.i ? 'on' : '', M.full(k) ? '✓' : k + 1));
-  const left = `<div class="l">${same ? '<span data-cast="wib:happy:150"></span>' : `<span class="hi">${face(i)}</span>`}<i data-star="1"></i><small>${
-    W.stars(got,
-    all)}</small></div>`;
-  const right = !n ? `<div class="r"><h2>${W.all}</h2>${S.btn('sum', T.lesson.sum, '', 'go big')}</div>` : same ? `<div class="r"><small>${W.next}</small><h2><i
-      class="no">${n.z}</i>${s.z[n.z - 1]}</h2><div class="skl">${K.html(K.of(n.sid, n.z), 92)}<span>${W.train(T.play[`${n.sid}z${n.z}`].can)}</span></div>
-      ${S.btn(`play:${n.sid}:${n.z}:main`, W.on + S.icon('play', 44), '', 'go big')}</div>`
-    : `<div class="r"><small>${W.call[n.i]}</small><h2><i class="no">${n.i + 1}</i>${st[n.i].n}</h2><div class="skl many">${W.does[n.i].map(([k, t]) => `<span
-      class="x">${K.html(k, 84)}<small>${t}</small></span>`).join('')}<span class="fr">${face(n.i)}</span></div>
-      ${S.btn(`play:${n.sid}:${n.z}:main`, W.to(n.i + 1) + S.icon('play', 44), '', 'go big')}</div>`;
-  return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${same ||
-    !M.full(i) ? T.can + a.st.can : W.end(i + 1)}</div><div class="card fin">${left}${right}</div>
-    ${two ? Game.players.strip() : `<div class="dotrow" aria-hidden="true">${row.join('<u></u>')}</div>`}
-    <div class="foot">${S.btn(`book:${a.sid}:${a.z}`, same ? W.other : W.redo(i + 1), 'again')}${S.btn(same ? `book:${a.sid}:${n.z}` : 'map',
-      same ? T.zones : T.pick,
-    'map')}${low ? S.btn('card', T.lesson.card, '', 'go topost') : S.btn('post', T.specials[0].n, '', 'hp post topost')}</div>`; };
+  // หน้าจบโซน: เด็กเลือกเองว่าจะเก็บดาวเพิ่มหรือไปต่อ สองทางหน้าตาเท่ากัน  ไม่มีดาวให้เก็บแล้วจึงเหลือปุ่มใหญ่ปุ่มเดียว  a = { sid, z, st }
+  const lack = (sid, z) => ways(sid, z).filter((w) => !stars(sid, z).includes(w));
+  H.done = (a) => { const { sid, z } = a, i = st.findIndex((s) => s.id === sid), s = st[i], n = M.next(i, z), same = n && n.i === i, own = lack(sid, z),
+    row = (k) => ways(sid, k).map((w) => `<i data-star="${+stars(sid, k).includes(w)}"${k === z && w === a.st.way ? ' class="new"' : ''}></i>`).join(''),
+    card = (go, pic, name, tail) => `<button class="btn wy" data-go="${go}"><span class="pic" ${pic}></span><b>${name}</b>${tail || ''}</button>`,
+    // โซนอื่นในด่านที่ดาวยังไม่ครบ เริ่มจากโซนถัดไป
+    rest = s.z.map((_, k) => ((z + k) % s.z.length) + 1).filter((k) => k !== z && lack(sid, k).length), sum = rest.reduce((m, k) => m + lack(sid, k).length, 0);
+    const more = own.length ? [`<span class="st3">${row(z)}</span>${W.more}`, own.map((w) => card(`play:${sid}:${z}:${w}`, `data-way="${sid}z${z}:${w}"`,
+      Game.map.way(sid, z, w)))] : !same && sum ? [W.lack(sum), rest.slice(0, 3).map((k) => card(`play:${sid}:${k}:${lack(sid, k)[0]}`,
+      `data-way="${sid}z${k}:main"`, s.z[k - 1], `<span class="st3">${row(k)}</span>`))] : null;
+    const go = n ? `play:${n.sid}:${n.z}:main` : 'sum', to = !n ? T.lesson.sum : same ? W.zone : W.to(n.i + 1), name = n && (same ? s.z[n.z - 1] : st[n.i].s);
+    const box = (t, list, c) => `<div class="box ${c}"><div class="lab">${t}</div><div class="ws">${list.join('')}</div></div>`;
+    const main = more ? `<h2>${W.choose}</h2><div class="two${more[1].length > 2 ? ' slim' : ''}">${box(...more, 'more')}${box(to,
+      [n ? card(go, `data-way="${n.sid}z${n.z}:main"`, name)
+      : card(go, 'data-cast="wib:happy:140"', W.look)], 'onto')}</div>`
+      : `<div class="st3 big3">${row(z)}</div><h2>${!n ? W.all : same ? W.got : W.call[n.i]}</h2>${
+        S.btn(go, n ? `<span><small>${same ? `${n.z}. ` : ''}${name}</small>${to}</span>${
+        S.icon('play', 44)}` : to, '', 'go big')}`;
+    const rail = Game.players.two() ? Game.players.strip() : `<div class="card dz" aria-hidden="true">${s.z.map((_, k) => `<span class="${k + 1 === z ? 'me'
+      : ''}"><b>${k + 1}</b><span class="st3">${row(k + 1)}</span></span>`).join('')}</div>`;
+    return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${same || !M.full(i) ? T.can + a.st.can : W.end(i + 1)}</div><div class="card fin${
+      more ? '' : ' one'}">${main}</div>${rail}<div class="foot">${S.btn(`book:${sid}:${z}`, T.zones, 'map')}${Game.lesson.low()
+      ? S.btn('card', T.lesson.card, '', 'go topost') : S.btn('post', T.specials[0].n, '', 'hp post topost')}</div>`; };
 })();

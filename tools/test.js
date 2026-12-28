@@ -166,8 +166,8 @@ async function pickWay() { // เลือกแบบไหนก่อนก�
   await onPage(p, 'book'); await press(p, 'zone:s1:2'); need(/^book 2\. .* 000$/.test(await page()) && !(await p.evaluate(() => window.Game.save.any())),
     'กดโซนแล้วต้องเห็นการ์ดของโซนนั้นครบทุกแบบ ' + await page());
   await press(p, 'play:s1:2:dark'); await onPage(p, 'play'); need(await p.evaluate(() => window.Game.stage.now.way) === 'dark', 'เริ่มที่แบบ 3 เลยต้องได้');
-  await bot(p); await onPage(p, 'done'); need(await p.locator('.big[data-go="play:s1:3:main"]').count() === 1,
-    'จบแล้วปุ่มใหญ่ต้องพาไปโซนถัดไป'); await press(p, 'book:s1:2'); await onPage(p, 'book'); need(/^book 2\. .* 001$/.test(await page()),
+  await bot(p); await onPage(p, 'done'); need(await p.locator('.onto [data-go="play:s1:3:main"]').count() === 1,
+    'จบแล้วต้องมีทางไปโซนถัดไป'); await press(p, 'book:s1:2'); await onPage(p, 'book'); need(/^book 2\. .* 001$/.test(await page()),
     'กลับมาหน้าเลือกโซนแล้วดาวต้องติด ' + await page()); await press(p, 'zone:s1:3');
   need(/^book 3\. .* 000$/.test(await page()), 'ต้องเปลี่ยนโซนได้ ' + await page()); await press(p, 'zone:s1:2');
   const shots = sheet ? [await p.screenshot()] : []; await press(p, 'play:s1:2:memo'); await onPage(p, 'play'); need(await p.evaluate(() =>
@@ -313,6 +313,9 @@ const SUITES = {
   type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeThai(), typeWords()]); },
   yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
   sound: () => require('./test-sound.js')({ open, onPage, until, press, clean, need, DO, bot }), // เปิดเสียงแล้วดังถูกจังหวะ ปิดแล้วเงียบจริง
+  done: () => require('./test-done.js')({ open, onPage, press, clean, need }), // หน้าจบโซน ป้ายต่อไป ตั้งค่าไม่กะพริบ เต็มจอ
+  pause: () => require('./test-pause.js')({ open, onPage, until, press, clean, need }), // หน้าหยุด ตั้งค่ากลางโซน
+  pointer: () => require('./test-pointer.js')({ open, onPage, until, press, clean, need, DO }), // ปลายลูกศร หน้าแรก ระดับเสียง
   acts: () => require('./test-acts.js')({ open, onPage, until, clean, need, DO }),
   drag: () => require('./test-drag.js')({ open, onPage, until, clean, need, DO }),
   forest: () => require('./test-forest.js')({ open, onPage, until, good, clean, need, DO }), // ทำพลาดในด่าน 4
@@ -361,7 +364,7 @@ const SUITES = {
     await late(); await bot(p); await onPage(p, 'swap'); await press(p, 'pause'); await press(p, 'mode:1');
     await onPage(p, 'play'); need(await st('n') > n, 'เพื่อนไปแล้วต้องเล่นต่อที่เดิม'); await bot(p);
     await onPage(p, 'done'); need(!await two(), 'ต้องเหลือคนเดียว');
-    need(await p.locator('.fin .big[data-go^="play:s1:"]').count() === 1, 'หน้าจบต้องมีปุ่มไปต่อ'); await shot(); await press(p, 'book:s1:3');
+    need(await p.locator('.fin .onto [data-go^="play:s1:"]').count() === 1, 'หน้าจบต้องมีปุ่มไปต่อ'); await shot(); await press(p, 'book:s1:3');
       await onPage(p, 'book');
     await press(p, 'mode:2'); need(await two() && await p.locator('.way').count() === 3, 'เปลี่ยนจำนวนคนที่หน้าเลือกโซนได้'); await press(p, 'play:s1:3:pic');
       await onPage(p, 'play'); await bot(p); await onPage(p, 'done'); await press(p, 'book:s1:3');

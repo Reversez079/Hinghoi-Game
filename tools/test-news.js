@@ -24,13 +24,32 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     await now(p, () => window.Game.app.go('play:s2:2:main')); await until(p, () => window.Game.app.page === 'play'); await p.waitForTimeout(900);
     need(await now(p, () => window.Game.app.page) === 'play', 'การ์ดเดิมต้องไม่ขึ้นซ้ำ'); await now(p, () => window.Game.app.go('play:s5:1:main'));
       const got = [];
-    for (let i = 0; i < 4; i++) { const ok = await until(p, () => window.Game.app.page === 'news', null, 3500).then(() => 1, () => 0); if (!ok) break;
+    for (let i = 0; i < 4; i++) { const ok = await until(p, () => window.Game.app.page === 'news', null, i < 3 ? 12000 : 3500).then(() => 1, () => 0); if (!ok) break;
       got.push(await k()); await step(p); }
-    need(got.join() === 'left,shut', 'หอหน้าต่างแนะนำผิด ' + got); clean(p); await p.context().close(); };
+    need(got.join() === 'point,left,shut', 'หอหน้าต่างแนะนำผิด ' + got); clean(p); await p.context().close(); };
   // ปุ่มข้ามขึ้นเมื่อทำไม่ได้นาน และโซนพิมพ์แนะนำทีละปุ่มตอนถึงตา
   const skip = async () => { const p = await open({ hash: '#s4z1', speed: 6, news: true }); await onPage(p, 'news');
     need(await now(p, () => window.Game.news.now().k) === 'home', 'ต้องแนะนำแป้นเหย้าก่อน');
     await p.waitForSelector('.nskip:not([hidden])', { timeout: 8000 }); await press(p, 'newsoff'); await onPage(p, 'play'); clean(p);
       await p.context().close(); };
-  return { news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
+  // การ์ดเปลี่ยนภาษา: ขึ้นก่อนพิมพ์คำแรก ข้ามไม่ได้ ผ่านจากตัวที่ได้จริงแม้เครื่องไม่ส่งปุ่มเปลี่ยนภาษามา และไม่ขังเด็กเมื่อเปลี่ยนไม่ได้
+  const F = (key) => ({ code: 'KeyF', key }), lang = async () => { const at = (p) => now(p, () => { const n = window.Game.news.now(), s = n && n.s; return s && { i: s.i,
+      from: s.from, to: s.to, bad: s.bad, say: document.querySelector('.sy').textContent, skip: !document.querySelector('.nskip').hidden }; });
+    const enter = async (hash) => { const p = await open({ hash, speed: 3, news: true }); await onPage(p, 'news'); if (await now(p, () => window.Game.news.now().k) === 'home') {
+      await step(p); await onPage(p, 'play'); await onPage(p, 'news'); } need(await now(p, () => window.Game.news.now().k) === 'lang', hash + ' ต้องสอนเปลี่ยนภาษาก่อนพิมพ์');
+    need((await at(p)).from === 'en', 'พิมพ์มาแล้วต้องรู้ภาษาเลย'); await now(p, () => { const G = window.Game, n = G.news.now(); G.input.lang = null; // เหมือนยังไม่เคยพิมพ์
+      G.newsLang.open(n); G.news.paint(); });
+    return p; };
+    const blind = async () => { const p = await enter('#s4z1'); let a = await at(p); need(!a.from && !a.skip, 'ยังไม่รู้ภาษาและห้ามมีปุ่มข้าม');
+      await p.waitForTimeout(6000); need(!(await at(p)).skip, 'รอเฉย ๆ ต้องไม่มีปุ่มข้าม'); await DO.char(p, F('ด')); need((await at(p)).from === 'th', 'ต้องรู้ว่าเป็นไทย');
+      await DO.char(p, F('ด')); a = await at(p); need(a.bad === 1 && /ยังเป็นไทย/.test(a.say), 'ไม่เปลี่ยนต้องบอก'); await DO.char(p, F('f')); // ไม่เห็นปุ่มตัวหนอนเลย
+      need((await at(p)).to === 'en', 'ได้ f ต้องผ่าน'); await until(p, () => window.Game.news.now().s.i === 1); need((await at(p)).from === 'en', 'แบบที่ 2 เริ่มจากอังกฤษ');
+      await DO.char(p, F('ด')); await onPage(p, 'play'); await p.waitForTimeout(1200); need(await now(p, () => window.Game.app.page) === 'play', 'สอนครั้งเดียว');
+      clean(p); await p.context().close(); };
+    const broken = async () => { const p = await enter('#s4z2'); await DO.char(p, F('ด')); for (let i = 0; i < 3; i++) { await DO.char(p, { code: 'Backquote', key: '_' });
+      await DO.char(p, F('ด')); } await until(p, () => window.Game.news.now().s.i === 1); need(await now(p, () => !window.Game.typing.grave()), 'ต้องจำว่าตัวหนอนใช้ไม่ได้');
+      need(!(await at(p)).skip, 'แบบที่ 2 ยังข้ามไม่ได้'); for (let i = 0; i < 3; i++) await DO.char(p, F('ด')); need((await at(p)).skip, 'ไม่ได้ทั้งสองแบบต้องข้ามได้');
+      await press(p, 'newsoff'); await onPage(p, 'play'); clean(p); await p.context().close(); };
+    await Promise.all([blind(), broken()]); };
+  return { newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
 };

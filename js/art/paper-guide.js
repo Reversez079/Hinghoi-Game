@@ -34,5 +34,7 @@
         10); c.restore(); }
     c.restore();
   };
-  G.dot = (c, x, y) => c.drawImage(G.spark, x - 13, y - 13, 26, 26);
+  // แสงที่ปลายลูกศร on = ปลายอยู่บนเป้าแล้ว
+  G.dot = (c, x, y, on) => { const r = on ? 46 : 24; c.save(); c.globalCompositeOperation = 'screen'; c.drawImage(G.spark, x - r, y - r, r * 2, r * 2);
+    c.restore(); };
 })();
