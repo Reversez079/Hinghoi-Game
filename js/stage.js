@@ -165,7 +165,7 @@
       Scene.grow = (st.n + part) / all; const want = fin ? 0 : 0.8 - 0.4 * (st.n / all), d = want - Scene.dark; Scene.dark = Scene.lite ||
         Math.abs(d) < 0.01 ? want : Scene.dark + d * Math.min(1, dt * 2.5);
       Scene.glows = st.targets.filter((t) => t.power && !(Scene.lite && t.up)).map((t) => ({ x: t.x, y: top(t), r: 330 * t.s / 100 + 60, a: t.power }));
-      light(dt); if (live) st.tick = st.t; Scene.stamp = [!!pal, st.n, st.tick, st.next, st.busy, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
+      light(dt); if (live) st.tick = st.t; Scene.stamp = [!!pal, st.n, st.tick, st.next, lifted(st.targets[st.next]), st.busy, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
     };
     function seek() { // ยังไม่เจอเป้านานเท่าไร คำใบ้ยิ่งชัด
       const t = st.targets[st.next], late = Hint.state().late; if (!t || late <= st.late) return; st.late = late;
@@ -181,6 +181,8 @@
         } const a = t && Scene.open > 0.9 && t.show >= 1 ? 1 : 0;
       s.a = Math.abs(a - s.a) < 0.03 ? a : s.a + (a - s.a) * k;
     }
+    // canvas บนกำลังวาดเป้านี้อยู่ (กะพริบ) canvas ล่างต้องเว้นไว้ ไม่อย่างนั้นเห็นซ้อนกันสองตัว
+    const lifted = (t) => !!(st.onTop && t && t === st.targets[st.next] && st.phase === 'play' && t.show >= 1 && !t.shake && open());
     const paint = (c, t, i, k, art) => { const e = t.show < 1 ? 1 - Math.pow(1 - t.show, 3) * 1.4 : 1, w = (260 * size(t) * k * Math.max(0, e)) / 100;
       const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w <= 1) return;
       c.save(); c.translate(t.x + wob, top(t)); if (st.lean && !t.done) c.rotate(st.lean); // เอนตามลม
@@ -191,7 +193,7 @@
     st.over = (c) => { if (plan.under) plan.under(c, top); st.targets.forEach((t, i) => { if (plan.air && !t.done) return;
       if (t.power && !def.bare) Scene.halo(c, t.x,
       top(t), 1.3 * size(t), 0.8 * t.power);
-      paint(c, t, i, 1 + Math.sin(t.jump * 3.14) * 0.26, look(t, i));
+      if (!lifted(t)) paint(c, t, i, 1 + Math.sin(t.jump * 3.14) * 0.26, look(t, i));
       if (t.fill && !t.done && (i !== st.next || !open())) ring(c, t); }); if (plan.over) plan.over(c, top); };
     // ของที่ขยับทุกเฟรมวาดบน canvas บน ใต้ตัวละคร ฉากหลังจึงไม่ต้องวาดใหม่ app.js เรียกทุกหน้าที่ยังเห็นเวที
     st.above = (plan.above || act.above) && ((c) => { c.save(); Scene.gap(c); if (act.above) act.above(c, st);

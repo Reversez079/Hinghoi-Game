@@ -24,7 +24,10 @@
   font: 700 28px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; }
 .in *, .in *::before { box-sizing: border-box; }
 .in canvas { display: block; }
-.base, .top { position: absolute; left: 0; top: 0; }
+/* ม่านเป็นชั้นของตัวเอง เบราว์เซอร์เลื่อนให้โดยไม่ต้องวาดฉากใหม่ */
+.drape { position: absolute; left: 50px; top: 66px; width: 598px; height: 580px; transform-origin: 0 0; will-change: transform; }
+.drape.right { left: auto; right: 50px; scale: -1 1; transform-origin: 0 0; translate: 100% 0; }
+.base, .top, .front { position: absolute; left: 0; top: 0; }
 .top { pointer-events: none; z-index: 9; } /* ตัวชี้อยู่ชั้นนี้ ต้องสูงกว่า z-index ทุกตัวใน #ui */
 .scr { position: absolute; inset: 0; }
 .scr[hidden] { display: none; }
@@ -731,6 +734,9 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 <body>
 <main class="stage"><div class="in" id="game">
   <canvas class="base" width="1280" height="720" aria-hidden="true"></canvas>
+  <canvas class="drape" width="330" height="580" aria-hidden="true"></canvas>
+  <canvas class="drape right" width="330" height="580" aria-hidden="true"></canvas>
+  <canvas class="front" width="1280" height="720" aria-hidden="true"></canvas>
   <div id="desk"></div>
   <div id="ui"></div>
   <canvas class="top" width="1280" height="720" aria-hidden="true"></canvas>
@@ -752,6 +758,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       torch: { r: 165, speed: 300 },
       drive: 170, // ขับรถตามทางที่เพื่อนวาด กี่พิกเซลต่อวินาที
       haul: { near: 46, speed: 260 } }, // ขับรถ: จอดห่างจุดจอดได้กี่พิกเซล และเร็วแค่ไหน
+    // งานวาดฉาก: ทำกี่มิลลิวินาทีต่อภาพ shut = หลังม่าน open = ตอนเมาส์นิ่งในหน้าเมนู calm = นิ่งกี่มิลลิวินาทีจึงเริ่ม
+    work: { shut: 14, open: 4, calm: 350 },
     camera: 24, // ฉากเลื่อนตามเมาส์ได้ไกลสุด
     lite: { slowFrame: 0.026, after: 0.6 }, // เฟรมช้ากว่านี้สะสมครบกี่วินาที แล้วเปิดโหมดเบา
     hint: {
@@ -1779,6 +1787,15 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 (function () {
   const Art = window.Art, Q = Art.paper;
   const V = (Art.view = { X: 640, Y: 236, H: 400 });
+  // งานวาดหนักถูกเลื่อนไปทำทีละชิ้นหลังม่านหรือตอนว่าง เครื่องจึงไม่ค้างเป็นก้อน
+  // ภาพที่ยังไม่ได้วาดจะวาดทันทีที่มีคนเรียกใช้ จึงใช้เหมือนภาพปกติได้ทุกที่
+  V.todo = []; V.warm = []; // todo ต้องเสร็จก่อนม่านเปิด  warm ทำเผื่อไว้ตอนเมาส์นิ่ง
+  V.draft = false; // true = แค่จดว่าต้องวาดชิ้นไหน ยังไม่วาด
+  V.lazy = (o, names, make, skip) => { let got = null; const run = () => { if (got) return; got = make(); make = null; names.forEach((n) => { o[n] = got[n]; }); };
+    names.forEach((n) => Object.defineProperty(o, n, { configurable: true, enumerable: true, get: () => { run(); return got[n]; },
+      set: (v) => Object.defineProperty(o, n, { value: v, writable: true, enumerable: true, configurable: true }) }));
+    if (!skip) V.todo.push(run); return o; };
+  V.work = (list, ms) => { const t = performance.now(); while (list.length && performance.now() - t < ms) list.shift()(); return list.length; };
   V.at = (X, Y, z, cx) => ({ x: V.X + (X - (cx || 0)) / z, y: V.Y + (V.H - Y) / z });
   const mirror = (img, by) => { // แผ่นสำหรับเงาสะท้อน จางลงตามความสูง
     const [v, c] = Q.canvas(img.width, img.height), g = c.createLinearGradient(0, by - 190, 0, by);
@@ -1803,12 +1820,14 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   };
     // ชิ้นกระดาษลอยหน้าฉาก (ตัวละคร โคม ป้าย): สันกระดาษสีลัง ขอบตัดสีครีมบาง ๆ แล้วจึงเป็นชิ้นงาน
   V.cutout = (w, h, ox, oy, fn, k) => {
-    const [art, a] = Q.canvas(w * k, h * k); a.scale(k, k); a.translate(ox, oy); fn(a); Q.texture(a, art.width, art.height); a.setTransform(1, 0, 0, 1, 0, 0);
-    light(a, 0, 0, art.width, art.height, 0.14, 0.2); const [img, c] = Q.canvas(w * k, h * k), rim = Q.tint(art, '#ffe9c4'), edge = Q.tint(art,
-      '#a8683c'), b = 1.3 * k;
-    for (let i = 4; i > 0; i--) c.drawImage(edge, i * 0.8 * k, i * 0.45 * k);
-    for (let i = 0; i < 12; i++) c.drawImage(rim, Math.cos(i * 0.5236) * b, Math.sin(i * 0.5236) * b);
-    c.drawImage(art, 0, 0); return { img, shade: soft(img, 5 * k), dim: Q.tint(img, '#3a2a78') };
+    const o = {}; V.lazy(o, ['img', 'shade'], () => {
+      const [art, a] = Q.canvas(w * k, h * k); a.scale(k, k); a.translate(ox, oy); fn(a); Q.texture(a, art.width, art.height); a.setTransform(1, 0, 0, 1, 0, 0);
+      light(a, 0, 0, art.width, art.height, 0.14, 0.2); const [img, c] = Q.canvas(w * k, h * k), rim = Q.tint(art, '#ffe9c4'), edge = Q.tint(art,
+        '#a8683c'), b = 1.3 * k;
+      for (let i = 4; i > 0; i--) c.drawImage(edge, i * 0.8 * k, i * 0.45 * k);
+      for (let i = 0; i < 12; i++) c.drawImage(rim, Math.cos(i * 0.5236) * b, Math.sin(i * 0.5236) * b);
+      c.drawImage(art, 0, 0); return { img, shade: soft(img, 5 * k) }; });
+    return V.lazy(o, ['dim'], () => ({ dim: Q.tint(o.img, '#3a2a78') }), true);
   };
   // วางชิ้นงานกลาง x, y มีเงานุ่มห่าง d และหรี่ตามแสงในฉาก dim 0-1
   V.paste = (c, s, x, y, w, h, d, dim) => {
@@ -1829,15 +1848,18 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   V.card = ({ X, z, w, h, d, edge, y, foot, flat }, draw) => {
     const M = 40, b = V.at(X, y || 0, z), cw = Math.ceil(w / z + M * 2), ch = Math.ceil(h / z + M * 2), ox = Math.round(b.x - cw / 2),
       oy = Math.round(b.y - ch + M);
-    const [art, a] = Q.canvas(cw, ch); a.translate(b.x - ox, b.y - oy); a.scale(1 / z, 1 / z); draw(a); Q.texture(a, cw, ch);
-    a.setTransform(1, 0, 0, 1, 0, 0); light(a, 0, M, cw, ch - M * 2, 0.2, foot === undefined ? 0.38 : foot);
-    const [img, c] = Q.canvas(cw, ch), rim = Q.tint(art, '#fff3d2');
-    if (d) for (let i = 12; i > 0; i--) {
-      const k = z / (z + (d * i) / 12); c.save(); c.translate(V.X - ox, V.Y - oy); c.scale(k, k); c.translate(ox - V.X, oy - V.Y);
-      c.drawImage(Q.tint(art, i > 9 ? '#5d3a2c' : edge || '#a8764a'), 0, 0); c.restore();
-    }
-    if (!flat) c.drawImage(rim, 0, -1.5); c.drawImage(art, 0, 0);
-    return { img, refl: mirror(img, b.y - oy), shade: soft(img, 4), ox, oy, bx: b.x, by: b.y, z, w: w / z };
+    const o = { ox, oy, bx: b.x, by: b.y, z, w: w / z };
+    V.lazy(o, ['img'], () => {
+      const [art, a] = Q.canvas(cw, ch); a.translate(b.x - ox, b.y - oy); a.scale(1 / z, 1 / z); draw(a); Q.texture(a, cw, ch);
+      a.setTransform(1, 0, 0, 1, 0, 0); light(a, 0, M, cw, ch - M * 2, 0.2, foot === undefined ? 0.38 : foot);
+      const [img, c] = Q.canvas(cw, ch), rim = Q.tint(art, '#fff3d2'), side = d && [Q.tint(art, '#5d3a2c'), Q.tint(art, edge || '#a8764a')];
+      if (d) for (let i = 12; i > 0; i--) {
+        const k = z / (z + (d * i) / 12); c.save(); c.translate(V.X - ox, V.Y - oy); c.scale(k, k); c.translate(ox - V.X, oy - V.Y);
+        c.drawImage(side[i > 9 ? 0 : 1], 0, 0); c.restore();
+      }
+      if (!flat) c.drawImage(rim, 0, -1.5); c.drawImage(art, 0, 0); return { img };
+    });
+    V.lazy(o, ['refl'], () => ({ refl: mirror(o.img, b.y - oy) }), true); return V.lazy(o, ['shade'], () => ({ shade: soft(o.img, 4) }), true);
   };
   // p = ตั้งขึ้นแค่ไหน (0 ราบ 1 ตั้งตรง)
   V.stand = (c, s, cx, p, img) => { c.save(); c.transform(1, 0, 0, p, -cx / s.z, s.by * (1 - p)); c.drawImage(img || s.img, s.ox, s.oy); c.restore(); };
@@ -1847,25 +1869,25 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 
   // แผ่นข้าง (ระนาบ X คงที่) วาดแบบแบนแล้วบีบตามความลึกทีละแถว
   V.side = ({ X, z0, z1, h, len, foot, top }, draw) => {
-    const [flat, f] = Q.canvas(len, h); f.translate(0, h); draw(f, len, h); Q.texture(f, len, h); f.setTransform(1, 0, 0, 1, 0, 0);
-    light(f, 0, 0, len, h, top === undefined ? 0.1 : top, foot === undefined ? 0.45 : foot);
     const xa = X / z0, xb = X / z1, lo = Math.floor(Math.min(xa, xb)), hi = Math.ceil(Math.max(xa, xb)), y0 = Math.min((V.H - h) / z0, (V.H - h) / z1),
       oy = Math.floor(V.Y + y0) - 2;
-    const [img, c] = Q.canvas(hi - lo, V.Y + V.H / z0 - oy + 4);
-    for (let x = lo; x < hi; x++) { const z = X / (x + 0.5), u = Math.max(0, Math.min(len - 1, ((z - z0) / (z1 - z0)) * len)); c.drawImage(flat, u, 0,
-      1, h, x - lo, V.Y + (V.H - h) / z - oy, 1, h / z); }
-    return { img, refl: mirror(img, img.height), lo, oy, X };
+    const o = { lo, oy, X }; V.lazy(o, ['img'], () => {
+      const [flat, f] = Q.canvas(len, h); f.translate(0, h); draw(f, len, h); Q.texture(f, len, h); f.setTransform(1, 0, 0, 1, 0, 0);
+      light(f, 0, 0, len, h, top === undefined ? 0.1 : top, foot === undefined ? 0.45 : foot);
+      const [img, c] = Q.canvas(hi - lo, V.Y + V.H / z0 - oy + 4);
+      for (let x = lo; x < hi; x++) { const z = X / (x + 0.5), u = Math.max(0, Math.min(len - 1, ((z - z0) / (z1 - z0)) * len)); c.drawImage(flat, u, 0,
+      1, h, x - lo, V.Y + (V.H - h) / z - oy, 1, h / z); } return { img }; });
+    return V.lazy(o, ['refl'], () => ({ refl: mirror(o.img, o.img.height) }), true);
   };
   V.wall = (c, s, cx, p, img) => {
     c.save(); c.translate(V.X, V.Y); c.transform((s.X - cx) / s.X, ((1 - p) * V.H) / s.X, 0, p, 0, 0); c.drawImage(img || s.img, s.lo, s.oy - V.Y); c.restore();
   };
   // พื้น (Y = 0) หรือเพดาน: วาดแบบแบนแล้วบีบทีละแถว กว้าง w ลึกเท่า len
   V.ground = ({ w, Y, z0, z1, len }, draw) => {
-    const [flat, f] = Q.canvas(w, len); draw(f, w, len); Q.texture(f, w, len);
-    const D = V.H - Y, ya = D / z0, yb = D / z1, lo = Math.floor(Math.min(ya, yb)), hi = Math.ceil(Math.max(ya, yb)), [img, c] = Q.canvas(1600, hi - lo);
+    const D = V.H - Y, ya = D / z0, yb = D / z1, lo = Math.floor(Math.min(ya, yb)), hi = Math.ceil(Math.max(ya, yb));
+    return V.lazy({ lo, D }, ['img'], () => { const [flat, f] = Q.canvas(w, len), [img, c] = Q.canvas(1600, hi - lo); draw(f, w, len); Q.texture(f, w, len);
     for (let y = lo; y < hi; y++) { const z = D / (y + 0.5), v = Math.max(0, Math.min(len - 1, ((z - z0) / (z1 - z0)) * len)); c.drawImage(flat, 0, v,
-      w, 1, 800 - w / 2 / z, y - lo, w / z, 1); }
-    return { img, lo, D };
+      w, 1, 800 - w / 2 / z, y - lo, w / z, 1); } return { img }; });
   };
   V.lay = (c, s, cx) => { c.save(); c.transform(1, 0, -cx / s.D, 1, V.X + (cx * 0) / s.D, V.Y); c.drawImage(s.img, -800, s.lo); c.restore(); };
 })();
@@ -2208,11 +2230,11 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   // หรือส่งฟังก์ชันวาดเอง: face (ผนังหลัง) side (ผนังข้าง) ground (พื้น) ceil (เพดาน) gloss (เงาพื้น)
   // คืน img = ภาพกล้องตรงกลาง และ draw(c, cx) = วาดใหม่ตามกล้อง
   Art.set = (t) => {
-    const K = parts(), [img, c] = Q.canvas(W, H), [far, s] = Q.canvas(W, H);
+    const K = parts(), sky = V.lazy({}, ['far'], () => { const [far, s] = Q.canvas(W, H);
     s.fillStyle = g(s, 0, 90, 0, 430, ...t.sky); s.fillRect(0, 0, W, H); const r = Q.rng(t.seed || 5);
     for (let i = 0; i < (t.stars || 0); i++) { s.fillStyle = 'rgba(255,248,220,.85)'; O(170 + r() * 940, 80 + r() * 210, 0.9 + r() * 1.6)(s); s.fill(); }
     if (t.moon) { const [x, y, q, k] = t.moon; s.save(); s.shadowColor = k || '#ffe9a0'; s.shadowBlur = 44; s.fillStyle = k || '#fff0b4'; O(x, y, q)(s);
-      s.fill(); s.fill(); s.restore(); }
+      s.fill(); s.fill(); s.restore(); } return { far }; });
     const floor = V.ground({ w: 1640, Y: 0, z0: 0.98, z1: 2.1, len: 820 }, t.ground || ((f, w, L) => { FLOOR[t.floor[0]](f, w, L, t.floor[1]);
       f.fillStyle = g(f, 0, 0, 0, L, 'rgba(40,10,70,0)', 'rgba(40,10,70,.3)'); f.fillRect(0, 0, w, L); }));
     const back = (t.back || []).map(([fn, X, z, w, h, y]) => V.card({ X, z, w, h, y: y || 0, d: 0.05, edge: '#7a5a8a', foot: 0.3 }, fn));
@@ -2223,11 +2245,12 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       room = { ceil, wall, sides: [-760, 760].map((X) => V.side({ X, z0: 0.92, z1: 2.1, h: 566, len: 820 }, t.side || sideWall(t))) };
     }
     const sh = t.gloss || shine[t.floor[0]], refl = room ? [room.wall] : [];
-    const draw = (d, C) => { d.drawImage(far, 0, 0); back.forEach((q) => V.stand(d, q, C, 1)); if (room) { V.lay(d, room.ceil, C);
+    const draw = (d, C) => { d.drawImage(sky.far, 0, 0); back.forEach((q) => V.stand(d, q, C, 1)); if (room) { V.lay(d, room.ceil, C);
       V.stand(d, room.wall, C, 1); room.sides.forEach((q) => V.wall(d, q, C, 1)); } V.lay(d, floor, C);
     if (sh > 0.3) { d.save(); d.beginPath(); d.rect(0, 427, W, 300); d.clip(); d.globalAlpha = sh; [...refl, ...back].forEach((q) => V.stand(d, q, C,
       -0.9, q.refl)); d.restore(); } };
-    draw(c, 0); return { img, draw, shine: sh, night: t.night || '#4c4696', parts: K };
+    if (sh > 0.3) [...refl, ...back].forEach((q) => V.todo.push(() => q.refl));
+    return V.lazy({ draw, shine: sh, night: t.night || '#4c4696', parts: K }, ['img'], () => { const [img, c] = Q.canvas(W, H); draw(c, 0); return { img }; });
   };
 })();
 </script>
@@ -2537,7 +2560,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   const bake = (key, w, h, fn) => { if (baked[key]) return baked[key]; const [v, c] = Q.canvas(w, h); c.translate(w / 2, h / 2); fn(c);
     return (baked[key] = v); };
   U.drop = () => { baked = {}; };
-  U.put = (c, key, w, h, x, y, s, fn) => { s = s || 1; c.drawImage(bake(key, w, h, fn), Math.round(x - (w * s) / 2), Math.round(y - (h * s) / 2), w * s,
+  U.put = (c, key, w, h, x, y, s, fn) => { if (V.draft) return; s = s || 1; c.drawImage(bake(key, w, h, fn), Math.round(x - (w * s) / 2), Math.round(y - (h * s) / 2), w * s,
     h * s); };
   U.putSign = (c, x, y, side, word, how) => U.put(c, ['sign', side, word, how].join(), 860, 240, x, y, 1, (d) => sign(d, 0, 0, side, word, how));
   // down = ปุ่มที่เด็กกดอยู่ตอนนี้ (left right) ปุ่มที่กดยุบและเข้มลง
@@ -3253,7 +3276,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   Art.stories = [...Object.keys(PAL), ...Object.keys(THING), ...Object.keys(FRIEND)];
   const make = (w) => cut[w] || (cut[w] = V.cutout(200, 200, 100, 180, (c) => { if (PAL[w]) pal(w)(c); else if (THING[w]) { c.translate(0, -52); THING[w](c); }
     else c.drawImage(Art.friend(FRIEND[w], 'awake').img, -88, -152, 176, 176); }, 2));
-  Art.story = (c, w, x, y, s, flip) => { const m = make(w).img; c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.drawImage(m, -100, -180, 200, 200);
+  Art.story = (c, w, x, y, s, flip) => { const a = make(w); if (V.draft) return; const m = a.img; c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.drawImage(m, -100, -180, 200, 200);
     c.restore(); };
 })();
 </script>
@@ -3434,16 +3457,24 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     still: null, // still(c) ของที่ปกติขยับบน canvas บน วาดนิ่งที่นี่แทนตอนมีการ์ดเปิดอยู่ ไม่อย่างนั้นจะทับการ์ด
     over: null, stamp: '' // over(c) วาดเป้าทับความมืด stamp เปลี่ยน = วาดใหม่
   });
-  let set = null, props = [], curtain = null, last = '', id = '';
+  let set = null, props = [], last = '', id = '', shut = -1;
+  const sets = new Map(), packs = new Map(), KEEP = 4; // ฉากและของในฉากที่วาดแล้ว เก็บไว้ KEEP ฉากล่าสุด
+  const recall = (map, key, make) => { let v = map.get(key); map.delete(key); if (!v) v = make(); map.set(key, v);
+    if (map.size > KEEP) map.delete(map.keys().next().value); return v; };
+  // งานวาดของฉากหนึ่งเก็บเป็นรายการ ฉากที่เตรียมค้างไว้ทำต่อหลังม่านได้
+  const jobs = (fn) => { const old = V.todo; V.todo = []; const v = fn(); v.jobs = V.todo; V.todo = old; return v; };
+  const dress = (name) => recall(sets, name, () => jobs(() => Art.set(Art.sets[name])));
+  const pack = (key, list) => recall(packs, key, () => jobs(() => (list || []).map((p) => { const k = p.k || 1,
+    card = V.card({ X: p.x, z: p.z, w: 340 * k, h: (p.h || 340) * k, d: 0.05, edge: '#a8764a' }, (d) => { d.scale(k, k); Art.paperProps[p.art](d); });
+    V.todo.push(() => card.refl, () => card.shade); return { at: p.at || 0, z: p.z, card }; }).sort((a, b) => b.z - a.z)));
+  S.warm = (name) => { if (Art.sets[name] && !sets.has(name)) V.warm.push(...dress(name).jobs); }; // วาดฉากที่น่าจะไปต่อเผื่อไว้
   const shadow = () => S.shade || (S.shade = Art.stageParts.glow(10, 4, 40, 0.55));
 
   // props: [{ art: ชื่อใน paperProps, x, z, k: ขนาด, h: สูง (340), at: เด้งขึ้นเมื่อ grow ถึงเท่าไร }]
   S.load = (name, list, key) => {
     const want = name + (key || ''); last = ''; S.spots = []; S.glows = []; S.over = null; S.grow = 0;
     if (want !== id) {
-      if (name !== S.name) { set = null; set = Art.set(Art.sets[name]); } id = want; S.name = name;
-      props = (list || []).map((p) => { const k = p.k || 1; return { at: p.at || 0, z: p.z, card: V.card({ X: p.x, z: p.z, w: 340 * k, h: (p.h || 340) * k,
-        d: 0.05, edge: '#a8764a' }, (d) => { d.scale(k, k); Art.paperProps[p.art](d); }) }; }).sort((a, b) => b.z - a.z);
+      set = dress(name); props = pack(want, list); id = want; S.name = name; V.todo.push(...set.jobs, ...props.jobs);
     }
     props.forEach((p) => { p.p = 0; p.v = 0; });
   };
@@ -3481,27 +3512,28 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       c.drawImage(set.parts.beam, s.x - w / 2, 60, w, s.f - 40); }); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
   const strip = (c, img, x, y, w, h) => c.drawImage(img, x, y, w, h, x, y, w, h);
+  const [wingL, wingR] = document.querySelectorAll('.drape'), front = document.querySelector('.front').getContext('2d');
+  // ม่านและกรอบโรงละครอยู่คนละ canvas กับฉาก
+  function curtains() {
+    if (shut < 0) { const f = set.parts.front; front.drawImage(f, 0, 0); for (let i = 0; i < 14; i++) front.drawImage(Art.paperGuide.spark, 65 + i * 86, 627, 34, 34);
+      [wingL, wingR].forEach((v) => Art.stageParts.drape(v.getContext('2d'), 330, 560)); }
+    if (shut === S.open) return; shut = S.open; const k = ((118 + 480 * (1 - shut)) / 598).toFixed(4);
+    [wingL, wingR].forEach((v) => { v.style.visibility = shut < 1 ? '' : 'hidden'; v.style.transform = `scaleX(${k})`; });
+  }
   let store = null, kept = '', plain = null, held = '';
   S.draw = (c, dt) => {
-    if (!set) return; const moving = pop(dt), C = S.lite ? 0 : S.C,
+    if (!set) return; curtains(); if (S.open <= 0) { last = ''; return; }
+    const part = S.open < 1, moving = pop(dt), C = S.lite ? 0 : S.C,
       spots = S.spots.map((s) => [Math.round(s.x), Math.round(s.y), Math.round(s.f), s.a.toFixed(2)]),
       base = [id, Math.round(C * 3), S.dark.toFixed(2), S.grow >= 1, props.map((p) => p.p.toFixed(2)), spots, S.glows.map((g) => [Math.round(g.x),
-        Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, S.open.toFixed(3), S.lite, S.stamp, !!S.still].join('|');
+        Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, part, S.lite, S.stamp, !!S.still].join('|');
     if (key === last && !moving) return; last = key; S.paints = (S.paints || 0) + 1;
-    if (S.open > 0) {
-      if (S.lite) { // โหมดเบา: เก็บฉากเป็นภาพสองชั้น แสงเปลี่ยนไม่ต้องวาดของในฉากใหม่ เป้าขยับก็วาดใหม่แค่เป้า
-        if (!store) { store = Q.canvas(W, H); plain = Q.canvas(W, H); }
-        if (kept !== base) { kept = base; const now = id + props.map((p) => p.p); if (held !== now) { held = now; world(plain[1], 0); }
-          store[1].drawImage(plain[0], 0, 0); lights(store[1]); } strip(c, store[0], 50, 60, 1180, 604);
-      } else { world(c, C); lights(c); }
-      if (S.over) S.over(c); if (S.still) S.still(c);
-    }
-    if (S.open < 1) { if (!curtain) { curtain = Q.canvas(330, 580); Art.stageParts.drape(curtain[1], 330, 560); }
-      for (const e of [0, 1]) { c.save(); if (e) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(curtain[0], 50, 66, 118 + 480 * (1 - S.open), 580);
-        c.restore(); } }
-    // กรอบโรงละคร วาดเฉพาะขอบ ตรงกลางว่างจึงข้ามไป
-    const f = set.parts.front; strip(c, f, 0, 0, W, 140); strip(c, f, 0, 140, 220, 480); strip(c, f, 1060, 140, 220, 480); strip(c, f, 0, 620, W, 100);
-    for (let i = 0; i < 14; i++) c.drawImage(Art.paperGuide.spark, 65 + i * 86, 627, 34, 34);
+    if (S.lite || part) { // โหมดเบาและตอนม่านกำลังเลื่อน: เก็บฉากเป็นภาพสองชั้น แสงเปลี่ยนไม่ต้องวาดของในฉากใหม่ เป้าขยับก็วาดใหม่แค่เป้า
+      if (!store) { store = Q.canvas(W, H); plain = Q.canvas(W, H); }
+      if (kept !== base) { kept = base; const now = [id, C, props.map((p) => p.p)].join(); if (held !== now) { held = now; world(plain[1], C); }
+        store[1].drawImage(plain[0], 0, 0); lights(store[1]); } strip(c, store[0], 50, 60, 1180, 604);
+    } else { world(c, C); lights(c); }
+    if (S.over) S.over(c); if (S.still) S.still(c);
   };
 
   // ตัวละครยืนบนเวที วาดบน canvas บน มีเงาและภาพสะท้อน x = ตำแหน่งบนจอ z = ลึก hop = กระโดดสูงเท่าไร
@@ -4505,7 +4537,7 @@ window.Game.voices = {
       Scene.grow = (st.n + part) / all; const want = fin ? 0 : 0.8 - 0.4 * (st.n / all), d = want - Scene.dark; Scene.dark = Scene.lite ||
         Math.abs(d) < 0.01 ? want : Scene.dark + d * Math.min(1, dt * 2.5);
       Scene.glows = st.targets.filter((t) => t.power && !(Scene.lite && t.up)).map((t) => ({ x: t.x, y: top(t), r: 330 * t.s / 100 + 60, a: t.power }));
-      light(dt); if (live) st.tick = st.t; Scene.stamp = [!!pal, st.n, st.tick, st.next, st.busy, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
+      light(dt); if (live) st.tick = st.t; Scene.stamp = [!!pal, st.n, st.tick, st.next, lifted(st.targets[st.next]), st.busy, st.phase, Scene.spots[0] && Scene.spots[0].a > 0.5].join();
     };
     function seek() { // ยังไม่เจอเป้านานเท่าไร คำใบ้ยิ่งชัด
       const t = st.targets[st.next], late = Hint.state().late; if (!t || late <= st.late) return; st.late = late;
@@ -4521,6 +4553,8 @@ window.Game.voices = {
         } const a = t && Scene.open > 0.9 && t.show >= 1 ? 1 : 0;
       s.a = Math.abs(a - s.a) < 0.03 ? a : s.a + (a - s.a) * k;
     }
+    // canvas บนกำลังวาดเป้านี้อยู่ (กะพริบ) canvas ล่างต้องเว้นไว้ ไม่อย่างนั้นเห็นซ้อนกันสองตัว
+    const lifted = (t) => !!(st.onTop && t && t === st.targets[st.next] && st.phase === 'play' && t.show >= 1 && !t.shake && open());
     const paint = (c, t, i, k, art) => { const e = t.show < 1 ? 1 - Math.pow(1 - t.show, 3) * 1.4 : 1, w = (260 * size(t) * k * Math.max(0, e)) / 100;
       const wob = t.shake ? Math.sin(t.shake * 50) * 9 * t.shake : 0; if (w <= 1) return;
       c.save(); c.translate(t.x + wob, top(t)); if (st.lean && !t.done) c.rotate(st.lean); // เอนตามลม
@@ -4531,7 +4565,7 @@ window.Game.voices = {
     st.over = (c) => { if (plan.under) plan.under(c, top); st.targets.forEach((t, i) => { if (plan.air && !t.done) return;
       if (t.power && !def.bare) Scene.halo(c, t.x,
       top(t), 1.3 * size(t), 0.8 * t.power);
-      paint(c, t, i, 1 + Math.sin(t.jump * 3.14) * 0.26, look(t, i));
+      if (!lifted(t)) paint(c, t, i, 1 + Math.sin(t.jump * 3.14) * 0.26, look(t, i));
       if (t.fill && !t.done && (i !== st.next || !open())) ring(c, t); }); if (plan.over) plan.over(c, top); };
     // ของที่ขยับทุกเฟรมวาดบน canvas บน ใต้ตัวละคร ฉากหลังจึงไม่ต้องวาดใหม่ app.js เรียกทุกหน้าที่ยังเห็นเวที
     st.above = (plan.above || act.above) && ((c) => { c.save(); Scene.gap(c); if (act.above) act.above(c, st);
@@ -8412,8 +8446,10 @@ window.Game.voices = {
   let cuts = {}, zone = '';
   S.plan = (st, def, own) => { const cfg = C.zones[st.id], n = own.count || cfg.count, lay = own.layout || def.layout,
     key = st.way === 'main' ? st.id : `${st.id}-${st.way}`; if (zone !== key) { zone = key; cuts = {}; } const [, c] = Q.canvas(4, 4);
-  for (let i = 0; i < n; i++) { const { list, kit } = lay(i, Game.rounds.rng(key, st.set, i), st), r = S.rules[kit.rule]; if (r.warm) r.warm(c, kit, list,
-    st); }
+  // รอบแรก (draft) แค่จดว่าต้องวาดอะไรบ้าง แล้วค่อยวาดจริงทีละชิ้นหลังม่าน
+  const all = Array.from({ length: n }, (_, i) => lay(i, Game.rounds.rng(key, st.set, i), st)), warm = ({ kit, list }) => { const r = S.rules[kit.rule];
+    if (r.warm) r.warm(c, kit, list, st); };
+  V.draft = true; try { all.forEach(warm); } finally { V.draft = false; } all.forEach((e) => V.todo.push(() => warm(e)));
   // still ของกติกา = ของนิ่งชิ้นใหญ่ วาดรวมกับฉากหลังครั้งเดียว ไม่ต้องวาดทุกเฟรม
   return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (!r || !r.still) return; c.save(); c.translate(0,
     -slide(st));
@@ -8438,7 +8474,8 @@ window.Game.voices = {
 
   // ---- ของที่ใช้หลายโซน วาดเก็บเป็นภาพแล้วใช้ซ้ำ
   const cut = (key, w, h, fn) => cuts[key] || (cuts[key] = V.cutout(w, h, w / 2, h / 2, fn, 1.4));
-  S.paste = (c, key, w, h, fn, x, y, s, dim, lift) => V.paste(c, cut(key, w, h, fn), x, y, w * s, h * s, lift === undefined ? 7 : lift, dim);
+  S.paste = (c, key, w, h, fn, x, y, s, dim, lift) => { const art = cut(key, w, h, fn);
+    if (!V.draft) V.paste(c, art, x, y, w * s, h * s, lift === undefined ? 7 : lift, dim); };
   const TALL = ['แมว', 'หมา', 'ลิง', 'ช้าง', 'วัว', 'ยาย', 'ตา'];
   // ภาพของคำ กลางภาพอยู่ที่ x, y สูงราว s
   S.pic = (c, w, x, y, s) => { const tall = TALL.includes(w), k = s / (tall ? 152 : 104); Art.story(c, w, x, y + (tall ? s / 2 : 52 * k), k); };
@@ -9881,7 +9918,7 @@ window.Game.voices = {
   const bit = (c, st, i, x, y, s) => { c.save(); c.translate(x - s / 2, y - s / 2); c.drawImage(whole(st), (i % 2) * 224, (i > 1) * 224, 224, 224, 0, 0, s, s);
     c.lineWidth = 4; c.strokeStyle = '#fff6e2'; B(0, 0, s, s, 6)(c); c.stroke(); c.restore(); };
   const here = (st) => st.targets.find((t) => t.p === st.page && !t.done), pos = (t) => [F[0] + t.px, FY + 176];
-  S.rules.chart = { ...web, warm: (c, kit, list, st) => { whole({ ...st, kit }); Port.isle(c, kit.site, 0, 0, 1); kit.pages.forEach((p) =>
+  S.rules.chart = { ...web, warm: (c, kit, list, st) => { if (!V.draft) whole({ ...st, kit }); Port.isle(c, kit.site, 0, 0, 1); kit.pages.forEach((p) =>
     Web.kinds[p][2].forEach((w) => S.pic(c, w, 0, 0, 90))); },
     begin: (st) => { st.page = ''; st.roll = st.slid = 0; st.want = (p) => st.targets.some((t) => t.p === p && !t.done); S.goal(st, Game.text.play.s7z2.pic); },
     focus: (st, t) => { const q = here(st) || t; return toward(st, q.p, q.row) || { x: pos(q)[0], y: pos(q)[1], r: 62, word: T.toMap, how: 'hold',
@@ -12186,14 +12223,14 @@ window.Game.voices = {
 <script>
 // เริ่มเกม วนลูป เปลี่ยนหน้า และวาดตัวชี้
 (function () {
-  const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
+  const Game = window.Game, Art = window.Art, V = Art.view, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
     Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
     Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, Lesson = Game.lesson, Check = Game.check,
     ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
-  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
+  const small = Art.paper.canvas(4, 4)[1]; let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
@@ -12216,18 +12253,20 @@ window.Game.voices = {
   }
   const dress = (name) => { const post = SET[name] === 'sp'; if (post) { Scene.load('sp', Post.PROPS, 'post'); Scene.grow = 1; } else Scene.load(SET[name]);
     if (name === 'yard') Scene.over = Game.practice.decor; Scene.dark = SET[name] === 'home' ? 0.8 : 0.35; };
-  const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); };
+  const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); V.todo = []; V.warm = []; Scene.C = 0; };
   // จัดฉากของโซน จำไว้ใน st.scene เพื่อจัดใหม่ได้เมื่อกลับจากถามวับ
   const stand = (scene, make) => { Scene.load(...scene); const st = make(); st.scene = scene; Scene.over = st.over; return st; };
   function behind(fn) { Sound.fx('curtain'); Sound.hush(); ui.innerHTML = ''; App.page = 'moving'; want = 0; after = fn; }
   // ทำต่อทันทีที่หน้าใหม่เปิด
   const then = (fn) => { if (!after) { fn(); return; } const f = after; after = () => { f(); fn(); }; };
+  // ซ้อมวาดหนึ่งรอบหลังม่าน ภาพที่ใช้ครั้งแรกจะพร้อมก่อนม่านเปิด
+  const rehearse = (st) => ['over', 'above', 'draw'].forEach((k) => { if (st[k]) V.todo.push(() => { if (st === Stage.now) st[k](small, false); }); });
   function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { GO.book(sid, z); then(() => S.say(ui, T.soon)); return; }
     Lesson.played(sid); behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
       Scene.dark = 0.8; stand([def.set || Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')], () => Stage.start(sid, z, fresh, way));
       if (sid === 'sc') Check.begin(z);
-        show('play'); Sound.zone(Stage.now); });
+      show('play'); Sound.zone(Stage.now); rehearse(Stage.now); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
@@ -12314,13 +12353,23 @@ window.Game.voices = {
     if (Scene.open < 0.9) return; Scene.actor(ct, 'wib', m(1), 184, 364, 1.36, h(1, 0)); Scene.actor(ct, 'wib', m(2), 170, 846, 1.36, h(2, 0));
     Scene.actor(ct, 'wab', m(2), 170, 990, 1.36, h(2, 1.5));
   }
+  // เมาส์นิ่งอยู่ในหน้าเมนู: วาดฉากที่น่าจะไปต่อเผื่อไว้ทีละชิ้น
+  let warmed = '';
+  function ahead(now) {
+    if (playing() && App.page !== 'done' || now - Math.max(In.moved, shown) < C.work.calm) return;
+    const key = App.page + (arg && arg.sid || ''); if (warmed !== key) { warmed = key;
+      const next = { home: ['sqmap'], map: [], book: [], done: ['sqmap'] }[App.page] || []; const sid = arg && arg.sid; if (sid && Stage.all[sid]) next.push(
+        Stage.all[sid].set || sid); next.forEach(Scene.warm); if (App.page === 'home') T.stages.forEach((s) => { if (s.who) V.warm.push(() => Art.friend(s.who, 'awake').img); }); }
+    if (V.warm.length) V.work(V.warm, C.work.open);
+  }
   function frame(now) {
     const gap = Math.max(0, (now - last) / 1000), dt = Math.min(0.1, gap) * C.speed, st = Stage.now; last = now; clock += dt;
     slow = gap > C.lite.slowFrame ? slow + gap : Math.max(0, slow - 0.03); if (slow > C.lite.after && gap < 1) Scene.lite = true;
-    curtain += Math.max(-dt * 2.2, Math.min(dt * 1.3, want - curtain)); if (Math.abs(want - curtain) < 0.001) curtain = want;
+    const busy = !after && curtain <= 0 && V.todo.length && V.work(V.todo, C.work.shut) >= 0; // วาดฉากต่อทีละนิด ม่านยังไม่เปิด
+    if (!busy) curtain += Math.max(-dt * 2.2, Math.min(dt * 1.3, want - curtain)); if (Math.abs(want - curtain) < 0.001) curtain = want;
     Scene.open = curtain === 1 ? 1 : 1 - Math.pow(1 - curtain, 2.4);
     if (after && curtain <= 0) { const f = after; after = null; f(); last = performance.now(); slow = 0; }
-    const real = !!(st && st.desk), to = playing() && !real ? ((In.tip.x - 640) / 640) * C.camera : 0; Scene.C += (to - Scene.C) * Math.min(1, dt * 4);
+    const real = !!(st && st.desk), to = Scene.open < 1 ? Scene.C : playing() && !real ? ((In.tip.x - 640) / 640) * C.camera : 0; Scene.C += (to - Scene.C) * Math.min(1, dt * 4);
       if (Math.abs(to - Scene.C) < 0.2) Scene.C = to;
     if (real) { Desk.want = App.page === 'play' && st.full !== false ? 1 : 0; Desk.tick(dt, Scene.open, App.page === 'moving');
       const b = ui.querySelector('.task');
@@ -12330,20 +12379,21 @@ window.Game.voices = {
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
     if (live && App.page === 'play' && Scene.open > 0.95) { Duo.tick(dt);
       if (st.rest) { st.rest = false; if (!st.yard && !Ask.on && st.sid !== 'sc' && Duo.due(st)) show('swap'); } } // ถึงจุดพัก
-    if (live && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
+    const cards = App.page === 'swap' || App.page === 'done' || App.page === 'yardDone' || ASK.test(App.page), // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+      acting = live && Scene.open > 0.9 && App.page !== 'pause' && !cards; if (live) st.onTop = acting;
+    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];
     const card = live && st.above && /^(pause|swap|done)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card && !ASK.test(App.page)) st.above(ct);
-    const cards = App.page === 'swap' || App.page === 'done' || App.page === 'yardDone' || ASK.test(App.page); // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
-    if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, false);
+    if (acting) st.draw(ct, false);
     if (App.page === 'answer' && Scene.open > 0.9) Ask.draw(ct, clock);
     if (!own && (In.touched || playing()) && !(live && App.page === 'play' && st.quiet && st.quiet()) && !(App.page === 'yardDone' &&
       In.moved < shown)) pointer(App.page !== 'play' ? C.wib.menu : live && st.menu ? C.wib.tiny : C.wib.play,
         live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
-    Lesson.tick(ui, App.page); Sound.tick(st, App.page);
+    if (Scene.open === 1 && want === 1) ahead(now); Lesson.tick(ui, App.page); Sound.tick(st, App.page);
     App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();

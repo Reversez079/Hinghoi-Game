@@ -97,7 +97,7 @@
   const bake = (key, w, h, fn) => { if (baked[key]) return baked[key]; const [v, c] = Q.canvas(w, h); c.translate(w / 2, h / 2); fn(c);
     return (baked[key] = v); };
   U.drop = () => { baked = {}; };
-  U.put = (c, key, w, h, x, y, s, fn) => { s = s || 1; c.drawImage(bake(key, w, h, fn), Math.round(x - (w * s) / 2), Math.round(y - (h * s) / 2), w * s,
+  U.put = (c, key, w, h, x, y, s, fn) => { if (V.draft) return; s = s || 1; c.drawImage(bake(key, w, h, fn), Math.round(x - (w * s) / 2), Math.round(y - (h * s) / 2), w * s,
     h * s); };
   U.putSign = (c, x, y, side, word, how) => U.put(c, ['sign', side, word, how].join(), 860, 240, x, y, 1, (d) => sign(d, 0, 0, side, word, how));
   // down = ปุ่มที่เด็กกดอยู่ตอนนี้ (left right) ปุ่มที่กดยุบและเข้มลง

@@ -12,16 +12,24 @@
     still: null, // still(c) ของที่ปกติขยับบน canvas บน วาดนิ่งที่นี่แทนตอนมีการ์ดเปิดอยู่ ไม่อย่างนั้นจะทับการ์ด
     over: null, stamp: '' // over(c) วาดเป้าทับความมืด stamp เปลี่ยน = วาดใหม่
   });
-  let set = null, props = [], curtain = null, last = '', id = '';
+  let set = null, props = [], last = '', id = '', shut = -1;
+  const sets = new Map(), packs = new Map(), KEEP = 4; // ฉากและของในฉากที่วาดแล้ว เก็บไว้ KEEP ฉากล่าสุด
+  const recall = (map, key, make) => { let v = map.get(key); map.delete(key); if (!v) v = make(); map.set(key, v);
+    if (map.size > KEEP) map.delete(map.keys().next().value); return v; };
+  // งานวาดของฉากหนึ่งเก็บเป็นรายการ ฉากที่เตรียมค้างไว้ทำต่อหลังม่านได้
+  const jobs = (fn) => { const old = V.todo; V.todo = []; const v = fn(); v.jobs = V.todo; V.todo = old; return v; };
+  const dress = (name) => recall(sets, name, () => jobs(() => Art.set(Art.sets[name])));
+  const pack = (key, list) => recall(packs, key, () => jobs(() => (list || []).map((p) => { const k = p.k || 1,
+    card = V.card({ X: p.x, z: p.z, w: 340 * k, h: (p.h || 340) * k, d: 0.05, edge: '#a8764a' }, (d) => { d.scale(k, k); Art.paperProps[p.art](d); });
+    V.todo.push(() => card.refl, () => card.shade); return { at: p.at || 0, z: p.z, card }; }).sort((a, b) => b.z - a.z)));
+  S.warm = (name) => { if (Art.sets[name] && !sets.has(name)) V.warm.push(...dress(name).jobs); }; // วาดฉากที่น่าจะไปต่อเผื่อไว้
   const shadow = () => S.shade || (S.shade = Art.stageParts.glow(10, 4, 40, 0.55));
 
   // props: [{ art: ชื่อใน paperProps, x, z, k: ขนาด, h: สูง (340), at: เด้งขึ้นเมื่อ grow ถึงเท่าไร }]
   S.load = (name, list, key) => {
     const want = name + (key || ''); last = ''; S.spots = []; S.glows = []; S.over = null; S.grow = 0;
     if (want !== id) {
-      if (name !== S.name) { set = null; set = Art.set(Art.sets[name]); } id = want; S.name = name;
-      props = (list || []).map((p) => { const k = p.k || 1; return { at: p.at || 0, z: p.z, card: V.card({ X: p.x, z: p.z, w: 340 * k, h: (p.h || 340) * k,
-        d: 0.05, edge: '#a8764a' }, (d) => { d.scale(k, k); Art.paperProps[p.art](d); }) }; }).sort((a, b) => b.z - a.z);
+      set = dress(name); props = pack(want, list); id = want; S.name = name; V.todo.push(...set.jobs, ...props.jobs);
     }
     props.forEach((p) => { p.p = 0; p.v = 0; });
   };
@@ -59,27 +67,28 @@
       c.drawImage(set.parts.beam, s.x - w / 2, 60, w, s.f - 40); }); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
   const strip = (c, img, x, y, w, h) => c.drawImage(img, x, y, w, h, x, y, w, h);
+  const [wingL, wingR] = document.querySelectorAll('.drape'), front = document.querySelector('.front').getContext('2d');
+  // ม่านและกรอบโรงละครอยู่คนละ canvas กับฉาก
+  function curtains() {
+    if (shut < 0) { const f = set.parts.front; front.drawImage(f, 0, 0); for (let i = 0; i < 14; i++) front.drawImage(Art.paperGuide.spark, 65 + i * 86, 627, 34, 34);
+      [wingL, wingR].forEach((v) => Art.stageParts.drape(v.getContext('2d'), 330, 560)); }
+    if (shut === S.open) return; shut = S.open; const k = ((118 + 480 * (1 - shut)) / 598).toFixed(4);
+    [wingL, wingR].forEach((v) => { v.style.visibility = shut < 1 ? '' : 'hidden'; v.style.transform = `scaleX(${k})`; });
+  }
   let store = null, kept = '', plain = null, held = '';
   S.draw = (c, dt) => {
-    if (!set) return; const moving = pop(dt), C = S.lite ? 0 : S.C,
+    if (!set) return; curtains(); if (S.open <= 0) { last = ''; return; }
+    const part = S.open < 1, moving = pop(dt), C = S.lite ? 0 : S.C,
       spots = S.spots.map((s) => [Math.round(s.x), Math.round(s.y), Math.round(s.f), s.a.toFixed(2)]),
       base = [id, Math.round(C * 3), S.dark.toFixed(2), S.grow >= 1, props.map((p) => p.p.toFixed(2)), spots, S.glows.map((g) => [Math.round(g.x),
-        Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, S.open.toFixed(3), S.lite, S.stamp, !!S.still].join('|');
+        Math.round(g.y), g.a.toFixed(2)])].join('|'), key = [base, part, S.lite, S.stamp, !!S.still].join('|');
     if (key === last && !moving) return; last = key; S.paints = (S.paints || 0) + 1;
-    if (S.open > 0) {
-      if (S.lite) { // โหมดเบา: เก็บฉากเป็นภาพสองชั้น แสงเปลี่ยนไม่ต้องวาดของในฉากใหม่ เป้าขยับก็วาดใหม่แค่เป้า
-        if (!store) { store = Q.canvas(W, H); plain = Q.canvas(W, H); }
-        if (kept !== base) { kept = base; const now = id + props.map((p) => p.p); if (held !== now) { held = now; world(plain[1], 0); }
-          store[1].drawImage(plain[0], 0, 0); lights(store[1]); } strip(c, store[0], 50, 60, 1180, 604);
-      } else { world(c, C); lights(c); }
-      if (S.over) S.over(c); if (S.still) S.still(c);
-    }
-    if (S.open < 1) { if (!curtain) { curtain = Q.canvas(330, 580); Art.stageParts.drape(curtain[1], 330, 560); }
-      for (const e of [0, 1]) { c.save(); if (e) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(curtain[0], 50, 66, 118 + 480 * (1 - S.open), 580);
-        c.restore(); } }
-    // กรอบโรงละคร วาดเฉพาะขอบ ตรงกลางว่างจึงข้ามไป
-    const f = set.parts.front; strip(c, f, 0, 0, W, 140); strip(c, f, 0, 140, 220, 480); strip(c, f, 1060, 140, 220, 480); strip(c, f, 0, 620, W, 100);
-    for (let i = 0; i < 14; i++) c.drawImage(Art.paperGuide.spark, 65 + i * 86, 627, 34, 34);
+    if (S.lite || part) { // โหมดเบาและตอนม่านกำลังเลื่อน: เก็บฉากเป็นภาพสองชั้น แสงเปลี่ยนไม่ต้องวาดของในฉากใหม่ เป้าขยับก็วาดใหม่แค่เป้า
+      if (!store) { store = Q.canvas(W, H); plain = Q.canvas(W, H); }
+      if (kept !== base) { kept = base; const now = [id, C, props.map((p) => p.p)].join(); if (held !== now) { held = now; world(plain[1], C); }
+        store[1].drawImage(plain[0], 0, 0); lights(store[1]); } strip(c, store[0], 50, 60, 1180, 604);
+    } else { world(c, C); lights(c); }
+    if (S.over) S.over(c); if (S.still) S.still(c);
   };
 
   // ตัวละครยืนบนเวที วาดบน canvas บน มีเงาและภาพสะท้อน x = ตำแหน่งบนจอ z = ลึก hop = กระโดดสูงเท่าไร

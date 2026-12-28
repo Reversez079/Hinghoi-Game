@@ -1,13 +1,13 @@
 // เริ่มเกม วนลูป เปลี่ยนหน้า และวาดตัวชี้
 (function () {
-  const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
+  const Game = window.Game, Art = window.Art, V = Art.view, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
     Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
     Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, Lesson = Game.lesson, Check = Game.check,
     ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
-  let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
+  const small = Art.paper.canvas(4, 4)[1]; let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
@@ -30,18 +30,20 @@
   }
   const dress = (name) => { const post = SET[name] === 'sp'; if (post) { Scene.load('sp', Post.PROPS, 'post'); Scene.grow = 1; } else Scene.load(SET[name]);
     if (name === 'yard') Scene.over = Game.practice.decor; Scene.dark = SET[name] === 'home' ? 0.8 : 0.35; };
-  const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); };
+  const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); V.todo = []; V.warm = []; Scene.C = 0; };
   // จัดฉากของโซน จำไว้ใน st.scene เพื่อจัดใหม่ได้เมื่อกลับจากถามวับ
   const stand = (scene, make) => { Scene.load(...scene); const st = make(); st.scene = scene; Scene.over = st.over; return st; };
   function behind(fn) { Sound.fx('curtain'); Sound.hush(); ui.innerHTML = ''; App.page = 'moving'; want = 0; after = fn; }
   // ทำต่อทันทีที่หน้าใหม่เปิด
   const then = (fn) => { if (!after) { fn(); return; } const f = after; after = () => { f(); fn(); }; };
+  // ซ้อมวาดหนึ่งรอบหลังม่าน ภาพที่ใช้ครั้งแรกจะพร้อมก่อนม่านเปิด
+  const rehearse = (st) => ['over', 'above', 'draw'].forEach((k) => { if (st[k]) V.todo.push(() => { if (st === Stage.now) st[k](small, false); }); });
   function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { GO.book(sid, z); then(() => S.say(ui, T.soon)); return; }
     Lesson.played(sid); behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
       Scene.dark = 0.8; stand([def.set || Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')], () => Stage.start(sid, z, fresh, way));
       if (sid === 'sc') Check.begin(z);
-        show('play'); Sound.zone(Stage.now); });
+      show('play'); Sound.zone(Stage.now); rehearse(Stage.now); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
@@ -128,13 +130,23 @@
     if (Scene.open < 0.9) return; Scene.actor(ct, 'wib', m(1), 184, 364, 1.36, h(1, 0)); Scene.actor(ct, 'wib', m(2), 170, 846, 1.36, h(2, 0));
     Scene.actor(ct, 'wab', m(2), 170, 990, 1.36, h(2, 1.5));
   }
+  // เมาส์นิ่งอยู่ในหน้าเมนู: วาดฉากที่น่าจะไปต่อเผื่อไว้ทีละชิ้น
+  let warmed = '';
+  function ahead(now) {
+    if (playing() && App.page !== 'done' || now - Math.max(In.moved, shown) < C.work.calm) return;
+    const key = App.page + (arg && arg.sid || ''); if (warmed !== key) { warmed = key;
+      const next = { home: ['sqmap'], map: [], book: [], done: ['sqmap'] }[App.page] || []; const sid = arg && arg.sid; if (sid && Stage.all[sid]) next.push(
+        Stage.all[sid].set || sid); next.forEach(Scene.warm); if (App.page === 'home') T.stages.forEach((s) => { if (s.who) V.warm.push(() => Art.friend(s.who, 'awake').img); }); }
+    if (V.warm.length) V.work(V.warm, C.work.open);
+  }
   function frame(now) {
     const gap = Math.max(0, (now - last) / 1000), dt = Math.min(0.1, gap) * C.speed, st = Stage.now; last = now; clock += dt;
     slow = gap > C.lite.slowFrame ? slow + gap : Math.max(0, slow - 0.03); if (slow > C.lite.after && gap < 1) Scene.lite = true;
-    curtain += Math.max(-dt * 2.2, Math.min(dt * 1.3, want - curtain)); if (Math.abs(want - curtain) < 0.001) curtain = want;
+    const busy = !after && curtain <= 0 && V.todo.length && V.work(V.todo, C.work.shut) >= 0; // วาดฉากต่อทีละนิด ม่านยังไม่เปิด
+    if (!busy) curtain += Math.max(-dt * 2.2, Math.min(dt * 1.3, want - curtain)); if (Math.abs(want - curtain) < 0.001) curtain = want;
     Scene.open = curtain === 1 ? 1 : 1 - Math.pow(1 - curtain, 2.4);
     if (after && curtain <= 0) { const f = after; after = null; f(); last = performance.now(); slow = 0; }
-    const real = !!(st && st.desk), to = playing() && !real ? ((In.tip.x - 640) / 640) * C.camera : 0; Scene.C += (to - Scene.C) * Math.min(1, dt * 4);
+    const real = !!(st && st.desk), to = Scene.open < 1 ? Scene.C : playing() && !real ? ((In.tip.x - 640) / 640) * C.camera : 0; Scene.C += (to - Scene.C) * Math.min(1, dt * 4);
       if (Math.abs(to - Scene.C) < 0.2) Scene.C = to;
     if (real) { Desk.want = App.page === 'play' && st.full !== false ? 1 : 0; Desk.tick(dt, Scene.open, App.page === 'moving');
       const b = ui.querySelector('.task');
@@ -144,20 +156,21 @@
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
     if (live && App.page === 'play' && Scene.open > 0.95) { Duo.tick(dt);
       if (st.rest) { st.rest = false; if (!st.yard && !Ask.on && st.sid !== 'sc' && Duo.due(st)) show('swap'); } } // ถึงจุดพัก
-    if (live && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
+    const cards = App.page === 'swap' || App.page === 'done' || App.page === 'yardDone' || ASK.test(App.page), // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
+      acting = live && Scene.open > 0.9 && App.page !== 'pause' && !cards; if (live) st.onTop = acting;
+    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];
     const card = live && st.above && /^(pause|swap|done)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card && !ASK.test(App.page)) st.above(ct);
-    const cards = App.page === 'swap' || App.page === 'done' || App.page === 'yardDone' || ASK.test(App.page); // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
-    if (live && Scene.open > 0.9 && App.page !== 'pause' && !cards) st.draw(ct, false);
+    if (acting) st.draw(ct, false);
     if (App.page === 'answer' && Scene.open > 0.9) Ask.draw(ct, clock);
     if (!own && (In.touched || playing()) && !(live && App.page === 'play' && st.quiet && st.quiet()) && !(App.page === 'yardDone' &&
       In.moved < shown)) pointer(App.page !== 'play' ? C.wib.menu : live && st.menu ? C.wib.tiny : C.wib.play,
         live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
-    Lesson.tick(ui, App.page); Sound.tick(st, App.page);
+    if (Scene.open === 1 && want === 1) ahead(now); Lesson.tick(ui, App.page); Sound.tick(st, App.page);
     App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();
