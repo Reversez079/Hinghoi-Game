@@ -1,8 +1,10 @@
 // ชุด done: หน้าจบโซนให้เลือกเองระหว่างเก็บดาวกับไปต่อ ป้ายต่อไปไม่ทับชื่อ ตั้งค่าไม่กะพริบ และปุ่มเต็มจอ
+const LOOK = require('./look.js');
 module.exports = async ({ open, onPage, press, clean, need }) => {
   const g = (p, fn, a) => p.evaluate(fn, a), bye = async (p) => { clean(p); await p.context().close(); };
   // จบโซน id ด้วยแบบ way โดยมีดาว list อยู่แล้ว แล้วอ่านหน้าจบ
-  const end = (p, [sid, z, list, two]) => g(p, ([sid, z, list, two]) => { const G = window.Game, T = G.text, id = sid + 'z' + z; G.players.set(two ? 2 : 1); G.save.data.stars = {};
+  const end = async (p, a) => { const r = await ended(p, a), bad = await p.evaluate(LOOK); need(!bad.length, `${a[0]} โซน ${a[1]} หน้าจบ: ${bad}`); return r; };
+  const ended = (p, [sid, z, list, two]) => g(p, ([sid, z, list, two]) => { const G = window.Game, T = G.text, id = sid + 'z' + z; G.players.set(two ? 2 : 1); G.save.data.stars = {};
     list.forEach(([k, w]) => G.save.star(k, w)); G.save.star(id, 'main'); G.save.data.last = +sid[1];
     G.app.go('map'); return new Promise((ok) => { const wait = () => { if (G.app.page !== 'map') { setTimeout(wait, 20); return; }
       G.app.finish({ sid, z, id, way: 'main', can: T.play[id].can }); setTimeout(() => { const all = (q) => [...document.querySelectorAll('#ui ' + q)];

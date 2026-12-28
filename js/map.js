@@ -21,9 +21,9 @@
     const seat = (n, t) => `<button class="btn${two === (n === 2) ? ' go' : ''}" data-go="mode:${n}" aria-pressed="${two === (n === 2)}" aria-label="${t}"
       ><span data-duo="${n}"></span><span class="t">${t}</span></button>`;
     return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${T.menu.stage(i + 1, s.n)}</div>
-      <div class="rail n${s.z.length}">${s.z.map(tab).join('')}</div><div class="card book"><h2>${z}. ${s.z[z - 1]}${named
-      ? `: ${T.sign.which[z - 1]}` : ''}</h2><div class="train">${Game.skills.html(Game.skills.of(sid, z),
-        58)}<span>${T.menu.train(T.play[id].can)}</span></div>${def
+      <div class="rail n${s.z.length}">${s.z.map(tab).join('')}</div><div class="card book"><div class="hd2"><h2>${named ? T.sign.which[z - 1]
+      : s.z[z - 1]}</h2><div class="train">${Game.skills.html(Game.skills.of(sid, z),
+        58)}<span>${T.menu.train(T.play[id].brief || T.play[id].can)}</span></div></div>${def
       ? `<div class="trio n${Object.keys(def.ways).length}">${Object.keys(def.ways).map(card).join('')}</div>`
       : `<span data-poster="${POSTER[i]}"></span><p>${T.soon}</p>`}</div><div class="crew">${seat(1, T.one)}${seat(2,
         T.two)}</div>`;
