@@ -11,12 +11,13 @@ const who = (id) => (/^s[478]/.test(id) ? 'วับ' : 'วิบ'), str = (v) 
 const place = (id) => { const s = T.stages.find((e) => id.startsWith(e.id)), z = /z(\d+)/.exec(id); return s.n + (z ? ` / ${s.z[z[1] - 1]}` : ''); };
 const SETS = [
   ['ชุดที่ 1 คำสั่งของแต่ละโซน (อัดชุดนี้ก่อน)', 'พูดตอนเริ่มโซน ช่วยเด็กที่ยังอ่านไม่คล่องมากที่สุด',
-    [...ids.filter((id) => str(T.play[id].goal)).map((id) => [id, T.play[id].goal]), ['swap', T.duo.swap]]],
+    [...ids.filter((id) => str(T.play[id].goal)).map((id) => [id, T.play[id].goal]), ['swap', T.swap]]],
   ['ชุดที่ 2 คำสั่งของวิธีเล่นซ้ำ', 'พูดตอนเริ่มแบบที่ 2 และ 3 ของโซน',
     ids.flatMap((id) => WAYS.filter((w) => str(T.play[id][w])).map((w) => [`${id}-${w}`, T.play[id][w]]))],
   ['ชุดที่ 3 ทำเป็นแล้ว', 'พูดตอนได้ดาว', ids.filter((id) => str(T.play[id].can)).map((id) => [`${id}-can`, T.can.replace(':', '') + T.play[id].can])]
 ];
 const all = SETS.flatMap((s) => s[2]);
+const empty = all.filter((e) => !str(e[1])); if (empty.length) throw new Error('ประโยคว่าง: ' + empty.map((e) => e[0]).join(' '));
 const doc = `# รายการประโยคให้คนอัดเสียง
 
 ไฟล์นี้สร้างเองจาก \`js/text.js\` ด้วย \`node tools/voice.js\` ห้ามแก้ด้วยมือ ทั้งหมด ${all.length} ประโยค เกมเล่นได้ครบโดยไม่มีเสียงพูด อัดเท่าที่ไหวได้
