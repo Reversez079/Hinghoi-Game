@@ -56,7 +56,8 @@
   const mini = [() => `<span class="nine">${nums.map((n) => `<i>${Art.mission(n)}</i>`).join('')}</span>`,
     () => `<span class="fold"><i>${nums.map(() => '<u></u>').join('')}</i><i><b data-star="1"></b></i></span>`,
     () => `<span class="six">${T.askCats.map(([, , k]) => `<i style="background:${k}"></i>`).join('')}</span>`];
-  H.teach = () => `${S.sq('set', 'gear', T.setTitle, 'tl')}<div class="hang card goal">${W.teach}</div><div class="teach">${W.prints.map(([t, d], i) => `<button
+  H.teach = () => `${S.sq('set', 'gear', T.setTitle, 'tl')}<div class="hang card goal">${T.share.grown}</div>
+    <div class="card aid">${Game.share.info()}</div><div class="teach">${W.prints.map(([t, d], i) => `<button
     class="btn" data-go="${['sheet:cards', 'sheet:book',
       'poster'][i]}"><span class="thumb">${mini[i]()}</span><b>${t}</b><small>${lines(d)}</small></button>`)
     .join('')}</div>`;

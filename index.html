@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>หิ่งห้อยปลุกเมืองคอม</title>
-<meta name="description" content="เกมสอนใช้คอมพิวเตอร์ครั้งแรกและฝึกพิมพ์ สำหรับเด็กประถม เล่นได้โดยไม่ต้องมีเน็ต">
+<meta name="description" content="เกมฝึกเมาส์ แป้นพิมพ์ ไฟล์ และอินเทอร์เน็ต สำหรับเด็กประถมที่เพิ่งเริ่มใช้คอม เล่นฟรีบนคอมพิวเตอร์">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!--web ภาพตัวอย่างเมื่อแชร์ลิงก์ และไอคอนแท็บ  build.py ตัดส่วนนี้ออกจากไฟล์เดียวที่เล่นไม่ใช้เน็ต-->
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="หิ่งห้อยปลุกเมืองคอม">
+<meta property="og:description" content="เกมฝึกเมาส์ แป้นพิมพ์ ไฟล์ และอินเทอร์เน็ต สำหรับเด็กประถมที่เพิ่งเริ่มใช้คอม เล่นฟรีบนคอมพิวเตอร์">
+<meta property="og:url" content="https://reversez079.github.io/Hinghoi-Game/">
+<meta property="og:image" content="https://reversez079.github.io/Hinghoi-Game/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="วิบกับวับ หิ่งห้อยสองตัว กับเพื่อน ๆ บนเวทีเมืองคอม">
+<meta name="twitter:card" content="summary_large_image">
+<!--/web-->
 <link rel="stylesheet" href="lib/fonts.css">
 <link rel="stylesheet" href="css/paper-ui.css">
 <link rel="stylesheet" href="css/game.css">
@@ -15,6 +29,7 @@
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/news.css">
 <link rel="stylesheet" href="css/sky.css">
+<link rel="stylesheet" href="css/share.css">
 </head>
 <body>
 <main class="stage"><div class="in" id="game">
@@ -32,6 +47,7 @@
 <script src="js/text-post.js"></script>
 <script src="js/text-lesson.js"></script>
 <script src="js/text-menu.js"></script>
+<script src="js/text-share.js"></script>
 <script src="js/text-news.js"></script>
 <script src="js/text-sky.js"></script>
 <script src="js/lines.js"></script>
@@ -152,6 +168,7 @@
 <script src="js/lesson.js"></script>
 <script src="js/check.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/share.js"></script>
 <script src="js/news-pics.js"></script>
 <script src="js/news-lang.js"></script>
 <script src="js/news.js"></script>

@@ -13,7 +13,7 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 def main():
-    html = read("index.html")
+    html = re.sub(r"<!--web.*?<!--/web-->\n", "", read("index.html"), flags=re.S)  # ของที่ใช้เฉพาะบนเว็บ
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>\n{read(m[1])}</style>", html)
     # </script> ในข้อความของโค้ดจะปิดแท็กก่อนเวลา
     html = re.sub(r'<script src="([^"]+)"></script>', lambda m: "<script>\n" + read(m[1]).replace("</script", "<\\/script") + "</script>", html)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>หิ่งห้อยปลุกเมืองคอม</title>
-<meta name="description" content="เกมสอนใช้คอมพิวเตอร์ครั้งแรกและฝึกพิมพ์ สำหรับเด็กประถม เล่นได้โดยไม่ต้องมีเน็ต">
+<meta name="description" content="เกมฝึกเมาส์ แป้นพิมพ์ ไฟล์ และอินเทอร์เน็ต สำหรับเด็กประถมที่เพิ่งเริ่มใช้คอม เล่นฟรีบนคอมพิวเตอร์">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* ฟอนต์ไทยมีหัว ฝังในไฟล์ (SIL OFL 1.1): Kodchasan (หัวข้อ ปุ่ม คำสั่ง) และ Noto Sans Thai Looped (ประโยค และ A-Z ทุกที่ เพราะ A กับ N ของ Kodchasan ไม่เหมือนบนแป้น) */
@@ -720,11 +720,6 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 
 .panel.tight { top: 96px; padding: 14px 44px 26px; } .panel.tight h2 { margin-bottom: 8px; font-size: 38px; } .panel.tight .set { gap: 15px 34px;
   margin-bottom: 22px; }
-.teach { position: absolute; left: 140px; top: 116px; width: 1000px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-.teach .btn { display: block; height: 470px; padding: 18px; text-align: center; } .teach .btn > b { display: block; margin: 12px 0 2px; font-size: 32px;
-  line-height: 1.4; }
-.teach small { display: block; font-size: 25px; line-height: 1.45; } .thumb { display: grid; place-items: center; height: 290px; }
-.thumb > span { display: grid; gap: 8px; padding: 12px; background: #fffdf6; box-shadow: 0 4px 9px rgba(70, 20, 50, .35); } .thumb i { display: block; }
 .thumb .nine { width: 206px; height: 288px; grid-template-columns: repeat(3, 1fr); } .thumb .nine i { display: grid; place-items: center;
   border: 2px dashed #c9b8a4; }
 .thumb .nine svg { width: 54px; height: 34px; } .thumb .six { width: 262px; height: 186px; grid-template-columns: repeat(3, 1fr); } .thumb .six i {
@@ -970,6 +965,58 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .goal .tot { display: inline-flex; align-items: center; gap: 6px; } .goal .tot i canvas, .gotit i canvas { display: block; width: 40px; height: 40px; }
 .scr[data-name=sky] .crew { left: 0; width: 1280px; } .scr[data-name=sky] .gotit { top: 528px; }
 </style>
+<style>
+/* หน้าที่เปิดจากมือถือ (นอกเวที หน่วยเป็นพิกเซลของจอจริง) และหน้าถามว่าใครเล่น */
+.pg { --plum: #6b2f3c; --gold: #ffcf7a; --kraft: #a8683c; position: fixed; inset: 0; z-index: 99; box-sizing: border-box; display: flex; flex-direction: column;
+  align-items: center; gap: 14px; padding: 16px; overflow: auto; color: var(--plum); font: 700 18px/1.5 Kodchasan, 'Noto Sans Thai Looped', sans-serif;
+  background: radial-gradient(90% 50% at 50% 34%, #7a4d9c, #2b1d5e 60%, #1d1340); }
+.pg::before, .pg::after { content: ''; margin: auto; } .pg * { box-sizing: border-box; } .pg .btn { cursor: pointer; }
+.pg .tt { width: 100%; max-width: 460px; } .pg .tt canvas { display: block; width: 100%; height: auto; }
+.pals { display: flex; justify-content: center; margin: 0 0 -34px; } .pals canvas { display: block; width: min(172px, 43vw) !important;
+  height: auto !important; }
+.slip { position: relative; width: 100%; max-width: 440px; padding: 20px; display: grid; gap: 14px; text-align: center; }
+.slip h2 { margin: 0; font-size: min(29px, 7vw); line-height: 1.35; } .slip p { margin: -8px 0 0; font-size: min(19px, 4.5vw); }
+.slip .btn { min-height: 62px; padding: 6px 12px; font-size: min(21px, 5.4vw); } .slip .url { margin: -2px 0 0; white-space: nowrap;
+  font-size: min(16px, 3.9vw); color: #8f3f2a; user-select: text; }
+.skip { padding: 10px; border: 0; background: none; color: #ffe7a6; font: inherit; text-decoration: underline; }
+.slip h3, .aid h3 { margin: 0 0 8px; text-align: left; color: #b0452a; } .slip h3 { font-size: 21px; }
+.wh { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .wh span { display: grid; justify-items: center; font-size: 15px; }
+  .wh canvas { display: block; }
+.slip ol, .slip ul, .aid ol, .aid ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; text-align: left; }
+.slip li, .aid li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.45; }
+.slip li i, .aid li i { flex: none; width: 28px; height: 28px; border-radius: 50%; font-style: normal; font-size: 17px; line-height: 28px;
+  text-align: center; color: #fff6e2;
+  background: linear-gradient(#ff936a, #cf4038); } .slip ul i, .aid ul i { background: linear-gradient(#5cc47c, #2c8a4a); }
+@media (max-height: 500px) and (orientation: landscape) { .pg.phone { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 390px);
+  align-content: safe center;
+  justify-content: center; justify-items: center; gap: 4px 26px; } .pg.phone::before, .pg.phone::after { display: none; }
+  .pg.phone .slip { grid-column: 2; grid-row: 1 / 4; padding: 14px 20px; gap: 10px; } .pg.phone .btn { min-height: 50px; } .pg.phone .pals { zoom: .72;
+  margin: 0; } }
+@media print { .pg { display: none; } }
+
+/* หน้าสำหรับครูและผู้ปกครองบนคอม: ข้อมูลด้านบน ใบพิมพ์ด้านล่าง */
+.aid { position: absolute; left: 92px; top: 104px; width: 1096px; height: 244px; padding: 14px 26px; display: grid; grid-template-columns: 290px 1fr 1.25fr;
+  gap: 24px; }
+.aid h3 { font-size: 27px; } .aid .wh { grid-template-columns: 1fr 1fr; } .aid .wh span { font-size: 24px; line-height: 1.25; }
+.aid li { font-size: 24px; line-height: 1.5; white-space: nowrap; } .aid li i { width: 36px; height: 36px; font-size: 22px; line-height: 36px; }
+.teach { position: absolute; left: 92px; top: 374px; width: 1096px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.teach .btn { display: grid; grid-template-columns: 104px 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 14px; justify-items: start; height: 212px;
+  padding: 12px 14px;
+  text-align: left; } .teach .btn > b { grid-area: 2 / 2; font-size: 27px; line-height: 1.4; }
+.teach small { grid-area: 3 / 2; font-size: 24px; line-height: 1.4; } .thumb { grid-area: 1 / 1 / 5 / 2; align-self: center; display: grid;
+  place-items: center; width: 104px; }
+.thumb > span { zoom: .4; display: grid; gap: 8px; padding: 12px; background: #fffdf6; box-shadow: 0 4px 9px rgba(70, 20, 50, .35); }
+  .thumb i { display: block; }
+
+.whose { top: 150px; width: 700px; padding: 22px 34px 34px; text-align: center; } .whose h2 { margin: 0 0 16px; font-size: 42px; line-height: 1.35; }
+.whose .ws { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; } .whose .btn { display: grid; justify-items: center; align-content: center; gap: 4px;
+  height: 304px; padding: 10px; }
+.whose b { font-size: 32px; } .whose em { display: flex; align-items: center; gap: 6px; font-style: normal; font-size: 26px; color: #8f3f2a; }
+.whose [data-cast] { height: 170px; } .whose [data-cast] canvas { width: 160px !important; height: auto !important; }
+.whose em canvas { width: 36px; height: 36px; }
+.whose .nobody { width: 120px; height: 120px; margin: 20px 0 26px; border-radius: 50%; font-size: 76px; line-height: 120px; color: #a8683c;
+  background: #f0d2a4; }
+</style>
 </head>
 <body>
 <main class="stage"><div class="in" id="game">
@@ -991,7 +1038,10 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     // steps = ระดับ 0-5 ในหน้าตั้งค่า ดังเป็นกี่เท่าของค่าข้างหน้า
     // hintGap = เสียงคำใบ้ห่างกันอย่างน้อยกี่วินาที
     sound: { music: 0.56, fx: 0.525, voice: 1, steps: [0, 0.15, 0.35, 0.6, 0.8, 1], duck: 0.35, ahead: 0.7, quiet: 8, hintGap: 4, hold: 3.5 },
-    saveHours: 3, // เก็บดาวและจุดที่เล่นค้างไว้กี่ชั่วโมง (กันเผลอปิดแท็บระหว่างคาบ)
+    // เก็บดาวไว้ในเครื่องกี่วัน และเว้นไปกี่ชั่วโมงแล้วถามก่อนว่าใครเล่น (คอมที่บ้านเล่นต่อได้ ห้องคอมไม่ปนดาวของคนอื่น)
+    keepDays: 30, saveHours: 3,
+    site: 'https:' + '//reversez079.github.io/Hinghoi-Game/', // ที่อยู่เว็บที่ส่งให้คนอื่น เขียนแยกกันเพราะ build.py ห้ามมีที่อยู่เว็บในไฟล์
+    share: { phone: 560, said: 3, move: 24 }, // จอด้านสั้นไม่ถึงกี่พิกเซลนับเป็นโทรศัพท์ โชว์ว่าคัดลอกแล้วกี่วินาที เมาส์ขยับกี่พิกเซลจึงนับว่าเสียบแล้ว
     wib: { play: 112, menu: 84, tiny: 70 }, // ขนาดตัวชี้ tiny = ตอนเมนูคลิกขวาเปิดอยู่ จะได้ไม่บังตัวเลือก
     players: { swap: 120 }, // สองคน: ถือเมาส์นานกี่วินาทีแล้วชวนสลับที่จุดพักถัดไป (รอบแรกของโซน)
     // งานของคนแป้น wind = ลมเปลี่ยนข้างทุกกี่เป้า torch = รัศมีไฟฉาย และเลื่อนกี่พิกเซลต่อวินาที
@@ -1560,7 +1610,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
         hamster: 'อย่าลืมบันทึกนะ!',
         crab: 'ไปเที่ยวเว็บกัน!', octo: 'เก็บรหัสเป็นความลับ!', wib: 'ขอบคุณที่ช่วยนะ!', wab: 'พิมพ์เก่งแล้ว!' }, toSum: 'ดูใบสรุปวันนี้'
     },
-    sum: { title: 'ใบสรุปวันนี้ จดลงสมุดได้เลย', stars: 'ดาววันนี้', mine: 'ป้ายของเรา', none: 'ยังไม่ได้ทำป้าย', acc: 'พิมพ์แม่น', cpm: 'พิมพ์เร็ว',
+    sum: { title: 'ใบสรุปวันนี้ จดลงสมุดได้เลย', stars: 'ดาววันนี้', all: 'ดาวทั้งหมด', mine: 'ป้ายของเรา', none: 'ยังไม่ได้ทำป้าย', acc: 'พิมพ์แม่น', cpm: 'พิมพ์เร็ว',
       unit: 'ตัวต่อนาที', weak: 'ปุ่มที่ควรฝึก', free: 'พิมพ์เก่งทุกปุ่ม', both: 'ลองครบทั้งคู่', map: 'ไปแผนที่', more: 'ทำป้ายอีก', of: (n,
         k) => `ด่าน ${n} ได้ ${k} ดาว` },
     // จอคอมจำลอง ใช้คำเดียวกับ Windows 11 ภาษาไทย
@@ -1633,7 +1683,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
         named: (n) => `พิมพ์ชื่อ ${n}`, own: 'ปิดโปรแกรม',
         type: (w) => `เปิด Notepad พิมพ์ ${w}`, keep: (n) => `บันทึก ตั้งชื่อว่า ${n}`, shut: 'กด ✕ ปิดโปรแกรม',
           again: (n) => `ไฟดับแล้ว! เปิดไฟล์ ${n} อีกครั้ง`,
-        tip: 'เก็บงานในที่ที่ครูบอก' },
+        tip: 'เก็บงานในที่ที่หาเจอ' },
       side: { docs: 'เอกสาร', photo: 'รูปภาพ', down: 'ดาวน์โหลด', song: 'เพลง' }
     }
   };
@@ -1673,10 +1723,10 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     [53, 'URL คืออะไร', ['บ้านมีบ้านเลขที่', 'เว็บก็มีที่อยู่ เรียกว่า URL'], 'คลิกที่อยู่เว็บ 2 ที่', 's7z3'],
     [54, 'ค้นหาใน Google', ['พิมพ์คำสั้น ๆ แล้วกด Enter', 'อ่านก่อน แล้วค่อยเลือก'], 'ค้นหา 1 เรื่อง', 's7z4'],
     [55, 'แท็บคืออะไร', ['หลายหน้าเว็บในหน้าต่างเดียว', 'คลิกแถบบนเพื่อสลับหน้า'], 'สลับ และปิด 1 แท็บ', 's8z2'],
-    [56, 'มีป้ายแปลกโผล่มา', ['ไม่กดตาม และไม่บอกรหัส', 'ปิดป้าย หรือเรียกครู'], 'จัดการ 2 ป้าย', 's8z4'],
+    [56, 'มีป้ายแปลกโผล่มา', ['ไม่กดตาม และไม่บอกรหัส', 'ปิดป้าย หรือเรียกผู้ใหญ่'], 'จัดการ 2 ป้าย', 's8z4'],
     [61, 'ปิดเครื่องยังไง', ['กด Start แล้วกดปุ่มปิดเครื่อง', 'อย่ากดปุ่มที่ตัวเครื่อง'], 'ปิดบนจอจำลอง', 's9'],
-    [62, 'จอค้างทำยังไง', ['รอ 1 นาที อย่าเพิ่งกดอะไร', 'ถ้ายังค้าง เรียกครู'], '', ''],
-    [63, 'เมาส์หรือแป้นไม่ทำงาน', ['ยกมือเรียกครู', 'อย่าดึงสายเอง'], '', '']
+    [62, 'จอค้างทำยังไง', ['รอ 1 นาที อย่าเพิ่งกดอะไร', 'ถ้ายังค้าง เรียกผู้ใหญ่'], '', ''],
+    [63, 'เมาส์หรือแป้นไม่ทำงาน', ['เรียกครูหรือผู้ใหญ่', 'อย่าดึงสายเอง'], '', '']
   ];
   // หมวด [เลข, ชื่อ, สี, [[เลขข้อ, คำถาม]]] ใช้ในหน้าเลือก โปสเตอร์ และภาพร่าง
   T.askCats = [['1', 'เมาส์', '#ff936a'], ['2', 'แป้นพิมพ์', '#ffb93e'], ['3', 'โปรแกรม', '#8fd06a'], ['4', 'ไฟล์', '#5cc8d8'],
@@ -1787,9 +1837,9 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       off: 'ปิดโคมบอกเวลาแล้ว',
     low: 'โคมใกล้หมดแสงแล้ว', real: 'ลองทำกับคอมจริงกัน', go: 'ไปบัตรภารกิจ', stay: 'เล่นต่อ', sum: 'ใบสรุปวันนี้',
     // บัตรภารกิจ ข้อละด่าน ภาพอยู่ js/art/mission.js
-    card: 'บัตรภารกิจ', cardGoal: 'บัตรภารกิจ ทำกับคอมจริง', stage: (n, t) => `ด่าน ${n} ${t}`, show: 'ทำเสร็จแล้ว ยกมือให้ครูดู',
+    card: 'บัตรภารกิจ', cardGoal: 'บัตรภารกิจ ทำกับคอมจริง', stage: (n, t) => `ด่าน ${n} ${t}`, show: 'ทำเสร็จแล้ว ให้ครูหรือผู้ใหญ่ดู',
       write: 'จดใบสรุปลงสมุดก่อนนะ',
-    seen: 'ครูดูแล้ว', no: (n) => `บัตรของด่าน ${n}`,
+    seen: 'ผู้ใหญ่ดูแล้ว', no: (n) => `บัตรของด่าน ${n}`,
     say: ['คลิกปุ่มเริ่ม 1 ครั้ง', 'ดับเบิลคลิก|เปิดแฟ้ม แล้วปิด', 'ลากไอคอน|ไปอีกมุมจอ', 'เปลี่ยนภาษา 2 แบบ|แล้วชี้ ไทย/ENG',
       'เปิดโปรแกรม ย่อ|เรียกกลับ แล้วปิด',
       'บันทึกไฟล์|แล้วเปิดกลับมา', 'ค้นคำที่ครูให้|แล้วชี้ที่อยู่เว็บ', 'เปิด 2 แท็บ คัดลอก|ไปวางใน Notepad', 'ปิดเครื่อง|จากเมนูเริ่ม'],
@@ -1798,12 +1848,12 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     where: 'เริ่มไหนดี', check: 'เช็กฝีมือ', skip: 'ข้าม', leave: 'ไปแผนที่', step: (n) => `ข้อ ${n} จาก 4`,
     tasks: ['คลิกโคม', 'ดับเบิลคลิกประตู', 'ลากใส่รถ', 'พิมพ์คำนี้'], skills: ['คลิก', 'ดับเบิลคลิก', 'ลาก', 'พิมพ์'], done: 'เช็กฝีมือเสร็จแล้ว',
     ok: 'คล่องแล้ว', weak: 'ฝึกอันนี้ก่อน', later: 'ฝึกต่อได้', skipped: 'ยังไม่ได้ลอง', start: 'เริ่มที่นี่ดีไหม', pick: 'เลือกด่านเอง', again: 'เช็กใหม่',
-    // หน้าใบพิมพ์ของครู [ชื่อ, คำอธิบาย]
-    teach: 'ใบพิมพ์สำหรับครู', prints: [['บัตรภารกิจ', 'A4 แผ่นเดียว|ตัดแจกได้ 9 ใบ'], ['สมุดหิ่งห้อย', 'A4 พิมพ์สองหน้า|พลิกด้านสั้น พับครึ่ง'],
+    // ใบพิมพ์ในหน้าสำหรับครูและผู้ปกครอง [ชื่อ, คำอธิบาย]
+    prints: [['บัตรภารกิจ', 'A4 แผ่นเดียว|ตัดแจกได้ 9 ใบ'], ['สมุดหิ่งห้อย', 'A4 พิมพ์สองหน้า|พลิกด้านสั้น พับครึ่ง'],
       ['โปสเตอร์ถามวับ', 'A4 แผ่นเดียว|ติดไว้ในห้อง']],
     // บนกระดาษ
     book: { name: 'สมุดหิ่งห้อย', draw: 'วาดหิ่งห้อยของฉันตรงนี้', nick: 'ชื่อเล่น', room: 'ชั้น', real: 'ภารกิจกับคอมจริง',
-      stamp: 'ทำได้แล้ว ให้ครูเซ็นหรือปั๊มในวงกลม',
+      stamp: 'ทำได้แล้ว ให้ผู้ใหญ่เซ็นหรือปั๊มในวงกลม',
       type: 'พิมพ์ 1 นาที', when: ['ครั้งแรก', 'กลางเทอม', 'ท้ายเทอม'], acc: 'แม่นกี่ %', cpm: 'กี่ตัวต่อนาที', log: 'บันทึกของฉัน',
       cols: ['คาบ', 'วันที่', 'ด่าน', 'ดาว', 'พิมพ์แม่น|%', 'ปุ่มที่ควรฝึก', 'วันนี้ชอบ'] }
   };
@@ -1832,6 +1882,20 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     choose: 'ทำอะไรต่อดี เลือกได้เลย', more: 'เก็บดาวเพิ่ม', lack: (n) => `ด่านนี้เหลือดาว ${n} ดวง`, zone: 'ไปโซนต่อไป', to: (n) => `ไปด่าน ${n}`,
     got: 'เก็บดาวครบแล้ว', look: 'ดูดาวที่ได้', full: ['เต็มจอ', 'ออกจากเต็มจอ'], hear: 'ฟังอีกที',
     end: (n) => `จบด่าน ${n} แล้ว`, all: 'ครบทุกด่านแล้ว เก่งมาก'
+  };
+})();
+</script>
+<script>
+// ข้อความของหน้าที่เปิดจากมือถือ หน้าสำหรับครูและผู้ปกครอง และหน้าถามว่าใครเล่น
+(function () {
+  window.Game.text.share = {
+    head: 'เกมนี้เล่นบนคอม', why: 'ใช้เมาส์กับแป้นพิมพ์ เปิดบนคอมนะ', send: 'ส่งลิงก์ไปเปิดบนคอม', sent: 'คัดลอกลิงก์แล้ว', byHand: 'พิมพ์ที่อยู่นี้บนคอม',
+    skip: 'ต่อเมาส์กับแป้นแล้ว เล่นเลย', back: 'กลับ',
+    grown: 'สำหรับครูและผู้ปกครอง', about: ['เกมฝึกใช้คอม', 'สำหรับเด็กประถมที่เพิ่งเริ่ม'],
+    whatHead: 'ได้ฝึกอะไร', what: [['m:left', 'เมาส์'], ['keys', 'แป้นพิมพ์'], ['folder', 'ไฟล์'], ['web', 'อินเทอร์เน็ต']],
+    howHead: 'เริ่มยังไง', phone: 'เปิดบนคอมด้วย Chrome หรือ Edge', how: ['กด เล่นเลย เริ่มที่ด่าน 1', 'โซนละ 5-6 นาที', 'หยุดเมื่อไรก็ได้'],
+    knowHead: 'ควรรู้', know: ['ฟรี ไม่มีโฆษณา ไม่ต้องสมัคร', 'ไม่ถามชื่อจริง ไม่ส่งข้อมูลออก', 'เปิดเสียงที่ปุ่มลำโพงขวาบน'],
+    who: 'ใครเล่นอยู่นะ', same: 'คนเดิม เล่นต่อ', stars: (n) => `${n} ดวง`, fromStart: 'เริ่มใหม่ตั้งแต่ต้น', sum: 'ใบสรุปของฉัน'
   };
 })();
 </script>
@@ -1987,24 +2051,28 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 })();
 </script>
 <script>
-// จำดาวและจุดที่เล่นค้างไว้เฉพาะในคาบ ถ้าเบราว์เซอร์ไม่ให้เก็บ เกมยังเล่นได้ตามปกติ
+// จำดาวและจุดที่เล่นค้างไว้ในเครื่องนี้ เว้นไปนานถามก่อนว่าใครเล่น (S.old) ถ้าเบราว์เซอร์ไม่ให้เก็บ เกมยังเล่นได้ตามปกติ
 (function () {
   const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน yard = ผลในลานซ้อม duo = ดู players.js
     blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, yard: {}, post: null, lesson: null, did: {}, last: 0, check: null,
       opt: { time: 0, read: 0, sound: 0, lang: 0, fingers: 1, mouse: 0, music: 4, fx: 4, voice: 5 } });
   const S = (Game.save = { data: blank() });
+  S.any = () => !!(Object.keys(S.data.at).length || Object.keys(S.data.stars).length || (S.data.post && S.data.post.n));
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;
-    if (d && d.at && d.stars && d.opt && age >= 0 && age < Game.config.saveHours * 36e5) S.data = { ...blank(), ...d, opt: { ...blank().opt, ...d.opt } };
+    if (d && d.at && d.stars && d.opt && age >= 0 && age < Game.config.keepDays * 864e5) {
+      S.data = { ...blank(), ...d, opt: { ...blank().opt, ...d.opt } };
+      // คาบก่อนจบไปแล้ว: เวลาเรียน คู่เล่น บัตรที่ทำ และผลพิมพ์เริ่มนับใหม่ ดาวยังอยู่
+      if (age > Game.config.saveHours * 36e5) { Object.assign(S.data, { lesson: null, duo: null, did: {}, typed: undefined }); S.old = S.any(); } }
   } catch (e) { /* ไม่มีที่เก็บ ใช้ค่าในหน่วยความจำ */ }
   S.write = () => { S.data.t = Date.now(); try { window.localStorage.setItem(KEY, JSON.stringify(S.data)); } catch (e) { /* ข้าม */ } };
   // จุดที่เล่นค้างในโซน (เลขฉาก) null = ลบ
   S.at = (id, n) => { if (n) S.data.at[id] = n; else delete S.data.at[id]; S.write(); };
   // ได้ดาววิธีละหนึ่งดวง
   S.star = (id, way) => { const a = S.data.stars[id] || (S.data.stars[id] = []); if (!a.includes(way)) a.push(way); S.write(); };
-  S.any = () => !!(Object.keys(S.data.at).length || Object.keys(S.data.stars).length || (S.data.post && S.data.post.n));
+  S.same = () => { S.old = false; S.data.kept = 1; S.write(); };
   // เด็กเปลี่ยน แต่คาบยังเดินต่อ
-  S.clear = () => { S.data = { ...blank(), opt: S.data.opt, lesson: S.data.lesson }; S.write(); };
+  S.clear = () => { S.old = false; S.data = { ...blank(), opt: S.data.opt, lesson: S.data.lesson }; S.write(); };
 })();
 </script>
 <script>
@@ -7901,7 +7969,7 @@ window.Game.voices = {
   H.set = (tab) => `${Game.stage.now ? btn('resume', T.goBack, 'play', 'goback') : S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
     T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound)
     + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div>`}</div>${
-    Game.stage.now ? '' : btn('teach', T.lesson.teach, '', 'toteach')}
+    Game.stage.now ? '' : btn('teach', T.share.grown, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน
@@ -11776,8 +11844,8 @@ window.Game.voices = {
       ? T.mouse
       : T.keys}${P.had(n, k) ? ' ' + T.got : ''}" data-pic="had${k}"></i>`).join('')}`).join('');
     const did = Game.lesson.did(), made = Game.sign.now || Game.post.now().town.length;
-    return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${M.title}</div><div class="card sum">
-      <div class="all"><small>${M.stars}</small><i data-star="1"></i><b>${s.stars}</b></div>
+    return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${Game.save.data.kept ? T.share.sum : M.title}</div><div class="card sum">
+      <div class="all"><small>${Game.save.data.kept ? M.all : M.stars}</small><i data-star="1"></i><b>${s.stars}</b></div>
       ${did.length ? `<div class="did"><small>${T.lesson.card}</small>${did.map((n) => `<b role="img" aria-label="${T.lesson.no(n)} ${T.lesson.seen}">${n}</b>`)
     .join('')}</div>` : ''}
       <div class="cells">${s.per.map(cell).join('')}</div><div class="own">${made || !did.length ? '<span data-own></span>'
@@ -13322,7 +13390,8 @@ window.Game.voices = {
   const mini = [() => `<span class="nine">${nums.map((n) => `<i>${Art.mission(n)}</i>`).join('')}</span>`,
     () => `<span class="fold"><i>${nums.map(() => '<u></u>').join('')}</i><i><b data-star="1"></b></i></span>`,
     () => `<span class="six">${T.askCats.map(([, , k]) => `<i style="background:${k}"></i>`).join('')}</span>`];
-  H.teach = () => `${S.sq('set', 'gear', T.setTitle, 'tl')}<div class="hang card goal">${W.teach}</div><div class="teach">${W.prints.map(([t, d], i) => `<button
+  H.teach = () => `${S.sq('set', 'gear', T.setTitle, 'tl')}<div class="hang card goal">${T.share.grown}</div>
+    <div class="card aid">${Game.share.info()}</div><div class="teach">${W.prints.map(([t, d], i) => `<button
     class="btn" data-go="${['sheet:cards', 'sheet:book',
       'poster'][i]}"><span class="thumb">${mini[i]()}</span><b>${t}</b><small>${lines(d)}</small></button>`)
     .join('')}</div>`;
@@ -13446,6 +13515,49 @@ window.Game.voices = {
     return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${same || !M.full(i) ? T.can + a.st.can : W.end(i + 1)}</div><div class="card fin${
       more ? '' : ' one'}">${main}</div>${rail}<div class="foot">${S.btn(`book:${sid}:${z}`, T.zones, 'map')}${Game.lesson.low()
       ? S.btn('card', T.lesson.card, '', 'go topost') : S.btn('post', T.specials[0].n, '', 'hp post topost')}</div>`; };
+})();
+</script>
+<script>
+// เปิดจากมือถือหรือแท็บเล็ตที่ไม่มีเมาส์: บอกให้เปิดบนคอมและส่งลิงก์ให้  หน้านี้อยู่นอกเวที 1280x720 เพราะจอตั้งเล็กเกินไป
+// ข้อมูลสำหรับครูและผู้ปกครองใช้ร่วมกับหน้าใบพิมพ์บนคอม (H.teach)  H.who ถามว่าใครเล่นเมื่อกลับมาหลังเว้นไปนาน
+(function () {
+  const Game = window.Game, Art = window.Art, T = Game.text, W = T.share, K = Game.skills, H = Game.screens.html, C = Game.config, Share = (Game.share = {});
+  const fits = (q) => window.matchMedia(q).matches; let page = null;
+  // จอสัมผัสเป็นหลัก และไม่มีเมาส์ต่ออยู่  โทรศัพท์บางรุ่นมีปากกาจึงบอกว่าชี้ละเอียดได้ ดูขนาดจอประกอบ
+  Share.need = () => fits('(pointer: coarse)') && (!fits('(any-pointer: fine)') || Math.min(screen.width, screen.height) < C.share.phone);
+  const list = (tag, a) => `<${tag}>${a.map((t, i) => `<li><i>${tag === 'ol' ? i + 1 : '✓'}</i>${t}</li>`).join('')}</${tag}>`;
+  Share.info = (phone) => `<div><h3>${W.whatHead}</h3><div class="wh">${W.what.map(([k, t]) => `<span>${K.html(k, 54)}<b>${t}</b></span>`).join('')}</div></div>
+    <div><h3>${W.howHead}</h3>${list('ol', phone ? [W.phone, W.how[0], W.how.slice(1).join(' ')] : W.how)}</div><div><h3>${W.knowHead}</h3>${list('ul', W.know)}</div>`;
+  const btn = (k, t, c) => `<button class="btn ${c || ''}" data-share="${k}">${t}</button>`, near = () => C.site.replace(/^https:\/\/|\/$/g, ''),
+    link = () => `${btn('send', W.send, 'go')}<p class="url">${near()}</p>`;
+  const VIEW = {
+    phone: () => `<div class="tt" role="img" aria-label="${T.name}"></div><div class="pals"><span data-cast="wib:happy:150"></span><span data-cast="wab:happy:150"></span></div>
+      <div class="card slip"><h2>${W.head}</h2><p>${W.why}</p>${link()}${btn('grown', W.grown)}</div><button class="skip" data-share="skip">${W.skip}</button>`,
+    grown: () => `<div class="card slip grown"><h2>${W.grown}</h2><p>${W.about.join('<br>')}</p>${Share.info(true)}${link()}${btn('phone', W.back)}</div>`
+  };
+  const show = (k) => { page.className = 'pg ' + k; page.innerHTML = VIEW[k](); page.scrollTop = 0; K.paint(page);
+    page.querySelectorAll('.tt').forEach((e) => e.append(Art.paperUI.title(T.title, 104, 1280, 226))); };
+  const say = (t) => { const b = page.querySelector('[data-share="send"]'); b.textContent = t; clearTimeout(Share.timer);
+    Share.timer = setTimeout(() => { b.textContent = W.send; }, C.share.said * 1000); };
+  // แอปแชทบางตัวไม่มีหน้าต่างแชร์ ให้คัดลอกแทน ถ้าคัดลอกไม่ได้อีก ที่อยู่เว็บเขียนไว้ใต้ปุ่มแล้ว
+  const copy = () => Promise.resolve().then(() => navigator.clipboard.writeText(C.site)).then(() => say(W.sent), () => say(W.byHand));
+  const send = () => { if (!navigator.share) { copy(); return; }
+    navigator.share({ title: T.name, url: C.site }).catch((e) => { if (e.name !== 'AbortError') copy(); }); };
+  // เบราว์เซอร์ส่งเมาส์หลอกที่มุมจอมาเองหนึ่งครั้งตอนเปิดหน้า จึงนับเฉพาะเมาส์ที่ขยับไปไกลพอ
+  let from = null;
+  const mouse = (e) => { if (e.pointerType !== 'mouse' || !(e.clientX || e.clientY)) return; from = from || [e.clientX, e.clientY];
+    if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > C.share.move) close(); }, stage = document.querySelector('main');
+  function close() { if (!page) return; page.remove(); page = null; stage.inert = false; stage.style.visibility = ''; window.removeEventListener('pointermove', mouse); }
+  Share.open = () => { page = document.createElement('div'); page.setAttribute('role', 'dialog'); page.setAttribute('aria-label', W.head);
+    page.style.setProperty('--grain', document.getElementById('game').style.getPropertyValue('--grain')); document.body.append(page); show('phone');
+    stage.inert = true; stage.style.visibility = 'hidden'; // ซ่อนแต่ไม่เอาออก เวทีจะได้ยังรู้ขนาดตัวเอง
+    page.onclick = (e) => { const b = e.target.closest('[data-share]'), k = b && b.dataset.share; if (k === 'send') send(); else if (k === 'skip') close(); else if (k) show(k); };
+    window.addEventListener('pointermove', mouse); }; // เพิ่งเสียบเมาส์ เข้าเกมให้เลย
+
+  H.who = () => { const n = Object.values(Game.save.data.stars).reduce((a, s) => a + s.length, 0);
+    return `<div class="hang card whose"><h2>${W.who}</h2><div class="ws"><button class="btn go" data-go="same"><span data-cast="wib:happy:150"></span><b>${W.same}</b>${
+      n ? `<em><i data-star="1"></i>${W.stars(n)}</em>` : ''}</button><button class="btn" data-go="fresh"><span class="nobody" aria-hidden="true">?</span><b>${
+      T.fresh}</b><em>${W.fromStart}</em></button></div></div>`; };
 })();
 </script>
 <script>
@@ -13789,7 +13901,7 @@ window.Game.voices = {
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap', sky: 'sx',
+  const SET = { home: 'home', who: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap', sky: 'sx',
     checked: 'sqmap', teach: 'home' }, playing = () => !!Stage.now &&
     ['play',
     'pause', 'done',
@@ -13882,7 +13994,9 @@ window.Game.voices = {
       else show(App.page, arg); if (App.page !== 'home' && (!Stage.now || !Stage.now.desk)) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
     turn: () => { Duo.turn(); show(App.page, arg); }, 
     ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
-    fresh: () => { Game.save.clear(); Game.sign.clear(); News.drop(); show('home'); S.say(ui, T.cleared); },
+    same: () => { Game.save.same(); enter(); },
+    fresh: () => { const asked = App.page === 'who'; Game.save.clear(); Game.sign.clear(); News.drop(); if (asked) { enter(); return; }
+      show('home'); S.say(ui, T.cleared); },
     hear: () => { const was = Game.save.data.opt.sound; Sound.hear(Stage.now); if (!was) knob(); },
     full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
@@ -13898,7 +14012,10 @@ window.Game.voices = {
   document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home');
     else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
+  // ตอบแล้วว่าใครเล่น ไปหน้าที่ลิงก์บอก ไม่มีลิงก์ก็หน้าแรก
+  const enter = () => { if (Game.map.link(location.hash)) follow(); else show('home'); };
   function follow() { // ลิงก์ตรงจุด
+    if (Game.save.old) { if (App.page !== 'who') open('who'); return; }
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; }
     if (l.time) Lesson.link(l.time); if (l.to === 'card') { GO.card(l.no); return; } if (l.to === 'check') { GO.check(); return; }
     // #q21 เปิดทับหน้าเดิม โซนที่เล่นอยู่ไม่หาย แล้วลบเลขออกจากที่อยู่ เปิดลิงก์เดิมซ้ำได้
@@ -14001,7 +14118,7 @@ window.Game.voices = {
   const FONTS = [['Kodchasan', T.name], ['Noto Sans Thai Looped', 'ACPU'], ['Noto Sans Thai Looped', 'คลิก']];
   Promise.all(FONTS.map(([f, t]) => document.fonts.load(`700 24px '${f}'`, t))).catch(() => 0).then(() => {
     game.style.setProperty('--grain', `url(${Art.paperUI.grain()})`); In.init(game); Game.newsPics.load(); aim(); Scene.lite = calm; Scene.load('home'); follow();
-    window.addEventListener('hashchange', follow); App.ready = true; document.documentElement.dataset.ready = 1; last = performance.now();
+    window.addEventListener('hashchange', follow); App.ready = true; if (Game.share.need()) Game.share.open(); document.documentElement.dataset.ready = 1; last = performance.now();
       requestAnimationFrame(frame);
   });
 })();

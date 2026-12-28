@@ -35,11 +35,6 @@
 
 .panel.tight { top: 96px; padding: 14px 44px 26px; } .panel.tight h2 { margin-bottom: 8px; font-size: 38px; } .panel.tight .set { gap: 15px 34px;
   margin-bottom: 22px; }
-.teach { position: absolute; left: 140px; top: 116px; width: 1000px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-.teach .btn { display: block; height: 470px; padding: 18px; text-align: center; } .teach .btn > b { display: block; margin: 12px 0 2px; font-size: 32px;
-  line-height: 1.4; }
-.teach small { display: block; font-size: 25px; line-height: 1.45; } .thumb { display: grid; place-items: center; height: 290px; }
-.thumb > span { display: grid; gap: 8px; padding: 12px; background: #fffdf6; box-shadow: 0 4px 9px rgba(70, 20, 50, .35); } .thumb i { display: block; }
 .thumb .nine { width: 206px; height: 288px; grid-template-columns: repeat(3, 1fr); } .thumb .nine i { display: grid; place-items: center;
   border: 2px dashed #c9b8a4; }
 .thumb .nine svg { width: 54px; height: 34px; } .thumb .six { width: 262px; height: 186px; grid-template-columns: repeat(3, 1fr); } .thumb .six i {
