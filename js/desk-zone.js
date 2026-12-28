@@ -34,6 +34,15 @@
       tasks = def.tasks(cfg.tasks, rnd, desk, !first, set, { way, key, at: Game.save.data.at[key] || 0 }), tail = def.end || C.wait.end,
       word = T.play[id];
     const words = () => { const t = tasks[st.n]; return (typeof t.ask === 'function' ? t.ask() : t.ask) || st.goal; };
+    // ข้อความที่เด็กพิมพ์อยู่เทียบกับที่ต้องพิมพ์: ถูกแล้วสีเขียว ที่เหลือสีแดงเมื่อพิมพ์ผิด  t.part() = [พิมพ์แล้ว, ต้องพิมพ์]
+    const typed = () => { const t = tasks[st.n], p = t.part && t.part(); return p ? p[0] + '|' + ((t.note && t.note()) || '') : ''; };
+    const spell = (say, have, want) => { const at = say.textContent.lastIndexOf(want); if (at < 0 || !have) return; let k = 0;
+      while (k < have.length && have[k] === want[k]) k++;
+      const bad = have.length > k; while (k && /[\u0E31\u0E33-\u0E3A\u0E47-\u0E4E]/.test(want[k] || '')) k--;
+        const all = say.textContent, tag = (s, c) => { const e =
+        document.createElement('span'); e.className = c; e.textContent = s; return e; };
+      say.replaceChildren(all.slice(0, at), tag(want.slice(0, k), 'fine'), tag(want.slice(k), bad ? 'off' : ''), all.slice(at + want.length),
+        have === want ? ' ✓' : ''); };
     const st = { id, sid, z, def, way, set, first, look: null, desk: true, n: Math.min(Game.save.data.at[key] || 0, tasks.length - 1), t: 0, wait: 0,
       hits: 0, phase: 'play', mood: 'normal',
       targets: tasks, goal: word.goal, can: word.can, fresh: true, rest: true, how: '', bursts: [], stuck: 0, offer: false, tip: false, step: 0 };
@@ -57,10 +66,12 @@
       st.wait = end ? cfg.next + tail : cfg.next;
     };
     // โซนที่ไม่มีคำใบ้เอง: ดูว่าทำถึงขั้นไหนแล้ว ติดนานค่อยขึ้นปุ่มให้ขอ
-    const quiet = (dt) => { const k = task().step(); if (k !== st.step) { if (k > st.step) { st.bursts.push(st.t); Game.sound.hit(); } st.step = k; st.stuck = 0;
+    const quiet = (dt) => { const k = task().step(); if (k !== st.step) { if (k > st.step) { st.bursts.push(st.t); Game.sound.hit(); } st.step = k;
+      st.stuck = 0;
       st.offer = st.tip = false;
       st.fresh = true; } if (task().met()) { Desk.mark(null); st.bursts.push(st.t); st.fresh = true; win(); return; }
       st.stuck += dt; if (st.stuck > C.sign.clue && !st.offer && !st.tip) st.offer = st.fresh = true; Desk.mark(st.tip ? spot() : null); };
+    st.spot = () => (shut() || !Desk.full() ? null : spot()); // ของที่ต้องทำตอนนี้ ใช้ในการ์ดของใหม่
     st.clue = () => { st.tip = st.fresh = true; st.offer = false; };
     tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(desk); Desk.on = act;
     const begin = () => { if (task().begin) task().begin(); }; begin();
@@ -69,7 +80,7 @@
       if (a && a.blur) a.blur(); st.opened = st.fresh = true; Hint.reset(); };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
-      if (st.phase === 'play' && words() !== st.said) st.fresh = true; // ข้อความเปลี่ยนตามขั้นที่ทำถึง
+      if (st.phase === 'play' && (words() !== st.said || typed() !== st.typed)) st.fresh = true; // ข้อความเปลี่ยนตามขั้นที่ทำถึง
       if (def.tick && st.phase === 'play') def.tick(st, dt); if (def.quiet) { if (st.phase === 'play' && Desk.full()) quiet(dt); }
       else if (st.phase === 'play' && Desk.full() && !shut()) { Hint.update(dt); if (once) { once = Math.max(0, once - dt); if (!once) Hint.miss(); }
         const h = Hint.state(); Desk.mark(h.miss || h.blink || (task().show && task().show()) ? spot() : null); }
@@ -107,7 +118,7 @@
         left ? 'left' : 'right', task().tip(), ''); }
       else if (at && task().how) U.putMouse(c,
         at.x + (at.x > (task().how() === 'left' ? 1150 : 1000) ? -1 : 1) * (at.r + (task().to && task().to() ? 116 : 76)), at.y,
-        0.95, at.low ? 'wheel' : task().how()); // ภาพเมาส์บอกท่าที่ถูก
+        0.95, at.low ? (at.low > 0 ? 'wheeldown' : 'wheelup') : task().how()); // ภาพเมาส์บอกท่าที่ถูก
       if (st.phase === 'play' && Desk.full() && task().to && task().to() && !shut() && (def.quiet ? st.tip : (first && !st.n) || Hint.state().trail)) road(c);
       st.bursts = st.bursts.filter((b) => { const a = (st.t - b) / 0.8; if (a < 1) G.burst(c, st.star, 42, 14, a); return a < 1;
         });
@@ -119,7 +130,10 @@
       const t = task(), pic = ui.querySelector('.pic'), role = ui.querySelector('.role'), hide = shut();
       role.hidden = !duo.two() || !!def.pair; if (def.pair) Desk.pair(duo.two() && st.phase === 'play' ? def.pair(st).rows : null, def.pair(st).lamps);
       ui.querySelector('.help').hidden = !st.offer; const say = ui.querySelector('.say');
-      say.hidden = pic.hidden = hide; say.textContent = st.said = words();
+      say.hidden = pic.hidden = hide; say.textContent = st.said = words(); const part = !hide && st.phase === 'play' && t.part && t.part(); st.typed = typed();
+      if (part) spell(say, ...part); const tip = (st.phase === 'play' && !hide && t.note && t.note()) || '', scr = ui.querySelector('.scr');
+        let e = scr.querySelector('.dtip');
+      if (tip && !e) { e = document.createElement('div'); e.className = 'card dtip'; scr.append(e); } if (e) { e.hidden = !tip; e.textContent = tip; }
       if (!role.hidden) { role.classList.toggle('keys', hide); role.innerHTML = `<b>${hide ? T.duo.who(duo.who().keys, T.keys) : T.duo.who(duo.who().mouse,
         T.mouse)}</b>${hide ? `<span class="open"><kbd>Space</kbd>${T.duo.sign}</span>` : ''}`; }
       pic.innerHTML = t.pic ? Art.deskIcons[t.pic] : '';

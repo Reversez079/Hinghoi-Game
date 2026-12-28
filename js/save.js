@@ -1,7 +1,8 @@
 // จำดาวและจุดที่เล่นค้างไว้เฉพาะในคาบ ถ้าเบราว์เซอร์ไม่ให้เก็บ เกมยังเล่นได้ตามปกติ
 (function () {
   const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน yard = ผลในลานซ้อม duo = ดู players.js
-    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, yard: {}, post: null, opt: { read: 0, sound: 0, lang: 0, fingers: 1 } });
+    blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, yard: {}, post: null, lesson: null, did: {}, last: 0, check: null,
+      opt: { time: 0, read: 0, sound: 0, lang: 0, fingers: 1 } });
   const S = (Game.save = { data: blank() });
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;
@@ -13,5 +14,6 @@
   // ได้ดาววิธีละหนึ่งดวง
   S.star = (id, way) => { const a = S.data.stars[id] || (S.data.stars[id] = []); if (!a.includes(way)) a.push(way); S.write(); };
   S.any = () => !!(Object.keys(S.data.at).length || Object.keys(S.data.stars).length || (S.data.post && S.data.post.n));
-  S.clear = () => { S.data = { ...blank(), opt: S.data.opt }; S.write(); };
+  // เด็กเปลี่ยน แต่คาบยังเดินต่อ
+  S.clear = () => { S.data = { ...blank(), opt: S.data.opt, lesson: S.data.lesson }; S.write(); };
 })();

@@ -94,7 +94,8 @@
   // จุดกลางของไอคอนเป็นพิกัดเกม ใช้กับคำใบ้และบอต
   const find = (id) => pc && [...pc.querySelectorAll('[data-id]')].find((e) => e.dataset.id === id && e.offsetParent);
   Desk.at = (id) => { const e = find(id); if (!e) return null; const r = e.getBoundingClientRect(), g = layer.getBoundingClientRect(), k = 1280 / g.width;
-    const f = e.closest('.files'), low = f ? r.top + r.height * 0.7 > f.getBoundingClientRect().bottom : false; // low = ต้องเลื่อนลงก่อนจึงเห็น
+    const f = e.closest('.files'), q = f && f.getBoundingClientRect(); // low = ต้องเลื่อนก่อนจึงเห็น 1 เลื่อนลง -1 เลื่อนขึ้น 0 เห็นอยู่
+    const low = !q ? 0 : r.top + r.height * 0.7 > q.bottom ? 1 : r.top + r.height * 0.3 < q.top ? -1 : 0;
     return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, r: (r.width / 2) * k, low }; };
   Desk.where = (e) => { const r = e.getBoundingClientRect(), g = layer.getBoundingClientRect(), k = 1280 / g.width;
     return { x: (r.left + r.width / 2 - g.left) * k, y: (r.top + r.height / 2 - g.top) * k, w: r.width * k, h: r.height * k }; };
@@ -143,11 +144,13 @@
   }
   function right(e) {
     e.preventDefault(); const b = e.target.closest('[data-id]:not(.x)'); tell('right', b && b.dataset.art, { id: b && b.dataset.id });
-    const list = b && opt.fileMenu ? opt.fileMenu.map((k) => [T.files[k], () => { if (k === 'open') b.run(); else tell('file', b.dataset.art,
+    const list = b && opt.fileMenu && (!opt.menuFor || b.matches(opt.menuFor)) ? opt.fileMenu.map((k) => [T.files[k], () => { if (k === 'open') b.run();
+      else if (k === 'name' && opt.files) Desk.rename(b); else tell('file', b.dataset.art,
       { id: b.dataset.id, act: k }); }, k]) : e.target === pc && (opt.menu || []).map(([art, name, id]) => [I[art] + name, () => tell('menu', art, { id }),
         id]);
     ctx.hidden = true; if (!list || !list.length) return; if (b) { unpick(b.parentNode); b.classList.add('sel'); } ctx.textContent = '';
-    list.forEach(([html, fn, k]) => { const i = add(ctx, 'button', '', html); i.dataset.act = k; i.onclick = () => { ctx.hidden = true; fn(); }; });
+    list.forEach(([html, fn, k]) => { const i = add(ctx, 'button', '', html); i.dataset.act = k; if (typeof k === 'string') i.dataset.id = 'menu:' + k;
+      i.onclick = () => { ctx.hidden = true; fn(); }; });
     const [x, y] = spot(e); toggle(false); ctx.hidden = false; ctx.style.left = Math.min(W - 340, x) + 'px'; ctx.style.top = Math.min(FLOOR - 20
       - list.length * 50, y) + 'px';
   }

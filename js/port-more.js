@@ -159,7 +159,7 @@
   const bit = (c, st, i, x, y, s) => { c.save(); c.translate(x - s / 2, y - s / 2); c.drawImage(whole(st), (i % 2) * 224, (i > 1) * 224, 224, 224, 0, 0, s, s);
     c.lineWidth = 4; c.strokeStyle = '#fff6e2'; B(0, 0, s, s, 6)(c); c.stroke(); c.restore(); };
   const here = (st) => st.targets.find((t) => t.p === st.page && !t.done), pos = (t) => [F[0] + t.px, FY + 176];
-  S.rules.chart = { ...web, warm: (c, kit, list, st) => { whole({ ...st, kit }); Port.isle(c, kit.site, 0, 0, 1); kit.pages.forEach((p) =>
+  S.rules.chart = { ...web, warm: (c, kit, list, st) => { if (!V.draft) whole({ ...st, kit }); Port.isle(c, kit.site, 0, 0, 1); kit.pages.forEach((p) =>
     Web.kinds[p][2].forEach((w) => S.pic(c, w, 0, 0, 90))); },
     begin: (st) => { st.page = ''; st.roll = st.slid = 0; st.want = (p) => st.targets.some((t) => t.p === p && !t.done); S.goal(st, Game.text.play.s7z2.pic); },
     focus: (st, t) => { const q = here(st) || t; return toward(st, q.p, q.row) || { x: pos(q)[0], y: pos(q)[1], r: 62, word: T.toMap, how: 'hold',

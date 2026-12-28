@@ -22,10 +22,6 @@
 .enough { position: absolute; right: 116px; top: 14px; min-height: 68px; font-size: 29px; padding: 2px 22px; }
 .task .enough { position: static; min-height: 58px; }
 .stampbook { position: absolute; left: 188px; top: 98px; }
-/* ปุ่มไปรษณีย์ในหน้าจบโซน อยู่มุมขวาบนของการ์ดแบบฝึก */
-.topost { position: absolute; left: 960px; top: 115px; z-index: 1; width: 214px; height: 54px; min-height: 0; padding: 0 16px 0 4px;
-  gap: 2px; font-size: 27px; }
-.topost canvas { width: 54px; height: 54px; }
 
 .order { list-style: none; counter-reset: n; margin: 0; padding: 14px 14px 0 18px; font-size: 25px; line-height: 1.35; color: #1d2433; }
 .order li { counter-increment: n; position: relative; padding: 9px 36px 9px 34px; border-bottom: 1px solid #e3e7f0; }

@@ -1,0 +1,24 @@
+/* การ์ดของใหม่ (js/news.js) */
+.dim { position: absolute; inset: 0; background: rgba(20, 8, 48, .55); }
+.nw { position: absolute; left: 150px; top: 96px; width: 980px; height: 520px; }
+.nw h2 { margin: 0; font-size: 50px; line-height: 84px; text-align: center; }
+.nw .new { position: absolute; left: 28px; top: 22px; padding: 2px 18px; font-size: 26px; line-height: 40px; color: #fff; border-radius: 14px; background: #d9493d; }
+.nw .whom { position: absolute; right: 28px; top: 22px; padding: 2px 18px; font-size: 26px; line-height: 40px; border-radius: 14px; background: #ffd86a; }
+.nw .whom.k { background: #9adcf4; }
+.pz { position: absolute; top: 88px; } .pz canvas { display: block; }
+.pz b { position: absolute; padding: 0 16px; font-size: 30px; line-height: 46px; color: #fff6e2; white-space: nowrap; border-radius: 11px;
+  background: linear-gradient(#3fb3ae, #14686f); box-shadow: 0 0 0 3px var(--gold), 0 5px 10px rgba(20, 4, 44, .5); }
+.pz b[hidden] { display: none; }
+.pz b::after { content: ''; position: absolute; border: 13px solid transparent; }
+.pz .pD::after { left: 50%; margin-left: -13px; top: 100%; border-top-color: #1c7a78; } .pz .pU::after { left: 72%; bottom: 100%; border-bottom-color: #2a9a92; }
+.pz .pR::after { left: 100%; top: 10px; border-left-color: #1c7a78; } .pz .pL::after { right: 100%; top: 10px; border-right-color: #1c7a78; }
+.pz .hop, .do .hop { animation: hop .45s; } @keyframes hop { 30%, 70% { transform: translateY(-10px); } 50% { transform: none; } }
+.pz .hot { position: absolute; border-radius: 12px; box-shadow: 0 0 0 6px #ffcf4a, 0 0 0 9px #b8602a; animation: beat 1s infinite; }
+.pz .hot[hidden] { display: none; } @keyframes beat { 50% { box-shadow: 0 0 0 11px #ffcf4a, 0 0 0 14px #b8602a; } }
+.do { position: absolute; left: 20px; right: 20px; top: 418px; display: flex; justify-content: center; align-items: center; gap: 26px; }
+.do p { margin: 0; font-size: 38px; line-height: 1.5; white-space: nowrap; } .do small { font-size: 28px; color: #8f3f2a; white-space: nowrap; }
+.lights { display: flex; gap: 14px; }
+.lights i { width: 42px; height: 42px; border-radius: 50%; background: #dcc6c0; box-shadow: inset 0 0 0 4px #b98f80; }
+.lights i.on { background: #ffd23c; box-shadow: inset 0 0 0 4px #e08a2a, 0 0 18px #ffd23c; }
+.btn.nskip { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; min-height: 58px; font-size: 27px; } .btn.nskip[hidden] { display: none; }
+.anews { position: absolute; left: 876px; top: 632px; width: 388px; min-height: 58px; padding: 0 10px; font-size: 25px; }

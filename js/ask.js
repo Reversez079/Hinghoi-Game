@@ -28,6 +28,9 @@
   // ---- หน้าเลือกคำถาม
   const back = () => (real() ? W.back : W.back0), out = () => S.sq('unask', real() ? 'play' : 'home', back(), 'tl');
   const boxes = () => [0, 1].map((i) => `<i>${A.num[i] || ''}</i>`).join('');
+  // ดูการ์ดของใหม่ของสิ่งที่กำลังใช้อยู่ซ้ำ
+  const news = () => { const k = !A.on && Game.news.about(Game.stage.now); return k ? S.btn('news:' + k, `${T.news.again}: ${T.news[k][0]}`, '',
+    'anews nav') : ''; };
   H.ask = () => { const near = A.near(); if (!A.cat) A.cat = String(near[0] || 1)[0];
     return `${out()}${S.sound()}<div class="hang card goal">${W.goal}</div>
       <div class="acats">${T.askCats.map(([n, t, k]) => `<button class="btn${n === A.cat ? ' on' : ''}" data-go="askcat:${n}" aria-pressed="${n === A.cat}"
@@ -37,7 +40,7 @@
       </div><div class="card anum"><b>${W.number}</b><div class="abox" role="status" aria-label="${W.box}">${boxes()}</div>
       <div class="akeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => `<button data-go="asknum:${n}">${n}</button>`).join('')}<button class="del"
       data-go="askdel" aria-label="${W.del}">⌫</button></div>${S.btn('askgo', W.go, '', 'nav')}</div>
-      ${S.btn('poster', W.poster, '', 'aposter')}`; };
+      ${S.btn('poster', W.poster, '', 'aposter')}${news()}`; };
   const ink = () => { const e = document.querySelector('#ui .abox'); if (e) e.innerHTML = boxes(); };
   A.type = (n) => { A.num = A.num.length > 1 ? String(n) : A.num + n; ink(); };
   A.del = () => { A.num = A.num.slice(0, -1); ink(); };

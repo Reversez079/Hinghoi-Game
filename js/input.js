@@ -77,7 +77,8 @@
     window.addEventListener('blur', () => { if (win && !win.done && !win.other) swap('win'); win = null; I.button = ''; I.keys.clear(); });
     ['contextmenu', 'dragstart'].forEach((n) => window.addEventListener(n, (e) => e.preventDefault()));
     // กันเผลอซูมหน้าเว็บด้วย Ctrl กับล้อ
-    window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); else call('wheel', { x: I.tip.x, y: I.tip.y, dy: e.deltaY * (e.deltaMode === 1 ? 33 : 1) }); // บางเบราว์เซอร์ส่งเป็นบรรทัด
+    window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); else call('wheel', { x: I.tip.x, y: I.tip.y,
+      dy: e.deltaY * (e.deltaMode === 1 ? 33 : 1) }); // บางเบราว์เซอร์ส่งเป็นบรรทัด
       },
       { passive: false });
     window.addEventListener('keydown', (e) => {

@@ -18,7 +18,8 @@
       ...k); B(x, y, w, h, r)(c); c.fill();
   };
   function mouse(c, x, y, s, how) {
-    const hot = '#d9493d', roll = /^wheel/.test(how); c.save(); c.translate(x, y); c.scale(s, s); Q.curve(c, [0, -56, 2, -92, 40, -70, 34, -92], 7, '#8a5430'); P(c, B(-40, -58, 80,
+    const hot = '#d9493d', roll = /^wheel/.test(how); c.save(); c.translate(x, y); c.scale(s, s); Q.curve(c, [0, -56, 2, -92, 40, -70, 34, -92], 7,
+      '#8a5430'); P(c, B(-40, -58, 80,
       116, 40), g(c, 0, -58, 0, 58, '#ffffff', '#cdbbd8'), 8);
     const btn = (e) => (q) => { q.beginPath(); q.moveTo(e * 2, -56); q.arcTo(e * 38, -56, e * 38, -18, 36); q.lineTo(e * 38, -6); q.lineTo(e * 2, -6);
       q.closePath(); }; const L = how === 'left' || how === 'hold' || how === 'double';
@@ -97,7 +98,8 @@
   const bake = (key, w, h, fn) => { if (baked[key]) return baked[key]; const [v, c] = Q.canvas(w, h); c.translate(w / 2, h / 2); fn(c);
     return (baked[key] = v); };
   U.drop = () => { baked = {}; };
-  U.put = (c, key, w, h, x, y, s, fn) => { s = s || 1; c.drawImage(bake(key, w, h, fn), Math.round(x - (w * s) / 2), Math.round(y - (h * s) / 2), w * s,
+  U.put = (c, key, w, h, x, y, s, fn) => { if (V.draft) return; s = s || 1; c.drawImage(bake(key, w, h, fn), Math.round(x - (w * s) / 2),
+    Math.round(y - (h * s) / 2), w * s,
     h * s); };
   U.putSign = (c, x, y, side, word, how) => U.put(c, ['sign', side, word, how].join(), 860, 240, x, y, 1, (d) => sign(d, 0, 0, side, word, how));
   // down = ปุ่มที่เด็กกดอยู่ตอนนี้ (left right) ปุ่มที่กดยุบและเข้มลง

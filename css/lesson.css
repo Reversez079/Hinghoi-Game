@@ -1,0 +1,92 @@
+/* เวลาในคาบ บัตรภารกิจ เช็กฝีมือ และใบพิมพ์ของครู */
+.jar { position: absolute; right: 108px; top: 4px; width: 78px; height: 96px; pointer-events: none; } .jar svg { display: block; width: 100%; height: 100%; }
+.task .jar { position: static; flex: none; width: 60px; height: 74px; }
+/* หน้าที่มีปุ่มพอแค่นี้หรือข้าม โคมย้ายไปซ้าย ไม่เบียดป้ายงาน */
+.scr:has(> .enough) .jar { right: auto; left: 196px; }
+.veil { position: absolute; inset: 0; z-index: 7; background: rgba(20, 8, 44, .55); }
+.invite { top: 130px; padding: 24px 60px 34px; text-align: center; } .invite h2 { margin: 0; font-size: 42px; line-height: 1.45; } .invite p {
+  margin: 0 0 12px; font-size: 30px; }
+.invite .big svg { display: block; width: 118px; height: 146px; margin: 0 auto 24px; }
+
+.mpic { display: block; }
+.mission { position: absolute; left: 180px; top: 112px; width: 920px; height: 396px; padding: 22px 34px; display: grid; grid-template-columns: 420px 1fr;
+  gap: 34px;
+  align-items: center; }
+.mission .mpic { width: 420px; height: 280px; padding: 10px; background: #fff8e4; border-radius: 16px; box-shadow: inset 0 0 0 3px #e8c89a; }
+.mission h2 { margin: 6px 0 12px; font-size: 41px; line-height: 1.45; } .mission small { font-size: 28px; color: #c9502c; }
+.mnums { position: absolute; left: 0; right: 0; top: 536px; display: flex; gap: 16px; justify-content: center; } .mnums .btn { width: 64px; min-height: 58px;
+  padding: 0; }
+.mnums .ok::after { content: '✓'; position: absolute; right: -2px; top: -18px; width: 32px; height: 32px; font-size: 24px; line-height: 32px;
+  border-radius: 50%;
+  color: #fff; background: #2f8a5a; }
+.mgo { position: absolute; left: 0; right: 0; top: 630px; display: flex; gap: 26px; justify-content: center; } .mgo .btn { min-height: 66px;
+  min-width: 220px; }
+
+.steps { display: flex; gap: 9px; margin: 0 6px 0 4px; } .steps i { width: 26px; height: 26px; border-radius: 50%; background: #d9c3b4; }
+.steps .on { background: #ffb03a; box-shadow: 0 0 0 3px #c9502c; } .steps .ok { background: #3f9a68; }
+.checked { position: absolute; left: 170px; top: 112px; width: 940px; padding: 26px 34px 32px; } .checked .four { display: grid;
+  grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.checked .four > div { padding: 14px 4px 12px; text-align: center; border-radius: 14px; background: #fff8e4; box-shadow: inset 0 0 0 3px #e8c89a; }
+.checked .four > .to { background: #ffe49a; box-shadow: inset 0 0 0 5px #ffb03a; } .checked canvas { width: 130px; height: 110px; margin: 0 auto; }
+.checked b { display: block; font-size: 30px; } .checked small { display: block; font-size: 26px; color: #8a4a3a; } .checked .ok small { color: #23724a; }
+.checked .to small { color: #b0452a; } .checked .next { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 30px;
+  font-size: 33px; }
+.checked .next .btn { font-size: 34px; min-height: 72px; }
+
+.panel.tight { top: 96px; padding: 14px 44px 26px; } .panel.tight h2 { margin-bottom: 8px; font-size: 38px; } .panel.tight .set { gap: 15px 34px;
+  margin-bottom: 22px; }
+.teach { position: absolute; left: 140px; top: 116px; width: 1000px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.teach .btn { display: block; height: 470px; padding: 18px; text-align: center; } .teach .btn > b { display: block; margin: 12px 0 2px; font-size: 32px;
+  line-height: 1.4; }
+.teach small { display: block; font-size: 25px; line-height: 1.45; } .thumb { display: grid; place-items: center; height: 290px; }
+.thumb > span { display: grid; gap: 8px; padding: 12px; background: #fffdf6; box-shadow: 0 4px 9px rgba(70, 20, 50, .35); } .thumb i { display: block; }
+.thumb .nine { width: 206px; height: 288px; grid-template-columns: repeat(3, 1fr); } .thumb .nine i { display: grid; place-items: center;
+  border: 2px dashed #c9b8a4; }
+.thumb .nine svg { width: 54px; height: 34px; } .thumb .six { width: 262px; height: 186px; grid-template-columns: repeat(3, 1fr); } .thumb .six i {
+  border-radius: 7px; opacity: .75; }
+.thumb .fold { width: 262px; height: 186px; grid-template-columns: 1fr 1fr; } .thumb .fold i { display: grid; place-items: center;
+  grid-template-columns: repeat(3, 1fr); }
+.thumb .fold i + i { grid-template-columns: 1fr; border-left: 2px dashed #c9b8a4; } .thumb u { width: 28px; height: 28px; border: 2px solid #b08a78;
+  border-radius: 50%; }
+.thumb .fold canvas { width: 84px; height: 84px; }
+
+.sum .did { position: absolute; right: 26px; min-width: 382px; top: 16px; display: flex; align-items: center; gap: 7px; } .sum .did small { margin-right: 6px; }
+.sum .did b { width: 36px; height: 36px; font-size: 25px; line-height: 36px; text-align: center; border-radius: 50%; color: #fff; background: #2f8a5a; }
+.sum .own .mpic { width: 330px; height: 195px; margin: 0 auto; }
+
+/* กระดาษ A4: มีเฉพาะตอนสั่งพิมพ์ ใช้หมึกน้อย พิมพ์ขาวดำได้ */
+.prints { display: none; }
+@page cards { size: A4 portrait; margin: 0; }
+@page book { size: A4 landscape; margin: 0; }
+@media print {
+  body:has(.prints) .stage { display: none; } body:has(.prints) { margin: 0; background: #fff; }
+  .prints { display: block; color: #3a1a24; font: 600 4.6mm/1.45 'Noto Sans Thai Looped', sans-serif; print-color-adjust: exact;
+    -webkit-print-color-adjust: exact; }
+  .prints * { box-sizing: border-box; } .prints :is(h1, h2, h3, b, p) { margin: 0; } .prints :is(h1, h2, h3, b) {
+    font-family: Kodchasan, 'Noto Sans Thai Looped', sans-serif; }
+  .a4 { display: grid; overflow: hidden; break-after: page; } .a4:last-child { break-after: auto; }
+  .pcards { page: cards; width: 210mm; height: 296mm; padding: 7mm; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+  .pcards > div { border: .3mm dashed #999; padding: 4mm; display: flex; flex-direction: column; text-align: center; }
+  .pcards h3 { display: flex; align-items: center; gap: 2mm; font-size: 5mm; } .pcards h3 i { width: 8mm; height: 8mm; font-style: normal; line-height: 7mm;
+    text-align: center;
+    border: .6mm solid #6b2f3c; border-radius: 50%; }
+  .pcards .mpic { width: 100%; height: 37mm; margin: 2mm 0; } .pcards b { flex: 1; font-size: 5.6mm; }
+  .pcards small { display: flex; justify-content: flex-end; align-items: center; gap: 2mm; font-size: 4mm; }
+  .pcards small::after { content: ''; width: 11mm; height: 11mm; border: .5mm solid #777; border-radius: 50%; }
+  .pbook { page: book; width: 297mm; height: 209mm; grid-template-columns: 1fr 1fr; } .pbook > div { padding: 9mm 10mm; } .pbook > div + div {
+    border-left: .2mm dashed #bbb; }
+  .pbook h2 { font-size: 6.4mm; } .pbook table { width: 100%; border-collapse: collapse; } .pbook :is(th, td) { padding: .6mm; text-align: center;
+    border: .3mm solid #777; }
+  .pbook th { font-size: 3.9mm; line-height: 1.3; background: #f3eee2; } .pbook .fast { margin-top: 2mm; } .pbook .fast td { width: 23mm; height: 12mm; }
+  .pbook .nine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 3mm 0 6mm; }
+  .pbook .nine div { padding: 2mm 1mm; font-size: 4.1mm; line-height: 1.4; text-align: center; border: .4mm solid #777; border-radius: 3mm; }
+  .pbook .nine b { display: block; font-size: 4.6mm; } .pbook .nine div::after { content: ''; display: block; width: 15mm; height: 15mm;
+    margin: 1.5mm auto 0; border: .5mm solid #777;
+    border-radius: 50%; }
+  .cover { text-align: center; } .cover h1 { margin-top: 6mm !important; font-size: 13mm; line-height: 1.5; } .cover h2 { font-size: 7mm; }
+  .cover .draw { height: 100mm; margin: 6mm 4mm 2mm; padding-top: 3mm; color: #777; border: .6mm dashed #999; border-radius: 6mm; }
+  .cover p { height: 12mm; padding-top: 4.5mm; text-align: left; border-bottom: .4mm solid #777; }
+  .log h2 { margin-bottom: 2mm; } .log td { height: 20.4mm; } .log table { table-layout: fixed; } .log th:nth-child(-n+4) { width: 13mm; }
+    .log th:nth-child(2) { width: 19mm; }
+  .log th:nth-child(5) { width: 18mm; } .log th:nth-child(6) { width: 26mm; }
+}

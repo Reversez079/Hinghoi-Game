@@ -118,7 +118,7 @@
       bot: () => { const to = step(), p = Desk.at(to), menu = Desk.pc.querySelector('.ctx:not([hidden]) [data-act=del]'); if (!p) return null;
         if (menu) { const r = Desk.where(menu); return [{ do: 'click', x: r.x, y: r.y }];
           } const w = p.low && Desk.where(Desk.pc.querySelector('.win.act .files'));
-        if (w) return [{ do: 'wheel', x: w.x, y: w.y, dy: 200 }];
+        if (w) return [{ do: 'wheel', x: w.x, y: w.y, dy: p.low * 200 }];
         return [{ do: how() === 'right' ? 'right' : 'dblclick', x: p.x, y: p.y }]; } }; };
 
   Game.stage.add('s2', {
@@ -136,7 +136,7 @@
           look: (c) => { ledge(c); mole(c, 'awake', 0, 8, 156); }, icon: (c, on) => { c.globalAlpha = on ? 1 : 0.4; c.scale(0.8, 0.8); D.parcel(0)(c); } },
         dark: { layout: (sizes, avoid, rnd, n, set) => stops({ len: 3, size: sizes[0] }, rnd, n, set).list, duo: 'beam', above: snore,
           beam: (st) => ({ x: L.x, y: F[0] + ((F[2] - F[0]) * st.lift.y) / 2 - 64, r: Game.config.zones.s2z2.dark.light[Game.rounds.level('s2z2')] }),
-          holes: [[L.gear[0] + 40, L.gear[1], 132]] } }, keep: true, layout: tower, leave: 'down', icon, // keep = เป้าลองเองไม่ต้องย้ายมากลางจอ
+          holes: [[L.gear[0], L.gear[1], 150]] } }, keep: true, layout: tower, leave: 'down', icon, // keep = เป้าลองเองไม่ต้องย้ายมากลางจอ
         kinds: 2, look: (c, k, kind) => { const x = kind ? 72 : -72; ledge(c); Q.line(c, [[x, -56], [x, -40]], 4, '#e8c890'); c.save(); c.translate(x, -24);
           c.scale(0.42, 0.42); D.lamp(c, k === 'on'); c.restore(); if (k !== 'on') mole(c, 'sleep', 0, 16, 132); }, // โคมของชั้นแขวนอยู่ก่อนแล้ว
         props: [{ art: 'shaft', x: 0, z: 1.12, k: 1.12, h: 440 }, { art: 'toolrack', x: -470, z: 1.95, at: 0.3 }],

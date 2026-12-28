@@ -14,8 +14,9 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   const off = async () => { const p = await open({ hash: '#s1z3', init: spy }); await onPage(p, 'play'); await bot(p); const h = await get(p);
     need(!h.ctx && !h.wake, 'ปิดเสียงต้องไม่สร้างเครื่องเสียง ' + JSON.stringify(h)); await bye(p); };
   // กดปุ่มลำโพงเปิดและปิด เพลงตามหน้า และเสียงครบทั้งโซน
-  const zone = async () => { const p = await open({ speed: 2, init: spy }); await onPage(p, 'home'); await press(p, 'map:1'); await onPage(p, 'map');
-    await press(p, 'sound'); await mode(p, 'full', 'แผนที่'); need((await get(p)).press, 'กดปุ่มต้องมีเสียง'); await press(p, 'book:s1'); await onPage(p, 'book');
+  const zone = async () => { const p = await open({ speed: 2, init: spy }); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map');
+    await press(p, 'sound'); await mode(p, 'full', 'แผนที่'); need((await get(p)).press, 'กดปุ่มต้องมีเสียง'); await press(p, 'book:s1');
+      await onPage(p, 'book');
     await press(p, 'zone:s1:3'); await press(p, 'play:s1:3:main'); await onPage(p, 'play'); await mode(p, 'lite', 'ด่านเมาส์');
     await until(p, () => window.Game.scene.open > 0.97 && window.Game.stage.now.bot()); await DO.click(p, { x: 200, y: 600 }); { const h = await get(p);
       need(h.near === 1, 'คลิกพลาดต้องมีเสียงขำหนึ่งครั้ง ' + JSON.stringify(h)); }
@@ -23,10 +24,12 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     const hits = await p.evaluate(() => window.Game.stage.now.targets.length); await bot(p); const h = await get(p);
     need(h.wake >= hits && h.clear >= 3 && h.star === 1 && h.curtain, 'จบโซนเสียงไม่ครบ ' + JSON.stringify(h)); await mode(p, 'full', 'หน้าจบโซน');
     await press(p, 'sound'); await until(p, () => window.made[0].state === 'suspended', null, 5000).catch(() => need(false, 'ปิดแล้วเครื่องเสียงต้องหยุด'));
-    const was = (await get(p)).press; await press(p, 'zone:s1:1'); const end = await get(p); need(end.press === was && !end.ctx.includes(','), 'ปิดแล้วยังมีเสียง');
+    const was = (await get(p)).press; await press(p, 'book:s1:3'); await onPage(p, 'book'); await press(p, 'zone:s1:1'); const end = await get(p);
+      need(end.press === was && !end.ctx.includes(','), 'ปิดแล้วยังมีเสียง');
     await bye(p); };
   // โซนพิมพ์ไม่มีเพลง พิมพ์ถูก ผิด และจบคำเสียงต่างกัน
-  const type = async () => { const p = await loud('#s4z1'); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot() && window.Game.scene.open > 0.97);
+  const type = async () => { const p = await loud('#s4z1'); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot() &&
+    window.Game.scene.open > 0.97);
     await mode(p, '', 'โซนพิมพ์'); await p.evaluate(() => { const c = window.Game.stage.now.w.ch[0] === 'q' ? 'KeyZ' : 'KeyQ'; document.body.dispatchEvent(
       new KeyboardEvent('keydown', { code: c, key: c === 'KeyQ' ? 'ๆ' : 'ผ', bubbles: true })); }); let h = await get(p);
     need(h.off === 1 && !h.near, 'พิมพ์ผิดต้องมีเสียงทึบอย่างเดียว ' + JSON.stringify(h)); await bot(p); h = await get(p);
@@ -40,7 +43,8 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   // เสียงพูด: มีไฟล์ก็พูดพร้อมป้าย ออกจากโซนแล้วหยุด ไฟล์เสียแล้วเกมไม่พัง
   const voice = async () => { const p = await loud('', 4); await onPage(p, 'home'); await p.evaluate(() => { const n = 4000, b = new Uint8Array(44 + n * 2),
       d = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true);
-      w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true);
+      w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true);
+        d.setUint32(28, 16000, true);
       d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true); const u = 'data:audio/wav;base64,' + btoa(
         String.fromCharCode(...b)); window.Game.voices = { s1z1: u, 's1z1-move': u, s1z3: 'data:audio/wav;base64,AAAA' };
       window.location.hash = '#s1z1-move'; });

@@ -57,6 +57,6 @@
   Art.stories = [...Object.keys(PAL), ...Object.keys(THING), ...Object.keys(FRIEND)];
   const make = (w) => cut[w] || (cut[w] = V.cutout(200, 200, 100, 180, (c) => { if (PAL[w]) pal(w)(c); else if (THING[w]) { c.translate(0, -52); THING[w](c); }
     else c.drawImage(Art.friend(FRIEND[w], 'awake').img, -88, -152, 176, 176); }, 2));
-  Art.story = (c, w, x, y, s, flip) => { const m = make(w).img; c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.drawImage(m, -100, -180, 200, 200);
+  Art.story = (c, w, x, y, s, flip) => { const a = make(w); if (V.draft) return; const m = a.img; c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.drawImage(m, -100, -180, 200, 200);
     c.restore(); };
 })();

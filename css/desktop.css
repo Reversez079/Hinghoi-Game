@@ -267,3 +267,10 @@
 .pair i.on { background: #ffd86a; box-shadow: 0 0 0 5px rgba(255, 216, 106, .45); }
 .pair i + i.on { background: #9adcf4; box-shadow: 0 0 0 5px rgba(154, 220, 244, .45); }
 .pair.nag { animation: nag .5s; }
+
+/* เปลี่ยนชื่อบนไอคอน ตัวที่พิมพ์ถูกและผิดในป้าย และคำบอกขั้นต่อไป */
+.dicon .rename { width: 150px; margin: 0 -10px; padding: 0 6px; font: inherit; text-align: center; color: #1b1b1f; background: #fff; border: 3px solid #0f6cbd; border-radius: 4px;
+  text-shadow: none; } .dicon .rename.shake { animation: nag .5s; }
+.task .fine { color: #2f8a5a; } .task .off { color: #d9403a; text-decoration: underline; text-underline-offset: 6px; }
+.dtip { position: absolute; left: 58%; top: 596px; translate: -50% 0; padding: 6px 26px 9px; font-size: 29px; white-space: nowrap; pointer-events: none; }
+.dtip[hidden] { display: none; }

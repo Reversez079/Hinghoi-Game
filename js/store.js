@@ -15,8 +15,10 @@
   let cuts = {}, zone = '';
   S.plan = (st, def, own) => { const cfg = C.zones[st.id], n = own.count || cfg.count, lay = own.layout || def.layout,
     key = st.way === 'main' ? st.id : `${st.id}-${st.way}`; if (zone !== key) { zone = key; cuts = {}; } const [, c] = Q.canvas(4, 4);
-  for (let i = 0; i < n; i++) { const { list, kit } = lay(i, Game.rounds.rng(key, st.set, i), st), r = S.rules[kit.rule]; if (r.warm) r.warm(c, kit, list,
-    st); }
+  // รอบแรก (draft) แค่จดว่าต้องวาดอะไรบ้าง แล้วค่อยวาดจริงทีละชิ้นหลังม่าน
+  const all = Array.from({ length: n }, (_, i) => lay(i, Game.rounds.rng(key, st.set, i), st)), warm = ({ kit, list }) => { const r = S.rules[kit.rule];
+    if (r.warm) r.warm(c, kit, list, st); };
+  V.draft = true; try { all.forEach(warm); } finally { V.draft = false; } all.forEach((e) => V.todo.push(() => warm(e)));
   // still ของกติกา = ของนิ่งชิ้นใหญ่ วาดรวมกับฉากหลังครั้งเดียว ไม่ต้องวาดทุกเฟรม
   return { count: n, trial: st.first, under: (c) => { const r = st.kit && S.rules[st.kit.rule]; if (!r || !r.still) return; c.save(); c.translate(0,
     -slide(st));
@@ -41,7 +43,8 @@
 
   // ---- ของที่ใช้หลายโซน วาดเก็บเป็นภาพแล้วใช้ซ้ำ
   const cut = (key, w, h, fn) => cuts[key] || (cuts[key] = V.cutout(w, h, w / 2, h / 2, fn, 1.4));
-  S.paste = (c, key, w, h, fn, x, y, s, dim, lift) => V.paste(c, cut(key, w, h, fn), x, y, w * s, h * s, lift === undefined ? 7 : lift, dim);
+  S.paste = (c, key, w, h, fn, x, y, s, dim, lift) => { const art = cut(key, w, h, fn);
+    if (!V.draft) V.paste(c, art, x, y, w * s, h * s, lift === undefined ? 7 : lift, dim); };
   const TALL = ['แมว', 'หมา', 'ลิง', 'ช้าง', 'วัว', 'ยาย', 'ตา'];
   // ภาพของคำ กลางภาพอยู่ที่ x, y สูงราว s
   S.pic = (c, w, x, y, s) => { const tall = TALL.includes(w), k = s / (tall ? 152 : 104); Art.story(c, w, x, y + (tall ? s / 2 : 52 * k), k); };

@@ -8,7 +8,10 @@
   font: 700 28px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; }
 .in *, .in *::before { box-sizing: border-box; }
 .in canvas { display: block; }
-.base, .top { position: absolute; left: 0; top: 0; }
+/* ม่านเป็นชั้นของตัวเอง เบราว์เซอร์เลื่อนให้โดยไม่ต้องวาดฉากใหม่ */
+.drape { position: absolute; left: 50px; top: 66px; width: 598px; height: 580px; transform-origin: 0 0; will-change: transform; }
+.drape.right { left: auto; right: 50px; scale: -1 1; transform-origin: 0 0; translate: 100% 0; }
+.base, .top, .front { position: absolute; left: 0; top: 0; }
 .top { pointer-events: none; z-index: 9; } /* ตัวชี้อยู่ชั้นนี้ ต้องสูงกว่า z-index ทุกตัวใน #ui */
 .scr { position: absolute; inset: 0; }
 .scr[hidden] { display: none; }

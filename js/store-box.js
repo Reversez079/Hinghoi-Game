@@ -14,14 +14,15 @@
       old: Array.from({ length: n }, (_, i) => ({ name: words[i * 3], word: words[i * 3] })) } }; };
   const saved = (st) => (st.saved && st.saved.length >= st.n ? st.saved.slice(0, st.n) : st.kit.old), has = (st) => !!st.pic || st.pen.length > 0,
     free = (st) => has(st) && !st.w, spell = (st) => (st.w ? st.w.ch.slice(0, st.w.i).join('') : st.name), ready = (st) => (st.w ? st.w.i >= st.w.ch.length
-      : !!st.name.trim()), stick = (i) => [700 + i * 122, 372];
+      : [...st.name.trim()].length >= C.store.least), stick = (i) => [700 + i * 122, 372];
   S.saved = saved; const mine = (st) => T.owns[st.n] || T.own; // ชื่อที่บอตตั้ง ไม่ซ้ำกันในโซน
   const lines = (pen) => (c) => { c.lineCap = c.lineJoin = 'round'; pen.forEach(([col, ...p]) => { c.strokeStyle = col; c.lineWidth = 10; c.beginPath();
     p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); if (p.length === 1) c.lineTo(p[0][0] + 0.1, p[0][1]); c.stroke(); }); };
   const field = (st, why, at) => { const b = at || NAME; st.bad = st.t; S.note(st, b[0] + b[2] / 2, b[1] - 2, why); return 'miss'; };
   S.field = field;
   const save = (st) => { if (!has(st)) { S.note(st, X, Y - 90, T.noPic); return 'miss'; } if (!spell(st).trim()) return field(st, T.noName);
-    if (!ready(st)) return field(st, T.more); const name = spell(st).trim(); if (saved(st).some((b) => b.name === name)) return field(st, T.twin);
+    if (!ready(st)) return field(st, st.w ? T.more : T.short); const name = spell(st).trim(); if (saved(st).some((b) => b.name === name)) return field(st,
+      T.twin);
     const pen = st.pen.slice(), pic = st.pic; st.saved = [...saved(st), { name, word: pen.length ? { id: 'pen' + st.set + st.n + name, fn: (c) => {
       if (pic) S.pic(c, pic, 0, 0, 92); c.save(); c.scale(0.5, 0.5); lines(pen)(c); c.restore(); } } : pic }]; return st.targets[0]; };
   // พิมพ์ชื่อที่คิดเอง เครื่องหมายที่ Windows ไม่ให้ใช้ เกมกันให้และบอกเหตุผล
