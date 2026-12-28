@@ -31,11 +31,12 @@ module.exports = async ({ open, onPage, press, clean, need }) => {
   // ป้ายต่อไปอยู่ด่านไหนก็ต้องไม่ทับชื่อหมวด ชื่อด่าน หรือปุ่มข้างล่าง
   const tag = async () => { const p = await open({ speed: 6 }); await onPage(p, 'home'); for (let n = 1; n < 10; n++) { const bad = await g(p, (n) => { const G = window.Game; G.save.data.stars = {};
       G.save.data.last = n; G.app.go('map'); return new Promise((ok) => setTimeout(() => { const r = (e) => e.getBoundingClientRect(), t = document.querySelector('.tag'), a = r(t);
-        ok([t.closest('.place').dataset.go, [...document.querySelectorAll('.hd b, .tx b, .tx small, .foot .btn')].filter((e) => { const b = r(e);
+        ok([t.closest('.slot').querySelector('.place').dataset.go, [...document.querySelectorAll('.hd b, .tx b, .tx small, .foot .btn')].filter((e) => { const b = r(e);
           return a.left < b.right && b.left < a.right && a.top < b.bottom - 3 && b.top + 3 < a.bottom; }).map((e) => e.textContent).join()]); }, n === 1 ? 900 : 60)); }, n);
       need(bad[0] === 'book:s' + n && !bad[1], `ป้ายต่อไปด่าน ${n} ทับ ${bad}`); } await bye(p); };
   // กดในหน้าตั้งค่าแล้วกรอบต้องไม่ขยับเลย
-  const calm = async () => { const p = await open({ motion: 'no-preference' }); await onPage(p, 'home'); await press(p, 'set'); await onPage(p, 'set'); await p.waitForTimeout(900);
+  const calm = async () => { const p = await open({ motion: 'no-preference' }); await onPage(p, 'home'); await press(p, 'set'); await onPage(p, 'set');
+    await p.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished')); // กรอบหล่นลงมาครั้งแรกเสร็จก่อน
     for (const go of ['set:1', 'vol:music:2', 'vol:voice:3', 'set:2', 'opt:mouse:1', 'set:0', 'opt:read:1']) { const d = await g(p, (go) => { const top = () => document.querySelector('.panel')
         .getBoundingClientRect().top; const a = top(); let m = 0; window.Game.app.go(go); return new Promise((ok) => { const t = performance.now(), f = () => { m = Math.max(m, Math.abs(top() - a));
         if (performance.now() - t < 400) requestAnimationFrame(f); else ok(m); }; f(); }); }, go); need(d < 2, `${go} กรอบขยับ ${d}`); }

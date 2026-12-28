@@ -115,7 +115,8 @@
   const knob = () => { const b = ui.querySelector('.tr'); if (!b) return; b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'),
     v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c); v.style.width = v.style.height = '42px'; e.append(v); };
   // กด Esc ตอนเต็มจอ เบราว์เซอร์ออกจากเต็มจอโดยไม่ส่งปุ่มมาให้ จึงพักเกมให้เหมือนกด Esc ปกติ
-  document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home'); else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
+  document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home');
+    else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; }
@@ -180,7 +181,8 @@
       ASK.test(App.page),
       // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
       acting = live && Scene.open > 0.9 && App.page !== 'pause' && !cards; if (live) st.onTop = acting;
-    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { if (st.wait && App.page === 'play' && Sound.hold(st, dt)) st.wait += dt; // พูดคำสั่งให้จบก่อน
+    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) {
+      if (st.wait && App.page === 'play' && Sound.hold(st, dt)) st.wait += dt; // พูดคำสั่งให้จบก่อน
       st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);

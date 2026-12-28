@@ -769,7 +769,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   line-height: 35px; text-align: center; box-shadow: 0 2px 4px rgba(40, 10, 40, .4); }
 .slot .n.ok { color: #fff; background: #2f8a5a; }
 /* ใต้การ์ด ไม่ทับชื่อหมวดหรือชื่อด่าน */
-.tag { position: absolute; left: 50%; bottom: -27px; translate: -50% 0; z-index: 1; padding: 0 16px; font-style: normal; font-size: 25px; line-height: 32px; color: #fff6e2; border-radius: 11px;
+.tag { position: absolute; pointer-events: none; left: 50%; bottom: -27px; translate: -50% 0; z-index: 1; padding: 0 16px; font-style: normal; font-size: 25px; line-height: 32px; color: #fff6e2; border-radius: 11px;
   background: linear-gradient(#3fb3ae, #14686f); box-shadow: 0 0 0 3px var(--gold), 0 5px 10px rgba(20, 4, 44, .5); white-space: nowrap; }
 .extra { position: absolute; left: 912px; top: 109px; width: 290px; display: grid; gap: 18px; }
 .spot { display: flex; align-items: center; gap: 10px; height: 158px; padding: 0 8px 0 12px; border: 0; border-radius: 24px; color: #fff; font: inherit; text-align: left;
@@ -810,7 +810,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 /* ดาวของทุกโซนในด่าน */
 .dz { position: absolute; left: 50%; top: 518px; translate: -50% 0; display: flex; gap: 8px; padding: 9px 14px; border-radius: 24px; }
 .dz > span { display: flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 20px; } .dz .me { background: #ffd873; }
-.dz b { width: 40px; height: 40px; font-size: 25px; line-height: 40px; text-align: center; color: #fff6e2; border-radius: 50%; background: linear-gradient(#ff936a, #cf4038); }
+.dz b { width: 40px; height: 40px; font-size: 25px; line-height: 40px; text-align: center; color: #fff6e2; border-radius: 50%;
+  background: linear-gradient(#ff936a, #cf4038); }
 .dz .st3 canvas { width: 27px; height: 27px; }
 .scr[data-name=done] .had { left: 237px; top: 522px; } .scr[data-name=done] .foot { gap: 32px; } .scr[data-name=done] .foot .btn { padding: 2px 24px 2px 18px; }
 
@@ -835,7 +836,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   color: var(--plum); background: var(--grain), linear-gradient(#fffaf0, #f6dcb0); box-shadow: 0 0 0 3px #e0b070, 0 7px 0 #c98a50; cursor: none; }
 .tile4 b { font-size: 28px; line-height: 1.25; } .tile4:hover { background: var(--grain), linear-gradient(#fffdf6, #ffe9b8); }
 .goback { position: absolute; left: 24px; top: 14px; min-height: 70px; font-size: 30px; } .goback [data-icon] { scale: -1 1; }
-.spk { flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin: -4px 0 -4px -18px; padding: 0; border: 0; border-radius: 14px;
+.spk { flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin: -4px 0 -4px -18px; padding: 0; border: 0; font-size: 30px; border-radius: 14px;
   background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 3px #e0a050; pointer-events: auto; cursor: none; }
 .spk.on { box-shadow: 0 0 0 4px #fff6e2, 0 0 0 9px #e2603a; } .spk:active { translate: 0 3px; } .task .spk { margin: 0; }
 /* หน้าเดิมที่วาดใหม่เพราะกดปุ่ม (ตั้งค่า เลือกโซน) ต้องอยู่นิ่ง ไม่หล่นลงมาอีก */
@@ -12745,10 +12746,10 @@ window.Game.voices = {
     T.ask, '', 'hp wab')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
 
   H.map = () => { const n = M.next(), tile = (i) => { const on = n && n.i === i, ok = M.full(i);
-    return `<div class="slot"><button class="btn place${on ? ' first' : ''}" data-go="book:${st[i].id}">${on ? `<em class="tag">${W.next}</em>` : ''}${face(
+    return `<div class="slot"><button class="btn place${on ? ' first' : ''}" data-go="book:${st[i].id}">${face(
       i)}<span class="tx"><b>${
       st[i].s}</b><small>${W.short[i]}</small></span></button><i class="n${ok ? ' ok' : ''}"${ok ? ` role="img" aria-label="${W.ok}"` : ''}>${
-        ok ? '✓' : i + 1}</i></div>`; };
+        ok ? '✓' : i + 1}</i>${on ? `<em class="tag">${W.next}</em>` : ''}</div>`; };
   const group = ([t, k, l, c]) => `<div class="group ${c}" style="grid-column:span ${l.length}"><div class="hd">${K.html(k, 46)}<b>${t}</b></div><div
     class="in3">${l.map(tile).join('')}</div></div>`;
   const spot = (s, go, c) => `<button class="spot ${c}" data-go="${go}"><span data-prop="${c}:104:126"></span><span><b>${s.n}</b><small>${
@@ -12770,9 +12771,11 @@ window.Game.voices = {
       `data-way="${sid}z${k}:main"`, s.z[k - 1], `<span class="st3">${row(k)}</span>`))] : null;
     const go = n ? `play:${n.sid}:${n.z}:main` : 'sum', to = !n ? T.lesson.sum : same ? W.zone : W.to(n.i + 1), name = n && (same ? s.z[n.z - 1] : st[n.i].s);
     const box = (t, list, c) => `<div class="box ${c}"><div class="lab">${t}</div><div class="ws">${list.join('')}</div></div>`;
-    const main = more ? `<h2>${W.choose}</h2><div class="two${more[1].length > 2 ? ' slim' : ''}">${box(...more, 'more')}${box(to, [n ? card(go, `data-way="${n.sid}z${n.z}:main"`, name)
+    const main = more ? `<h2>${W.choose}</h2><div class="two${more[1].length > 2 ? ' slim' : ''}">${box(...more, 'more')}${box(to,
+      [n ? card(go, `data-way="${n.sid}z${n.z}:main"`, name)
       : card(go, 'data-cast="wib:happy:140"', W.look)], 'onto')}</div>`
-      : `<div class="st3 big3">${row(z)}</div><h2>${!n ? W.all : same ? W.got : W.call[n.i]}</h2>${S.btn(go, n ? `<span><small>${same ? `${n.z}. ` : ''}${name}</small>${to}</span>${
+      : `<div class="st3 big3">${row(z)}</div><h2>${!n ? W.all : same ? W.got : W.call[n.i]}</h2>${
+        S.btn(go, n ? `<span><small>${same ? `${n.z}. ` : ''}${name}</small>${to}</span>${
         S.icon('play', 44)}` : to, '', 'go big')}`;
     const rail = Game.players.two() ? Game.players.strip() : `<div class="card dz" aria-hidden="true">${s.z.map((_, k) => `<span class="${k + 1 === z ? 'me'
       : ''}"><b>${k + 1}</b><span class="st3">${row(k + 1)}</span></span>`).join('')}</div>`;
@@ -13206,7 +13209,8 @@ window.Game.voices = {
   const knob = () => { const b = ui.querySelector('.tr'); if (!b) return; b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'),
     v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c); v.style.width = v.style.height = '42px'; e.append(v); };
   // กด Esc ตอนเต็มจอ เบราว์เซอร์ออกจากเต็มจอโดยไม่ส่งปุ่มมาให้ จึงพักเกมให้เหมือนกด Esc ปกติ
-  document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home'); else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
+  document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home');
+    else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; }
@@ -13271,7 +13275,8 @@ window.Game.voices = {
       ASK.test(App.page),
       // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
       acting = live && Scene.open > 0.9 && App.page !== 'pause' && !cards; if (live) st.onTop = acting;
-    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { if (st.wait && App.page === 'play' && Sound.hold(st, dt)) st.wait += dt; // พูดคำสั่งให้จบก่อน
+    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) {
+      if (st.wait && App.page === 'play' && Sound.hold(st, dt)) st.wait += dt; // พูดคำสั่งให้จบก่อน
       st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
