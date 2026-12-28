@@ -1,0 +1,37 @@
+/* ไปรษณีย์หิ่งห้อย: การ์ดจดหมาย 3 ใบ แถบปุ่มล่าง สมุดแสตมป์ และใบสั่งของงานใหญ่ */
+.letters { position: absolute; left: 212px; top: 128px; width: 856px; display: flex; justify-content: center; gap: 30px; }
+.letter { flex: 0 0 262px; display: block; height: 360px; min-height: 0;
+  padding: 14px 10px 10px; text-align: center; border-radius: 16px; animation: pin .4s both; }
+.letter .from { display: flex; align-items: center; justify-content: space-between; height: 124px; padding: 0 10px 0 6px; }
+.letter .from canvas { display: block; }
+.gift { position: relative; width: 98px; height: 98px; display: grid; place-items: center; border-radius: 50%; background: #fff;
+  box-shadow: inset 0 0 0 4px #ffcf4a, 0 3px 6px rgba(70, 20, 50, .3); }
+.gift em, .postrow em { min-width: 34px; height: 34px; padding: 0 7px; border-radius: 17px; background: #e2604a; color: #fff;
+  font: 700 24px/34px Kodchasan, sans-serif; text-align: center; }
+.gift em { position: absolute; right: -8px; top: -4px; }
+.letter small { display: block; margin-top: 2px; font-size: 27px; line-height: 1.35; color: #a8583c; }
+.letter b { display: block; font-size: 29px; line-height: 1.4; }
+.letter [data-draw^=how] { display: grid; place-items: center; height: 96px; margin-top: 10px; border-radius: 12px; background: rgba(255, 255, 255, .55); }
+.letters.one .letter { flex-basis: 400px; } .letters.one b { font-size: 38px; }
+.gotit { position: absolute; left: 50%; top: 536px; translate: -50% 0; height: 76px;
+  display: flex; align-items: center; gap: 12px; padding: 0 26px; font-size: 28px; white-space: nowrap;
+  animation: pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.gotit b { font-size: 32px; color: #2c7a3c; } .gotit canvas { display: block; } .gotit [data-draw^=gift] { margin-left: 14px; }
+.postrow { position: absolute; left: 0; right: 0; top: 636px; display: flex; justify-content: center; gap: 24px; }
+.postrow .btn { min-height: 62px; font-size: 29px; padding: 2px 24px; } .postrow .btn canvas { height: 52px !important; width: auto !important; }
+.enough { position: absolute; right: 116px; top: 14px; min-height: 68px; font-size: 29px; padding: 2px 22px; }
+.task .enough { position: static; min-height: 58px; }
+.stampbook { position: absolute; left: 188px; top: 98px; }
+/* ปุ่มไปรษณีย์ในหน้าจบโซน อยู่มุมขวาบนของการ์ดแบบฝึก */
+.topost { position: absolute; left: 960px; top: 115px; z-index: 1; width: 214px; height: 54px; min-height: 0; padding: 0 16px 0 4px;
+  gap: 2px; font-size: 27px; }
+.topost canvas { width: 54px; height: 54px; }
+
+.order { list-style: none; counter-reset: n; margin: 0; padding: 14px 14px 0 18px; font-size: 25px; line-height: 1.35; color: #1d2433; }
+.order li { counter-increment: n; position: relative; padding: 9px 36px 9px 34px; border-bottom: 1px solid #e3e7f0; }
+.order li::before { content: counter(n) '.'; position: absolute; left: 2px; } .order.any li::before { content: '•'; }
+.order .ok { color: #7d889c; } .order .ok::after { content: '✓'; position: absolute; right: 4px; top: 4px; font-size: 32px; color: #2f8a3e; }
+.labeler .tray9 { width: 118px; grid-template-columns: 1fr; } .labeler .board { width: 520px; height: 324px; }
+.labeler .stuck { width: 92px; height: 92px; } .labeler .stop p { font-size: 24px; }
+.labeler .board input { left: 60px; width: 400px; height: 84px; text-align: center; font: 700 60px/84px Kodchasan, 'Noto Sans Thai Looped', sans-serif; }
+.labeler .board .wth { top: 22px; color: #c9502c; } .labeler .board .wen { top: 114px; color: #2f7a9a; } .labeler .board input::placeholder { font-size: 34px; }

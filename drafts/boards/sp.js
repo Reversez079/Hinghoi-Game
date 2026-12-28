@@ -79,4 +79,23 @@
         '#fff'); });
     b.goal('สมุดแสตมป์วันนี้', env, 0, 0);
   });
+  // ---- ร่างใหม่ (S16) งานต๊อกระดับ 3: ของหน้าบ้าน 5 อย่าง ดูหน้าตาแล้วเลือกท่าเอง
+  const door = (kind, col) => (c) => { c.save(); c.translate(0, 118); D.door(kind, col)(c); c.restore(); if (kind === 'open') { c.save(); c.beginPath();
+    c.rect(-69, -100, 138, 218); c.clip(); face(c, 'chick', 0, 60, 150); c.restore(); } }, post = (bad) => (c) => { c.translate(0, 118); D.postbox(bad)(c); };
+  const town = (b) => { b.dark(0.4); b.prop(D.tree, -520, 1.9, 1.2); b.prop(D.tree, 540, 1.9, 1.2); b.friend('mole', 'awake', -470, 1.12, 0.85);
+    b.target(door('open', 0), 376, 392, 92, { box: 300 }); b.target(door('bell', 2), 536, 412, 92, { box: 300 });
+    b.target(post(''), 696, 392, 92, { box: 330 }); b.target(door('knock', 1), 852, 412, 92, { box: 300 }); };
+  K.add('spz7', TOWN, (b) => { town(b); b.glow(980, 400, 280); b.target(post('fix'), 1000, 396, 92, { box: 330 });
+    b.top((c = b.c) => { [[536, 'คลิก 1 ที', 'left'], [852, 'เคาะ 2 ที', 'double'], [1000, 'คลิกขวา', 'right']].forEach(([x, t, how],
+      i) => { const y = 206 - (i % 2) * 58,
+      w = K.width(c, t, 26) + 62; K.card(c, x - w / 2, y - 30, w, 54, 'cream', 12); K.mouse(c, x - w / 2 + 27, y, 0.32, how); K.text(c, t, x - w / 2 + 50,
+        y + 7, 26,
+        K.PLUM, 'left'); }); K.text(c, 'ป้าย 3 ใบนี้อธิบายในภาพร่างเท่านั้น ในเกมไม่มีบอก', 640, 676, 25, '#ffe9a0'); });
+    b.wib(700, 500, 'normal'); b.mouse(''); b.goal('ดูให้ดี ใช้ท่าไหนนะ', env, 2, 5); });
+  K.add('spz8', TOWN, (b) => { town(b); b.glow(980, 400, 280); b.target(post('fix'), 1000, 396, 92, { box: 330 });
+    b.top((c = b.c) => { K.card(c, 716, 300, 208, 202, 'cream', 14); c.fillStyle = '#ffd27a'; B(724, 370, 192, 62, 10)(c); c.fill();
+      [['paint', 'ทาสี'], ['fix', 'ซ่อม'], ['wash', 'ล้าง']].forEach(([k, t], i) => { small(c, D.tool(k), 760, 339 + i * 62, 1); K.text(c, t, 796,
+        350 + i * 62, 31,
+        K.PLUM, 'left'); }); });
+    b.wib(880, 410, 'happy', 70); b.mouse('left'); b.goal('ดูให้ดี ใช้ท่าไหนนะ', env, 2, 5); });
 })();

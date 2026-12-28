@@ -6,7 +6,7 @@
   Art.sets.sp = { sky: ['#6ab8f0', '#bfe6ff', '#fff0c8'], back: [[D.dayTown, 0, 2.9, 1600, 420, 30]], wall: ['#c9705a', '#f0b078'], hole: [-150, -500,
     300, 220],
     trim: '#fff0c4', roof: '#7a3a4c', floor: ['tile', ['#ffe6b8', '#e8a878']], night: '#8a78a8' };
-  Art.sets.sptown = { sky: ['#5ab0ee', '#bfe6ff', '#fff2cc'], back: [[(c) => D.hills(c, ['#8fd08a', '#6fb87a']), 0, 3, 1800, 300, 0]], floor: ['grass',
+  Art.sets.sptown = { sky: ['#5ab0ee', '#bfe6ff', '#fff2cc'], back: [[(c) => D.knoll(c, ['#8fd08a', '#6fb87a']), 0, 3, 1800, 300, 0]], floor: ['grass',
     ['#7cc46a', '#5fae58']], night: '#8a80b0' };
   D.envelope = (c) => { P(c, B(-60, -40, 120, 82, 8), g(c, 0, -40, 0, 42, '#fffdf4', '#ffe4bc'), 6); Q.line(c, [[-56, 38], [-14, 2]], 3, '#e0b088');
     Q.line(c, [[56, 38], [14, 2]], 3, '#e0b088');
@@ -23,6 +23,21 @@
     '#cf3a3a'), 9); P(c, B(-38, -156, 76, 14, 6), '#5a1a2c', 0);
     c.save(); c.translate(0, -104); c.scale(0.5, 0.5); D.envelope(c); c.restore(); P(c, B(56, -176, 10, 58, 3), '#ffcf4a', 4); P(c, B(58, -180, 36, 24,
       4), '#ffcf4a', 4); };
+  // ตู้จดหมายหน้าบ้านที่เสีย bad = fix เอียงและร้าว paint สีลอก wash เปื้อนโคลน ''  ดีแล้ว มีจดหมายอยู่ข้างใน  ฐานอยู่ที่ 0,0
+  D.postbox = (bad) => (c) => { const lean = bad === 'fix' ? -0.2 : 0, coat = bad === 'paint' ? ['#d8ccd0', '#a08e9c'] : ['#ff7a5a', '#cf3a3a'];
+    P(c, B(-13, -72, 26, 72, 4), '#8a5430', 5); c.save(); c.translate(0, -66); c.rotate(lean); P(c, B(-66, -138, 132, 138, [62, 62, 10, 10]), g(c, 0, -138, 0,
+      0,
+      ...coat), 9); P(c, B(-44, -84, 88, 15, 6), '#5a1a2c', 0); const flag = bad ? [54, -40, 0.9] : [58, -112, 0]; c.save(); c.translate(flag[0], flag[1]);
+    c.rotate(flag[2]); P(c, B(0, -4, 9, 56, 3), '#ffcf4a', 4); P(c, B(1, -8, 36, 24, 4), '#ffcf4a', 4); c.restore();
+    if (!bad) { c.save(); c.translate(0, -34); c.scale(0.52, 0.52); D.envelope(c); c.restore(); }
+    if (bad === 'fix') { Q.line(c, [[-34, -128], [-14, -104], [-30, -88], [-6, -58], [-20, -36], [2, -10]], 6, PL); Q.line(c, [[-14, -104], [14, -98]], 5,
+      PL); }
+    if (bad === 'paint') [[-40, -108, 20, 12], [22, -118, 24, 13], [-26, -30, 26, 14], [36, -44, 15, 20]].forEach(([x, y, w, h]) => { O(x, y, w, h)(c);
+      c.fillStyle = '#e2543f'; c.fill(); });
+    if (bad === 'wash') [[-36, -104, 22, 17], [28, -52, 28, 20], [-22, -26, 24, 15], [36, -112, 13, 11], [0, -122, 11, 9]].forEach(([x, y, w,
+      h]) => { O(x, y, w, h)(c);
+      c.fillStyle = '#7a5334'; c.fill(); });
+    c.restore(); };
   // พัสดุ มีชื่อที่ส่ง
   D.parcel = (t, k) => (c) => { P(c, B(-66, -56, 132, 116, 9), g(c, 0, -56, 0, 60, ...(k || ['#f0c890', '#c08a50'])), 8);
     c.fillStyle = 'rgba(255,248,220,.65)'; c.fillRect(-13, -54, 26, 112);

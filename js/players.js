@@ -18,7 +18,7 @@
   // ถึงจุดพักแล้วต้องสลับไหม app.js ถามตอนเริ่มฉากเท่านั้น จึงไม่ตัดกลางท่า  จอจริงสลับครึ่งทางเสมอ
   // def.turn = เพิ่งเล่นโซนก่อนมาแล้ว สลับก่อนเริ่มเลย ไม่สลับครึ่งทางอีก
   P.due = (st) => { if (P.two() && st.def.turn && !st.n && now().had.length) return (st.swapped = true); return half(st); };
-  const half = (st) => P.two() && !st.swapped && (now().turn || now().time >= Game.config.players.swap || (!!st.desk
+  const half = (st) => P.two() && !st.swapped && (now().turn || now().time >= Game.config.players.swap || (!!st.desk && st.targets.length > 1
     && st.n === Math.floor(st.targets.length / 2)));
   // ยืนยันทีละฝั่ง คืน true เมื่อครบทั้งคู่และสลับให้แล้ว
   P.confirm = (side) => {

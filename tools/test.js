@@ -59,7 +59,8 @@ const DO = {
 // บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
 async function bot(p, ms = 90000, stop) {
   const end = Date.now() + ms; let n = 0; while (Date.now() < end) {
-    const s = await p.evaluate(() => (['sum', 'answer'].includes(window.Game.app.page) ? 'done' : ['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
+    const s = await p.evaluate(() => (['sum', 'answer', 'post', 'stamps'].includes(window.Game.app.page) ? 'done'
+      : ['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
       : window.Game.app.page === 'play' && window.Game.stage.now.bot()));
     if (s === 'done' || s === 'swap') await DO.free(p); if (s === 'done') return n;
     if (s === 'swap') { if (p.hold) return n; await p.keyboard.press('Space'); await press(p, 'ready:mouse'); continue; } // สองคนยืนยันสลับที่
@@ -465,6 +466,7 @@ const SUITES = {
   ...Object.fromEntries([['ask', ''], ['ask-back', 'back'], ['ask-0', 0], ['ask-1', 1], ['ask-2', 2],
     ['ask-2p0', '2p0'], ['ask-2p1', '2p1'], ['ask-2p2', '2p2']].map(([k, part]) => [k,
     () => require('./test-ask.js')(part, { open, onPage, until, press, clean, need, DO, bot })])),
+  post: () => require('./test-post.js')({ open, onPage, until, press, clean, need, DO, bot }), // งาน วงรอบ และเมืองของไปรษณีย์
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {
@@ -486,7 +488,8 @@ const SUITES = {
             's7z3-order', 's7z3-memo',
           's7z4-order', 's7z4-make', 's7z4-make-2p', 's7z1-2p', 's7z2-2p', 's7z3-2p',
             's7z4-2p', 's8z1', 's8z2', 's8z3', 's8z4', 's8z1-order', 's8z1-memo', 's8z2-order', 's8z2-memo', 's8z3-order', 's8z3-make', 's8z3-make-2p',
-              's8z1-2p', 's8z2-2p', 's8z3-2p', 's9z1', 's9z1-menu', 's9z2', 's9z3', 's9z4']) await slowZone(id).catch((e) => late.push(e.message));
+              's8z1-2p', 's8z2-2p', 's8z3-2p', 's9z1', 's9z1-menu', 's9z2', 's9z3', 's9z4',
+              'spz13', 'spz31', 'spz32', 'spz32-2p', 'spz41', 'spz43', 'spz43-2p', 'spz83', 'spz92']) await slowZone(id).catch((e) => late.push(e.message));
     need(!late.length, late.join('\n'));
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
