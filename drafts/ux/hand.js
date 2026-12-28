@@ -1,40 +1,23 @@
-// มือขวามองจากด้านบน วาดจากโครงกระดูกมือจริง  หน่วย: ฝ่ามือกว้าง 80  จุด 0,0 คือข้อโคนนิ้วกลาง  ปลายนิ้วชี้ขึ้น
-// นิ้ว = [โคน x, y, ยาว, เอียง, งอต่อข้อ (องศา), รัศมีโคน]  โป้ง = จุดข้อต่อ 4 จุด [x, y, รัศมี]
+// มือขวามองจากหลังมือ แบบเรียบเหมือนสัญลักษณ์มือที่คนคุ้นตา: ไม่มีเล็บ ไม่มีรอยย่น นิ้วชิดขนาน ฝ่ามือก้นมน
+// หน่วย: ฝ่ามือกว้าง 84  นิ้ว = [โคน x, y, ยาว, เอียงองศา, ครึ่งความกว้าง]
 window.Hand = (() => {
-  const S = 4, W = 190, H = 230, OX = 92, OY = 98, R = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
-  const cap = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - mix(a[2], b[2], t); };
-  const POSE = {
-    rest: { index: [-27, 4, 63, -11, 3, 10.2], mid: [-5, -2, 68, 3, 1, 10.4], ring: [16, 3, 58, 12, -2, 9.8], pink: [34, 14, 44, 17, -4, 8.7], thumb: [[-24, 62, 15], [-46, 36, 11.6], [-58, 12, 10.4], [-60, -7, 8.8]] },
-    keys: { index: [-27, 4, 54, -9, 2, 10.2], mid: [-5, -2, 60, 0, 0, 10.4], ring: [16, 3, 54, 7, -1, 9.8], pink: [34, 14, 46, 16, -3, 8.7], thumb: [[-24, 62, 15], [-47, 38, 11.6], [-62, 19, 10.4], [-72, 4, 8.8]] },
-    point: { index: [-27, 4, 78, -2, 0.5, 10.2], mid: [-5, -2, 27, 0, 0, 11.2], ring: [16, 3, 24, 3, 0, 10.6], pink: [34, 13, 18, 6, 0, 9.4], thumb: [[-24, 62, 15], [-45, 36, 11.6], [-51, 12, 10.4], [-44, -6, 9]] } };
-  const chain = ([x, y, len, ang, bend, r]) => { const P = [[x, y, r]], L = len - r * 0.82; let a = ang * R; [[0.48, 0.99], [0.29, 0.92], [0.23, 0.82]].forEach(([f, q], i) => { if (i) a += bend * R; x += Math.sin(a) * L * f; y -= Math.cos(a) * L * f; P.push([x, y, r * q]); }); P.a = a; return P; };
-  const bake = (o) => { const pose = POSE[o.pose], F = {}; for (const n of ['index', 'mid', 'ring', 'pink']) F[n] = chain((o.set && o.set[n]) || pose[n]);
-    const th = (o.set && o.set.thumb) || pose.thumb; F.thumb = th.map((p) => p.slice()); F.thumb.a = Math.atan2(th[3][0] - th[2][0], th[2][1] - th[3][1]);
-    const names = Object.keys(F), wrist = [0, 92], palmSeg = [[[-25, 9, 14.5], [-13, 84, 14]], [[-5, 5, 14.5], [-2, 84, 14]], [[15, 9, 14], [6, 84, 14]], [[31, 19, 13.5], [14, 84, 14]], [[-25, 9, 14.5], [31, 19, 13.5]], [[-3, 40, 26], [0, 60, 22]], [[0, 80, 26], [0, 140, 27]]];
-    const palmD = (x, y) => { let d = 1e9; for (const [a, b] of palmSeg) d = smin(d, cap(x, y, a, b), 6); return d; };
-    const fin = (n, x, y) => { const P = F[n]; let d = 1e9; for (let i = 0; i < 3; i++) d = Math.min(d, cap(x, y, P[i], P[i + 1])); return d; };
-    // ระยะถึงขอบมือ คิดทีละนิ้วเพื่อให้เห็นรอยแยกระหว่างนิ้ว
-    const at = (x, y) => { const p = palmD(x, y); let d = p, who = '', two = 1e9; for (const n of names) { const f = fin(n, x, y), m = smin(p, f, n === 'thumb' ? 16 : 7); if (f < two) { if (f < at.f1) { two = at.f1; at.f1 = f; who = n; } else two = f; } if (m < d) d = m; } at.p = p; at.two = two; at.who = who; const one = at.f1; at.f1 = 1e9; at.one = one; return d; }; at.f1 = 1e9;
-    const v = document.createElement('canvas'); v.width = W * S; v.height = H * S; const c = v.getContext('2d'), im = c.createImageData(W * S, H * S), D = im.data, act = o.act || [], LINE = [150, 78, 58], A = [255, 226, 203], B = [247, 190, 157], C = [222, 142, 112];
-    for (let j = 0; j < H * S; j++) for (let i = 0; i < W * S; i++) { const x = i / S - OX, y = j / S - OY, d = at(x, y), k = (j * W * S + i) * 4, one = at.one, two = at.two, p = at.p, who = at.who; if (d > 9) continue;
-      if (d > 1.9) { let g = 0; for (const n of act) { const f = fin(n, x, y); g = Math.max(g, 1 - step(5.4, 6.4, f)); } if (g && p > 5) { D[k] = 255; D[k + 1] = 190; D[k + 2] = 30; D[k + 3] = 255 * g * (d < 2.3 ? 1 : 1); } if (d > 2.2) continue; }
-      // แสงจากซ้ายบน: ดูว่าขยับไปทางขวาล่างแล้วใกล้ขอบแค่ไหน
-      const wf = who ? step(-3, 11, p) : 0, fx = wf ? [fin(who, x + 3.6, y + 2.6), fin(who, x - 3.2, y - 3)] : [0, 0], whole = (u, w) => { let q = palmD(u, w); for (const n of names) q = smin(q, fin(n, u, w), n === 'thumb' ? 16 : 12); return q; };
-      const dark = mix(step(-9, 1, whole(x + 3.6, y + 2.6)), step(-7, 1, fx[0]), wf), lit = mix(step(-8, 0, whole(x - 3.2, y - 3)), step(-6, 0, fx[1]), wf) * (1 - dark);
-      let col = [0, 1, 2].map((q) => mix(mix(B[q], C[q], dark * 0.75), A[q], lit * 0.6 + 0.25 * (1 - dark)));
-      const gap = p > 1.5 && two < 2.2 ? 1 - step(0.5, 1.5, (two - one) / 2) : 0, edge = step(0.1, 0.6, d), ln = Math.max(edge, gap * step(1.5, 5, p)); col = col.map((q, e) => mix(q, LINE[e], ln));
-      const al = 1 - step(1.7, 2.2, d), g0 = D[k + 3] / 255; D[k] = mix(g0 ? 255 : col[0], col[0], al); D[k + 1] = mix(g0 ? 190 : col[1], col[1], al); D[k + 2] = mix(g0 ? 30 : col[2], col[2], al); D[k + 3] = 255 * Math.max(al, g0); }
-    c.putImageData(im, 0, 0); c.scale(S, S); c.translate(OX, OY); c.lineCap = c.lineJoin = 'round';
-    for (const n of names) { const P = F[n], curl = o.pose === 'point' && n !== 'index' && n !== 'thumb', t = P[3], r = t[2]; if (!curl) { // เล็บ และรอยข้อนิ้ว
-        c.save(); c.translate(t[0], t[1]); c.rotate(P.a); if (n === 'thumb') c.scale(0.86, 1); c.beginPath(); c.moveTo(-r * 0.56, r * 0.62); c.bezierCurveTo(-r * 0.66, -r * 0.2, -r * 0.6, -r * 0.78, 0, -r * 0.8); c.bezierCurveTo(r * 0.6, -r * 0.78, r * 0.66, -r * 0.2, r * 0.56, r * 0.62); c.quadraticCurveTo(0, r * 1.02, -r * 0.56, r * 0.62);
-        c.fillStyle = '#ffeae2'; c.fill(); c.lineWidth = 0.9; c.strokeStyle = 'rgba(196,112,92,.75)'; c.stroke(); c.restore(); }
-      const joint = (a, b, q, w) => { const e = Math.atan2(b[0] - a[0], a[1] - b[1]); c.save(); c.translate(b[0], b[1]); c.rotate(e); c.lineWidth = 0.9; c.strokeStyle = 'rgba(172,92,68,.5)'; for (const z of q) { c.beginPath(); c.moveTo(-w, z); c.quadraticCurveTo(0, z - 1.4, w, z); c.stroke(); } c.restore(); };
-      if (curl) continue; joint(P[0], P[1], n === 'thumb' ? [] : [-1.8, 1.4], P[1][2] * 0.42); joint(P[1], P[2], [0], P[2][2] * 0.36); }
-    c.save(); c.translate(wrist[0], wrist[1]); c.lineWidth = 2; c.strokeStyle = '#7f3a2e'; c.fillStyle = o.cuff || '#e2603a'; c.beginPath(); c.moveTo(-34, 12); c.lineTo(-39, 60); c.lineTo(39, 60); c.lineTo(34, 12); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#ffe9c4'; c.beginPath(); c.roundRect(-37, 0, 74, 16, 7); c.fill(); c.stroke(); c.restore();
-    return { v, F }; };
-  const memo = {};
+  const LINE = '#8e4a36', SKIN = '#ffd4b2', SHADE = '#f5b78f', GLOW = '#ffbe1e', R = Math.PI / 180, WEB = 9;
+  // ฝ่ามือกับนิ้วโป้งเป็นเส้นเดียว ต่างกันแค่ท่าโป้ง: แนบเมาส์ / กางวางบนแป้น
+  const heel = 'C-41 85 -29 86 -29 100L-29 120L29 120L29 100C29 86 42 76 42 52L42 8', top = 'L20 -6L-20 -6Z';
+  const PALM = { near: `M-41.6 4L-41.6 22C-42 27 -46 27 -48 21C-51 11 -56 4 -64 7C-73 11 -72 24 -69 33C-64 48 -57 60 -48 74${heel}`, wide: `M-41.6 4L-41.6 20C-42 29 -48 30 -55 24C-63 17 -71 11 -78 16C-85 22 -81 32 -75 39C-66 50 -57 61 -49 74${heel}` };
+  const POSE = { rest: { p: 'near', index: [-31, 8, 80, -5, 10.6], mid: [-10.3, 4, 88, 3, 10.8], ring: [10.8, 6, 80, 5, 10.5], pink: [31, 10, 60, 8, 10] },
+    keys: { p: 'wide', index: [-31, 8, 78, -6, 10.6], mid: [-10.3, 4, 86, 0, 10.8], ring: [10.8, 6, 79, 6, 10.5], pink: [31, 10, 60, 13, 10] },
+    point: { p: 'near', index: [-31, 8, 92, 0, 10.8], mid: [-9.6, 8, 25, 0, 10.8], ring: [11.4, 8, 24, 0, 10.6], pink: [31.6, 9, 22, 0, 10.3] } };
+  const finger = ([x, y, L, a, r], n) => { const s = Math.sin(a * R), k = Math.cos(a * R), P = (u, w) => [x + k * u + s * w, y + s * u - k * w], t = L - r, w = L < 40 ? 7 : 13, make = (l, q) => { const p = new Path2D(); p.moveTo(...P(-r, l)); p.lineTo(...P(-r, t)); p.arc(...P(0, t), r, a * R + Math.PI, a * R + Math.PI * 2); p.lineTo(...P(r, q)); return p; };
+    const right = new Path2D(); right.arc(...P(0, t), r, a * R - 1.1, a * R); right.lineTo(...P(r, WEB)); return { fill: make(-10, -10), edge: make(n === 'index' ? 2 : w, n === 'pink' ? (a > 4 ? 5 : 1) : w), right, tip: P(0, t) }; };
+  const build = (o) => { const q = { ...POSE[o.pose], ...(o.set || {}) }, F = {}; for (const n of ['pink', 'ring', 'index', 'mid']) F[n] = finger(q[n], n); return { F, palm: new Path2D(PALM[q.p] + top), rim: new Path2D(PALM[q.p]) }; };
+  const paint = (c, h, o) => { const names = Object.keys(h.F), ink = (p, w, col) => { c.lineWidth = w; c.strokeStyle = col; c.stroke(p); }; c.lineCap = c.lineJoin = 'round';
+    for (const n of o.act || []) ink(h.F[n].edge, 13, GLOW); for (const n of names) ink(h.F[n].fill, 4, LINE); ink(h.palm, 4, LINE); c.fillStyle = SKIN; c.fill(h.palm);
+    c.save(); c.clip(h.palm); c.lineWidth = 13; c.strokeStyle = SHADE; c.stroke(new Path2D('M42 -10L42 52C42 76 29 86 29 100L29 130')); c.restore();
+    for (const n of names) { const f = h.F[n]; c.fillStyle = SKIN; c.fill(f.fill); c.save(); c.clip(f.fill); c.lineCap = 'butt'; ink(f.right, 9, SHADE); c.restore(); if (n === 'pink') { c.save(); c.clip(f.fill); c.lineCap = 'butt'; ink(new Path2D('M42 3L42 30'), 13, SHADE); c.restore(); } }
+    ink(h.rim, 1.8, LINE); for (const n of names) ink(h.F[n].edge, 1.8, LINE);
+    const box = (x, y, w, t, r, f) => { c.beginPath(); c.roundRect(x, y, w, t, r); c.fillStyle = f; c.fill(); c.lineWidth = 2.4; c.strokeStyle = LINE; c.stroke(); }; box(-33, 116, 66, 40, 4, o.cuff || '#e2603a'); box(-37, 104, 74, 17, 7.5, '#ffe9c4'); };
   // tip = นิ้วที่ให้ปลายแตะจุด x, y พอดี  flip = มือซ้าย  turn = เอียงทั้งมือ
-  const draw = (c, x, y, k, o) => { const key = JSON.stringify(o), h = memo[key] || (memo[key] = bake(o)), t = o.tip ? h.F[o.tip][3] : [0, 0]; c.save(); c.translate(x, y); c.scale(o.flip ? -k : k, k); c.rotate((o.turn || 0) * R); c.translate(-t[0], -t[1]); c.shadowColor = 'rgba(60,16,50,.32)'; c.shadowBlur = 14; c.shadowOffsetY = 6; c.drawImage(h.v, -OX, -OY, W, H); c.restore(); };
-  return draw;
+  return (c, x, y, k, o) => { const h = build(o), t = o.tip ? h.F[o.tip].tip : [0, 0], S = 4, W = 210, H = 270, v = document.createElement('canvas'); v.width = W * S; v.height = H * S; const q = v.getContext('2d'); q.scale(S, S); q.translate(100, 110); paint(q, h, o);
+    c.save(); c.translate(x, y); c.scale(o.flip ? -k : k, k); c.rotate((o.turn || 0) * R); c.translate(-t[0], -t[1]); c.shadowColor = 'rgba(60,16,50,.28)'; c.shadowBlur = 12; c.shadowOffsetY = 5; c.drawImage(v, -100, -110, W, H); c.restore(); };
 })();
