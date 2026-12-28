@@ -10,9 +10,6 @@
       glow: ['#f0fffb', '#66d9e8'] }
   };
   Art.PAPER_PAD = 1.8;
-  // ตัวชี้: ปลายลูกศรคือจุดที่คลิกจริง วิบตัวเล็กเกาะท้าย  BODY = กลางตัววิบ ใช้จับว่าเด็กเอาตัวไปวางบนเป้าแทนปลาย
-  Art.PAPER_TIP = { x: -0.5, y: -0.5 }; Art.PAPER_BODY = { x: 0.2, y: 0.3 };
-  const ARROW = [[0, 0], [0, 50], [11.5, 39.5], [20, 59], [30, 54.5], [21.5, 36], [37, 35]];
 
   function face(c, x, y, mood) {
     c.lineCap = 'round';
@@ -30,7 +27,7 @@
     else Q.curve(c, [x - 4.5, y + 8, x, y + 13, x + 4.5, y + 8], 2.8, DARK);
   }
 
-  function draw(c, who, mood, flap) {
+  function draw(c, who, mood, flap, wand) { // wand = ยกมือซ้ายถือไม้แสง ไม้กับดาวอยู่ js/art/pointer.js
     const p = PAL[who], wib = who === 'wib', lift = [0, -8, -15][flap];
     for (const s of [-1, 1]) { // ปีกพับสองทบ
       P(c, Y([[s * 8, 14], [s * 50, -4 + lift], [s * 46, 20 + lift * 0.5]]), g(c, -6 + lift, 24, '#ffffff', '#dfe6fb'), 4);
@@ -49,13 +46,13 @@
       P(c, B(-5.5, -5, 11, 21, 5), g(c, -5, 16, ...p.coat), 3); P(c, B(-6, 11, 12, 4.5, 2), CREAM, 1.5); P(c, O(0, 19, 5.6), g(c, 13, 25, '#fff8e8',
         '#ffdcae'), 2); c.restore();
     };
-    arm(-14, mood === 'happy' ? 2.5 : mood === 'oops' ? 1.4 : 0.35);
+    if (!wand) arm(-14, mood === 'happy' ? 2.5 : mood === 'oops' ? 1.4 : 0.35);
     // เสื้อคลุม ชายครีม กระดุมทองแบบขอบหน้าต่างในฉาก
     P(c, wib ? Y([[-13, 9], [13, 9], [20, 40], [-20, 40]]) : B(-18, 9, 36, 31, 4), g(c, 9, 40, ...p.coat), 5);
     P(c, wib ? Y([[-18.6, 34], [18.6, 34], [20, 40], [-20, 40]]) : B(-18, 34, 36, 6, 2), CREAM, 2); c.fillStyle = 'rgba(70,10,50,.14)'; c.fillRect(0,
       11, wib ? 14 : 17, 23);
     P(c, O(0, 24, 3), '#ffcf7a', 2); P(c, O(0, 31, 2.4), '#ffcf7a', 1.5);
-    arm(14, mood === 'happy' ? -2.5 : mood === 'oops' ? -1.4 : -0.35);
+    arm(14, mood === 'happy' ? -2.5 : mood === 'oops' ? -1.4 : -0.35); if (wand) arm(-14, 2.28);
     P(c, Y([[-15, 8], [15, 8], [11, 17], [5, 13], [0, 19], [-5, 13], [-11, 17]]), wib ? CREAM : '#ffcf7a', 3);
     for (const s of [-1, 1]) { // หนวด
       if (wib) { Q.curve(c, [s * 8, -42, s * 9, -62, s * 27, -60, s * 23, -50], 3.6, '#a8683c'); P(c, O(s * 22, -49, 5.4), g(c, -55, -44, '#fff0b0',
@@ -70,11 +67,9 @@
     face(c, 0, -17, mood);
   }
   const cache = {};
-  Art.paperDuo = (who, mood, size, flap, wand) => {
-    const key = [who, mood, size, flap || 0, !!wand].join(), w = 100 * Art.PAPER_PAD;
-    return cache[key] || (cache[key] = V.cutout(w, w, w / 2, w / 2, (c) => {
-      if (!wand) { draw(c, who, mood, flap || 0); return; } const { x, y } = Art.PAPER_BODY; c.save(); c.translate(x * 100, y * 100); c.scale(0.6, 0.6);
-      draw(c, who, mood, flap || 0); c.restore(); c.save(); c.translate(Art.PAPER_TIP.x * 100, Art.PAPER_TIP.y * 100); c.lineJoin = 'round'; Y(ARROW)(c);
-      c.lineWidth = 9; c.strokeStyle = '#5a1f3c'; c.stroke(); c.fillStyle = g(c, 0, 50, '#ffffff', '#ffe9a0'); c.fill(); c.restore(); }, size / 100));
+  Art.duoDraw = draw;
+  Art.paperDuo = (who, mood, size, flap) => {
+    const key = [who, mood, size, flap || 0].join(), w = 100 * Art.PAPER_PAD;
+    return cache[key] || (cache[key] = V.cutout(w, w, w / 2, w / 2, (c) => draw(c, who, mood, flap || 0), size / 100));
   };
 })();

@@ -2,7 +2,7 @@
 (function () {
   const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน yard = ผลในลานซ้อม duo = ดู players.js
     blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, yard: {}, post: null, lesson: null, did: {}, last: 0, check: null,
-      opt: { time: 0, read: 0, sound: 0, lang: 0, fingers: 1, music: 4, fx: 4, voice: 5 } });
+      opt: { time: 0, read: 0, sound: 0, lang: 0, fingers: 1, mouse: 0, music: 4, fx: 4, voice: 5 } });
   const S = (Game.save = { data: blank() });
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;

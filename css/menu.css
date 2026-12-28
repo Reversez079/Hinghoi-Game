@@ -14,10 +14,17 @@
 .scr[data-name=home] .foot { gap: 32px; } .scr[data-name=home] .foot .btn { padding: 2px 24px; }
 .pick.p1, .pick.p2 { top: 292px; width: 200px; height: 322px; } .pick.p1 { left: 192px; } .pick.p2 { left: 392px; }
 .pick.p1 .btn, .pick.p2 .btn { min-width: 164px; min-height: 60px; font-size: 30px; }
-.goes { position: absolute; left: 664px; top: 306px; width: 436px; }
-.nx { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; color: #fff3da; text-shadow: 0 3px 5px #1d1340; white-space: nowrap; }
-.nx b { display: block; font-size: 38px; line-height: 1.35; } .nx small { font-size: 26px; } .nx canvas { width: 112px; height: 95px; }
-.goes .btn.big { min-height: 132px; font-size: 62px; }
+.goes { position: absolute; left: 644px; top: 200px; width: 426px; height: 404px; padding: 0 0 22px; display: flex; flex-direction: column;
+  align-items: center; justify-content: space-between; } /* ห่างม่านขวา 43 เท่ากับปุ่มคนเดียวห่างม่านซ้าย */
+.nx { position: relative; width: 100%; height: 150px; padding: 8px 14px; display: flex; align-items: center; gap: 6px; overflow: hidden; color: #fff;
+  white-space: nowrap; border-radius: 16px 16px 0 0; text-shadow: 0 2px 4px rgba(30, 10, 60, .6);
+  background: radial-gradient(circle at 20% 60%, rgba(255, 224, 122, .55), transparent 42%), linear-gradient(#3d2f8e, #a050a4); }
+.nx::after { content: ''; position: absolute; left: -5%; right: -5%; bottom: -16px; height: 30px; border-radius: 50%; background: #3f8f58; }
+.nx > span { position: relative; z-index: 1; } .nx > span:first-child { flex: none; width: 104px; }
+.nx canvas { width: 164px; height: 139px; margin: -22px -30px -12px; }
+.nx b { display: block; font-size: 34px; line-height: 1.35; } .nx small { font-size: 24px; color: #ffe7a6; }
+.goes .btn { width: calc(100% - 44px); } .goes .btn.big { width: calc(100% - 44px); min-height: 116px; font-size: 56px; }
+.goes .allb { min-height: 64px; font-size: 32px; }
 
 /* หน้าเลือกด่าน: กล่องสีตามหมวด ขวาคือไปรษณีย์ หอดูดาว ถามวับ */
 .town { position: absolute; left: 78px; top: 109px; width: 806px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; }
@@ -87,3 +94,9 @@
 .loud u { width: 28px; height: 22px; border-radius: 7px; background: #e3c79c; } .loud u.on { background: linear-gradient(#ffcf4a, #f08a2a); }
 .loud u:nth-child(2) { height: 30px; } .loud u:nth-child(3) { height: 38px; } .loud u:nth-child(4) { height: 46px; } .loud u:nth-child(5) { height: 54px; }
 .loud em { width: 44px; font-style: normal; font-size: 26px; color: #a34f33; }
+/* ตั้งค่า: เลือกตัวชี้ */
+.mps { display: flex; justify-content: center; gap: 20px; } .picks .btn { min-width: 190px; }
+.mp { padding: 8px 8px 6px; border: 0; border-radius: 18px; font: inherit; color: var(--plum); background: #f3dcb4; cursor: none; }
+.mp canvas { display: block; width: 238px; height: 205px; border-radius: 12px; background: linear-gradient(#5a3f86, #a8649a); }
+.mp b { font-size: 30px; line-height: 46px; } .mp:hover { background: #ffe9b8; }
+.mp[aria-pressed='true'] { background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 5px #b8602a; }

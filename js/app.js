@@ -106,7 +106,7 @@
       } const b = ui.querySelector('.tr');
       if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
         v.style.width = v.style.height = '42px'; e.append(v); } },
-    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); } show('set', arg);
+    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); if (k === 'mouse') aim(); } show('set', arg);
       if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); },
     vol: (k, v) => { Sound.level(k, +v); show('set', arg); Sound.sample(k); }, tryout: () => { Sound.level(); show('set', arg); Sound.sample(); }
   };
@@ -128,7 +128,7 @@
       Math.abs(turn)) : 1, lost = Math.max(0, 1.2 - (performance.now() / 1000 - In.shake));
     if (lost) { const r = 150 + Math.sin(lost * 14) * 24; Scene.halo(ct, x, y, r, Math.min(1, lost * 2)); Scene.halo(ct, x, y, r * 0.6, Math.min(1, lost * 2));
       }
-    ct.save(); ct.translate(x, 0); ct.scale(k, 1); ct.translate(-x, 0); Art.view.paste(ct, Art.paperDuo('wib', mood, size, flap, true),
+    ct.save(); ct.translate(x, 0); ct.scale(k, 1); ct.translate(-x, 0); Art.view.paste(ct, Art.pointer(mood, size, flap),
       x - Art.PAPER_TIP.x * size, y - Art.PAPER_TIP.y * size, w, w, 9); ct.restore(); const st = App.page === 'play' && Stage.now,
         on = st && st.phase === 'play' && st.near && st.near(x, y); G.dot(ct, x, y, !!on && !on.done);
   }
@@ -191,6 +191,8 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();
     requestAnimationFrame(frame); } });
 
+  // ตัวชี้ที่เลือกในตั้งค่า คำในการ์ดและป้ายเตือนเปลี่ยนตาม
+  const aim = () => { const p = T.points[Art.usePointer(Game.save.data.opt.mouse)]; T.useTip = p.use; T.news.point = [p.card, '', p.touch]; };
   const send = (kind) => (e) => { if (App.page === 'news') News.event(kind, e); else if (App.page === 'play' && Stage.now &&
     Scene.open > 0.95) Stage.now.event(kind, e); };
   In.on = { down: (e) => { if (App.own && !(e.el && ui.contains(e.el))) Sound.fx('desk'); send('down')(e);
@@ -206,7 +208,7 @@
 
   const FONTS = [['Kodchasan', T.name], ['Noto Sans Thai Looped', 'ACPU'], ['Noto Sans Thai Looped', 'คลิก']];
   Promise.all(FONTS.map(([f, t]) => document.fonts.load(`700 24px '${f}'`, t))).catch(() => 0).then(() => {
-    game.style.setProperty('--grain', `url(${Art.paperUI.grain()})`); In.init(game); Game.newsPics.load(); Scene.lite = calm; Scene.load('home'); follow();
+    game.style.setProperty('--grain', `url(${Art.paperUI.grain()})`); In.init(game); Game.newsPics.load(); aim(); Scene.lite = calm; Scene.load('home'); follow();
     window.addEventListener('hashchange', follow); App.ready = true; document.documentElement.dataset.ready = 1; last = performance.now();
       requestAnimationFrame(frame);
   });

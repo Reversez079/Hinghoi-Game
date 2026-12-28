@@ -31,9 +31,11 @@
   const level = ([t, k]) => { const n = Game.save.data.opt[k], b = (to, x, name) => `<button class="btn" data-go="vol:${k}:${to}" aria-label="${t} ${name}"${
     to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
     [1, 2, 3, 4, 5].map((i) => `<u${i <= n ? ' class="on"' : ''}></u>`).join('')}</i>${b(n + 1, '+', T.louder)}<em>${n ? '' : T.level(0)}</em></span>`; };
+  const mice = () => `<div class="mps" role="group" aria-label="${T.setTabs[2]}">${T.points.map((p, i) => `<button class="mp" data-go="opt:mouse:${i}" aria-pressed="${
+    Game.save.data.opt.mouse === i}"><canvas data-ptr="${i}" width="476" height="410"></canvas><b>${p.n}</b></button>`).join('')}</div>`;
   H.set = (tab) => `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
-    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div><div class="set">${tab ? pickOne(T.allSound)
-    + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div></div>${
+    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound)
+    + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div>`}</div>${
     btn('teach', T.lesson.teach, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 
@@ -98,6 +100,7 @@
     e.append(v); });
     all('[data-pic]', (e) => { const k = 'p' + e.dataset.pic, v = copy(posters[k] || (posters[k] = S.pics[e.dataset.pic]()));
       v.style.cssText = posters[k].style.cssText; e.append(v); });
+    all('[data-ptr]', (e) => { const c = e.getContext('2d'); c.scale(e.width / 300, e.width / 300); Art.pointerPic(c, +e.dataset.ptr); });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });
     all('[data-art]', (e) => { const [k, s, y] = e.dataset.art.split(':'), key = 'a' + k; if (!posters[key]) { const [v, c] = Art.paper.canvas(200, 200);
       c.translate(100, 100 + +y); c.scale(+s, +s); (k === 'sx' ? Art.paperProps.topicStar(1) : Art.paperProps.envelope)(c); posters[key] = v; }

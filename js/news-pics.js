@@ -20,7 +20,7 @@
       const f = c.createLinearGradient(0, 0, 0, 312); f.addColorStop(0, '#5a3f86'); f.addColorStop(1, '#a8649a'); c.fillStyle = f; c.beginPath();
       c.roundRect(x, 6, 288, 312, 18); c.fill(); c.save(); c.translate(ex, ey); c.save(); c.translate(0, 72); c.scale(1.15, 1.15); P.nest(c); c.restore();
       P.egg(0)(c); c.restore(); const tx = ok ? ex : ex + (a.x - b.x) * z, ty = ok ? ey : ey + (a.y - b.y) * z, w = z * Art.PAPER_PAD;
-      c.drawImage(Art.paperDuo('wib', ok ? 'happy' : 'oops', z, 0, true).img, tx - a.x * z - w / 2, ty - a.y * z - w / 2, w, w); const k = ok ? '#2f8a5a' : '#cf4038';
+      c.drawImage(Art.pointer(ok ? 'happy' : 'oops', z).img, tx - a.x * z - w / 2, ty - a.y * z - w / 2, w, w); const k = ok ? '#2f8a5a' : '#cf4038';
       c.strokeStyle = k; c.lineWidth = 5; c.beginPath(); c.arc(tx, ty, 20, 0, 7); c.stroke(); c.fillStyle = k; c.beginPath(); c.roundRect(x + 64, 262, 160, 46, 13);
       c.fill(); U.text(c, ok ? T.hit : T.off, x + 144, 295, 29, '#ffffff'); });
     LAMP.forEach(([x, y], i) => { c.save(); if (i < step) { c.shadowColor = '#ffc13a'; c.shadowBlur = 22; } c.fillStyle = i < step ? '#ffd23c' : '#dcc6c0';
@@ -51,8 +51,7 @@
   N.space = kb(['Space'], [...over('Space', -106, -94), 'D'], rep('key:Space', 3), [['Space', 0, -10, 70]]);
   N.shift = kb(['Shift', 'a'], [...over('ShiftR', -120, -92), 'D'], rep('shift:KeyA', 3), [['ShiftR', 0, -16, 14], ['a', 1]]);
   N.caps = kb(['Caps'], [...over('Caps', 70, -24), 'L'], rep('key:CapsLock', 2), [['Caps', 1]]);
-  N.lang = kb(['`'], [118, 19, 'L'], ['swap', 'swap'], [['`', 1, 14]]);
-  N.langwin = kb(['Win', 'Space'], [...over('Win', -50, -92), 'D'], ['swap', 'swap'], [['Win', 1, -8], ['Space', 0, -10, 70]]);
+  N.lang = { w: 936, h: 318, steps: ['lang'] }; // ทั้งใบอยู่ js/news-lang.js
   [['copy', 'c'], ['paste', 'v'], ['undo', 'z']].forEach(([k, n]) => { const dx = { c: 34, v: 34, z: 26 }[n]; N[k] = kb(['Ctrl', n], [60, 131, 'D'],
     rep('ctrl:Key' + n.toUpperCase(), 2), [['Ctrl', 1, 4, -8], [n, 0, -16, dx - 34]]); });
   const num = (hot, act, tag, steps, off) => ({ w: 840, h: 316, tag, steps, pic: (c) => { c.save(); c.translate(-112, 66); c.scale(0.6, 0.6);
