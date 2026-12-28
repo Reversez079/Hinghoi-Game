@@ -123,7 +123,7 @@
     <b class="card" style="position:absolute;left:878px;top:314px;font-size:25px;padding:0 14px">ล้อเสีย กดนี่แทน</b>`, W, 1);
   // ตุ่นชิ้นเดียว: ซ่อนภาพชั้นล่างของเป้าที่กำลังขยับ
   D.old = () => 0;
-  D.mole = () => { const st1 = Game.stage.now, o = st1.over; st1.over = (c) => { const t = st1.targets, k = t[st1.next]; const show1 = k && k.show; if (k) k.show = 0; o(c); if (k) k.show = show1; }; Game.scene.over = st1.over; Game.scene.stamp = 'x'; };
+  D.mole = () => { const st1 = Game.stage.now, o = st1.over; st1.over = (c) => { const t = st1.targets, k = t[st1.next]; const show1 = k && k.show; if (k) k.show = 0; o(c); if (k) k.show = show1; }; Game.scene.over = st1.over; Game.scene.dark -= 0.1; };
 
   // ---- ไฟล์ (ทับจอจริง s6z6)
   const task = (html) => { document.querySelector('.task .say').innerHTML = html; };
