@@ -125,7 +125,7 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .trio.n1 { grid-template-columns: 222px; justify-content: center; }
 .book .way { height: 376px; padding: 12px; } .book .way .pic { overflow: hidden; } .book .way .pic canvas { display: block; width: 198px; height: 173px; }
-.book .way small { display: block; margin-top: 12px; font: 600 26px/1.3 'Noto Sans Thai Looped', sans-serif; color: #8f3f2a; }
+.book .way small { display: block; margin-top: 12px; font-size: 26px; line-height: 1.3; color: #8f3f2a; }
 .book .way b { margin: 0; font-size: 33px; line-height: 1.4; } .book .way i { display: grid; place-items: center; margin-top: 4px; }
 .book .way i canvas { width: 50px; height: 50px; }
 .crew { position: absolute; left: 436px; top: 624px; width: 762px; display: flex; justify-content: center; gap: 20px; }
@@ -782,6 +782,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .sk { display: inline-grid; place-items: center; flex: none; } .sk svg { display: block; width: 82%; height: 82%; }
 .sk > i { display: block; width: 100%; height: 100%; } .sk > i canvas { width: 100%; height: 100%; }
 .scr small { font-family: 'Noto Sans Thai Looped', sans-serif; font-weight: 600; }
+/* ในปุ่มเดียวกันใช้ฟอนต์เดียว */
+.scr button small { font-family: inherit; font-weight: 700; }
 .nook { position: absolute; right: 24px; top: 14px; display: flex; gap: 14px; } .nook .tr { position: static; }
 .btn.hp { color: #fff; text-shadow: 0 2px 3px rgba(20, 4, 44, .5); }
 .hp.post { background: linear-gradient(var(--post)); } .hp.sky { background: linear-gradient(var(--sky)); } .hp.wab { background: linear-gradient(var(--wab)); }
@@ -810,7 +812,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   color: var(--plum); font-size: 36px; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 3px #fff6e2, 0 6px 10px rgba(20, 4, 44, .45); }
 .named::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -11px; border: 11px solid transparent; border-bottom: 0;
   border-top: 14px solid #fff6e2; }
-.n1 { left: 292px; background: linear-gradient(#ffe38a, #ffc13a); } .n2 { left: 492px; background: linear-gradient(#a8ecf6, #55c8de); }
+.named.n1 { left: 292px; background: linear-gradient(#ffe38a, #ffc13a); } .named.n2 { left: 492px; background: linear-gradient(#a8ecf6, #55c8de); }
 
 /* หน้าเลือกด่าน: กล่องสีตามหมวด ขวาคือไปรษณีย์ หอดูดาว ถามวับ */
 .town { position: absolute; left: 78px; top: 109px; width: 806px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; }
@@ -843,7 +845,11 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .scr[data-name=map] .foot { gap: 44px; } .scr[data-name=map] .foot .btn { padding: 2px 24px; }
 
 /* หน้าเลือกโซน: เว้นช่องไฟ และบอกว่าฝึกอะไร */
-.train { position: absolute; right: 26px; top: 14px; display: flex; align-items: center; gap: 6px; height: 58px; font-size: 27px; }
+/* หัวข้อไม่ใส่เลขกับชื่อที่ซ้ำกับแถบซ้าย ไม่อย่างนั้นยาวจนทับบรรทัดฝึก */
+/* ป้ายบอกว่าเปลี่ยนจำนวนคนแล้ว อยู่ที่ว่างด้านซ้าย ไม่ทับปุ่มที่เพิ่งกด */
+#ui:has([data-go='mode:1']) .toast { left: 236px; } #ui:has(.sheets) .toast { bottom: 104px; }
+.hd2 { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 58px; margin: -6px 0 10px; white-space: nowrap; }
+.book .hd2 h2 { margin: 0; } .train { display: flex; align-items: center; gap: 6px; height: 58px; font-size: 27px; }
 .rail.n4 { gap: 24px; } .rail.n5 { gap: 14px; } .book .trio { gap: 28px; } .book .trio.n4 { gap: 22px; }
 
 /* ตั้งค่า: เครดิตเป็นป้ายของตัวเอง */
@@ -868,7 +874,14 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .wy .st3 canvas { width: 30px; height: 30px; }
 .fin.one { padding-top: 24px; } .fin.one h2 { margin-bottom: 14px; font-size: 48px; } .big3 { gap: 12px; } .big3 canvas { width: 104px; height: 104px; }
 .fin.one .big { width: 560px; min-height: 124px; margin: 0 auto; justify-content: center; font-size: 42px; line-height: 1.3; }
-.fin.one .big small { display: block; font-size: 30px; }
+.fin.one:has(.nz) { padding-top: 16px; } .fin.one:has(.nz) h2 { margin-bottom: 8px; font-size: 42px; }
+.fin.one:has(.nz) .big3 canvas { width: 82px; height: 82px; }
+.fin.one .nz { width: 640px; min-height: 168px; padding: 12px 34px 12px 16px; justify-content: flex-start; gap: 26px; text-align: left; }
+.nz .pic canvas { display: block; width: 164px; height: 144px; border-radius: 12px; } .nz .tx { flex: 1; min-width: 0; }
+.nz em { display: block; font-style: normal; font-size: 30px; line-height: 1.4; color: #8f3f2a; }
+.nz b { display: flex; align-items: center; gap: 14px; font-size: 46px; line-height: 1.35; white-space: nowrap; }
+.nz i { width: 52px; height: 52px; font-style: normal; font-size: 32px; line-height: 52px; text-align: center; color: #fff6e2; border-radius: 50%;
+  background: linear-gradient(#ff936a, #cf4038); }
 /* ดาวของทุกโซนในด่าน */
 .dz { position: absolute; left: 50%; top: 518px; translate: -50% 0; display: flex; gap: 8px; padding: 9px 14px; border-radius: 24px; }
 .dz > span { display: flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 20px; } .dz .me { background: #ffd873; }
@@ -1302,7 +1315,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       s8z3: { order: 'เติมการ์ดให้ตรงช่อง', make: 'ทำการ์ดของเราเอง', goal: 'คัดลอกไปวางในการ์ดเชิญ', word: (t, st) => st.ask,
         can: 'คัดลอกจากเว็บ และบอกที่มา' },
       s8z4: { goal: 'มีป้ายแปลกโผล่มา ทำยังไงดี', can: 'ปิดป้ายหลอก หรือเรียกผู้ใหญ่' },
-      s9z1: { goal: 'ทำป้ายให้เสร็จ', can: 'เปิดโปรแกรม และพิมพ์ป้าย' },
+      s9z1: { brief: 'เปิดโปรแกรม พิมพ์ป้าย', goal: 'ทำป้ายให้เสร็จ', can: 'เปิดโปรแกรม และพิมพ์ป้าย' },
       s9z2: { goal: 'ใส่รูปในป้าย แล้วบันทึก', can: 'ใส่รูป ตั้งชื่อ และบันทึก' },
       s9z3: { goal: 'เปิดป้ายขึ้นกลางเมือง', can: 'หาไฟล์ที่บันทึกไว้เจอ' },
       s9z4: { goal: 'คลิกเพื่อนดูสิ', can: 'ปลุกเมืองได้ทั้งเมือง' },
@@ -8047,9 +8060,9 @@ window.Game.voices = {
     const seat = (n, t) => `<button class="btn${two === (n === 2) ? ' go' : ''}" data-go="mode:${n}" aria-pressed="${two === (n === 2)}" aria-label="${t}"
       ><span data-duo="${n}"></span><span class="t">${t}</span></button>`;
     return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${T.menu.stage(i + 1, s.n)}</div>
-      <div class="rail n${s.z.length}">${s.z.map(tab).join('')}</div><div class="card book"><h2>${z}. ${s.z[z - 1]}${named
-      ? `: ${T.sign.which[z - 1]}` : ''}</h2><div class="train">${Game.skills.html(Game.skills.of(sid, z),
-        58)}<span>${T.menu.train(T.play[id].can)}</span></div>${def
+      <div class="rail n${s.z.length}">${s.z.map(tab).join('')}</div><div class="card book"><div class="hd2"><h2>${named ? T.sign.which[z - 1]
+      : s.z[z - 1]}</h2><div class="train">${Game.skills.html(Game.skills.of(sid, z),
+        58)}<span>${T.menu.train(T.play[id].brief || T.play[id].can)}</span></div></div>${def
       ? `<div class="trio n${Object.keys(def.ways).length}">${Object.keys(def.ways).map(card).join('')}</div>`
       : `<span data-poster="${POSTER[i]}"></span><p>${T.soon}</p>`}</div><div class="crew">${seat(1, T.one)}${seat(2,
         T.two)}</div>`;
@@ -13426,8 +13439,8 @@ window.Game.voices = {
       [n ? card(go, `data-way="${n.sid}z${n.z}:main"`, name)
       : card(go, 'data-cast="wib:happy:140"', W.look)], 'onto')}</div>`
       : `<div class="st3 big3">${row(z)}</div><h2>${!n ? W.all : same ? W.got : W.call[n.i]}</h2>${
-        S.btn(go, n ? `<span><small>${same ? `${n.z}. ` : ''}${name}</small>${to}</span>${
-        S.icon('play', 44)}` : to, '', 'go big')}`;
+        n ? `<button class="btn go big nz" data-go="${go}"><span class="pic" data-way="${n.sid}z${n.z}:main"></span><span class="tx"><em>${to}</em><b>${
+          same ? `<i>${n.z}</i>` : ''}${name}</b></span>${S.icon('play', 44)}</button>` : S.btn(go, to, '', 'go big')}`;
     const rail = Game.players.two() ? Game.players.strip() : `<div class="card dz" aria-hidden="true">${s.z.map((_, k) => `<span class="${k + 1 === z ? 'me'
       : ''}"><b>${k + 1}</b><span class="st3">${row(k + 1)}</span></span>`).join('')}</div>`;
     return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${same || !M.full(i) ? T.can + a.st.can : W.end(i + 1)}</div><div class="card fin${

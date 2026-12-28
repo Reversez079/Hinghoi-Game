@@ -49,8 +49,8 @@
       [n ? card(go, `data-way="${n.sid}z${n.z}:main"`, name)
       : card(go, 'data-cast="wib:happy:140"', W.look)], 'onto')}</div>`
       : `<div class="st3 big3">${row(z)}</div><h2>${!n ? W.all : same ? W.got : W.call[n.i]}</h2>${
-        S.btn(go, n ? `<span><small>${same ? `${n.z}. ` : ''}${name}</small>${to}</span>${
-        S.icon('play', 44)}` : to, '', 'go big')}`;
+        n ? `<button class="btn go big nz" data-go="${go}"><span class="pic" data-way="${n.sid}z${n.z}:main"></span><span class="tx"><em>${to}</em><b>${
+          same ? `<i>${n.z}</i>` : ''}${name}</b></span>${S.icon('play', 44)}</button>` : S.btn(go, to, '', 'go big')}`;
     const rail = Game.players.two() ? Game.players.strip() : `<div class="card dz" aria-hidden="true">${s.z.map((_, k) => `<span class="${k + 1 === z ? 'me'
       : ''}"><b>${k + 1}</b><span class="st3">${row(k + 1)}</span></span>`).join('')}</div>`;
     return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${same || !M.full(i) ? T.can + a.st.can : W.end(i + 1)}</div><div class="card fin${
