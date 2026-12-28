@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>ร่างใบพิมพ์ S14</title><link rel="stylesheet" href="../../lib/fonts.css">
+<style>
+* { box-sizing: border-box; } body { margin: 0; background: #888; color: #3a1a24; font: 600 4.6mm/1.45 'Noto Sans Thai Looped', sans-serif; }
+.a4 { background: #fff; margin: 0 auto 8mm; overflow: hidden; } .p { width: 210mm; height: 297mm; padding: 7mm; } .l { width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; }
+h1, h2, h3, b { font-family: Kodchasan, 'Noto Sans Thai Looped', sans-serif; margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); height: 100%; }
+.c { border: .3mm dashed #999; padding: 4mm; display: flex; flex-direction: column; text-align: center; } .c h3 { font-size: 5mm; text-align: left; display: flex; align-items: center; gap: 2mm; }
+.c h3 i { font-style: normal; width: 8mm; height: 8mm; line-height: 7mm; border: .6mm solid #6b2f3c; border-radius: 50%; text-align: center; } .c svg.mpic { width: 100%; height: 37mm; margin: 2mm 0; }
+.c b { font-size: 5.6mm; line-height: 1.45; flex: 1; } .c small { display: flex; justify-content: flex-end; align-items: center; gap: 2mm; font-size: 4mm; } .c small::after { content: ''; width: 11mm; height: 11mm; border: .5mm solid #777; border-radius: 50%; }
+.h { padding: 9mm 10mm; } .h + .h { border-left: .2mm dashed #bbb; }
+.cover { text-align: center; } .cover h1 { font-size: 13mm; margin-top: 8mm; } .cover h2 { font-size: 7mm; } .draw { height: 100mm; margin: 6mm 4mm 2mm; padding-top: 3mm; border: .6mm dashed #999; border-radius: 6mm; color: #888; } .line { border-bottom: .4mm solid #777; height: 11mm; display: flex; align-items: end; gap: 3mm; text-align: left; }
+table { border-collapse: collapse; width: 100%; } th, td { border: .3mm solid #777; text-align: center; padding: .6mm; } th { background: #f3eee2; font-size: 3.9mm; line-height: 1.3; } .log td { height: 20.6mm; } .log h2 { font-size: 6mm; margin-bottom: 2mm; }
+.st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 3mm; } .st div { border: .4mm solid #777; border-radius: 3mm; text-align: center; padding: 2mm 1mm; font-size: 4.1mm; line-height: 1.4; } .st div::after { content: ''; display: block; width: 15mm; height: 15mm; margin: 1.5mm auto 0; border: .5mm solid #777; border-radius: 50%; }
+.st b { display: block; font-size: 4.6mm; }
+</style></head><body><div id="out"></div></body></html>
