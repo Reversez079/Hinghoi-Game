@@ -16,6 +16,8 @@
   const NAME = { Space: 'Space', CapsLock: 'Caps', ShiftLeft: 'Shift', ShiftRight: 'ShiftR', Enter: 'Enter', Backspace: '⌫', Tab: 'Tab', MetaLeft: 'Win' };
   const keyName = (code) => (In.layout[code] ? In.layout[code][0] : NAME[code]);
   Ty.lang = (w) => (/[\u0E01-\u0E5B]/.test(w) ? 'th' : 'en');
+  let noPad = false; // เครื่องนี้ไม่มีแป้นตัวเลข รู้เมื่อกดเลขแถวบนซ้ำ 4 ครั้ง แล้วเลิกเมื่อเห็นปุ่ม Numpad
+  Ty.noPad = () => noPad;
   let grave = true; // ปุ่มตัวหนอนเปลี่ยนภาษาในเครื่องนี้ได้ไหม รู้เมื่อกดแล้วได้ตัวอักษรและภาษายังไม่เปลี่ยน
   Ty.grave = (v) => { if (v !== undefined) grave = v; return grave && !Save.data.opt.lang; }; In.canGrave = () => Ty.grave();
 
@@ -31,8 +33,9 @@
     if (k.stuck) { if (e.code !== 'Backspace') return one ? 'stuck' : null; k.stuck = false; k.why = ''; k.bad.t = 0.7; return 'eat'; }
     if (Ty.tail(k)) { if (want === '\n' ? /Enter$/.test(e.code) : e.code === 'Space') return next(k); if (!one || e.mod) return null; k.why = 'tail';
       return 'tail'; }
-    if (k.pad) { const why = Ty.padWhy(e, want); if (!why) return why === '' ? next(k) : null; k.why = why; k.bad = { ch: one ? e.key : '', t: 0 };
-      if (why !== 'row') k.rows = 0; else if (++k.rows > 3) return next(k); // เครื่องที่ไม่มี Numpad ยังไปต่อได้
+    if (k.pad) { if (/^Numpad/.test(e.code)) noPad = false; const why = Ty.padWhy(e, want);
+      if (!why) return why === '' ? next(k) : null; k.why = why; k.bad = { ch: one ? e.key : '', t: 0 };
+      if (why !== 'row') k.rows = 0; else if (noPad || ++k.rows > 3) { noPad = true; return next(k); } // โน้ตบุ๊กไม่มี Numpad: รู้แล้วใช้เลขแถวบนได้เลย
       return why; }
     if (e.code === 'Backquote') { k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
     if (e.mod || [...e.key].length !== 1 || (e.code === 'Space' && k.ch[k.i] !== ' ')) return null; let why = In.why(e, k.ch[k.i]);
@@ -216,7 +219,7 @@
           * (1 - Math.min(1, w.bad.t * 2)), y + (m ? (m[1] - y) * u - Math.sin(u * 3.14) * 90 : 0), s); }
       if (skin.front) skin.front(c, st); const m = mate(); if (m && !fin) m.draw(c, st);
       const off = st.phase === 'play' && !locked() && wrongLang(), keys = hot();
-      if (pad()) Ty.pad(c, { hot: keys, off: In.num === false, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
+      if (pad()) Ty.pad(c, { hot: keys, off: In.num === false && !noPad, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
         slide: st.slide }); else Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang,
         dim: (off && asking()) || (skin.solo && locked()), shift: st.phase === 'play' && In.find(w.ch[w.i]).shift, fingers:
         o.fingers && Save.data.opt.fingers, t: st.t,

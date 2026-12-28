@@ -78,7 +78,7 @@
   const k = r / 60; c.save(); Scene.gap(c); c.beginPath(); c.rect(168, 84, 944, 544); c.clip(); c.drawImage(hole, x - 650 * k, y - 400 * k, 1300 * k,
     800 * k); c.drawImage(Scene.front(), 168, 84, 944, 42, 168, 84, 944, 42); c.restore(); };
   K.cave = { card: [0, 0], glow: (st) => ({ x: SX, y: 380, r: 620, a: Ty.dim(st) ? 0.12 : 1 }), burst: () => [SX, 380],
-    dark: (st) => (In.num === false || Ty.dim(st) ? 0.96 : 0.35),
+    dark: (st) => (Ty.dim(st) ? 0.96 : 0.35),
     stamp: (st) => [Ty.dim(st), part(st)].join(),
     icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; c.translate(0, 50); c.scale(0.34, 0.34); D.safe(c); c.restore(); },
     over: (c, st) => { const open = solved(st) === st.per; if (open) Scene.halo(c, SX, 400, 260, 0.9);

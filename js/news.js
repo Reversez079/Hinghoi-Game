@@ -21,7 +21,7 @@
   // โซนพิมพ์: ปุ่มที่ต้องใช้กดตัวต่อไป
   const typing = (st) => { const w = st.w, ch = w && w.ch[w.i]; if (!ch || (st.locked && st.locked())) return [];
     const pad = typeof st.pad === 'function' ? st.pad(st) : !!st.pad;
-    if (pad) return [In.num === false ? 'num' : '', 'pad', ch === '\n' ? 'enter' : '']; const at = In.find(ch), q = [];
+    if (pad && Game.typing.noPad()) return []; if (pad) return [In.num === false ? 'num' : '', 'pad', ch === '\n' ? 'enter' : '']; const at = In.find(ch), q = [];
     if (ch !== '\n' && ch !== ' ') q.push('home', 'lang'); if (w.stuck) q.push('del');
       if (w.caps && In.caps !== true) q.push('caps');
     if (ch === '\n') q.push('enter'); if (ch === ' ') q.push('space'); if (at && at.shift && !w.caps) q.push('shift'); return q; };

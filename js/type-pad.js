@@ -9,7 +9,7 @@
     return e.code === 'Digit' + want ? 'row' : [...e.key].length === 1 ? 'key' : null;
   };
   // ต้องกด Num ก่อนไหม: ไฟดับอยู่ หรือรอบแรกที่ให้ลองกดดูไฟ
-  Ty.dim = (st) => G.num === false || (st.first && !st.k && !st.w.i && !st.numSeen);
+  Ty.dim = (st) => !Ty.noPad() && (G.num === false || (st.first && !st.k && !st.w.i && !st.numSeen));
   const at = (n) => { const b = U.padBox(n, X, Y); return b && [b[0] + b[2] / 2, b[1] + b[3] / 2, b[2], b[3]]; };
   const cap = (c, n, st, dy) => { const [x, y, w, h] = at(n); U.put(c, ['pad', n, st].join(), w + 16, h + 16, x, y + dy, 1, (d) => U.key(d, -w / 2, -h / 2, w,
     h,

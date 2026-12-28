@@ -7823,6 +7823,8 @@ window.Game.voices = {
   const NAME = { Space: 'Space', CapsLock: 'Caps', ShiftLeft: 'Shift', ShiftRight: 'ShiftR', Enter: 'Enter', Backspace: '⌫', Tab: 'Tab', MetaLeft: 'Win' };
   const keyName = (code) => (In.layout[code] ? In.layout[code][0] : NAME[code]);
   Ty.lang = (w) => (/[\u0E01-\u0E5B]/.test(w) ? 'th' : 'en');
+  let noPad = false; // เครื่องนี้ไม่มีแป้นตัวเลข รู้เมื่อกดเลขแถวบนซ้ำ 4 ครั้ง แล้วเลิกเมื่อเห็นปุ่ม Numpad
+  Ty.noPad = () => noPad;
   let grave = true; // ปุ่มตัวหนอนเปลี่ยนภาษาในเครื่องนี้ได้ไหม รู้เมื่อกดแล้วได้ตัวอักษรและภาษายังไม่เปลี่ยน
   Ty.grave = (v) => { if (v !== undefined) grave = v; return grave && !Save.data.opt.lang; }; In.canGrave = () => Ty.grave();
 
@@ -7838,8 +7840,9 @@ window.Game.voices = {
     if (k.stuck) { if (e.code !== 'Backspace') return one ? 'stuck' : null; k.stuck = false; k.why = ''; k.bad.t = 0.7; return 'eat'; }
     if (Ty.tail(k)) { if (want === '\n' ? /Enter$/.test(e.code) : e.code === 'Space') return next(k); if (!one || e.mod) return null; k.why = 'tail';
       return 'tail'; }
-    if (k.pad) { const why = Ty.padWhy(e, want); if (!why) return why === '' ? next(k) : null; k.why = why; k.bad = { ch: one ? e.key : '', t: 0 };
-      if (why !== 'row') k.rows = 0; else if (++k.rows > 3) return next(k); // เครื่องที่ไม่มี Numpad ยังไปต่อได้
+    if (k.pad) { if (/^Numpad/.test(e.code)) noPad = false; const why = Ty.padWhy(e, want);
+      if (!why) return why === '' ? next(k) : null; k.why = why; k.bad = { ch: one ? e.key : '', t: 0 };
+      if (why !== 'row') k.rows = 0; else if (noPad || ++k.rows > 3) { noPad = true; return next(k); } // โน้ตบุ๊กไม่มี Numpad: รู้แล้วใช้เลขแถวบนได้เลย
       return why; }
     if (e.code === 'Backquote') { k.typed = k.typed || /^[`_]$/.test(e.key); return null; }
     if (e.mod || [...e.key].length !== 1 || (e.code === 'Space' && k.ch[k.i] !== ' ')) return null; let why = In.why(e, k.ch[k.i]);
@@ -8023,7 +8026,7 @@ window.Game.voices = {
           * (1 - Math.min(1, w.bad.t * 2)), y + (m ? (m[1] - y) * u - Math.sin(u * 3.14) * 90 : 0), s); }
       if (skin.front) skin.front(c, st); const m = mate(); if (m && !fin) m.draw(c, st);
       const off = st.phase === 'play' && !locked() && wrongLang(), keys = hot();
-      if (pad()) Ty.pad(c, { hot: keys, off: In.num === false, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
+      if (pad()) Ty.pad(c, { hot: keys, off: In.num === false && !noPad, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
         slide: st.slide }); else Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang,
         dim: (off && asking()) || (skin.solo && locked()), shift: st.phase === 'play' && In.find(w.ch[w.i]).shift, fingers:
         o.fingers && Save.data.opt.fingers, t: st.t,
@@ -8184,7 +8187,7 @@ window.Game.voices = {
     return e.code === 'Digit' + want ? 'row' : [...e.key].length === 1 ? 'key' : null;
   };
   // ต้องกด Num ก่อนไหม: ไฟดับอยู่ หรือรอบแรกที่ให้ลองกดดูไฟ
-  Ty.dim = (st) => G.num === false || (st.first && !st.k && !st.w.i && !st.numSeen);
+  Ty.dim = (st) => !Ty.noPad() && (G.num === false || (st.first && !st.k && !st.w.i && !st.numSeen));
   const at = (n) => { const b = U.padBox(n, X, Y); return b && [b[0] + b[2] / 2, b[1] + b[3] / 2, b[2], b[3]]; };
   const cap = (c, n, st, dy) => { const [x, y, w, h] = at(n); U.put(c, ['pad', n, st].join(), w + 16, h + 16, x, y + dy, 1, (d) => U.key(d, -w / 2, -h / 2, w,
     h,
@@ -8405,7 +8408,7 @@ window.Game.voices = {
   const k = r / 60; c.save(); Scene.gap(c); c.beginPath(); c.rect(168, 84, 944, 544); c.clip(); c.drawImage(hole, x - 650 * k, y - 400 * k, 1300 * k,
     800 * k); c.drawImage(Scene.front(), 168, 84, 944, 42, 168, 84, 944, 42); c.restore(); };
   K.cave = { card: [0, 0], glow: (st) => ({ x: SX, y: 380, r: 620, a: Ty.dim(st) ? 0.12 : 1 }), burst: () => [SX, 380],
-    dark: (st) => (In.num === false || Ty.dim(st) ? 0.96 : 0.35),
+    dark: (st) => (Ty.dim(st) ? 0.96 : 0.35),
     stamp: (st) => [Ty.dim(st), part(st)].join(),
     icon: (c, on) => { c.save(); if (!on) c.globalAlpha = 0.42; c.translate(0, 50); c.scale(0.34, 0.34); D.safe(c); c.restore(); },
     over: (c, st) => { const open = solved(st) === st.per; if (open) Scene.halo(c, SX, 400, 260, 0.9);
@@ -12972,7 +12975,7 @@ window.Game.voices = {
   // โซนพิมพ์: ปุ่มที่ต้องใช้กดตัวต่อไป
   const typing = (st) => { const w = st.w, ch = w && w.ch[w.i]; if (!ch || (st.locked && st.locked())) return [];
     const pad = typeof st.pad === 'function' ? st.pad(st) : !!st.pad;
-    if (pad) return [In.num === false ? 'num' : '', 'pad', ch === '\n' ? 'enter' : '']; const at = In.find(ch), q = [];
+    if (pad && Game.typing.noPad()) return []; if (pad) return [In.num === false ? 'num' : '', 'pad', ch === '\n' ? 'enter' : '']; const at = In.find(ch), q = [];
     if (ch !== '\n' && ch !== ' ') q.push('home', 'lang'); if (w.stuck) q.push('del');
       if (w.caps && In.caps !== true) q.push('caps');
     if (ch === '\n') q.push('enter'); if (ch === ' ') q.push('space'); if (at && at.shift && !w.caps) q.push('shift'); return q; };
