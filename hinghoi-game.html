@@ -1041,7 +1041,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     // เก็บดาวไว้ในเครื่องกี่วัน และเว้นไปกี่ชั่วโมงแล้วถามก่อนว่าใครเล่น (คอมที่บ้านเล่นต่อได้ ห้องคอมไม่ปนดาวของคนอื่น)
     keepDays: 30, saveHours: 3,
     site: 'https:' + '//reversez079.github.io/Hinghoi-Game/', // ที่อยู่เว็บที่ส่งให้คนอื่น เขียนแยกกันเพราะ build.py ห้ามมีที่อยู่เว็บในไฟล์
-    share: { phone: 560, said: 3 }, // จอด้านสั้นไม่ถึงกี่พิกเซลนับเป็นโทรศัพท์ และโชว์ว่าคัดลอกแล้วกี่วินาที
+    share: { phone: 560, said: 3, move: 24 }, // จอด้านสั้นไม่ถึงกี่พิกเซลนับเป็นโทรศัพท์ โชว์ว่าคัดลอกแล้วกี่วินาที เมาส์ขยับกี่พิกเซลจึงนับว่าเสียบแล้ว
     wib: { play: 112, menu: 84, tiny: 70 }, // ขนาดตัวชี้ tiny = ตอนเมนูคลิกขวาเปิดอยู่ จะได้ไม่บังตัวเลือก
     players: { swap: 120 }, // สองคน: ถือเมาส์นานกี่วินาทีแล้วชวนสลับที่จุดพักถัดไป (รอบแรกของโซน)
     // งานของคนแป้น wind = ลมเปลี่ยนข้างทุกกี่เป้า torch = รัศมีไฟฉาย และเลื่อนกี่พิกเซลต่อวินาที
@@ -13543,7 +13543,10 @@ window.Game.voices = {
   const copy = () => Promise.resolve().then(() => navigator.clipboard.writeText(C.site)).then(() => say(W.sent), () => say(W.byHand));
   const send = () => { if (!navigator.share) { copy(); return; }
     navigator.share({ title: T.name, url: C.site }).catch((e) => { if (e.name !== 'AbortError') copy(); }); };
-  const mouse = (e) => { if (e.pointerType === 'mouse') close(); }, stage = document.querySelector('main');
+  // เบราว์เซอร์ส่งเมาส์หลอกที่มุมจอมาเองหนึ่งครั้งตอนเปิดหน้า จึงนับเฉพาะเมาส์ที่ขยับไปไกลพอ
+  let from = null;
+  const mouse = (e) => { if (e.pointerType !== 'mouse' || !(e.clientX || e.clientY)) return; from = from || [e.clientX, e.clientY];
+    if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > C.share.move) close(); }, stage = document.querySelector('main');
   function close() { if (!page) return; page.remove(); page = null; stage.inert = false; stage.style.visibility = ''; window.removeEventListener('pointermove', mouse); }
   Share.open = () => { page = document.createElement('div'); page.setAttribute('role', 'dialog'); page.setAttribute('aria-label', W.head);
     page.style.setProperty('--grain', document.getElementById('game').style.getPropertyValue('--grain')); document.body.append(page); show('phone');

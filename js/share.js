@@ -23,7 +23,10 @@
   const copy = () => Promise.resolve().then(() => navigator.clipboard.writeText(C.site)).then(() => say(W.sent), () => say(W.byHand));
   const send = () => { if (!navigator.share) { copy(); return; }
     navigator.share({ title: T.name, url: C.site }).catch((e) => { if (e.name !== 'AbortError') copy(); }); };
-  const mouse = (e) => { if (e.pointerType === 'mouse') close(); }, stage = document.querySelector('main');
+  // เบราว์เซอร์ส่งเมาส์หลอกที่มุมจอมาเองหนึ่งครั้งตอนเปิดหน้า จึงนับเฉพาะเมาส์ที่ขยับไปไกลพอ
+  let from = null;
+  const mouse = (e) => { if (e.pointerType !== 'mouse' || !(e.clientX || e.clientY)) return; from = from || [e.clientX, e.clientY];
+    if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > C.share.move) close(); }, stage = document.querySelector('main');
   function close() { if (!page) return; page.remove(); page = null; stage.inert = false; stage.style.visibility = ''; window.removeEventListener('pointermove', mouse); }
   Share.open = () => { page = document.createElement('div'); page.setAttribute('role', 'dialog'); page.setAttribute('aria-label', W.head);
     page.style.setProperty('--grain', document.getElementById('game').style.getPropertyValue('--grain')); document.body.append(page); show('phone');

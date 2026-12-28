@@ -19,7 +19,9 @@ module.exports = async ({ open, onPage, press, clean, need, until }) => {
     need(!await p.locator('.pg').count(), 'กดเล่นเลยแล้วต้องเข้าเกม'); await onPage(p, 'home'); await p.tap('[data-go="map"]'); await onPage(p, 'map'); await bye(p); };
   // เสียบเมาส์ทีหลัง เข้าเกมให้เอง
   const plug = async () => { const { defaultBrowserType, ...d } = devices['iPad (gen 7) landscape'], p = await open({ ctx: d }); await p.waitForSelector('.pg');
-    await g(p, () => window.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))); need(!await p.locator('.pg').count(), 'เสียบเมาส์แล้วต้องเข้าเกมเอง'); await bye(p); };
+    const move = (x, y) => g(p, ([clientX, clientY]) =>
+      window.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX, clientY })), [x, y]);
+    await move(0, 0); await move(200, 200); need(await p.locator('.pg').count(), 'เมาส์หลอกตอนเปิดหน้าต้องไม่ปิดหน้านี้'); await move(300, 240); need(!await p.locator('.pg').count(), 'เสียบเมาส์แล้วต้องเข้าเกมเอง'); await bye(p); };
   // กลับมาหลังเว้นไปนาน
   const back = async (hours, ask, pick, hash) => { const p = await open({ hash });
     await g(p, (t) => localStorage.setItem('hinghoi', JSON.stringify({ t, at: {}, stars: { s1z1: ['main', 'move'] }, opt: { sound: 0 }, last: 1, did: { 1: 1 },
