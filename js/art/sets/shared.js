@@ -25,6 +25,7 @@
   D.hills = (c, k) => { const K = k || ['#3a5a9a', '#2c4684']; for (const [x, w, h, j] of [[-520, 420, 210, 1], [80, 520, 250, 0], [560, 380, 190, 1],
     [-220, 400, 160, 0]]) P(c, (d) => { d.beginPath(); d.moveTo(x - w, 10); d.quadraticCurveTo(x - w * 0.4, -h, x, -h); d.quadraticCurveTo(x + w * 0.4,
       -h, x + w, 10); d.closePath(); }, g(c, 0, -h, 0, 0, K[j], K[1]), 10); };
+  D.home = D.house; D.knoll = D.hills; // sl.js ใช้ชื่อ house กับ hills ซ้ำและทับของเดิม ไปรษณีย์ใช้สองชื่อนี้แทน
   D.dayTown = (c) => { const r = Q.rng(9), K = ['#ffb48c', '#8fd8c8', '#ffd98a', '#c8b0f0', '#9fd0f8']; for (const [n, y0] of [[0, 60], [1, 0]]) {
     let x = -780 + n * 40; while (x < 760) { const w = 84 + r() * 60, h = 110 + r() * 150 + y0; P(c, B(x, -h, w, h + 8, r() > 0.5 ? [30, 30, 0, 0] : 5),
       K[Math.floor(r() * 5)], 9); if (r() > 0.45) P(c, Y([[x - 8, -h], [x + w / 2, -h - 44], [x + w + 8, -h]]), '#e8604a', 5); for (let y = 26 - h;

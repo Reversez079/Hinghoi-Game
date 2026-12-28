@@ -3,14 +3,15 @@
   const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
     Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
-    Duo = Game.players, Ask = Game.ask, ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
+    Duo = Game.players, Post = Game.post, Ask = Game.ask, ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
   let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9' }, playing = () => !!Stage.now && ['play',
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp' }, playing = () => !!Stage.now &&
+    ['play',
     'pause', 'done',
     'ask', 'answer', 'poster', 'swap', 'yardDone'].includes(App.page);
   function show(name, a) { App.page = name; arg = a; hover = 0; shown = performance.now(); if (!ASK.test(name) && name !== 'pause') back = [];
@@ -24,7 +25,8 @@
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
     behind(() => { leave(); dress(name); show(name, a); });
   }
-  const dress = (name) => { Scene.load(SET[name]); if (name === 'yard') Scene.over = Game.practice.decor; Scene.dark = SET[name] === 'home' ? 0.8 : 0.35; };
+  const dress = (name) => { const post = SET[name] === 'sp'; if (post) { Scene.load('sp', Post.PROPS, 'post'); Scene.grow = 1; } else Scene.load(SET[name]);
+    if (name === 'yard') Scene.over = Game.practice.decor; Scene.dark = SET[name] === 'home' ? 0.8 : 0.35; };
   const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); };
   // จัดฉากของโซน จำไว้ใน st.scene เพื่อจัดใหม่ได้เมื่อกลับจากถามวับ
   const stand = (scene, make) => { Scene.load(...scene); const st = make(); st.scene = scene; Scene.over = st.over; return st; };
@@ -38,7 +40,9 @@
         show('play'); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
-  App.done = (st) => { if (Ask.on) { show('answer', st.z); return; } Duo.done(st); show('done', { sid: st.sid, z: st.z, st }); };
+  App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
+    if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st); open(got.big ? 'stamps' : 'post', { got }); return; } Duo.done(st); show('done',
+      { sid: st.sid, z: st.z, st }); };
 
   const GO = {
     home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, set: () => open('set'),
@@ -50,7 +54,8 @@
     // ลานซ้อม ไม่ใส่ชนิด = หน้าเลือก
     yard: (kind) => { if (!/^(th|en|mix|num|check|.+-.+)$/.test(kind || '')) { open('yard', kind); return; } behind(() => { leave(); Scene.dark = 0.5;
       stand(['sl', [], 'play'], () => Game.practice.start(kind)); show('play'); }); },
-    again: () => (Ask.on ? GO.asktry(Stage.now.z) : Stage.now.yard ? GO.yard(Stage.now.yard) : play(Stage.now.sid, Stage.now.z, true, Stage.now.way)),
+    again: () => (Ask.on ? GO.asktry(Stage.now.z) : Stage.now.yard ? GO.yard(Stage.now.yard)
+      : Stage.now.sid === 'sp' ? GO.job(Stage.now.z) : play(Stage.now.sid, Stage.now.z, true, Stage.now.way)),
       look: () => Stage.now.look(),
     // back = หน้าที่ซ้อนอยู่ข้างล่างหน้าพักและหน้าถามวับ
     clue: () => Stage.now.clue(), sum: () => open('sum'), finish: () => { Stage.now.end(); open('sum'); },
@@ -66,6 +71,10 @@
     unask: () => { if (!Ask.on) { GO.resume(); return; } behind(() => { quit(); const h = Ask.release(), page = h.back.pop() || ['map'];
       if (h.st) { stand(h.st.scene, () => (Stage.now = h.st)); Scene.dark = h.dark; Game.hint.reset(); } else dress(page[0]);
       show(...page); back = h.back; }); },
+    // ไปรษณีย์: job:32 เริ่มงานเลข 32  town เมืองของฉัน  later สลับงานใหญ่กับงานเล็ก  enough พอแค่นี้
+    post: () => open('post'), stamps: () => open('stamps'), town: () => GO.job(5), later: () => { Post.later(); show('post'); }, enough: () => open('map'),
+    job: (no) => { if (!Post.has(+no)) { open('post'); return; } if (!Duo.count()) Duo.set(1); Post.begin(+no); play('sp', +no, true, 'main');
+      then(() => Post.watch(Stage.now)); },
     // เปลี่ยนจำนวนคนได้ทุกเมื่อ ด่านไม่เริ่มใหม่
     mode: (n) => { Duo.set(+n); if (App.page === 'pause') { back = []; show('play'); }
       else show(App.page, arg); if (!Stage.now || !Stage.now.desk) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
@@ -83,8 +92,9 @@
     // #q21 เปิดทับหน้าเดิม โซนที่เล่นอยู่ไม่หาย แล้วลบเลขออกจากที่อยู่ เปิดลิงก์เดิมซ้ำได้
     if (l.to === 'ask') { try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ข้าม */ }
       if (!App.page) open('map'); then(() => { GO.ask(l.no); if (!Ask.get(l.no)) S.say(ui, T.askUi.none(l.no)); }); return;
-        } if (l.to === 'play' || l.mode === 2) Duo.set(l.mode);
-    if (l.to === 'yard') { if (l.mode === 2) Duo.set(2); GO.yard(l.kind); return; } if (l.to === 'play') play(l.sid, l.z, false, l.way);
+        } if (/play|post/.test(l.to) || l.mode === 2) Duo.set(l.mode);
+    if (l.to === 'yard') { if (l.mode === 2) Duo.set(2); GO.yard(l.kind); return; } if (l.to === 'post') { if (l.no === 6) GO.stamps();
+      else if (l.no) GO.job(l.no); else GO.post(); } else if (l.to === 'play') play(l.sid, l.z, false, l.way);
       else if (l.to === 'book') GO.book(l.sid, l.z); else open(l.to === 'sum' ? 'sum' : 'map');
   }
 
@@ -121,6 +131,7 @@
       if (st.rest) { st.rest = false; if (!st.yard && !Ask.on && Duo.due(st)) show('swap'); } } // ถึงจุดพัก
     if (live && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
+    if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];
     const card = live && st.above && /^(pause|swap|done)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card && !ASK.test(App.page)) st.above(ct);

@@ -15,17 +15,18 @@
     <button class="pick" data-go="map:2" data-who="2" style="left:730px"><span class="btn go">${T.two}</span></button>
     <div class="foot">${btn('yard', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
     ? btn('fresh', T.fresh, 'again') : ''}</div>`;
-  H.play = () => `${S.bar('pause', 'pause', T.pause)}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
+  const enough = () => (Game.stage.now.sid === 'sp' ? Game.post.enough() : ''); // งานของไปรษณีย์หยุดได้ทันทีทุกหน้า
+  H.play = () => `${S.bar('pause', 'pause', T.pause)}${enough()}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
     <div class="card low" hidden></div>`;
   // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
   H.desk = () => `<div class="task"><span class="role" hidden></span><span class="say" aria-live="polite"></span>
     <span class="pic" role="img"></span><button class="btn go help" data-go="clue" hidden>${T.sign.clue}</button><span class="got"></span>
-    ${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
+    ${enough()}${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   // รอบลองของถามวับ (sq) พักแล้วกลับไปโซนเดิมได้เลย
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
     'again')}${id === 'sq' ? btn('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? btn('yard',
       T.yard.other, 'keys')
-    : btn('book:' + id, T.zones, 'map')}${Game.players.two()
+    : id === 'sp' ? btn('post', T.post.post, 'map') : btn('book:' + id, T.zones, 'map')}${Game.players.two()
     ? btn('mode:1', T.alone) : id === 'sq' ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
   H.set = () => `${S.sq('home', 'home', T.home, 'tl')}<div class="hang card panel"><h2>${T.setTitle}</h2><div class="set">${T.settings.map(([t, k,
     v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
@@ -82,7 +83,8 @@
   const copy = (src) => { const v = document.createElement('canvas'); v.width = src.width; v.height = src.height; v.getContext('2d').drawImage(src, 0, 0);
     return v; };
   S.show = (ui, name, arg) => {
-    ui.innerHTML = `<section class="scr" data-name="${name}">${H[name === 'play' && Game.stage.now.desk ? 'desk' : name](arg)}</section>`;
+    ui.innerHTML = `<section class="scr" data-name="${name}">${
+      H[name !== 'play' ? name : Game.stage.now.page || (Game.stage.now.desk ? 'desk' : name)](arg)}</section>`;
     const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
     icons(ui); all('[data-star]', (e) => e.append(U.star(+e.dataset.star, 44)));
     all('[data-way]', (e) => { const k = e.dataset.way; e.append(copy(posters[k] || (posters[k] = wayArt(...k.split(':'))))); });
@@ -95,9 +97,13 @@
     all('[data-art]', (e) => { const [k, s, y] = e.dataset.art.split(':'), key = 'a' + k; if (!posters[key]) { const [v, c] = Art.paper.canvas(200, 200);
       c.translate(100, 100 + +y); c.scale(+s, +s); (k === 'sx' ? Art.paperProps.topicStar(1) : Art.paperProps.envelope)(c); posters[key] = v; }
     e.append(copy(posters[key])); });
+    all('[data-draw]', (e) => { const k = 'd' + e.dataset.draw, v = Game.post.draw(e.dataset.draw); posters[k] = v; e.append(v); });
     all('[data-poster]', (e) => { const v = U.poster(+e.dataset.poster, 440, 290); v.className = 'big'; e.append(v); });
-    all('[data-own]', (e) => { const s = Game.sign.now, [v, c] = Art.paper.canvas(660, 340); if (s) Game.sign.board(c, s, 330, 170, 650);
-      else { c.globalAlpha = 0.5; c.translate(330, 170); c.scale(1.4, 1.4); Art.paperProps.starDraw(c); } e.append(v); });
+    all('[data-own]', (e) => { const s = Game.sign.now, home = Game.post.now().town.length, [v, c] = Art.paper.canvas(660, 340);
+      if (home) Game.post.photo(c, s ? 336 : 60, s ? 70 : 20, s ? 318 : 540, s ? 200 : 300); if (s) Game.sign.board(c, s, home ? 166 : 330, 170,
+        home ? 320 : 650);
+     
+      else if (!home) { c.globalAlpha = 0.5; c.translate(330, 170); c.scale(1.4, 1.4); Art.paperProps.starDraw(c); } e.append(v); });
     all('.title', (e) => e.append(title || (title = U.title(T.title, 104, 1280, 226))));
   };
   S.say = (ui, t) => { ui.querySelectorAll('.toast').forEach((e) => e.remove()); const d = document.createElement('div'); d.className = 'card toast';

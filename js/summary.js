@@ -16,7 +16,8 @@
       : T.keys}${P.had(n, k) ? ' ' + T.got : ''}" data-pic="had${k}"></i>`).join('')}`).join('');
     return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${M.title}</div><div class="card sum">
       <div class="all"><small>${M.stars}</small><i data-star="1"></i><b>${s.stars}</b></div>
-      <div class="cells">${s.per.map(cell).join('')}</div><div class="own"><span data-own></span><small>${Game.sign.now ? M.mine : M.none}</small></div>
+      <div class="cells">${s.per.map(cell).join('')}</div><div class="own"><span data-own></span><small>${Game.sign.now ? M.mine
+        : Game.post.now().town.length ? T.post.town : M.none}</small></div>
       <div class="nums">${box(M.acc, `<b>${num(s.acc, '%')}</b>`)}${s.cpm === null ? '' : box(M.cpm,
         `<b>${s.cpm}</b><span>${M.unit}</span>`)}${box(s.weak.length || s.acc === null ? M.weak : M.free,
     `<span class="caps">${s.weak.map((ch) => `<kbd>${Art.lone(ch)}</kbd>`).join('') || (s.acc === null ? '<b>-</b>'

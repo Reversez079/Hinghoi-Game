@@ -8,7 +8,8 @@
 //   solo คนเดียวก็ต้องทำงานของ mate เอง (เลือกคำแต่งประโยค), low ปุ่มดูอีกครั้งอยู่ตรงไหน
 // st.tap(เลข) = กดปุ่มนั้นแทนคีย์บอร์ด ใช้กับ Numpad บนจอที่คนเมาส์คลิก
 // คำเขียนได้สามแบบ: 'ดาว'  'ดาว\n ' จบด้วย Enter แล้วเคาะ Space  '3+4=|7\n' โจทย์|คำตอบ
-// o เพิ่มได้: eat ตัวผิดค้างจนกด Backspace, any พิมพ์คำไหนในฉากก่อนก็ได้, pad ใช้ Numpad, hide(st) ไม่ชี้ปุ่มจนกว่าจะติด, steps(st) ตัวนับเอง, seq บอกตัวที่ต้องมาก่อน, free ไม่บอกว่าต้องใช้ Shift หรือ Caps จนกว่าจะผิด
+// o เพิ่มได้: eat ตัวผิดค้างจนกด Backspace, any พิมพ์คำไหนในฉากก่อนก็ได้, pad ใช้ Numpad (เป็น (st) => จริงเท็จ ได้ เมื่อบางคำเป็นเลข), hide(st)
+// ไม่ชี้ปุ่มจนกว่าจะติด, steps(st) ตัวนับเอง, seq บอกตัวที่ต้องมาก่อน, free ไม่บอกว่าต้องใช้ Shift หรือ Caps จนกว่าจะผิด
 (function () {
   const Game = window.Game, Art = window.Art, U = Art.board, D = Art.paperProps, G = Art.paperGuide, C = Game.config, T = Game.text, In = Game.input,
     Hint = Game.hint, Scene = Game.scene, Save = Game.save, R = Game.rounds, Ty = (Game.typing = { skins: {} }), P = Game.players;
@@ -100,10 +101,11 @@
     const { words, skin, per } = o, count = Math.ceil(words.length / per), st = { ...o, type: true, look: null, how: '', t: 0, wait: 0, hits: 0, phase: 'play',
       mood: 'normal', bursts: [], targets: [], fresh: true, rest: true, n: 0, k: 0, slide: 0, nag: -9, right: 0, total: 0, time: 0, gap: 0, solved: 0 };
     st.n = Math.min((o.key && Save.data.at[o.key]) || 0, count - 1);
-    const mate = () => (skin.mate && (P.two() || skin.solo) ? skin.mate : null), find = o.pad ? Ty.padFind : In.find,
-      name = o.pad ? Ty.padName : keyName, busy = () => !!mate() && !st.picked && st.phase === (skin.mate.after ? 'hang' : 'play'), // คนเมาส์ยังมีงาน
+    const mate = () => (skin.mate && (P.two() || skin.solo) ? skin.mate : null), pad = () => (typeof o.pad === 'function' ? o.pad(st) : !!o.pad),
+      find = (ch) => (pad() ? Ty.padFind : In.find)(ch), name = (code) => (pad() ? Ty.padName : keyName)(code),
+      busy = () => !!mate() && !st.picked && st.phase === (skin.mate.after ? 'hang' : 'play'), // คนเมาส์ยังมีงาน
       locked = (st.locked = () => busy() && !(skin.mate.open && st.w.i < skin.mate.open(st)));
-    const enter = (k) => { st.k = k; st.n = Math.floor(k / per); st.w = Ty.word(words[k], o.pad); st.picked = false; st.solved = 0; st.gap = 0; st.drag = null;
+    const enter = (k) => { st.k = k; st.n = Math.floor(k / per); st.w = Ty.word(words[k], pad()); st.picked = false; st.solved = 0; st.gap = 0; st.drag = null;
       st.rest = k % per === 0; st.phase = skin.show ? 'show' : 'play'; st.wait = skin.show || 0; st.fresh = true; Hint.reset(); if (skin.prep) skin.prep(st); };
     // เปลี่ยนคำที่กำลังจะพิมพ์เป็นอีกคำในฉากเดียวกัน
     st.choose = (w) => { const j = words.indexOf(w); [words[st.k], words[j]] = [words[j], words[st.k]]; st.w = Ty.word(w); };
@@ -111,7 +113,7 @@
     // คำใบ้: ปุ่มต่อไปสว่างเสมอ ยกเว้นวิธีที่ต้องจำ และเด็กที่คล่องแล้ว
     const help = () => { const h = Hint.state(); if (o.hide && o.hide(st)) return h.trail;
       return !(skin.show || o.bare) || h.trail || h.miss > 0; };
-    const wrongLang = () => !o.pad && !st.w.stuck && !Ty.tail(st.w) && !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
+    const wrongLang = () => !pad() && !st.w.stuck && !Ty.tail(st.w) && !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
     // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ
     const asking = () => wrongLang() && !st.w.tried && (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0];
     st.wrongLang = wrongLang;
@@ -173,7 +175,7 @@
     const spots = () => { const [x, y, big, wide] = skin.tiles, g = Ty.group(st.w.ch).filter((p) => st.w.ch[p.at - 1] !== '\n'), n = g.length,
       s = Math.min(big, wide / (n * 1.12));
       return g.map((p, i) => ({ ...p, ch: st.w.ch.slice(p.at, p.at + p.n), s, y, x: x + (i - (n - 1) / 2) * s * 1.12 })); };
-    const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; if (w.stuck) return ['⌫']; if (o.pad && Ty.dim(st)) return ['Num'];
+    const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; if (w.stuck) return ['⌫']; if (pad() && Ty.dim(st)) return ['Num'];
       const at = find(w.ch[w.i]), keys = [name(at.code)]; if (Ty.tail(w)) return keys;
       if (asking()) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (caps()) return ['Caps'];
       // Shift ข้างตรงข้ามกับมือที่กดตัวอักษร
@@ -181,12 +183,12 @@
         return help() || w.tried || wrongLang() || In.guess ?
         keys : []; };
     st.hot = hot;
-    const signs = (c) => { const w = st.w, say = (n, t) => { if (o.pad) { Ty.padSign(c, n, t); return; } const [x, y, wide] = box(n);
+    const signs = (c) => { const w = st.w, say = (n, t) => { if (pad()) { Ty.padSign(c, n, t); return; } const [x, y, wide] = box(n);
       U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6,
       'up', t, 'key'); };
       if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
       if (w.stuck) say(h, o.eatSay || T.type.eat); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
-      else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : o.pad ? T.type.enter : T.type.send); }
+      else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : pad() ? T.type.enter : T.type.send); }
       else if (w.why === 'row' && h) say(h, T.type.row);
       else if (o.seq && w.why === 'key' && w.ch.slice(w.i + 1).includes(w.bad.ch)) say(h, T.type.first(Art.lone(ch)));
       else if (asking()) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
@@ -213,7 +215,7 @@
           * (1 - Math.min(1, w.bad.t * 2)), y + (m ? (m[1] - y) * u - Math.sin(u * 3.14) * 90 : 0), s); }
       if (skin.front) skin.front(c, st); const m = mate(); if (m && !fin) m.draw(c, st);
       const off = st.phase === 'play' && !locked() && wrongLang(), keys = hot();
-      if (o.pad) Ty.pad(c, { hot: keys, off: In.num === false, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
+      if (pad()) Ty.pad(c, { hot: keys, off: In.num === false, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
         slide: st.slide }); else Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang,
         dim: (off && asking()) || (skin.solo && locked()), shift: st.phase === 'play' && In.find(w.ch[w.i]).shift, fingers:
         o.fingers && Save.data.opt.fingers, t: st.t,
@@ -242,7 +244,7 @@
     st.icons = [false, true].map((on) => { const [v, c] = Art.paper.canvas(108, 108); c.translate(54, 51); c.scale(0.8, 0.8); skin.icon(c, on); return v; });
     st.sig = o.sig || (() => words);
     st.bot = () => { if (!/play|hang/.test(st.phase) || Scene.open < 0.96) return null; if (locked()) return skin.mate.bot(st); const ch = st.w.ch[st.w.i];
-      if (st.w.stuck) return [{ do: 'key', key: 'Backspace' }]; if (o.pad && Ty.dim(st)) return [{ do: 'char', code: 'NumLock', key: 'NumLock', num: true }];
+      if (st.w.stuck) return [{ do: 'key', key: 'Backspace' }]; if (pad() && Ty.dim(st)) return [{ do: 'char', code: 'NumLock', key: 'NumLock', num: true }];
       return [{ do: 'char', code: find(ch).code, key: ch === '\n' ? 'Enter' : ch, num: true }]; };
     enter(st.n * per); st.goal = o.goal(st); return st;
   };

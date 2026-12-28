@@ -1,11 +1,12 @@
 // แผนที่ 9 ด่านกับ 3 ที่พิเศษ หน้าเลือกโซนกับแบบฝึก และลิงก์ตรงจุด เช่น #s1z3 #s4z2-2p #s1z3-memo-2p-40
 (function () {
-  const Game = window.Game, T = Game.text, S = Game.screens, H = S.html, M = (Game.map = {}), POSTER = [0, 1, 2, 3, 4, 5, 6, 8, 7]; // โปสเตอร์ใน paper-ui.js
+  const Game = window.Game, T = Game.text, S = Game.screens, H = S.html, M = (Game.map = {}), POSTER = [0, 1, 2, 3, 4, 5, 6, 8, 7],
+    GOES = { sq: 'ask', sp: 'post' }; // โปสเตอร์ใน paper-ui.js
 
   H.map = () => {
     const card = (s, i) => `<button class="btn place${i ? '' : ' first'}" data-go="book:${s.id}"><i>${i + 1}</i><span data-face="${s.who || 'star'}"></span>
       <b>${s.s}</b></button>`;
-    const special = (s) => `<button class="btn spot ${s.id === 'sq' ? 'go' : 'nav'}" data-go="${s.id === 'sq' ? 'ask' : 'soon'}">${s.id === 'sq'
+    const special = (s) => `<button class="btn spot ${s.id === 'sq' ? 'go' : 'nav'}" data-go="${GOES[s.id] || 'soon'}">${s.id === 'sq'
       ? '<span class="mark">?</span>' : `<span data-art="${s.id === 'sp' ? 'sp:1.05:4' : 'sx:1.7:0'}"></span>`}
       <span><b>${s.n}</b><small>${s.d}</small></span></button>`;
     return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${T.where}</div><div class="town">${T.stages.map(card).join('')}</div>
@@ -34,11 +35,13 @@
       : `<span data-poster="${POSTER[i]}"></span><p>${T.soon}</p>`}</div>${strip}<div class="crew${strip ? ' mini' : ''}">${seat(1, T.one)}${seat(2,
         T.two)}</div>`;
   };
-  H.done = H.book;
+  // หน้าจบโซนชวนไปเล่นรอเพื่อนที่ไปรษณีย์
+  H.done = (a) => H.book(a) + S.btn('post', `<span data-art="sp:1.05:4"></span>${T.post.play}`, '', 'nav topost');
   // อ่านลิงก์ คืน null ถ้าไม่ใช่ลิงก์ของเกม
   M.link = (hash) => {
     if (hash === '#map' || hash === '#sum') return { to: hash.slice(1) }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };
     const y = /^#sl(?:-(th|en|mix|num|check|(?:shift|say)(?:-(?:th|en))?))?(-2p)?$/.exec(hash); if (y) return { to: 'yard', kind: y[1], mode: y[2] ? 2 : 1 };
+    const p = /^#sp(?:z(\d\d?))?(-2p)?$/.exec(hash); if (p) return { to: 'post', no: +p[1] || 0, mode: p[2] ? 2 : 1 };
     const m = /^#(s[1-9])(?:z(\d))?((?:-\w+)*)$/.exec(hash); if (!m) return null; const s = T.stages.find((e) => e.id === m[1]), z = +m[2] || 0,
       opt = m[3].split('-').filter(Boolean), out = { to: z && z <= s.z.length ? 'play' : 'book', sid: s.id, z, mode: opt.includes('2p') ? 2 : 1 };
     opt.forEach((o) => { if (/^\d+$/.test(o)) out.time = +o; else if (o !== '2p' && o !== '1p') out.way = o; }); return out;
