@@ -6,6 +6,7 @@
     Scene = Game.scene,
     Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132],
       ControlLeft: ['Ctrl', 78], KeyC: ['C', 58], KeyV: ['V', 58], KeyZ: ['Z', 58],
+      KeyA: ['A', 58], KeyX: ['X', 58], KeyS: ['S', 58], KeyF: ['F', 58],
       Enter: ['Enter', 96] },
     NUM = [1, 2, 3, 4, 5, 6].map((n) => { KEY['Digit' + n] = [String(n), 46]; return 'Digit' + n; }),
     LR = ['ArrowLeft', 'ArrowRight'], ALL = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'], held = (k) => In.keys.has(k), BLUE = '#7fd0f4';

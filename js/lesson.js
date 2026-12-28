@@ -23,7 +23,7 @@
     k.say); };
 
   // ---- เหลือ 7 นาที: ชวนในหน้าที่ไม่ได้กำลังเล่นอยู่เท่านั้น ครั้งเดียว
-  const FREE = /^(map|book|done|yard|yardDone|post|stamps|checked)$/;
+  const FREE = /^(map|book|done|yard|yardDone|post|stamps|checked|sky)$/;
   L.asking = () => !!document.querySelector('#ui .veil');
   L.tick = (ui, page) => { if (!Save.data.lesson) return; const e = ui.querySelector('.jar'); if (e) { if (L.on()) ink(e); else e.remove(); }
     if (!FREE.test(page) || !L.low() || Save.data.lesson.told || L.asking() || ui.firstElementChild !== seen

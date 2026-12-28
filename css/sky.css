@@ -1,0 +1,16 @@
+/* หอดูดาว: หน้าเลือกดาว 8 ดวง */
+.sky8 { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; }
+.sky8 path { fill: none; stroke: rgba(255, 240, 190, .6); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 13; }
+.star8 { position: absolute; translate: -50% -46px; width: 230px; padding: 0; border: 0; background: none; cursor: inherit; display: grid; justify-items: center;
+  font: 700 26px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; color: #6b2f3c; }
+.star8 canvas { display: block; width: 92px; height: 92px; transition: scale .15s; }
+.star8:hover canvas, .star8:focus-visible canvas { scale: 1.14; } .star8:focus-visible { outline: 4px solid #7cc8ff; outline-offset: 2px; border-radius: 14px; }
+.star8 b { position: relative; margin-top: -6px; padding: 2px 14px; border-radius: 11px; background: #fffaf0; box-shadow: 0 0 0 3px #ffcf7a, 0 6px 8px rgba(20, 4, 44, .45);
+  white-space: nowrap; }
+.star8:hover b { background: #ffe07a; } .star8.s2 b { background: linear-gradient(#ffe07a, #ffb03a); }
+.star8 b i { margin-left: 8px; font-style: normal; color: #1f6b34; }
+.star8 small { margin-top: 5px; font-size: 24px; line-height: 1.2; color: #e4dcff; } .star8.later canvas { opacity: .5; } .star8.later b { background: #d8cfea; }
+.star8.new canvas { animation: pop .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.goal .hard { font-style: normal; font-size: 25px; padding: 0 14px; border-radius: 10px; background: #5a62d0; color: #fff; }
+.goal .tot { display: inline-flex; align-items: center; gap: 6px; } .goal .tot i canvas, .gotit i canvas { display: block; width: 40px; height: 40px; }
+.scr[data-name=sky] .crew { left: 0; width: 1280px; } .scr[data-name=sky] .gotit { top: 528px; }

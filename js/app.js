@@ -4,7 +4,7 @@
     C = Game.config,
     Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
-    Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, Lesson = Game.lesson, Check = Game.check, News = Game.news,
+    Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, Sky = Game.sky, Lesson = Game.lesson, Check = Game.check, News = Game.news,
     ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
@@ -13,12 +13,12 @@
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap',
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap', sky: 'sx',
     checked: 'sqmap', teach: 'home' }, playing = () => !!Stage.now &&
     ['play',
     'pause', 'done',
     'ask', 'answer', 'poster', 'swap', 'yardDone', 'news', 'set'].includes(App.page);
-  function show(name, a) { if (!/^(done|post|stamps)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now();
+  function show(name, a) { if (!/^(done|post|stamps|sky)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now();
     if (!ASK.test(name) && name !== 'pause' && !(name === 'set' && Stage.now)) back = []; // ตั้งค่าที่เปิดจากหน้าหยุด โซนยังค้างอยู่
     const over = ASK.test(name); game.classList.toggle('asking', over); // ถามวับเต็มจอ ซ่อนเป้าของโซนที่พักไว้
     if (Stage.now) { Scene.over = over ? null : Stage.now.over; Scene.stamp = 'หน้า' + name; }
@@ -30,7 +30,8 @@
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
     behind(() => { leave(); dress(name); show(name, a); });
   }
-  const dress = (name) => { const post = SET[name] === 'sp'; if (post) { Scene.load('sp', Post.PROPS, 'post'); Scene.grow = 1; } else Scene.load(SET[name]);
+  const dress = (name) => { const post = SET[name] === 'sp'; if (post) { Scene.load('sp', Post.PROPS, 'post'); Scene.grow = 1; }
+    else if (name === 'sky') { Scene.load('sx', Sky.PROPS, 'sky'); Scene.grow = 1; } else Scene.load(SET[name]);
     if (name === 'yard') Scene.over = Game.practice.decor; Scene.dark = SET[name] === 'home' ? 0.8 : 0.35; };
   const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); V.todo = [];
     V.warm = []; Scene.C = 0; };
@@ -54,7 +55,7 @@
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
     if (st.sid === 'sc') { GO.checked(Check.done(st)); return; }
     if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st);
-      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); App.finish(st); };
+      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); if (st.sid === 'sx') open('sky', { got: st.z }); else App.finish(st); };
 
   const GO = {
     home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, 
@@ -97,6 +98,9 @@
     post: () => open('post'), stamps: () => open('stamps'), town: () => GO.job(5), later: () => { Post.later(); show('post'); }, enough: () => open('map'),
     job: (no) => { if (!Post.has(+no)) { open('post'); return; } if (!Duo.count()) Duo.set(1); Post.begin(+no); play('sp', +no, true, 'main');
       then(() => Post.watch(Stage.now)); },
+    // หอดูดาว: star:3 เข้าดาว 3 เล่นค้างไว้ก็เล่นต่อ
+    sky: () => open('sky'), star: (n) => { if (Sky.has(+n)) { GO.play('sx', +n, 'main'); return; } if (App.page !== 'sky') open('sky');
+      then(() => S.say(ui, T.soon)); },
     // เปลี่ยนจำนวนคนได้ทุกเมื่อ ด่านไม่เริ่มใหม่
     mode: (n) => { Duo.set(+n); if (App.page === 'pause') { back = []; show('play'); }
       else show(App.page, arg); if (App.page !== 'home' && (!Stage.now || !Stage.now.desk)) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
@@ -124,9 +128,10 @@
     // #q21 เปิดทับหน้าเดิม โซนที่เล่นอยู่ไม่หาย แล้วลบเลขออกจากที่อยู่ เปิดลิงก์เดิมซ้ำได้
     if (l.to === 'ask') { try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ข้าม */ }
       if (!App.page) open('map'); then(() => { GO.ask(l.no); if (!Ask.get(l.no)) S.say(ui, T.askUi.none(l.no)); }); return;
-        } if (/play|post/.test(l.to) || l.mode === 2) Duo.set(l.mode);
+        } if (/play|post|sky/.test(l.to) || l.mode === 2) Duo.set(l.mode);
     if (l.to === 'yard') { if (l.mode === 2) Duo.set(2); GO.yard(l.kind); return; } if (l.to === 'post') { if (l.no === 6) GO.stamps();
-      else if (l.no) GO.job(l.no); else GO.post(); } else if (l.to === 'play') play(l.sid, l.z, false, l.way);
+      else if (l.no) GO.job(l.no); else GO.post(); } else if (l.to === 'sky') { if (l.no) GO.star(l.no); else GO.sky(); }
+      else if (l.to === 'play') play(l.sid, l.z, false, l.way);
       else if (l.to === 'book') GO.book(l.sid, l.z); else open(l.to === 'sum' ? 'sum' : 'map');
   }
 
@@ -186,6 +191,7 @@
       st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
+    if (App.page === 'sky' && Scene.open > 0.9) Sky.decor(ct, clock);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];
     const card = live && st.above && /^(pause|swap|done|news|set)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card && !ASK.test(App.page)) st.above(ct);

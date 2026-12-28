@@ -59,7 +59,7 @@ const DO = {
 // บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
 async function bot(p, ms = 90000, stop) {
   const end = Date.now() + ms; let n = 0; while (Date.now() < end) {
-    const s = await p.evaluate(() => (['sum', 'answer', 'post', 'stamps'].includes(window.Game.app.page) ? 'done'
+    const s = await p.evaluate(() => (['sum', 'answer', 'post', 'stamps', 'sky'].includes(window.Game.app.page) ? 'done'
       : ['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
       : window.Game.app.page === 'play' && window.Game.stage.now.bot()));
     if (s === 'done' || s === 'swap') await DO.free(p); if (s === 'done') return n;
@@ -453,7 +453,8 @@ const SUITES = {
       for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); const n = await p.locator('.rail .btn').count();
         for (let z = 1; z <= n; z++) { await press(p, `zone:${id}:${z}`); await check(id + 'z' + z); } await press(p, 'map');
         await onPage(p, 'map'); }
-        await press(p, 'home'); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await p.evaluate(() => {
+        await press(p, 'home'); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await press(p, 'sky'); await onPage(p, 'sky');
+        await check('หอดูดาว'); await press(p, 'map'); await onPage(p, 'map'); await p.evaluate(() => {
           window.Game.players.set(0); window.Game.app.go('book:s1:3'); }); await onPage(p, 'book'); await press(p, 'mode:2'); await check('book สองคน');
         await press(p, 'play:s1:3:main');
         await onPage(p, 'play'); await p.evaluate(() => { window.Game.save.data.duo.turn = true; window.Game.stage.now.rest = true; });
@@ -494,6 +495,7 @@ const SUITES = {
     ['ask-2p0', '2p0'], ['ask-2p1', '2p1'], ['ask-2p2', '2p2']].map(([k, part]) => [k,
     () => require('./test-ask.js')(part, { open, onPage, until, press, clean, need, DO, bot })])),
   post: () => require('./test-post.js')({ open, onPage, until, press, clean, need, DO, bot }), // งาน วงรอบ และเมืองของไปรษณีย์
+  sky: () => require('./test-sky.js')({ open, onPage, until, press, clean, need, DO, bot }), // หอดูดาว
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
   ...require('./test-news.js')({ open, onPage, until, press, clean, need, DO }), // การ์ดของใหม่
   ...require('./test-teach.js')({ open, onPage, until, press, clean, need, DO }), // สอนจอจริงทีละขั้น และข้อลองเอง

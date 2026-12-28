@@ -31,11 +31,12 @@
   // อ่านลิงก์ คืน null ถ้าไม่ใช่ลิงก์ของเกม
   M.link = (hash) => {
     // ลิงก์ที่ไม่ใช่โซนก็ลงท้ายด้วยเวลาเรียนได้ เช่น #map-40 #sl-th-40
-    const min = /^(#(?:map|sum|card|check|sl|sp).*)-(30|40|50)$/.exec(hash); if (min) { const l = M.link(min[1]); return l && { ...l, time: +min[2] }; }
+    const min = /^(#(?:map|sum|card|check|sl|sp|sx).*)-(30|40|50)$/.exec(hash); if (min) { const l = M.link(min[1]); return l && { ...l, time: +min[2] }; }
     if (hash === '#check') return { to: 'check' }; const c = /^#card([1-9])?$/.exec(hash); if (c) return { to: 'card', no: +c[1] || 0 };
     if (hash === '#map' || hash === '#sum') return { to: hash.slice(1) }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };
     const y = /^#sl(?:-(th|en|mix|num|check|(?:shift|say)(?:-(?:th|en))?))?(-2p)?$/.exec(hash); if (y) return { to: 'yard', kind: y[1], mode: y[2] ? 2 : 1 };
     const p = /^#sp(?:z(\d\d?))?(-2p)?$/.exec(hash); if (p) return { to: 'post', no: +p[1] || 0, mode: p[2] ? 2 : 1 };
+    const x = /^#sx(?:d([1-8]))?(-2p)?$/.exec(hash); if (x) return { to: 'sky', no: +x[1] || 0, mode: x[2] ? 2 : 1 };
     const m = /^#(s[1-9])(?:z(\d))?((?:-\w+)*)$/.exec(hash); if (!m) return null; const s = T.stages.find((e) => e.id === m[1]), z = +m[2] || 0,
       opt = m[3].split('-').filter(Boolean), out = { to: z && z <= s.z.length ? 'play' : 'book', sid: s.id, z, mode: opt.includes('2p') ? 2 : 1 };
     opt.forEach((o) => { if (/^\d+$/.test(o)) out.time = +o; else if (o !== '2p' && o !== '1p') out.way = o; }); return out;
