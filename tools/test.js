@@ -19,7 +19,8 @@ new MutationObserver((list) => list.forEach((m) => { const e = m.target; if (e.c
   .observe(document, { childList: true, characterData: true, subtree: true }); };
 // เปิดเกมหนึ่งหน้า o: { hash, size, speed, init, motion }
 async function open(o = {}) {
-  const [width, height] = o.size || SIZE, ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: o.motion || 'no-preference' });
+  const [width, height] = o.size || SIZE, ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: o.motion || 'no-preference',
+    ...o.ctx }); // ctx = จำลองเครื่องอื่น เช่น โทรศัพท์
   if (mine.getStore()) mine.getStore().push(ctx);
   const p = await ctx.newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error'
     && p.errors.push(m.text())); p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) p.errors.push('โหลดจากเว็บ ' + r.url()); });
@@ -500,6 +501,7 @@ const SUITES = {
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
   ...require('./test-news.js')({ open, onPage, until, press, clean, need, DO }), // การ์ดของใหม่
   ...require('./test-teach.js')({ open, onPage, until, press, clean, need, DO }), // สอนจอจริงทีละขั้น และข้อลองเอง
+  share: () => require('./test-share.js')({ open, onPage, until, press, clean, need }), // มือถือ ลิงก์ และใครเล่นเมื่อกลับมา
   lesson: () => require('./test-lesson.js')({ open, onPage, until, press, clean, need, DO, bot }), // โคมบอกเวลา บัตรภารกิจ เช็กฝีมือ ใบพิมพ์
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {

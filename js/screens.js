@@ -46,7 +46,7 @@
   H.set = (tab) => `${Game.stage.now ? btn('resume', T.goBack, 'play', 'goback') : S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
     T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound)
     + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div>`}</div>${
-    Game.stage.now ? '' : btn('teach', T.lesson.teach, '', 'toteach')}
+    Game.stage.now ? '' : btn('teach', T.share.grown, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน

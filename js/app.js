@@ -13,7 +13,7 @@
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap', sky: 'sx',
+  const SET = { home: 'home', who: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap', sky: 'sx',
     checked: 'sqmap', teach: 'home' }, playing = () => !!Stage.now &&
     ['play',
     'pause', 'done',
@@ -106,7 +106,9 @@
       else show(App.page, arg); if (App.page !== 'home' && (!Stage.now || !Stage.now.desk)) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
     turn: () => { Duo.turn(); show(App.page, arg); }, 
     ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
-    fresh: () => { Game.save.clear(); Game.sign.clear(); News.drop(); show('home'); S.say(ui, T.cleared); },
+    same: () => { Game.save.same(); enter(); },
+    fresh: () => { const asked = App.page === 'who'; Game.save.clear(); Game.sign.clear(); News.drop(); if (asked) { enter(); return; }
+      show('home'); S.say(ui, T.cleared); },
     hear: () => { const was = Game.save.data.opt.sound; Sound.hear(Stage.now); if (!was) knob(); },
     full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
@@ -122,7 +124,10 @@
   document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home');
     else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
+  // ตอบแล้วว่าใครเล่น ไปหน้าที่ลิงก์บอก ไม่มีลิงก์ก็หน้าแรก
+  const enter = () => { if (Game.map.link(location.hash)) follow(); else show('home'); };
   function follow() { // ลิงก์ตรงจุด
+    if (Game.save.old) { if (App.page !== 'who') open('who'); return; }
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; }
     if (l.time) Lesson.link(l.time); if (l.to === 'card') { GO.card(l.no); return; } if (l.to === 'check') { GO.check(); return; }
     // #q21 เปิดทับหน้าเดิม โซนที่เล่นอยู่ไม่หาย แล้วลบเลขออกจากที่อยู่ เปิดลิงก์เดิมซ้ำได้
@@ -225,7 +230,7 @@
   const FONTS = [['Kodchasan', T.name], ['Noto Sans Thai Looped', 'ACPU'], ['Noto Sans Thai Looped', 'คลิก']];
   Promise.all(FONTS.map(([f, t]) => document.fonts.load(`700 24px '${f}'`, t))).catch(() => 0).then(() => {
     game.style.setProperty('--grain', `url(${Art.paperUI.grain()})`); In.init(game); Game.newsPics.load(); aim(); Scene.lite = calm; Scene.load('home'); follow();
-    window.addEventListener('hashchange', follow); App.ready = true; document.documentElement.dataset.ready = 1; last = performance.now();
+    window.addEventListener('hashchange', follow); App.ready = true; if (Game.share.need()) Game.share.open(); document.documentElement.dataset.ready = 1; last = performance.now();
       requestAnimationFrame(frame);
   });
 })();

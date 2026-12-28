@@ -15,8 +15,8 @@
       ? T.mouse
       : T.keys}${P.had(n, k) ? ' ' + T.got : ''}" data-pic="had${k}"></i>`).join('')}`).join('');
     const did = Game.lesson.did(), made = Game.sign.now || Game.post.now().town.length;
-    return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${M.title}</div><div class="card sum">
-      <div class="all"><small>${M.stars}</small><i data-star="1"></i><b>${s.stars}</b></div>
+    return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${Game.save.data.kept ? T.share.sum : M.title}</div><div class="card sum">
+      <div class="all"><small>${Game.save.data.kept ? M.all : M.stars}</small><i data-star="1"></i><b>${s.stars}</b></div>
       ${did.length ? `<div class="did"><small>${T.lesson.card}</small>${did.map((n) => `<b role="img" aria-label="${T.lesson.no(n)} ${T.lesson.seen}">${n}</b>`)
     .join('')}</div>` : ''}
       <div class="cells">${s.per.map(cell).join('')}</div><div class="own">${made || !did.length ? '<span data-own></span>'
