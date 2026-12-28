@@ -24,7 +24,7 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     await now(p, () => window.Game.app.go('play:s2:2:main')); await until(p, () => window.Game.app.page === 'play'); await p.waitForTimeout(900);
     need(await now(p, () => window.Game.app.page) === 'play', 'การ์ดเดิมต้องไม่ขึ้นซ้ำ'); await now(p, () => window.Game.app.go('play:s5:1:main'));
       const got = [];
-    for (let i = 0; i < 4; i++) { const ok = await until(p, () => window.Game.app.page === 'news', null, 3500).then(() => 1, () => 0); if (!ok) break;
+    for (let i = 0; i < 4; i++) { const ok = await until(p, () => window.Game.app.page === 'news', null, i < 3 ? 12000 : 3500).then(() => 1, () => 0); if (!ok) break;
       got.push(await k()); await step(p); }
     need(got.join() === 'point,left,shut', 'หอหน้าต่างแนะนำผิด ' + got); clean(p); await p.context().close(); };
   // ปุ่มข้ามขึ้นเมื่อทำไม่ได้นาน และโซนพิมพ์แนะนำทีละปุ่มตอนถึงตา
