@@ -51,7 +51,16 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     await until(p, () => window.Game.sound.heard['พูด s1z1-move'] === 1, null, 9000).catch(() => need(false, 'เริ่มโซนต้องพูดคำสั่งของแบบนั้น'));
     need(!(await get(p))['พูด s1z1'], 'ต้องไม่พูดคำสั่งของแบบอื่น'); await p.evaluate(() => { window.location.hash = '#s1z3'; });
     await until(p, () => window.Game.stage.now && window.Game.stage.now.id === 's1z3' && window.Game.stage.now.bot()); await bye(p); };
-  await Promise.all([off(), zone(), type(), hand(), desk(), voice()]);
+  // การ์ดสอน การพัก หรือการเปิดเสียงทีหลัง ต้องไม่ทำให้คำสั่งพูดของโซนหาย
+  const kept = async () => { const p = await open({ hash: '#s1z1', speed: 1, init: spy, news: true }); await onPage(p, 'news'); // ยังปิดเสียงอยู่
+    need(!(await get(p))['พูด s1z1'], 'ปิดเสียงต้องไม่พูด'); await p.evaluate(() => { window.Game.save.data.opt.sound = 1; });
+    await p.keyboard.press('Shift'); const end = Date.now() + 25000; while (Date.now() < end && !(await get(p))['พูดจบ s1z1']) {
+      const s = await p.evaluate(() => (window.Game.app.page === 'news' ? window.Game.news.bot() : null)); if (s) for (const a of s) await DO[a.do](p, a);
+      await p.waitForTimeout(120); }
+    need((await get(p))['พูดจบ s1z1'] === 1, 'หลังการ์ดสอนต้องพูดคำสั่งจนจบ ' + JSON.stringify(await get(p))); await bye(p);
+    const q = await loud('#s3z1', 1); await until(q, () => window.Game.sound.heard['พูด s3z1']); await q.keyboard.press('Escape'); await onPage(q, 'pause');
+    await press(q, 'resume'); await until(q, () => window.Game.sound.heard['พูดจบ s3z1'], null, 15000).catch(() => need(false, 'พักแล้วเล่นต่อต้องพูดใหม่')); await bye(q); };
+  await Promise.all([off(), zone(), type(), hand(), desk(), voice(), kept()]);
   try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'voice.js'), '--check'], { stdio: 'pipe' }); }
   catch (e) { need(false, String(e.stderr || e)); }
 };

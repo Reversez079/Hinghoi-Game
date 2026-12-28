@@ -53,7 +53,8 @@
   }
 
   // ---- เสียงพูด (AI สังเคราะห์ หรือคนอัด): ไฟล์อยู่ใน voice/ รวมเป็น js/voice-data.js ด้วย tools/voice.js  ไม่มีไฟล์ก็เงียบ มีแต่ข้อความ
-  const hush = () => { if (!talk) return; talk.off = true; if (talk.src) { talk.src.onended = null; talk.src.stop(); } talk = null;
+  let owed = null; // โซนที่คำสั่งยังพูดไม่จบ (การ์ดสอนขึ้นทับ กดพัก หรือยังไม่เปิดเสียง) กลับมาเล่นแล้วพูดใหม่
+  const hush = () => { if (!talk) return; talk.off = true; if (talk.st) owed = talk.st; if (talk.src) { talk.src.onended = null; talk.src.stop(); } talk = null;
     syn.music.gain.setTargetAtTime(vol('music'), ctx.currentTime, 0.2); };
   S.has = (id) => !!(Game.voices && Game.voices[id]);
   S.say = (id, wait) => { if (!S.has(id) || !vol('voice') || !ready()) return; hush(); const me = (talk = { id, off: false }), raw = atob(Game.voices[id].split(',')[1]),
@@ -62,9 +63,12 @@
     ctx.decodeAudioData(b.buffer).then((buf) => { if (me.off) return; const g = ctx.createGain(); g.gain.value = vol('voice'); g.connect(ctx.destination);
       me.src = ctx.createBufferSource(); me.src.buffer = buf; me.src.connect(g); me.src.start(ctx.currentTime + (wait || 0));
       S.heard['พูด ' + id] = (S.heard['พูด ' + id] || 0) + 1; syn.music.gain.setTargetAtTime(vol('music') * N().duck, ctx.currentTime + (wait || 0), 0.1);
-      me.src.onended = hush; }).catch(() => { if (talk === me) talk = null; }); };
+      me.src.onended = () => { me.st = null; hush(); S.heard['พูดจบ ' + id] = (S.heard['พูดจบ ' + id] || 0) + 1; }; }).catch(() => { if (talk === me) talk = null; }); };
   // เริ่มโซน: พูดคำสั่งเดียวกับที่อยู่บนป้าย
-  S.zone = (st) => { const own = st.way && st.way !== 'main' && (Game.text.play[st.id] || {})[st.way]; S.say(own ? `${st.id}-${st.way}` : st.id, 0.8); };
+  S.zone = (st) => { const own = st.way && st.way !== 'main' && (Game.text.play[st.id] || {})[st.way];
+    const id = own ? `${st.id}-${st.way}` : st.id; owed = null; if (!S.has(id)) return; if (!vol('voice') || !ready()) { owed = st; return; }
+    S.say(id, 0.8); if (talk) talk.st = st; };
+  const again = (st, page) => { if (st !== owed || st.phase !== 'play' || st.n > 0) owed = null; else if (page === 'play' && vol('voice')) S.zone(st); };
   S.hush = () => hush();
   // หน้าตั้งค่า: ปรับระดับ (ปรับแล้วเปิดเสียงให้เลย) และให้ฟังตัวอย่าง  k = music fx voice ไม่ใส่ = ลองฟังทุกอย่าง
   S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); o.sound = 1; Save.write();
@@ -72,7 +76,7 @@
   S.sample = (k) => { if (k !== 'music' && k !== 'voice') S.fx('word'); if (!k || k === 'voice') S.say('s1z1', k ? 0 : 0.5); };
 
   // app.js เรียกทุกเฟรม
-  S.tick = (st, page) => { watch(st, page); if (ready()) { if (ctx.state === 'running') music(mood(st, page)); return; }
+  S.tick = (st, page) => { watch(st, page); if (ready()) { if (owed) again(st, page); if (ctx.state === 'running') music(mood(st, page)); return; }
     if (ctx && !on() && ctx.state === 'running') { hush(); stop(); S.mode = ''; ctx.suspend(); } };
   window.addEventListener('input', () => S.fx('desk')); // พิมพ์ในช่องของจอคอมจำลอง เคาะเบา ๆ ไม่บอกว่าถูกหรือผิด
   document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) ctx.suspend(); }); // กลับมาแล้ว tick เปิดต่อที่เดิม
