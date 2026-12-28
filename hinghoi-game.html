@@ -743,6 +743,12 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .nx b { display: block; font-size: 34px; line-height: 1.35; } .nx small { font-size: 24px; color: #ffe7a6; }
 .goes .btn { width: calc(100% - 44px); } .goes .btn.big { width: calc(100% - 44px); min-height: 116px; font-size: 56px; }
 .goes .allb { min-height: 64px; font-size: 32px; }
+/* ป้ายชื่อเหนือหัว เว้นที่ให้กระโดด */
+.named { position: absolute; top: 220px; height: 58px; padding: 0 16px; display: flex; align-items: center; gap: 8px; translate: -50% 0; border-radius: 14px;
+  color: var(--plum); font-size: 36px; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 3px #fff6e2, 0 6px 10px rgba(20, 4, 44, .45); }
+.named::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -11px; border: 11px solid transparent; border-bottom: 0;
+  border-top: 14px solid #fff6e2; }
+.n1 { left: 292px; background: linear-gradient(#ffe38a, #ffc13a); } .n2 { left: 492px; background: linear-gradient(#a8ecf6, #55c8de); }
 
 /* หน้าเลือกด่าน: กล่องสีตามหมวด ขวาคือไปรษณีย์ หอดูดาว ถามวับ */
 .town { position: absolute; left: 78px; top: 109px; width: 806px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; }
@@ -818,6 +824,13 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .mp canvas { display: block; width: 238px; height: 205px; border-radius: 12px; background: linear-gradient(#5a3f86, #a8649a); }
 .mp b { font-size: 30px; line-height: 46px; } .mp:hover { background: #ffe9b8; }
 .mp[aria-pressed='true'] { background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 5px #b8602a; }
+/* หน้าหยุด: กว้างไม่ถึงม่านที่ปิดครึ่งหนึ่ง และไม่เลยขอบไฟเวที */
+.rest { top: 128px; width: 740px; padding: 12px 36px 28px; } .rest h2 { margin: 0 0 8px; } .rest > .btn { min-height: 60px; }
+.rest > .btn.go { width: 100%; min-height: 96px; font-size: 48px; } .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0 22px; }
+.tile4 { height: 142px; padding: 0 4px; border: 0; border-radius: 18px; display: grid; place-items: center; align-content: center; gap: 6px; font: inherit;
+  color: var(--plum); background: var(--grain), linear-gradient(#fffaf0, #f6dcb0); box-shadow: 0 0 0 3px #e0b070, 0 7px 0 #c98a50; cursor: none; }
+.tile4 b { font-size: 28px; line-height: 1.25; } .tile4:hover { background: var(--grain), linear-gradient(#fffdf6, #ffe9b8); }
+.goback { position: absolute; left: 24px; top: 14px; min-height: 70px; font-size: 30px; } .goback [data-icon] { scale: -1 1; }
 </style>
 <style>
 /* การ์ดของใหม่ (js/news.js) */
@@ -1101,7 +1114,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       keysTurn: 'ตาคนแป้น', mouseTurn: 'ตาคนเมาส์' },
     swapGoal: 'พร้อมทั้งคู่ แล้วไปต่อ', swap: 'ลุกสลับที่กัน', readyMouse: 'คนเมาส์ คลิก', readyKeys: 'คนแป้น กด', cleared: 'พร้อมเล่นใหม่แล้ว',
     home: 'กลับหน้าแรก', back: 'กลับไปเลือกด่าน', pause: 'พัก', ask: 'ถามวับ', soundBtn: 'เปิดหรือปิดเสียง',
-    rest: 'พักก่อน', resume: 'เล่นต่อ', again: 'เริ่มใหม่', zones: 'เลือกโซน',
+    rest: 'พักก่อน', goBack: 'กลับ', resume: 'เล่นต่อ', again: 'เริ่มใหม่', zones: 'เลือกโซน',
     watch: 'ดูก่อนนะ', turn: 'ทำตามลำดับ', look: 'ดูอีกครั้ง', got: 'ได้แล้ว',
     can: 'ทำเป็นแล้ว: ', stars: 'ได้ดาว',
     setTitle: 'ตั้งค่า', leftBtn: 'ปุ่มซ้าย', rightBtn: 'ปุ่มขวา',
@@ -1695,7 +1708,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     long: ['ชี้และคลิก', 'เคาะ 2 ที และหมุนล้อ', 'จับแล้วลาก', 'พิมพ์ไทยและอังกฤษ', 'เปิดปิดหน้าต่าง', 'ตั้งชื่อและบันทึก', 'เข้าเว็บและค้นหา',
       'ใช้แท็บและรหัสผ่าน',
       'ทำงานจริงเอง'],
-    every: 'ดูทุกด่าน',
+    every: 'ดูทุกด่าน', home: 'หน้าแรก', names: [['วิบ', 'm:left'], ['วับ', 'keys']], // ป้ายชื่อหน้าแรก กับสิ่งที่ตัวนั้นใช้
     // หน้าจบด่านบอกว่าด่านถัดไปได้ฝึกอะไร [ภาพทักษะ, คำ]
     does: [[['m:move', 'ขยับ'], ['m:left', 'คลิก']], [['m:double', 'เคาะ 2 ที'], ['m:wheel', 'หมุนล้อ'], ['m:right', 'คลิกขวา']],
       [['m:left', 'คลิกหยิบ'], ['m:hold', 'ลาก']], [['keys', 'พิมพ์'], ['lang', 'เปลี่ยนภาษา'], ['num', 'ตัวเลข']],
@@ -3958,7 +3971,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   }
 
   // ---- เพลง: full = มีทำนอง (เมนู ไปรษณีย์ ฉากจบ)  lite = เสียงประกอบเบา ๆ ตอนเล่นด่าน  '' = เงียบ (โซนพิมพ์ ลานซ้อม จอจริง พัก ถามวับ)
-  const mood = (st, page) => { if (page === 'moving') return S.mode; if (/^(pause|ask|answer|poster|yard|yardDone)$/.test(page)) return '';
+  const mood = (st, page) => { if (page === 'moving') return S.mode; if (page === 'set') return 'full'; if (/^(pause|ask|answer|poster|yard|yardDone)$/.test(page)) return '';
     if (!st || page === 'done') return 'full'; if (st.id === 's9z4' || st.id === 'spz5') return 'full';
     if (st.desk || st.type || /^s[lq]$/.test(st.sid) || now() - typed < N().quiet) return ''; return 'lite'; };
   const stop = () => { if (!run) return; const g = run.g; g.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
@@ -7534,11 +7547,14 @@ window.Game.voices = {
     <span class="pic" role="img"></span><button class="btn go help" data-go="clue" hidden>${T.sign.clue}</button><span class="got"></span>
     ${enough()}${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   // รอบลองของถามวับ (sq) พักแล้วกลับไปโซนเดิมได้เลย
-  H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
-    'again')}${id === 'sq' ? btn('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? btn('yard',
+  // หน้าหยุด: เล่นต่อใหญ่สุด ที่เหลือเป็นปุ่มภาพ  กรอบต้องอยู่ในเวที (ชุดทดสอบ pause วัดให้)
+  const tile = (go, t, icon) => `<button class="tile4" data-go="${go}">${S.icon(icon, 58)}<b>${t}</b></button>`;
+  H.pause = (id) => `<div class="hang card panel rest"><h2>${T.rest}</h2>${btn('resume', T.resume, 'play', 'go')}<div class="four">${tile('again', T.again,
+    'again')}${id === 'sq' ? tile('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? tile('yard',
       T.yard.other, 'keys')
-    : id === 'sp' ? btn('post', T.post.post, 'map') : id === 'sc' ? btn('map', T.lesson.leave, 'map') : btn('book:' + id, T.zones, 'map')}${Game.players.two()
-    ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
+    : id === 'sp' ? tile('post', T.post.post, 'map') : id === 'sc' ? tile('map', T.lesson.leave, 'map') : tile('book:' + id, T.zones, 'map')}${
+    tile('set', T.set, 'gear')}${tile('home', T.menu.home, 'home')}</div>${Game.players.two()
+    ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div>`;
   const pickOne = ([t, k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
     aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`;
   // ระดับเสียง 0-5 กดบวกลบ ไม่ต้องลาก
@@ -7547,10 +7563,11 @@ window.Game.voices = {
     [1, 2, 3, 4, 5].map((i) => `<u${i <= n ? ' class="on"' : ''}></u>`).join('')}</i>${b(n + 1, '+', T.louder)}<em>${n ? '' : T.level(0)}</em></span>`; };
   const mice = () => `<div class="mps" role="group" aria-label="${T.setTabs[2]}">${T.points.map((p, i) => `<button class="mp" data-go="opt:mouse:${i}" aria-pressed="${
     Game.save.data.opt.mouse === i}"><canvas data-ptr="${i}" width="476" height="410"></canvas><b>${p.n}</b></button>`).join('')}</div>`;
-  H.set = (tab) => `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
+  // เปิดจากหน้าหยุด (ยังมีโซนค้างอยู่): มีปุ่มกลับแทนหน้าแรก
+  H.set = (tab) => `${Game.stage.now ? btn('resume', T.goBack, 'play', 'goback') : S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
     T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound)
     + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div>`}</div>${
-    btn('teach', T.lesson.teach, '', 'toteach')}
+    Game.stage.now ? '' : btn('teach', T.lesson.teach, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน
@@ -12693,7 +12710,8 @@ window.Game.voices = {
     who = (k, t, on) => `<button class="pick p${k}" data-go="mode:${k}" data-who="${k}" aria-pressed="${on}"><span class="btn${on ? ' go' : ''}">${
       t}</span></button>`;
   return `<h1 class="title" aria-label="${T.name}"></h1><div class="nook">${S.sq('set', 'gear', T.set, '')}${S.sound()}</div>${who(1, T.one, !two)}${who(2,
-    T.two, two)}<div class="card goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
+    T.two, two)}${W.names.map(([t, k], i) => `<div class="named n${
+    i + 1}"><b>${t}</b>${K.html(k, 42)}</div>`).join('')}<div class="card goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
     <button class="btn go big" data-go="play:${n.sid}:${n.z}:main">${S.icon('play', 60)}${W.play}</button>${S.btn('map', W.every, 'map', 'allb')}</div>
     <div class="foot">${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('soon', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
     T.ask, '', 'hp wab')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
@@ -13062,9 +13080,9 @@ window.Game.voices = {
     checked: 'sqmap', teach: 'home' }, playing = () => !!Stage.now &&
     ['play',
     'pause', 'done',
-    'ask', 'answer', 'poster', 'swap', 'yardDone', 'news'].includes(App.page);
+    'ask', 'answer', 'poster', 'swap', 'yardDone', 'news', 'set'].includes(App.page);
   function show(name, a) { if (!/^(done|post|stamps)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now();
-    if (!ASK.test(name) && name !== 'pause') back = [];
+    if (!ASK.test(name) && name !== 'pause' && !(name === 'set' && Stage.now)) back = []; // ตั้งค่าที่เปิดจากหน้าหยุด โซนยังค้างอยู่
     const over = ASK.test(name); game.classList.toggle('asking', over); // ถามวับเต็มจอ ซ่อนเป้าของโซนที่พักไว้
     if (Stage.now) { Scene.over = over ? null : Stage.now.over; Scene.stamp = 'หน้า' + name; }
     S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
@@ -13102,7 +13120,8 @@ window.Game.voices = {
       { sid: st.sid, z: st.z, st }); };
 
   const GO = {
-    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, set: (tab) => (App.page === 'set' ? show : open)('set', +tab || 0),
+    home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, 
+    set: (tab) => { if (App.page === 'pause') back.push(['pause', arg]); (/^(set|pause)$/.test(App.page) ? show : open)('set', +tab || 0); },
     // กลับจากโซนไหน หน้าเลือกเปิดที่โซนนั้น
     book: (sid, z) => { const st = Stage.now; open('book', { sid, z: +z || (st && st.sid === sid ? st.z : 1) }); },
     zone: (sid, z) => { arg.z = +z; show(App.page, arg); ui.querySelector(`[data-go="zone:${sid}:${z}"]`).focus(); },
@@ -13215,14 +13234,15 @@ window.Game.voices = {
       if (st.rest) { st.rest = false; if (!st.yard && !Ask.on && st.sid !== 'sc' && Duo.due(st)) show('swap'); }
       if (App.page === 'play') { const k = News.due(st, dt); if (k) newer(k); } } // ถึงจุดพัก  กำลังจะใช้ของที่ยังไม่รู้จัก
     if (App.page === 'news' && News.tick(dt)) GO.newsoff();
-    const cards = App.page === 'swap' || App.page === 'news' || App.page === 'done' || App.page === 'yardDone' || ASK.test(App.page),
+    const cards = App.page === 'swap' || App.page === 'news' || App.page === 'done' || App.page === 'yardDone' || App.page === 'set' ||
+      ASK.test(App.page),
       // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
       acting = live && Scene.open > 0.9 && App.page !== 'pause' && !cards; if (live) st.onTop = acting;
     if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];
-    const card = live && st.above && /^(pause|swap|done|news)$/.test(App.page); Scene.still = card ? st.above : null;
+    const card = live && st.above && /^(pause|swap|done|news|set)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card && !ASK.test(App.page)) st.above(ct);
     if (acting) st.draw(ct, false);
     if (App.page === 'answer' && Scene.open > 0.9) Ask.draw(ct, clock);
@@ -13245,7 +13265,7 @@ window.Game.voices = {
     move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
   key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (/^(play|swap|news)$/.test(App.page)) GO.pause();
-    else if (App.page === 'pause' || ASK.test(App.page)) GO.resume(); }
+    else if (App.page === 'pause' || (App.page === 'set' && Stage.now) || ASK.test(App.page)) GO.resume(); }
   else if (App.page === 'swap') { if (e.code === 'Space' && !e.repeat) GO.ready('keys'); }
   else if (App.page === 'ask') Ask.key(e); else send('key')(e); } };
   // ปุ่มทั้งหมดกดผ่านที่นี่ ปุ่มที่คลิกแล้วไม่ค้างโฟกัส เพื่อให้ Space ใช้ในเกมได้

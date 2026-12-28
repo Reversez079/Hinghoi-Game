@@ -39,7 +39,7 @@
   }
 
   // ---- เพลง: full = มีทำนอง (เมนู ไปรษณีย์ ฉากจบ)  lite = เสียงประกอบเบา ๆ ตอนเล่นด่าน  '' = เงียบ (โซนพิมพ์ ลานซ้อม จอจริง พัก ถามวับ)
-  const mood = (st, page) => { if (page === 'moving') return S.mode; if (/^(pause|ask|answer|poster|yard|yardDone)$/.test(page)) return '';
+  const mood = (st, page) => { if (page === 'moving') return S.mode; if (page === 'set') return 'full'; if (/^(pause|ask|answer|poster|yard|yardDone)$/.test(page)) return '';
     if (!st || page === 'done') return 'full'; if (st.id === 's9z4' || st.id === 'spz5') return 'full';
     if (st.desk || st.type || /^s[lq]$/.test(st.sid) || now() - typed < N().quiet) return ''; return 'lite'; };
   const stop = () => { if (!run) return; const g = run.g; g.gain.setTargetAtTime(0, ctx.currentTime, 0.15);

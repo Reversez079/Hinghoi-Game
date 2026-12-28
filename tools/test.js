@@ -313,6 +313,7 @@ const SUITES = {
   type: async () => { await Promise.all([typeLang(), typeBoth(), typeSwap(), typeYard(), typeDuo(), typeThai(), typeWords()]); },
   yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
   sound: () => require('./test-sound.js')({ open, onPage, until, press, clean, need, DO, bot }), // เปิดเสียงแล้วดังถูกจังหวะ ปิดแล้วเงียบจริง
+  pause: () => require('./test-pause.js')({ open, onPage, until, press, clean, need }), // หน้าหยุด ตั้งค่ากลางโซน
   pointer: () => require('./test-pointer.js')({ open, onPage, until, press, clean, need, DO }), // ปลายลูกศร หน้าแรก ระดับเสียง
   acts: () => require('./test-acts.js')({ open, onPage, until, clean, need, DO }),
   drag: () => require('./test-drag.js')({ open, onPage, until, clean, need, DO }),

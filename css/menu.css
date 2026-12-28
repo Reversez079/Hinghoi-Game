@@ -25,6 +25,12 @@
 .nx b { display: block; font-size: 34px; line-height: 1.35; } .nx small { font-size: 24px; color: #ffe7a6; }
 .goes .btn { width: calc(100% - 44px); } .goes .btn.big { width: calc(100% - 44px); min-height: 116px; font-size: 56px; }
 .goes .allb { min-height: 64px; font-size: 32px; }
+/* ป้ายชื่อเหนือหัว เว้นที่ให้กระโดด */
+.named { position: absolute; top: 220px; height: 58px; padding: 0 16px; display: flex; align-items: center; gap: 8px; translate: -50% 0; border-radius: 14px;
+  color: var(--plum); font-size: 36px; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 3px #fff6e2, 0 6px 10px rgba(20, 4, 44, .45); }
+.named::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -11px; border: 11px solid transparent; border-bottom: 0;
+  border-top: 14px solid #fff6e2; }
+.n1 { left: 292px; background: linear-gradient(#ffe38a, #ffc13a); } .n2 { left: 492px; background: linear-gradient(#a8ecf6, #55c8de); }
 
 /* หน้าเลือกด่าน: กล่องสีตามหมวด ขวาคือไปรษณีย์ หอดูดาว ถามวับ */
 .town { position: absolute; left: 78px; top: 109px; width: 806px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; }
@@ -100,3 +106,10 @@
 .mp canvas { display: block; width: 238px; height: 205px; border-radius: 12px; background: linear-gradient(#5a3f86, #a8649a); }
 .mp b { font-size: 30px; line-height: 46px; } .mp:hover { background: #ffe9b8; }
 .mp[aria-pressed='true'] { background: linear-gradient(#ffe07a, #ffb03a); box-shadow: 0 0 0 5px #b8602a; }
+/* หน้าหยุด: กว้างไม่ถึงม่านที่ปิดครึ่งหนึ่ง และไม่เลยขอบไฟเวที */
+.rest { top: 128px; width: 740px; padding: 12px 36px 28px; } .rest h2 { margin: 0 0 8px; } .rest > .btn { min-height: 60px; }
+.rest > .btn.go { width: 100%; min-height: 96px; font-size: 48px; } .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0 22px; }
+.tile4 { height: 142px; padding: 0 4px; border: 0; border-radius: 18px; display: grid; place-items: center; align-content: center; gap: 6px; font: inherit;
+  color: var(--plum); background: var(--grain), linear-gradient(#fffaf0, #f6dcb0); box-shadow: 0 0 0 3px #e0b070, 0 7px 0 #c98a50; cursor: none; }
+.tile4 b { font-size: 28px; line-height: 1.25; } .tile4:hover { background: var(--grain), linear-gradient(#fffdf6, #ffe9b8); }
+.goback { position: absolute; left: 24px; top: 14px; min-height: 70px; font-size: 30px; } .goback [data-icon] { scale: -1 1; }
