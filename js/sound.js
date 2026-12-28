@@ -51,7 +51,7 @@
       run.at += syn.bar(run.i++, run.at, want === 'lite', run.g); }
   }
 
-  // ---- เสียงพูดที่คนอัด: ไฟล์อยู่ใน voice/ รวมเป็น js/voice-data.js ด้วย tools/voice.py  ไม่มีไฟล์ก็เงียบ มีแต่ข้อความ
+  // ---- เสียงพูด (AI สังเคราะห์ หรือคนอัด): ไฟล์อยู่ใน voice/ รวมเป็น js/voice-data.js ด้วย tools/voice.js  ไม่มีไฟล์ก็เงียบ มีแต่ข้อความ
   const hush = () => { if (!talk) return; talk.off = true; if (talk.src) { talk.src.onended = null; talk.src.stop(); } talk = null;
     syn.music.gain.setTargetAtTime(N().music, ctx.currentTime, 0.2); };
   S.has = (id) => !!(Game.voices && Game.voices[id]);
