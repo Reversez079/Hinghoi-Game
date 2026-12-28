@@ -51,5 +51,16 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
       need(!(await at(p)).skip, 'แบบที่ 2 ยังข้ามไม่ได้'); for (let i = 0; i < 3; i++) await DO.char(p, F('ด')); need((await at(p)).skip, 'ไม่ได้ทั้งสองแบบต้องข้ามได้');
       await press(p, 'newsoff'); await onPage(p, 'play'); clean(p); await p.context().close(); };
     await Promise.all([blind(), broken()]); };
-  return { newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
+  // จับแล้วลาก: ภาพต้องขยับตามทันที ลากสั้นแบบเด็กก็ผ่าน คลิกเฉย ๆ ไม่ผ่านแต่บอกวิธี
+  const grab = async () => { const p = await open({ hash: '#s5z3', speed: 1 }); await onPage(p, 'play');
+    const pic = () => now(p, () => { const v = document.querySelector('.pz canvas'), d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let h = 0;
+      for (let i = 0; i < d.length; i += 44) h = (h * 31 + d[i]) | 0; return h; }), at = () => now(p, () => window.Game.news.now() && window.Game.news.now().i);
+    for (const [k, x, y, dx, dy] of [['edge', 390, 210, 34, 20], ['edge', 390, 210, -40, -24], ['edge', 340, 170, 60, 30], ['mark1', 96, 138, 80, 0], ['hold', 400, 160, 50, 0]]) {
+      await show(p, k); await onPage(p, 'news'); const [ox, oy] = await now(p, (n) => [150 + (980 - window.Game.newsPics[n].w) / 2, 184], k), t = `${k} ${dx} `;
+      const was = await pic(); await DO.click(p, { x: ox + x, y: oy + y }); need(await at() === 0, t + 'คลิกเฉย ๆ ต้องไม่ผ่าน');
+      need(await p.locator('.do .hop').count(), t + 'ลากสั้นไปต้องชี้ที่วิธีทำ'); await DO.move(p, { x: ox + x, y: oy + y }); await p.mouse.down();
+      await DO.move(p, { x: ox + x + dx, y: oy + y + dy }); await p.waitForTimeout(120); if (k !== 'hold') need(await pic() !== was, t + 'ภาพต้องขยับตามเมาส์');
+      await p.mouse.up(); need(await at() === 1, t + 'ลากเท่านี้ต้องผ่าน'); await now(p, () => window.Game.app.go('newsoff')); await onPage(p, 'play'); }
+    clean(p); await p.context().close(); };
+  return { newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
 };

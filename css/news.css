@@ -14,7 +14,7 @@
 .pz .pR::after { left: 100%; top: 10px; border-left-color: #1c7a78; } .pz .pL::after { right: 100%; top: 10px; border-right-color: #1c7a78; }
 .pz .hop, .do .hop { animation: hop .45s; } @keyframes hop { 30%, 70% { transform: translateY(-10px); } 50% { transform: none; } }
 .pz .hot { position: absolute; border-radius: 12px; box-shadow: 0 0 0 6px #ffcf4a, 0 0 0 9px #b8602a; animation: beat 1s infinite; }
-.pz .hot[hidden] { display: none; } @keyframes beat { 50% { box-shadow: 0 0 0 11px #ffcf4a, 0 0 0 14px #b8602a; } }
+.pz .hot[hidden] { display: none; } .pz .hot.held { animation: none; } @keyframes beat { 50% { box-shadow: 0 0 0 11px #ffcf4a, 0 0 0 14px #b8602a; } }
 .do { position: absolute; left: 20px; right: 20px; top: 418px; display: flex; justify-content: center; align-items: center; gap: 26px; }
 .do p { margin: 0; font-size: 38px; line-height: 1.5; white-space: nowrap; } .do small { font-size: 28px; color: #8f3f2a; white-space: nowrap; }
 .lights { display: flex; gap: 14px; }

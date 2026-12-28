@@ -929,7 +929,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .pz .pR::after { left: 100%; top: 10px; border-left-color: #1c7a78; } .pz .pL::after { right: 100%; top: 10px; border-right-color: #1c7a78; }
 .pz .hop, .do .hop { animation: hop .45s; } @keyframes hop { 30%, 70% { transform: translateY(-10px); } 50% { transform: none; } }
 .pz .hot { position: absolute; border-radius: 12px; box-shadow: 0 0 0 6px #ffcf4a, 0 0 0 9px #b8602a; animation: beat 1s infinite; }
-.pz .hot[hidden] { display: none; } @keyframes beat { 50% { box-shadow: 0 0 0 11px #ffcf4a, 0 0 0 14px #b8602a; } }
+.pz .hot[hidden] { display: none; } .pz .hot.held { animation: none; } @keyframes beat { 50% { box-shadow: 0 0 0 11px #ffcf4a, 0 0 0 14px #b8602a; } }
 .do { position: absolute; left: 20px; right: 20px; top: 418px; display: flex; justify-content: center; align-items: center; gap: 26px; }
 .do p { margin: 0; font-size: 38px; line-height: 1.5; white-space: nowrap; } .do small { font-size: 28px; color: #8f3f2a; white-space: nowrap; }
 .lights { display: flex; gap: 14px; }
@@ -1050,9 +1050,10 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       drive: 170, // ขับรถตามทางที่เพื่อนวาด กี่พิกเซลต่อวินาที
       haul: { near: 46, speed: 260 } }, // ขับรถ: จอดห่างจุดจอดได้กี่พิกเซล และเร็วแค่ไหน
     // การ์ดของใหม่: move drag = เลื่อนกี่พิกเซล double = คลิกสองทีห่างกันได้กี่มิลลิวินาที roll = ล้อหมุนเท่าไรนับหนึ่งที
+    // grab = จุดที่ต้องกดค้างลาก กดพลาดขอบได้กี่พิกเซล
     // end = โชว์ว่าทำได้แล้วกี่วินาที skip = ไม่ได้ทำอะไรถูกกี่วินาทีแล้วขึ้นปุ่มข้าม (เมาส์ไม่มีล้อ แป้นไม่มีแป้นตัวเลข)
     // เปลี่ยนภาษา: tries = พิมพ์แล้วยังไม่เปลี่ยนกี่ครั้งจึงไปแบบถัดไป pass = โชว์ว่าผ่านกี่วินาที force = ปุ่มข้ามขึ้นหลังกี่วินาที
-    news: { on: true, move: 260, drag: 90, double: 600, roll: 60, end: 0.9, skip: 14,
+    news: { on: true, move: 260, drag: 40, grab: 24, double: 600, roll: 60, end: 0.9, skip: 14,
       tries: 3, pass: 1.3, force: 90 },
     // งานวาดฉาก: ทำกี่มิลลิวินาทีต่อภาพ shut = หลังม่าน open = ตอนเมาส์นิ่งในหน้าเมนู calm = นิ่งกี่มิลลิวินาทีจึงเริ่ม
     work: { shut: 14, open: 4, calm: 350 },
@@ -13655,9 +13656,12 @@ window.Game.voices = {
     c.setLineDash([]);
     c.strokeStyle = '#ffcf4a'; c.lineWidth = 5; c.strokeRect(256, H - 45, 50, 42); });
   N.max = three(1, [289, 88, 'U'], (c) => { win(c, 0, 0, W, H - 48); lines(c, 26, 80, 480); });
-  N.edge = screen([150, 214, 'R'], [['drag', 356, 176, 68, 68]], (c, n) => { desk(c, 1); win(c, 60, 20, n ? 450 : 330, n ? 224 : 190);
-    lines(c, 84, 94, n ? 390 : 270);
-    if (!n) { line(c, RED, 6, [374, 194], [408, 228]); fill(c, RED, [414, 234], [410, 212], [392, 230]); fill(c, RED, [366, 186], [370, 208], [388, 190]); } });
+  // หน้าต่างยืดหดตามเมาส์ ปล่อยแล้วค้างขนาดที่ลากได้  pull = [จุดที่กดในภาพ x, y, ลากไป x, y]
+  const span = (p) => (p ? [Math.max(-120, Math.min(150, p[2])), Math.max(-50, Math.min(40, p[3]))] : [0, 0]);
+  N.edge = screen([150, 214, 'R'], [['drag', 356, 176, 68, 68, 24]], (c, n, t, p) => { const [dx, dy] = span(p);
+    desk(c, 1); win(c, 60, 20, 330 + dx, 190 + dy);
+    lines(c, 84, 94, 270 + dx);
+    if (!n) { c.translate(dx, dy); line(c, RED, 6, [374, 194], [408, 228]); fill(c, RED, [414, 234], [410, 212], [392, 230]); fill(c, RED, [366, 186], [370, 208], [388, 190]); c.translate(-dx, -dy); } }); N.edge.pull = span;
   N.task = screen([176, 198, 'D'], [['left', 254, H - 48, 54, 48]], (c, n) => { desk(c, 1); if (n) { win(c, 60, 20, 440, 214); lines(c, 84, 94, 380); } });
   N.keep = screen(null, [['left', 66, 70, 72, 40], ['left', 72, 112, 200, 48]], (c, n) => { desk(c, 1); win(c, 60, 20, 440, 214);
     say(c, n > 1 ? '✓ ' + T.save : '●', 82, 51, 24,
@@ -13689,10 +13693,11 @@ window.Game.voices = {
     c.save(); c.shadowColor = 'rgba(30,10,60,.35)'; c.shadowBlur = 10; box(c, 180, 48, 208, 188, 10, '#fff'); c.restore();
     T.menu.forEach((m, i) => say(c, m, 200, 86 + i * 44)); });
   // ลากคลุมข้อความ: เริ่มหน้าตัวแรก ลากจนสุดคำ
-  N.mark1 = screen([70, 48, 'D'], rep(['drag', 80, 108, 170, 60], 2), (c, n) => { desk(c, 1); win(c, 60, 20, 440, 214);
+  N.mark1 = screen([70, 48, 'D'], rep(['drag', 80, 108, 170, 60, 60], 2), (c, n, t, p) => { desk(c, 1); win(c, 60, 20, 440, 214);
     [0, 1].forEach((i) => box(c, 270 - i * 180, 132 + i * 76, 190 + i * 140, 13, 7, '#e3e6f0'));
-    c.font = "600 34px 'Noto Sans Thai Looped'"; const w = c.measureText(T.mark).width; if (n) box(c, 90, 112, w + 8, 52, 2, '#8ab8f5');
-    say(c, T.mark, 94, 150, 34); if (n > 1) return; line(c, RED, 6, [94, 188], [94 + w, 188]); fill(c, RED, [96 + w, 176], [118 + w, 188], [96 + w, 200]); });
+    c.font = "600 34px 'Noto Sans Thai Looped'"; const w = c.measureText(T.mark).width; const put = (x) => Math.max(90, Math.min(98 + w, x));
+    if (p) { const a = put(p[0]), b = put(p[0] + p[2]); box(c, Math.min(a, b), 112, Math.abs(b - a), 52, 2, '#8ab8f5'); }
+    say(c, T.mark, 94, 150, 34); if (n > 1) return; line(c, RED, 6, [94, 188], [94 + w, 188]); fill(c, RED, [96 + w, 176], [118 + w, 188], [96 + w, 200]); }); N.mark1.pull = () => [0, 0];
   // ป้ายหลอกที่ปิดไม่ได้
   N.adult1 = screen([148, 246, 'R'], [['left', 366, 208, 184, 50]], (c, n) => { desk(c, 1); if (!n) { box(c, 70, 24, 330, 150, 12, '#3a1016');
     box(c, 70, 24, 330, 40, [12, 12, 0, 0], '#e2493b'); line(c, '#fff', 4, [372, 36], [386, 52]); line(c, '#fff', 4, [386, 36], [372, 52]);
@@ -13829,22 +13834,25 @@ window.Game.voices = {
   const q = (s) => document.querySelector('#ui ' + s), step = () => P[now.k].steps[now.i];
   // วาดภาพ กรอบที่ต้องกด คำสั่ง และไฟ ของขั้นนี้
   N.paint = () => { if (now.k === 'lang') { L.paint(now); return; } const p = P[now.k], z = q('.pz'), old = z.querySelector('canvas'), s = step(), hot = q('.hot'), say = W[now.k][2];
-    if (!old || p.live) { const [v, c] = Art.paper.canvas(p.w * 2, p.h * 2); c.scale(2, 2); v.style.cssText = `width:${p.w}px;height:${p.h}px`;
-      p.pic(c, now.i, now.t);
+    if (old && p.pull) { const c = old.getContext('2d'); c.clearRect(0, 0, p.w, p.h); 
+      p.pic(c, now.i, now.t, now.pull); } // ลากอยู่ วาดทับผืนเดิม
+    else if (!old || p.live) { const [v, c] = Art.paper.canvas(p.w * 2, p.h * 2); c.scale(2, 2); v.style.cssText = `width:${p.w}px;height:${p.h}px`;
+      p.pic(c, now.i, now.t, now.pull);
       if (old) old.replaceWith(v); else z.prepend(v); z.style.left = (980 - p.w) / 2 + 'px'; }
     hot.hidden = !Array.isArray(s); if (!hot.hidden) hot.style.cssText = `left:${s[1]}px;top:${s[2]}px;width:${s[3]}px;height:${s[4]}px${
       s[0] === 'touch' ? ';border-radius:50%' : ''}`;
-    const tag = z.querySelector('b'); if (tag) tag.hidden = !!p.live && now.i > 0;
+    if (!hot.hidden && p.pull) { const [dx, dy] = p.pull(now.pull); hot.style.transform = `translate(${dx}px,${dy}px)`;
+      hot.classList.toggle('held', !!now.pull); }
+    const tag = z.querySelector('b'); if (tag) tag.hidden = !!p.live && now.i > 0 || !!now.pull;
     if (Array.isArray(say) && say[now.i]) q('.do p').textContent = say[now.i]; if (!s) q('.do small').textContent = W.well;
     q('.lights').querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < now.i)); const b = q('.nskip');
       b.hidden = !now.view && now.idle < C.skip; };
   const Art = window.Art, origin = () => [150 + (980 - P[now.k].w) / 2, 96 + 88];
-  const inside = (s, e) => { if (!Array.isArray(s)) return true; const [x, y] = origin(); return e.x > x + s[1] - 8 && e.x < x + s[1] + s[3] + 8 &&
-    e.y > y + s[2] - 8
-    && e.y < y + s[2] + s[4] + 8; };
-  const hit = () => { now.i++; now.idle = 0; now.roll = 0; Game.sound.hit(); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
+  const inside = (s, e) => { if (!Array.isArray(s)) return true; const [x, y] = origin(), m = s[0] === 'drag' ? C.grab : 8;
+    return e.x > x + s[1] - m && e.x < x + s[1] + s[3] + m && e.y > y + s[2] - m && e.y < y + s[2] + s[4] + m; };
+  const hit = () => { now.i++; now.redo = false; now.idle = 0; now.roll = 0; Game.sound.hit(); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
   // ยังไม่ใช่: ป้ายที่ชี้เด้งให้ดู ไม่นับว่าผิด
-  const shy = () => { const b = q('.pz b') && !q('.pz b').hidden ? q('.pz b') : q('.do p'); b.classList.remove('hop'); void b.offsetWidth;
+  const shy = (say) => { const b = !say && q('.pz b') && !q('.pz b').hidden ? q('.pz b') : q('.do p'); b.classList.remove('hop'); void b.offsetWidth;
     b.classList.add('hop'); };
   N.event = (kind, e) => { if (now && now.k === 'lang') { L.event(now, kind, e); return; } const s = now && step(); if (!s || (e.el && kind === 'down')) return; const k = Array.isArray(s) ? s[0] : s, [, how,
     code] = /^(\w+):(\w+)$/.exec(k) || [];
@@ -13857,6 +13865,9 @@ window.Game.voices = {
       else if (!/^(Shift|Control|Meta|Alt|Backquote|CapsLock|Escape)/.test(e.code)) shy(); return; }
     if (/^key|^shift|^ctrl|^char$|^pad$/.test(k)) return;
     if (k === 'touch') { if (kind === 'move' && inside(s, e)) hit(); else if (kind === 'down') shy(); return; }
+    // ภาพขยับตามเมาส์ระหว่างลาก วาดเฟรมละครั้งใน N.tick
+    if (kind === 'move' && now.d && P[now.k].pull) { const [x, y] = origin(), [a, b] = now.d;
+      now.pull = [a - x, b - y, e.x - a, e.y - b]; now.redo = true; }
     if (kind === 'move') { if (k === 'move') { const [x, y] = now.a || [e.x, e.y]; now.a = [e.x, e.y]; now.far = (now.far || 0) + Math.hypot(e.x - x, e.y - y);
       if (now.far > C.move) { now.far = 0; hit(); } } return; }
     if (kind === 'wheel') { const up = e.dy < 0; if (!/^wheel/.test(k)) return; if (up !== (k === 'wheelup')) { shy(); return;
@@ -13865,11 +13876,14 @@ window.Game.voices = {
     if (kind === 'down') { if (/^wheel|^move$/.test(k)) { shy(); return; } if (e.button !== (k === 'right' ? 'right' : 'left') || !inside(s, e)) {
       now.d = null; shy(); return; }
       const t = performance.now(); if (k === 'double') { if (now.tap && t - now.tap < C.double) { now.tap = 0; hit(); } else now.tap = t; return;
-        } now.d = [e.x, e.y]; return; }
+        } now.d = [e.x, e.y]; now.pull = null; return; }
     if (kind === 'up' && now.d) { const far = Math.hypot(e.x - now.d[0], e.y - now.d[1]); now.d = null;
-      if (k === 'drag' ? far > C.drag : far < 60 && inside(s, e)) hit(); else shy(); } };
+      if (k === 'drag' ? far > (s[5] || C.drag) : far < 60 && inside(s, e)) hit();
+      // จับถูกแล้วแต่ลากสั้นไป: ภาพคืนที่เดิม แล้วชี้ที่วิธีทำ
+      else { now.pull = null; if (k === 'drag') N.paint(); shy(k === 'drag'); } } };
   // คืน true = จบการ์ดนี้ กลับไปเล่น
-  N.tick = (dt) => { if (!now) return false; if (now.k === 'lang') return L.tick(now, dt); if (now.end) { now.end -= dt; return now.end <= 0; } const was = now.idle; now.idle += dt;
+  N.tick = (dt) => { if (!now) return false; if (now.k === 'lang') return L.tick(now, dt);
+    if (now.redo) { now.redo = false; N.paint(); } if (now.end) { now.end -= dt; return now.end <= 0; } const was = now.idle; now.idle += dt;
     if (was < C.skip && now.idle >= C.skip) N.paint();
     return false; };
   N.shut = () => { if (!now) return; [now.k, ...(SAME[now.k] || [])].forEach((k) => { seen[k] = true; }); const b = now.box; now = null; soon = 0.35;

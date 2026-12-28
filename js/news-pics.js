@@ -92,9 +92,12 @@
     c.setLineDash([]);
     c.strokeStyle = '#ffcf4a'; c.lineWidth = 5; c.strokeRect(256, H - 45, 50, 42); });
   N.max = three(1, [289, 88, 'U'], (c) => { win(c, 0, 0, W, H - 48); lines(c, 26, 80, 480); });
-  N.edge = screen([150, 214, 'R'], [['drag', 356, 176, 68, 68]], (c, n) => { desk(c, 1); win(c, 60, 20, n ? 450 : 330, n ? 224 : 190);
-    lines(c, 84, 94, n ? 390 : 270);
-    if (!n) { line(c, RED, 6, [374, 194], [408, 228]); fill(c, RED, [414, 234], [410, 212], [392, 230]); fill(c, RED, [366, 186], [370, 208], [388, 190]); } });
+  // หน้าต่างยืดหดตามเมาส์ ปล่อยแล้วค้างขนาดที่ลากได้  pull = [จุดที่กดในภาพ x, y, ลากไป x, y]
+  const span = (p) => (p ? [Math.max(-120, Math.min(150, p[2])), Math.max(-50, Math.min(40, p[3]))] : [0, 0]);
+  N.edge = screen([150, 214, 'R'], [['drag', 356, 176, 68, 68, 24]], (c, n, t, p) => { const [dx, dy] = span(p);
+    desk(c, 1); win(c, 60, 20, 330 + dx, 190 + dy);
+    lines(c, 84, 94, 270 + dx);
+    if (!n) { c.translate(dx, dy); line(c, RED, 6, [374, 194], [408, 228]); fill(c, RED, [414, 234], [410, 212], [392, 230]); fill(c, RED, [366, 186], [370, 208], [388, 190]); c.translate(-dx, -dy); } }); N.edge.pull = span;
   N.task = screen([176, 198, 'D'], [['left', 254, H - 48, 54, 48]], (c, n) => { desk(c, 1); if (n) { win(c, 60, 20, 440, 214); lines(c, 84, 94, 380); } });
   N.keep = screen(null, [['left', 66, 70, 72, 40], ['left', 72, 112, 200, 48]], (c, n) => { desk(c, 1); win(c, 60, 20, 440, 214);
     say(c, n > 1 ? '✓ ' + T.save : '●', 82, 51, 24,
@@ -126,10 +129,11 @@
     c.save(); c.shadowColor = 'rgba(30,10,60,.35)'; c.shadowBlur = 10; box(c, 180, 48, 208, 188, 10, '#fff'); c.restore();
     T.menu.forEach((m, i) => say(c, m, 200, 86 + i * 44)); });
   // ลากคลุมข้อความ: เริ่มหน้าตัวแรก ลากจนสุดคำ
-  N.mark1 = screen([70, 48, 'D'], rep(['drag', 80, 108, 170, 60], 2), (c, n) => { desk(c, 1); win(c, 60, 20, 440, 214);
+  N.mark1 = screen([70, 48, 'D'], rep(['drag', 80, 108, 170, 60, 60], 2), (c, n, t, p) => { desk(c, 1); win(c, 60, 20, 440, 214);
     [0, 1].forEach((i) => box(c, 270 - i * 180, 132 + i * 76, 190 + i * 140, 13, 7, '#e3e6f0'));
-    c.font = "600 34px 'Noto Sans Thai Looped'"; const w = c.measureText(T.mark).width; if (n) box(c, 90, 112, w + 8, 52, 2, '#8ab8f5');
-    say(c, T.mark, 94, 150, 34); if (n > 1) return; line(c, RED, 6, [94, 188], [94 + w, 188]); fill(c, RED, [96 + w, 176], [118 + w, 188], [96 + w, 200]); });
+    c.font = "600 34px 'Noto Sans Thai Looped'"; const w = c.measureText(T.mark).width; const put = (x) => Math.max(90, Math.min(98 + w, x));
+    if (p) { const a = put(p[0]), b = put(p[0] + p[2]); box(c, Math.min(a, b), 112, Math.abs(b - a), 52, 2, '#8ab8f5'); }
+    say(c, T.mark, 94, 150, 34); if (n > 1) return; line(c, RED, 6, [94, 188], [94 + w, 188]); fill(c, RED, [96 + w, 176], [118 + w, 188], [96 + w, 200]); }); N.mark1.pull = () => [0, 0];
   // ป้ายหลอกที่ปิดไม่ได้
   N.adult1 = screen([148, 246, 'R'], [['left', 366, 208, 184, 50]], (c, n) => { desk(c, 1); if (!n) { box(c, 70, 24, 330, 150, 12, '#3a1016');
     box(c, 70, 24, 330, 40, [12, 12, 0, 0], '#e2493b'); line(c, '#fff', 4, [372, 36], [386, 52]); line(c, '#fff', 4, [386, 36], [372, 52]);
