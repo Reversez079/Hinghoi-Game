@@ -30,7 +30,8 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     await mode(p, '', 'โซนพิมพ์'); await p.evaluate(() => { const c = window.Game.stage.now.w.ch[0] === 'q' ? 'KeyZ' : 'KeyQ'; document.body.dispatchEvent(
       new KeyboardEvent('keydown', { code: c, key: c === 'KeyQ' ? 'ๆ' : 'ผ', bubbles: true })); }); let h = await get(p);
     need(h.off === 1 && !h.near, 'พิมพ์ผิดต้องมีเสียงทึบอย่างเดียว ' + JSON.stringify(h)); await bot(p); h = await get(p);
-    need(h.key > 5 && h.word >= 4 && h.star === 1 && !h.wake, 'เสียงพิมพ์ไม่ครบ ' + JSON.stringify(h)); await bye(p); };
+    // บอตกดถี่กว่า 45 มิลลิวินาที เสียงซ้ำจึงรวมเป็นครั้งเดียว จำนวนที่ได้น้อยกว่าจำนวนตัวอักษร
+    need(h.key >= 3 && h.word >= 4 && h.star === 1 && !h.wake, 'เสียงพิมพ์ไม่ครบ ' + JSON.stringify(h)); await bye(p); };
   // หยิบ วาง และจอคอมจำลอง
   const hand = async () => { const p = await loud('#s3z2', 4); await onPage(p, 'play'); await bot(p); const h = await get(p);
     need(h.grab >= 4 && h.drop >= 4 && h.wake >= 4, 'ลากต้องมีเสียงหยิบและวาง ' + JSON.stringify(h)); await bye(p); };
