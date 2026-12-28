@@ -1379,7 +1379,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   // ป้ายบนสุดของงานที่ต่างจากโซนเดิม can = ข้อความตอนทำเสร็จ
   T.postPlay = { 11: { goal: 'ประทับตราให้ครบ', word: 'คลิก' }, 12: { goal: 'ซองจิ๋ว คลิกให้โดน', word: 'คลิก' },
     13: { goal: 'ประทับซองที่เหมือนใบนี้', word: 'คลิก' },
-    21: { goal: 'เคาะเรียกคนมารับของ' }, 22: { goal: 'ส่งพัสดุตามชั้น' }, 31: { goal: 'ส่งกล่องให้ถูกช่อง' }, 32: { goal: 'อ่านชื่อ แล้วส่งให้ถูก' },
+    21: { goal: 'เคาะเรียกคนมารับของ' }, 22: { goal: 'ส่งพัสดุตามชั้น' },
+    23: { goal: 'ดูให้ดี ใช้ท่าไหนนะ', can: 'เลือกท่าเมาส์เอง' }, 31: { goal: 'ส่งกล่องให้ถูกช่อง' }, 32: { goal: 'อ่านชื่อ แล้วส่งให้ถูก' },
       33: { goal: 'ขับรถไปส่งของ' },
     41: { goal: 'จ่าหน้าซองให้ถูก' }, 42: { goal: 'จ่าหน้าซองสองภาษา' }, 43: { goal: 'จ่าหน้าซองให้ครบ' }, 83: { goal: 'ใบไหนเปิดได้ ใบไหนหลอก' },
     5: { goal: T.post.free }, 91: { goal: T.post.label.read }, 92: { goal: T.post.label.read }, 93: { goal: T.post.label.read } };
@@ -3764,8 +3765,10 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   Duo.jobs.porch = (st) => space(st, (on) => { const t = () => st.targets[st.next], k = (e) => e.s / 100; return { word: T.duo.porch, // เปิดไฟหน้าบ้าน
     // ไฟดับ: ประตูมืดจนมองไม่ออกว่าเป็นห่วงหรือกระดิ่ง
     at: () => (on() && t() ? [t().x + 76 * k(t()), t().y - 122 * k(t()), 92] : null),
-    back: (c) => { left(st).forEach((e) => { if (e.show < 1 || (on() && e === t())) return; c.globalAlpha = 0.8; c.fillStyle = '#1c1244'; const q = k(e);
-      V.box2(e.x - 86 * q, e.y - 120 * q, 172 * q, 240 * q, [86 * q, 86 * q, 4, 4])(c); c.fill(); c.globalAlpha = 1; });
+    back: (c) => { left(st).forEach((e) => { if (e.show < 1 || (on() && e === t())) return; c.globalAlpha = e.wide ? 0.94 : 0.8; c.fillStyle = '#1c1244';
+      const q = k(e);
+      const w = e.wide || 86; // wide = กว้างเท่าไร และมืดจนไม่เห็นลาย
+      V.box2(e.x - w * q, e.y - 120 * q, 2 * w * q, 240 * q, [86 * q, 86 * q, 4, 4])(c); c.fill(); c.globalAlpha = 1; });
       const e = t(); if (e && e.show >= 1 && !on()) Duo.cap(c, 'Space', e.x, e.y + 30, st.t); },
     front: (c) => { const e = t(); if (!on() || !e || e.show < 1) return; Scene.halo(c, e.x, e.y - 126 * k(e), 70, 0.9); Art.paper.line(c, [[e.x,
       e.y - 176 * k(e)],
@@ -11253,7 +11256,6 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 </script>
 <script>
 // งานสั้นของไปรษณีย์ งานละ 20-40 วินาที  ส่วนใหญ่ยืมโซนของด่าน 1-8 มาฉากเดียว ที่เขียนเองคือซอง ช่องหย่อนพัสดุ และจ่าหน้าซอง
-// งานต๊อกระดับ 3 (23) ยังไม่มี รอตกลงร่าง spz7 spz8 ระหว่างนี้ต๊อกขึ้นได้ถึงระดับ 2
 (function () {
   const Game = window.Game, Art = window.Art, T = Game.text, W = T.post, C = Game.config, Stage = Game.stage, R = Game.rounds, S = Game.store, Hint = Game.hint,
     Scene = Game.scene, U = Art.board, V = Art.view, D = Art.paperProps, Q = Art.paper, P = Game.post, B = V.box2, PL = U.PLUM, two = () => Game.players.two(),
@@ -11354,6 +11356,32 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     2).map((card) => ({ card, need: 'safe' })),
     b = turn(W.bad, 2).map((card) => ({ card, need: 'trap' })); return { list: R.shuffle([...a, ...b], rnd).map((t) => ({ ...t, s: 120, x: 640, y: 500 })),
     kit: { rule: 'trap', mail: true, bins: bins([['safe', W.safe], ['trap', W.trap]]) } }; }, W.can83);
+
+  // ---- 23 ดูแลหน้าบ้าน: ดูหน้าตาของแล้วเลือกท่าเอง ไม่บอกท่าจนกว่าจะติด  ท่า care = ห่วงกับกระดิ่งใช้ท่า knock ตู้เสีย (มี list) ใช้ท่า tool
+  // ชนิด 0-2 ประตูมีห่วง 3-4 กระดิ่ง 5-7 ตู้เสีย ตามลำดับใน BAD
+  const A = Stage.acts, BAD = ['fix', 'paint', 'wash'], DOORS = [['knock', 0], ['knock', 1], ['knock', 2], ['bell', 2], ['bell', 0]],
+    by = (t) => (t.list ? A.tool : A.knock), told = () => { const h = Hint.state(); return h.trail || h.demo; };
+  A.care = { quiz: true, how: (t, st) => (told() ? by(t).how(t, st) : ''), begin: (st) => { A.knock.begin(st); A.tool.begin(st); },
+    down: (e, st) => { const t = st.near(e.x, e.y); if (st.menu && e.button === 'left') return A.tool.down(e, st); if (t && t.list) return A.tool.down(e, st);
+      st.menu = null; if (t && !t.done && e.button === 'right') { Hint.wrongButton(); st.miss(t); return null; } return A.knock.down(e, st); },
+    tick: (st) => A.knock.tick(st), front: (c, st) => { A.knock.front(c, st); A.tool.front(c, st); },
+    point: (st, t, h) => by(t).point(st, t, h), bot: (st, t) => by(t).bot(st, t) };
+  const yard = (c, k, kind) => { const on = k === 'on'; c.save(); c.translate(0, 118); if (kind > 4) D.postbox(on ? '' : BAD[kind - 5])(c);
+    else D.door(on ? 'open' : DOORS[kind][0], DOORS[kind][1])(c); c.restore(); if (!on || kind > 4) return;
+    c.save(); c.beginPath(); c.rect(-69, -100, 138, 218); c.clip(); U.face(c, 'chick', 0, 60, 150); c.restore(); };
+  P.add(23, { act: 'care', duo: 'porch', set: 'sptown', keep: true, leave: 'down', box: [168, 236], kinds: 8, look: yard, icon: (c,
+    on) => { c.scale(0.52, 0.52); yard(c, on ? 'on' : 'off', 5); },
+    props: [{ art: 'tree', x: -520, z: 1.9, k: 1.2 }, { art: 'tree', x: 540, z: 1.9, k: 1.2 }],
+    // ห่วง กระดิ่ง และตู้เสียสองอาการมีทุกครั้ง อย่างที่ห้าเปลี่ยนตามชุดโจทย์
+    layout: (sizes, avoid, rnd, n, set) => { const bad = R.shuffle([5, 6, 7], rnd), ring = 3 + Math.floor(rnd() * 2), knock = Math.floor(rnd() * 3),
+      kinds = R.shuffle([knock, ring, bad[0], bad[1], [bad[2], (knock + 1) % 3, 7 - ring][set % 3]], rnd);
+    return sizes.map((s, i) => { const kind = kinds[i], box = kind > 4; return { s, kind, wide: box ? 104 : 86, bell: kind === 3 || kind === 4,
+      x: 690 + (i - 2) * 158,
+      y: i % 2 ? 412 : 392, ...(box ? { need: BAD[kind - 5], list: ['paint', 'fix', 'wash'] } : {}) }; }); },
+    ways: { main: { plan: (st, def) => ({ ...R.ways.main(st, def), secret: true, trial: false, begin: () => Hint.reset(3) }) } },
+    cast: (c, _, s) => { if (!s.duo) Scene.friend(c, 'mole', 'awake', 180, 226, 1.12, s.hop(0)); } },
+      { scenes: [[92, 92, 92, 92, 92]], gap: [0.9], ease: [0.2, 0, 0] },
+  { word: (t, st) => (t.list ? T.play.s2z3 : T.play.s2z1).word(t, st) });
 
   // ---- 41-43 จ่าหน้าซอง: พิมพ์ลงบนซอง  สองคน: คนแป้นพิมพ์ คนเมาส์ติดแสตมป์ ประทับตรา แล้วปิดผนึกทีละอย่าง
   const ROW = [54, 142, 218], TRAY = [238, 226];

@@ -3,7 +3,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   const g = (p, fn, a) => p.evaluate(fn, a), end = async (p) => { clean(p); await p.context().close(); };
   const start = async (hash, speed = 6) => { const p = await open({ hash: '#' + hash, speed }); await onPage(p, 'play'); await until(p,
     () => window.Game.scene.open > 0.96); return p; };
-  const NOS = [11, 12, 13, 21, 22, 31, 32, 33, 41, 42, 43, 51, 52, 53, 61, 62, 63, 71, 72, 73, 81, 82, 83, 91, 92, 93];
+  const NOS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51, 52, 53, 61, 62, 63, 71, 72, 73, 81, 82, 83, 91, 92, 93];
 
   // ทุกงานเล่นจบ ได้แสตมป์กับของแต่งเมือง และกลับหน้าเลือกงาน
   const play = async (no, two) => { const p = await start(`spz${no}${two ? '-2p' : ''}`); await bot(p,
@@ -50,7 +50,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
       await onPage(p, 'post'); need(await cards() === was, 'กลับมาการ์ดต้องเหมือนเดิม');
     const q = await g(p, () => window.Game.post.now()); need(q.n === 0 && !Object.values(q.bad).some(Boolean), 'งานที่ค้างต้องไม่นับ'); await g(p,
       () => { location.hash = '#spz6'; }); await onPage(p, 'stamps');
-    await g(p, () => { location.hash = '#spz23'; }); await onPage(p, 'post'); await g(p, () => { location.hash = '#s1z4'; }); await onPage(p, 'play');
+    await g(p, () => { location.hash = '#spz99'; }); await onPage(p, 'post'); await g(p, () => { location.hash = '#s1z4'; }); await onPage(p, 'play');
       await bot(p, 40000); await onPage(p, 'done');
     await press(p, 'post'); await onPage(p, 'post'); await end(p); };
 
@@ -93,7 +93,23 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     await g(p, () => { location.hash = '#sum'; }); await onPage(p, 'sum'); need(await p.locator('[data-own] canvas').count() === 1, 'ใบสรุปต้องมีรูปเมือง');
       await end(p); };
 
-  const jobs = [loop, pick, stop, slip, label, town, ...NOS.flatMap((no) => [() => play(no, false), () => play(no, true)])], bad = [];
+  // งาน 23: ไม่บอกท่าก่อนติด ท่าผิดนับพลาดแต่ทำต่อได้ เลือกเมนูผิดเมนูยังเปิดอยู่  สองคนไม่มีไฟแล้วลงมือไม่ได้
+  const care = async () => { const p = await start('spz23'), S = () => g(p, () => { const s = window.Game.stage.now;
+    return { miss: window.Game.hint.state().miss,
+    hits: s.hits, menu: s.menu && { x: s.menu.x, y: s.menu.y, bad: s.menu.bad.length, i: s.menu.list.findIndex((k) => k !== s.menu.t.need) }, how: s.how }; });
+    const find = (q, fn) => g(q, (f) => { const t = window.Game.stage.now.targets.find((e) => (f === 'box' ? e.list : f === 'bell' ? e.bell : !e.bell &&
+      !e.list));
+      return { x: t.x, y: t.y }; }, fn), shown = (q) => until(q, () => window.Game.stage.now.targets.every((t) => t.show >= 1));
+    await shown(p); need((await S()).how === '', 'ยังไม่ติด ต้องไม่บอกท่า'); const box = await find(p, 'box'); await DO.click(p, box); let s = await S();
+    need(s.miss === 1 && !s.hits && !s.menu, 'คลิกซ้ายตู้เสียต้องนับพลาด ' + JSON.stringify(s)); await DO.right(p, await find(p, 'bell')); s = await S();
+    need(s.miss === 2 && !s.hits, 'คลิกขวากระดิ่งต้องนับพลาด ' + JSON.stringify(s)); await DO.right(p, box); s = await S(); need(s.menu,
+      'คลิกขวาตู้เสียต้องมีเมนู');
+    await DO.click(p, { x: s.menu.x + 60, y: s.menu.y + 8 + (s.menu.i + 0.5) * 62 }); s = await S(); need(s.menu && s.menu.bad === 1 && !s.hits,
+      'เลือกผิดเมนูต้องยังเปิด'); await bot(p, 40000); await onPage(p, 'post'); await end(p);
+    const q = await start('spz23-2p'); await shown(q); await DO.click(q, await find(q, 'bell')); need(await g(q, () => !window.Game.stage.now.hits
+      && !window.Game.hint.state().miss), 'ไม่มีไฟต้องทำไม่ได้และไม่นับพลาด'); await bot(q, 40000); await end(q); };
+
+  const jobs = [loop, pick, care, stop, slip, label, town, ...NOS.flatMap((no) => [() => play(no, false), () => play(no, true)])], bad = [];
   await Promise.all([0, 1, 2, 3, 4].map(async () => { while (jobs.length) { const j = jobs.shift(); await j().catch((e) => bad.push(e.message.slice(0, 300)));
     } })); need(!bad.length, bad.join('\n'));
 };
