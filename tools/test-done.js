@@ -30,9 +30,10 @@ module.exports = async ({ open, onPage, press, clean, need }) => {
     await bye(p); };
   // ป้ายต่อไปอยู่ด่านไหนก็ต้องไม่ทับชื่อหมวด ชื่อด่าน หรือปุ่มข้างล่าง
   const tag = async () => { const p = await open({ speed: 6 }); await onPage(p, 'home'); for (let n = 1; n < 10; n++) { const bad = await g(p, (n) => { const G = window.Game; G.save.data.stars = {};
-      G.save.data.last = n; G.app.go('map'); return new Promise((ok) => setTimeout(() => { const r = (e) => e.getBoundingClientRect(), t = document.querySelector('.tag'), a = r(t);
+      G.save.data.last = n; G.app.go('map'); return new Promise((ok) => { const look = () => { const now = document.querySelector('.tag');
+        if (!now || now.closest('.slot').querySelector('.place').dataset.go !== 'book:s' + n) { setTimeout(look, 20); return; } const r = (e) => e.getBoundingClientRect(), t = document.querySelector('.tag'), a = r(t);
         ok([t.closest('.slot').querySelector('.place').dataset.go, [...document.querySelectorAll('.hd b, .tx b, .tx small, .foot .btn')].filter((e) => { const b = r(e);
-          return a.left < b.right && b.left < a.right && a.top < b.bottom - 3 && b.top + 3 < a.bottom; }).map((e) => e.textContent).join()]); }, n === 1 ? 900 : 60)); }, n);
+          return a.left < b.right && b.left < a.right && a.top < b.bottom - 3 && b.top + 3 < a.bottom; }).map((e) => e.textContent).join()]); }; look(); }); }, n);
       need(bad[0] === 'book:s' + n && !bad[1], `ป้ายต่อไปด่าน ${n} ทับ ${bad}`); } await bye(p); };
   // กดในหน้าตั้งค่าแล้วกรอบต้องไม่ขยับเลย
   const calm = async () => { const p = await open({ motion: 'no-preference' }); await onPage(p, 'home'); await press(p, 'set'); await onPage(p, 'set');
@@ -44,5 +45,11 @@ module.exports = async ({ open, onPage, press, clean, need }) => {
     await press(p, 'home'); await onPage(p, 'home'); if (await p.locator('[data-go=full]').count()) { await press(p, 'full'); await p.waitForFunction(() => document.fullscreenElement);
       await p.waitForFunction(() => document.querySelector('[data-go=full] [data-icon=small]')); await g(p, () => window.Game.app.go('play:s1:2:main')); await onPage(p, 'play');
       await g(p, () => document.exitFullscreen()); await onPage(p, 'pause'); } else need(false, 'ไม่มีปุ่มเต็มจอ'); await bye(p); };
-  await Promise.all([pages(0), pages(1), pages(2)]); await Promise.all([tag(), calm()]);
+  // หน้าแรก: ลานซ้อมพิมพ์เข้าได้เลย ปุ่มล่างอยู่แถวเดียวไม่ทับกัน แม้มีปุ่มเริ่มใหม่
+  const home = async () => { const p = await open({ speed: 6 }); await onPage(p, 'home'); await g(p, () => { window.Game.save.star('s1z1', 'main'); window.Game.app.go('home'); });
+    await p.waitForFunction(() => document.querySelector('.foot [data-go=fresh]')); const r = await g(p, () => { const s = document.getElementById('game').getBoundingClientRect();
+      return [...document.querySelectorAll('.foot .btn')].map((e) => { const b = e.getBoundingClientRect(), k = 1280 / s.width; return [(b.left - s.left) * k, (b.right - s.left) * k, b.height * k]; }); });
+    need(r.length === 5 && r.every((b, i) => b[0] > (i ? r[i - 1][1] + 8 : 60) && b[1] < 1220 && b[2] < 70), 'ปุ่มล่างหน้าแรกไม่เรียงแถวเดียว ' + JSON.stringify(r));
+    await press(p, 'yard'); await onPage(p, 'yard'); await press(p, 'home'); await onPage(p, 'home'); await bye(p); };
+  await Promise.all([pages(0), pages(1), pages(2)]); await Promise.all([tag(), calm(), home()]);
 };

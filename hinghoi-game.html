@@ -717,19 +717,20 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 </style>
 <style>
 /* หน้าแรก หน้าเลือกด่าน หน้าจบโซน และเครดิตในหน้าตั้งค่า */
-.stage { --post: #ff8a66, #c93a3a; --sky: #5a62d0, #2a2a7a; --wab: #3fc4d8, #146f94; }
+.stage { --post: #ff8a66, #c93a3a; --sky: #5a62d0, #2a2a7a; --wab: #3fc4d8, #146f94; --pad: #62bd74, #26764a; }
 .sk { display: inline-grid; place-items: center; flex: none; } .sk svg { display: block; width: 82%; height: 82%; }
 .sk > i { display: block; width: 100%; height: 100%; } .sk > i canvas { width: 100%; height: 100%; }
 .scr small { font-family: 'Noto Sans Thai Looped', sans-serif; font-weight: 600; }
 .nook { position: absolute; right: 24px; top: 14px; display: flex; gap: 14px; } .nook .tr { position: static; }
 .btn.hp { color: #fff; text-shadow: 0 2px 3px rgba(20, 4, 44, .5); }
 .hp.post { background: linear-gradient(var(--post)); } .hp.sky { background: linear-gradient(var(--sky)); } .hp.wab { background: linear-gradient(var(--wab)); }
+.hp.pad { background: linear-gradient(var(--pad)); }
 /* big ใช้ในกล่องของวิธีคิดเองด้วย จึงต้องระบุว่าเป็นปุ่ม */
 .btn.go.big { width: 100%; min-height: 96px; font-size: 46px; }
 
 /* หน้าแรก: แสงส่องบอกว่าเล่นกี่คน */
 .scr[data-name=home] .title { transform: scale(.8); transform-origin: 50% 0; }
-.scr[data-name=home] .foot { gap: 32px; } .scr[data-name=home] .foot .btn { padding: 2px 24px; }
+.scr[data-name=home] .foot { gap: 24px; } .scr[data-name=home] .foot .btn { padding: 2px 24px; }
 .pick.p1, .pick.p2 { top: 292px; width: 200px; height: 322px; } .pick.p1 { left: 192px; } .pick.p2 { left: 392px; }
 .pick.p1 .btn, .pick.p2 .btn { min-width: 164px; min-height: 60px; font-size: 30px; }
 .goes { position: absolute; left: 644px; top: 200px; width: 426px; height: 404px; padding: 0 0 22px; display: flex; flex-direction: column;
@@ -7548,7 +7549,7 @@ window.Game.voices = {
   const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {}, pics: {} }), H = S.html;
   const icon = (n, px, col) => `<span data-icon="${n}" data-px="${px}"${col ? ` data-c="${col}"` : ''}></span>`;
   S.icon = icon;
-  S.btn = (go, label, ic, cls) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38) : ''}${label}</button>`;
+  S.btn = (go, label, ic, cls, col) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38, col) : ''}${label}</button>`;
   S.sq = (go, ic, label, cls) => `<button class="btn nav sq ${cls}" data-go="${go}" aria-label="${label}" title="${label}">${ic === '?'
     ? '<b class="q">?</b>' : icon(ic, 42, '#f4fffb')}</button>`;
   // เต็มจอ: เกมใหญ่ขึ้นเมื่อแถบเบราว์เซอร์กินที่ (ห้องคอมเหลือสูง 591 จาก 720)  ฝังอยู่ในหน้าที่ไม่ให้ใช้ก็ไม่มีปุ่ม
@@ -12742,7 +12743,7 @@ window.Game.voices = {
     T.two, two)}${W.names.map(([t, k], i) => `<div class="named n${
     i + 1}"><b>${t}</b>${K.html(k, 42)}</div>`).join('')}<div class="card goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
     <button class="btn go big" data-go="play:${n.sid}:${n.z}:main">${S.icon('play', 60)}${W.play}</button>${S.btn('map', W.every, 'map', 'allb')}</div>
-    <div class="foot">${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('soon', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
+    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('soon', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
     T.ask, '', 'hp wab')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
 
   H.map = () => { const n = M.next(), tile = (i) => { const on = n && n.i === i, ok = M.full(i);

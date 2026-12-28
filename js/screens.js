@@ -3,7 +3,7 @@
   const Game = window.Game, Art = window.Art, U = Art.paperUI, T = Game.text, S = (Game.screens = { html: {}, pics: {} }), H = S.html;
   const icon = (n, px, col) => `<span data-icon="${n}" data-px="${px}"${col ? ` data-c="${col}"` : ''}></span>`;
   S.icon = icon;
-  S.btn = (go, label, ic, cls) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38) : ''}${label}</button>`;
+  S.btn = (go, label, ic, cls, col) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38, col) : ''}${label}</button>`;
   S.sq = (go, ic, label, cls) => `<button class="btn nav sq ${cls}" data-go="${go}" aria-label="${label}" title="${label}">${ic === '?'
     ? '<b class="q">?</b>' : icon(ic, 42, '#f4fffb')}</button>`;
   // เต็มจอ: เกมใหญ่ขึ้นเมื่อแถบเบราว์เซอร์กินที่ (ห้องคอมเหลือสูง 591 จาก 720)  ฝังอยู่ในหน้าที่ไม่ให้ใช้ก็ไม่มีปุ่ม
