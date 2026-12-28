@@ -3,23 +3,26 @@
   const Game = window.Game, Art = window.Art, S = Game.screens, Scene = Game.scene, In = Game.input, Stage = Game.stage, T = Game.text, C = Game.config,
     Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
-    Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
+    Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, Lesson = Game.lesson, Check = Game.check,
+    ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
   let want = 0, curtain = 0, after = null, last = 0, clock = 0, slow = 0, px = 0, face = 1, turn = 1, hover = 0, arg = null, back = [], asleep = false,
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp' }, playing = () => !!Stage.now &&
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap',
+    checked: 'sqmap', teach: 'home' }, playing = () => !!Stage.now &&
     ['play',
     'pause', 'done',
     'ask', 'answer', 'poster', 'swap', 'yardDone'].includes(App.page);
-  function show(name, a) { if (!/^(done|post|stamps)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now(); if (!ASK.test(name) && name !== 'pause') back = [];
+  function show(name, a) { if (!/^(done|post|stamps)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now();
+    if (!ASK.test(name) && name !== 'pause') back = [];
     const over = ASK.test(name); game.classList.toggle('asking', over); // ถามวับเต็มจอ ซ่อนเป้าของโซนที่พักไว้
     if (Stage.now) { Scene.over = over ? null : Stage.now.over; Scene.stamp = 'หน้า' + name; }
     S.show(ui, name, a); want = name === 'pause' ? 0.55 : 1;
     if (name === 'play') S.count(ui, Stage.now);
-    if (name === 'swap') Duo.show(ui); Ask.paint(ui, name); }
+    if (name === 'swap') Duo.show(ui); Ask.paint(ui, name); Lesson.paint(ui); }
   // เปลี่ยนฉากหลังม่านปิดเสมอ หน้าที่ใช้ฉากเดียวกันสลับได้ทันที
   function open(name, a) {
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
@@ -35,13 +38,16 @@
   const then = (fn) => { if (!after) { fn(); return; } const f = after; after = () => { f(); fn(); }; };
   function play(sid, z, fresh, way) {
     const def = Stage.zone(sid, z); if (!def) { GO.book(sid, z); then(() => S.say(ui, T.soon)); return; }
-    behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
+    Lesson.played(sid); behind(() => { leave(); const p = def.ways[way] && def.ways[way].props;
       Scene.dark = 0.8; stand([def.set || Stage.all[sid].set, p || def.props, sid + z + (p ? way : '')], () => Stage.start(sid, z, fresh, way));
+      if (sid === 'sc') Check.begin(z);
         show('play'); Sound.zone(Stage.now); });
   }
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
-    if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st); open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); show('done',
+    if (st.sid === 'sc') { GO.checked(Check.done(st)); return; }
+    if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st);
+      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); show('done',
       { sid: st.sid, z: st.z, st }); };
 
   const GO = {
@@ -64,13 +70,20 @@
     // ถามวับ: ask เปิดรายการ ask:21 เปิดข้อ 21  asktry เริ่มรอบลอง (โซนเดิมพักไว้ใน Ask.held)  unask กลับที่เดิม
     ask: (no) => { if (!ASK.test(App.page)) { back.push([App.page, arg]); Ask.cat = Ask.num = ''; } if (Ask.get(no)) show('answer', +no); else show('ask'); },
     asklist: () => show('ask'), askcat: (n) => { Ask.cat = n; show('ask'); }, asknum: (n) => Ask.type(n), askdel: () => Ask.del(),
-    askgo: () => { const no = Ask.enter((t) => S.say(ui, t)); if (no) show('answer', no); }, poster: () => show('poster'),
+    askgo: () => { const no = Ask.enter((t) => S.say(ui, t)); if (no) show('answer', no); },
+    poster: () => { if (!ASK.test(App.page)) back.push([App.page, arg]); show('poster'); },
     print: () => { if (window.top !== window) S.say(ui, T.askUi.noPrint); else window.print(); }, // ฝังอยู่ในหน้าอื่น (artifact) สั่งพิมพ์ไม่ได้
     asktry: (no) => { const from = back; behind(() => { if (Ask.on) quit(); else Ask.hold(from); const d = Stage.zone('sq', no); Scene.dark = 0.6;
       stand([d.set || 'sq', d.props, 'sq' + no], () => Ask.start(+no)); show('play'); }); },
     unask: () => { if (!Ask.on) { GO.resume(); return; } behind(() => { quit(); const h = Ask.release(), page = h.back.pop() || ['map'];
       if (h.st) { stand(h.st.scene, () => (Stage.now = h.st)); Scene.dark = h.dark; Game.hint.reset(); } else dress(page[0]);
       show(...page); back = h.back; }); },
+    // เวลาในคาบ: card:3 บัตรภารกิจ  seen ครูดูแล้ว  stay เล่นต่อ  sheet สั่งพิมพ์  check เช็กฝีมือ  skip ข้ามข้อนี้
+    card: (n) => { Lesson.told(); const no = +n || Lesson.best(); if (App.page === 'card') show('card', no); else open('card', no); },
+    seen: (n) => { if (Lesson.seen(n)) Sound.fx('star'); show('card', +n); }, stay: () => Lesson.stay(), teach: () => open('teach'),
+    sheet: (kind) => { if (window.top !== window) { S.say(ui, T.askUi.noPrint); return; } Lesson.sheet(kind); window.print(); },
+    check: () => { if (!Duo.count()) Duo.set(1); play('sc', 1, true, 'main'); }, skip: () => GO.checked(Check.done(Stage.now, true)),
+    checked: (z) => { if (z) play('sc', z, true, 'main'); else open('checked'); },
     // ไปรษณีย์: job:32 เริ่มงานเลข 32  town เมืองของฉัน  later สลับงานใหญ่กับงานเล็ก  enough พอแค่นี้
     post: () => open('post'), stamps: () => open('stamps'), town: () => GO.job(5), later: () => { Post.later(); show('post'); }, enough: () => open('map'),
     job: (no) => { if (!Post.has(+no)) { open('post'); return; } if (!Duo.count()) Duo.set(1); Post.begin(+no); play('sp', +no, true, 'main');
@@ -84,11 +97,13 @@
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); const b = ui.querySelector('.tr');
       if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
         v.style.width = v.style.height = '42px'; e.append(v); } },
-    opt: (k, v) => { Game.save.data.opt[k] = +v; Game.save.write(); show('set'); }
+    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); } show('set');
+      if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); }
   };
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; }
+    if (l.time) Lesson.link(l.time); if (l.to === 'card') { GO.card(l.no); return; } if (l.to === 'check') { GO.check(); return; }
     // #q21 เปิดทับหน้าเดิม โซนที่เล่นอยู่ไม่หาย แล้วลบเลขออกจากที่อยู่ เปิดลิงก์เดิมซ้ำได้
     if (l.to === 'ask') { try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ข้าม */ }
       if (!App.page) open('map'); then(() => { GO.ask(l.no); if (!Ask.get(l.no)) S.say(ui, T.askUi.none(l.no)); }); return;
@@ -128,7 +143,7 @@
       } // own = ใช้ตัวชี้ของเครื่อง
     turn += (face - turn) * Math.min(1, dt * 13); ct.clearRect(0, 0, 1280, 720); const live = playing() && st === Stage.now;
     if (live && App.page === 'play' && Scene.open > 0.95) { Duo.tick(dt);
-      if (st.rest) { st.rest = false; if (!st.yard && !Ask.on && Duo.due(st)) show('swap'); } } // ถึงจุดพัก
+      if (st.rest) { st.rest = false; if (!st.yard && !Ask.on && st.sid !== 'sc' && Duo.due(st)) show('swap'); } } // ถึงจุดพัก
     if (live && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
@@ -142,13 +157,15 @@
       In.moved < shown)) pointer(App.page !== 'play' ? C.wib.menu : live && st.menu ? C.wib.tiny : C.wib.play,
         live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
-    Sound.tick(st, App.page); App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
+    Lesson.tick(ui, App.page); Sound.tick(st, App.page);
+    App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();
     requestAnimationFrame(frame); } });
 
   const send = (kind) => (e) => { if (App.page === 'play' && Stage.now && Scene.open > 0.95) Stage.now.event(kind, e); };
-  In.on = { down: (e) => { if (App.own && !(e.el && ui.contains(e.el))) Sound.fx('desk'); send('down')(e); }, up: send('up'), wheel: send('wheel'), swap: send('swap'), move: (() => { let x = 640; return (e) => {
+  In.on = { down: (e) => { if (App.own && !(e.el && ui.contains(e.el))) Sound.fx('desk'); send('down')(e); }, up: send('up'), wheel: send('wheel'), swap: send('swap'),
+    move: (() => { let x = 640; return (e) => {
     if (Math.abs(e.x - x) > 2) face = e.x > x ? 1 : -1; x = e.x; hover = e.el && e.el.dataset.who ? +e.el.dataset.who : 0; send('move')(e); }; })(),
   key: (e) => { if (e.code === 'Escape' && !e.repeat) { if (App.page === 'play' || App.page === 'swap') GO.pause();
     else if (App.page === 'pause' || ASK.test(App.page)) GO.resume(); }

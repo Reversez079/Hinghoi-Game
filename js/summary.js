@@ -14,13 +14,19 @@
       ${k === 'm'
       ? T.mouse
       : T.keys}${P.had(n, k) ? ' ' + T.got : ''}" data-pic="had${k}"></i>`).join('')}`).join('');
+    const did = Game.lesson.did(), made = Game.sign.now || Game.post.now().town.length;
     return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${M.title}</div><div class="card sum">
       <div class="all"><small>${M.stars}</small><i data-star="1"></i><b>${s.stars}</b></div>
-      <div class="cells">${s.per.map(cell).join('')}</div><div class="own"><span data-own></span><small>${Game.sign.now ? M.mine
-        : Game.post.now().town.length ? T.post.town : M.none}</small></div>
+      ${did.length ? `<div class="did"><small>${T.lesson.card}</small>${did.map((n) => `<b role="img" aria-label="${T.lesson.no(n)} ${T.lesson.seen}">${n}</b>`)
+    .join('')}</div>` : ''}
+      <div class="cells">${s.per.map(cell).join('')}</div><div class="own">${made || !did.length ? '<span data-own></span>'
+        : Art.mission(did.includes(Game.save.data.last)
+        ? Game.save.data.last : did[did.length - 1])}<small>${Game.sign.now ? M.mine : made ? T.post.town : did.length ? T.lesson.seen : M.none}</small></div>
       <div class="nums">${box(M.acc, `<b>${num(s.acc, '%')}</b>`)}${s.cpm === null ? '' : box(M.cpm,
         `<b>${s.cpm}</b><span>${M.unit}</span>`)}${box(s.weak.length || s.acc === null ? M.weak : M.free,
     `<span class="caps">${s.weak.map((ch) => `<kbd>${Art.lone(ch)}</kbd>`).join('') || (s.acc === null ? '<b>-</b>'
       : '<i data-star="1"></i>')}</span>`)}${two ? box(M.both, `<span class="who">${had}</span>`,
-      'pairs') : ''}</div></div><div class="sumrow">${S.btn('map', M.map, 'map')}${S.btn('book:s9:1', M.more, '', 'go')}</div>`; };
+      'pairs') : ''}</div></div><div class="sumrow">${S.btn('map', M.map, 'map')}${
+        S.btn('card', T.lesson.card, '', 'go')}${Game.sign.now || Game.save.data.last === 9
+        ? S.btn('book:s9:1', M.more) : ''}</div>`; };
 })();

@@ -4,13 +4,15 @@
     GOES = { sq: 'ask', sp: 'post' }; // โปสเตอร์ใน paper-ui.js
 
   H.map = () => {
-    const card = (s, i) => `<button class="btn place${i ? '' : ' first'}" data-go="book:${s.id}"><i>${i + 1}</i><span data-face="${s.who || 'star'}"></span>
+    const card = (s, i) => `<button class="btn place${i + 1 === Game.check.stage() ? ' first' : ''}" data-go="book:${s.id}"><i>${i + 1}</i><span
+      data-face="${s.who || 'star'}"></span>
       <b>${s.s}</b></button>`;
     const special = (s) => `<button class="btn spot ${s.id === 'sq' ? 'go' : 'nav'}" data-go="${GOES[s.id] || 'soon'}">${s.id === 'sq'
       ? '<span class="mark">?</span>' : `<span data-art="${s.id === 'sp' ? 'sp:1.05:4' : 'sx:1.7:0'}"></span>`}
       <span><b>${s.n}</b><small>${s.d}</small></span></button>`;
-    return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${T.where}</div><div class="town">${T.stages.map(card).join('')}</div>
-      <div class="extra">${T.specials.map(special).join('')}</div>`;
+    return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${T.where}</div><div
+      class="town">${T.stages.map(card).join('')}${Game.check.tile()}</div>
+      <div class="extra">${T.specials.map(special).join('')}</div>${Game.save.any() ? S.btn('sum', T.lesson.sum, '', 'tosheet') : ''}`;
   };
   // เลือกโซนและแบบฝึก: ซ้ายคือโซน ขวาคือการ์ดของโซนที่เลือก กดแบบไหนก่อนก็ได้ เกมไม่ชี้นำ  หน้านี้คือหน้าจบด้วย (st = โซนที่เพิ่งเล่นจบ)
   const star = (id, w) => { const on = (Game.save.data.stars[id] || []).includes(w);
@@ -36,9 +38,13 @@
         T.two)}</div>`;
   };
   // หน้าจบโซนชวนไปเล่นรอเพื่อนที่ไปรษณีย์
-  H.done = (a) => H.book(a) + S.btn('post', `<span data-art="sp:1.05:4"></span>${T.post.play}`, '', 'nav topost');
+  H.done = (a) => H.book(a) + (Game.lesson.low() ? S.btn('card', T.lesson.card, '', 'go topost') : S.btn('post',
+    `<span data-art="sp:1.05:4"></span>${T.post.play}`, '', 'nav topost'));
   // อ่านลิงก์ คืน null ถ้าไม่ใช่ลิงก์ของเกม
   M.link = (hash) => {
+    // ลิงก์ที่ไม่ใช่โซนก็ลงท้ายด้วยเวลาเรียนได้ เช่น #map-40 #sl-th-40
+    const min = /^(#(?:map|sum|card|check|sl|sp).*)-(30|40|50)$/.exec(hash); if (min) { const l = M.link(min[1]); return l && { ...l, time: +min[2] }; }
+    if (hash === '#check') return { to: 'check' }; const c = /^#card([1-9])?$/.exec(hash); if (c) return { to: 'card', no: +c[1] || 0 };
     if (hash === '#map' || hash === '#sum') return { to: hash.slice(1) }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };
     const y = /^#sl(?:-(th|en|mix|num|check|(?:shift|say)(?:-(?:th|en))?))?(-2p)?$/.exec(hash); if (y) return { to: 'yard', kind: y[1], mode: y[2] ? 2 : 1 };
     const p = /^#sp(?:z(\d\d?))?(-2p)?$/.exec(hash); if (p) return { to: 'post', no: +p[1] || 0, mode: p[2] ? 2 : 1 };

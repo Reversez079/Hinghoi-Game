@@ -15,7 +15,8 @@
     <button class="pick" data-go="map:2" data-who="2" style="left:730px"><span class="btn go">${T.two}</span></button>
     <div class="foot">${btn('yard', T.practice, 'keys')}${btn('map', T.pick, 'map')}${btn('set', T.set, 'gear')}${Game.save.any()
     ? btn('fresh', T.fresh, 'again') : ''}</div>`;
-  const enough = () => (Game.stage.now.sid === 'sp' ? Game.post.enough() : ''); // งานของไปรษณีย์หยุดได้ทันทีทุกหน้า
+  // งานของไปรษณีย์หยุดได้ทันทีทุกหน้า และข้ามข้อเช็กฝีมือได้
+  const enough = () => { const id = Game.stage.now.sid; return id === 'sp' ? Game.post.enough() : id === 'sc' ? Game.check.skip() : ''; };
   H.play = () => `${S.bar('pause', 'pause', T.pause)}${enough()}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
     <div class="card low" hidden></div>`;
   // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
@@ -26,11 +27,11 @@
   H.pause = (id) => `<div class="hang card panel"><h2>${T.rest}</h2><div class="rows">${btn('resume', T.resume, 'play', 'go')}${btn('again', T.again,
     'again')}${id === 'sq' ? btn('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? btn('yard',
       T.yard.other, 'keys')
-    : id === 'sp' ? btn('post', T.post.post, 'map') : btn('book:' + id, T.zones, 'map')}${Game.players.two()
-    ? btn('mode:1', T.alone) : id === 'sq' ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
-  H.set = () => `${S.sq('home', 'home', T.home, 'tl')}<div class="hang card panel"><h2>${T.setTitle}</h2><div class="set">${T.settings.map(([t, k,
+    : id === 'sp' ? btn('post', T.post.post, 'map') : id === 'sc' ? btn('map', T.lesson.leave, 'map') : btn('book:' + id, T.zones, 'map')}${Game.players.two()
+    ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div></div>`;
+  H.set = () => `${S.sq('home', 'home', T.home, 'tl')}<div class="hang card panel tight"><h2>${T.setTitle}</h2><div class="set">${T.settings.map(([t, k,
     v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
-    aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div></div>`;
+    aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`).join('')}</div>${btn('teach', T.lesson.teach)}</div>`;
 
   // ตัวนับในป้ายบนสุด วาดด้วยไอคอนของโซน
   S.count = (ui, st) => {

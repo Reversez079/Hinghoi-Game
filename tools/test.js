@@ -404,9 +404,10 @@ const SUITES = {
     await onPage(p, 'play'); await bot(p); clean(p);
   },
   // ข้อความไม่ล้นและปุ่มไม่ทับกัน ทุกหน้า 3 ขนาดจอ
-  async text() {
-    // แต่ละขนาดจอเปิดสองหน้าพร้อมกัน: เมนู กับ ในโซน
-    const sizes = [[1280, 720], [1366, 768], [1920, 1080]]; await Promise.all(sizes.flatMap((s) => [[s, true], [s, false]]).map(async ([size, menu]) => {
+  // แยกสามชุดให้รันพร้อมกันได้: text เมนู  text-ask ถามวับ  text-play ในโซน ชุดละสามขนาดจอ
+  text: () => SUITES.words('menu'), 'text-ask': () => SUITES.words('ask'), 'text-play': () => SUITES.words('play'),
+  async words(part) {
+    const menu = part !== 'play', sizes = [[1280, 720], [1366, 768], [1920, 1080]]; await Promise.all(sizes.map(async (size) => {
       const p = await open({ size, speed: 12 }), ids = await p.evaluate(() => window.Game.text.stages.map((s) => s.id)), check = async (name) => {
         await still(p); const bad = await p.evaluate(() => { const out = [], g = document.getElementById('game').getBoundingClientRect(),
           k = g.width / 1280,
@@ -431,10 +432,11 @@ const SUITES = {
         need(!bad.length, `${size} ${name}: ${bad.slice(0, 5).join(' | ')}`); };
       await onPage(p, 'home'); if (menu) { await check('home'); await press(p, 'set'); await check('set'); await press(p, 'home'); await press(p, 'map:1');
         await onPage(p, 'map');
-      await check('map'); await press(p, 'ask'); for (let i = 1; i < 7; i++) { await press(p, 'askcat:' + i); await check('ถามวับหมวด ' + i); }
+      await check('map'); if (part === 'ask') { await press(p, 'ask'); for (let i = 1; i < 7; i++) { await press(p, 'askcat:' + i); await check('ถามวับหมวด ' + i); }
       for (const no of await p.evaluate(() => window.Game.text.asks.map((a) => a[0]))) { await p.evaluate((n) => window.Game.app.go('ask:' + n), no);
         await check('ถามวับข้อ ' + no); } await press(p, 'asklist'); await press(p, 'poster'); await check('โปสเตอร์'); await press(p, 'asklist');
-      await press(p, 'unask'); await onPage(p, 'map'); for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); const n = await p.locator('.rail .btn').count();
+      await press(p, 'unask'); await onPage(p, 'map'); clean(p); await p.context().close(); return; }
+      for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); const n = await p.locator('.rail .btn').count();
         for (let z = 1; z <= n; z++) { await press(p, `zone:${id}:${z}`); await check(id + 'z' + z); } await press(p, 'map');
         await onPage(p, 'map'); }
         await press(p, 'home'); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await p.evaluate(() => {
@@ -452,8 +454,16 @@ const SUITES = {
         await p.evaluate(() => { const g = window.Game, d = g.save.data; g.players.set(2); d.typed = { all: 200, right: 190, time: 90 };
           d.duo.had = ['1m', '2k'];
           location.hash = '#sum'; }); await onPage(p, 'sum'); await check('ใบสรุป');
+        // หน้าของคาบเรียน พร้อมโคมบอกเวลา
+        await p.evaluate(() => { const g = window.Game, d = g.save.data; g.lesson.set(2); d.stars.s1z1 = ['main'];
+          d.check = { 1: 'ok', 2: 'weak', 3: 'skip', 4: 'weak' };
+          for (let i = 1; i < 10; i++) g.lesson.seen(i); });
+        for (const page of ['sum', 'map', 'teach', 'checked', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'card:' + n), 'post']) {
+          await p.evaluate((n) => window.Game.app.go(n), page); await onPage(p, page.split(':')[0]); await check('คาบเรียน ' + page); }
+        await p.evaluate(() => { window.Game.save.data.lesson.from -= 34 * 6e4; }); await p.locator('.veil').waitFor();
+        need(await p.locator('.veil .btn').count() === 2, 'แผ่นชวนต้องมีสองปุ่ม'); await press(p, 'stay');
         clean(p); await p.context().close(); return; }
-      for (const z of ['#s1z1', '#s4z2', '#s4z2-memo', '#s4z4-memo', '#s9z1-menu', '#s9z2', '#s9z3-2p', '#s9z4',
+      for (const z of ['#check-40', '#spz11-40', '#s1z1', '#s4z2', '#s4z2-memo', '#s4z4-memo', '#s9z1-menu', '#s9z2', '#s9z3-2p', '#s9z4',
         '#s1z4']) { await p.evaluate((h) => { location.hash = h; }, z); await onPage(p, 'play');
         await check(z); }
       await p.locator('#desk .app').first().click(); await check('เมนูเริ่ม');
@@ -470,6 +480,7 @@ const SUITES = {
     () => require('./test-ask.js')(part, { open, onPage, until, press, clean, need, DO, bot })])),
   post: () => require('./test-post.js')({ open, onPage, until, press, clean, need, DO, bot }), // งาน วงรอบ และเมืองของไปรษณีย์
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
+  lesson: () => require('./test-lesson.js')({ open, onPage, until, press, clean, need, DO, bot }), // โคมบอกเวลา บัตรภารกิจ เช็กฝีมือ ใบพิมพ์
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {
     const only = args.filter((a) => a.startsWith('--slow=')).map((a) => a.slice(7)); // --slow=s1z2-dark วัดโซนเดียว
@@ -535,12 +546,12 @@ async function paste(shots, file) { // รวมภาพทุกจอเป�
     zones = await first.evaluate(() => Object.entries(window.Game.stage.all).flatMap(([s, d]) => Object.entries(d.zones).flatMap(([z, def]) =>
       Object.keys(def.ways).flatMap((w) => ['', '-2p'].map((n) => s + z + (w === 'main' ? '' : '-' + w) + n)))));
       await first.context().close();
-  const suites = Object.keys(SUITES), jobs = picks.length ? [] : [...suites, ...zones];
+  const suites = Object.keys(SUITES).filter((k) => k !== 'words'), jobs = picks.length ? [] : [...suites, ...zones];
     picks.forEach((k) => { const z = zones.filter((id) => id === k || id.startsWith(k + 'z') || id.startsWith(k + '-'));
     if (SUITES[k]) jobs.push(k); else if (z.length) jobs.push(...z); else {
       console.log(`ไม่รู้จัก ${k} มี: ${[...suites, ...zones].join(' ')}`); process.exitCode = 1; } });
   // slow วัดความลื่น ต้องรันเดี่ยวก่อน ไม่ให้ใครแย่ง CPU ที่เหลือชุดนานเริ่มก่อน พร้อมกัน 4 งาน
-  const order = ['loop', 'text', 'link'], queue = jobs.sort((a, b) => (order.indexOf(b) >= 0) - (order.indexOf(a) >= 0)), shots = [];
+  const order = ['loop', 'text', 'text-ask', 'text-play', 'link'], queue = jobs.sort((a, b) => (order.indexOf(b) >= 0) - (order.indexOf(a) >= 0)), shots = [];
   const work = async (list) => { while (list.length) {
     const k = list.shift(), t = Date.now(), tabs = [];
     try {
