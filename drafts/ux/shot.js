@@ -1,6 +1,7 @@
 // สร้างภาพร่าง: node drafts/ux/shot.js <โฟลเดอร์ปลายทาง> [ชื่อภาพ ...]
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), [out, ...only] = process.argv.slice(2), ROOT = 'file://' + path.join(__dirname, '../..');
 const J = [...['home1', 'home2', 'set2', 'homeA', 'homeB', 'homeB2', 'homeC'].map((k) => [k, '', k, 1700]), ...['mapA', 'mapB', 'mapC', 'box1', 'box2', 'air1', 'air2', 'book2', 'mapC1', 'mapC2', 'mapC3', 'book', 'next', 'stage'].map((k) => [k, '#map', k, 1700]), ['set', '', 'set', 1700], ['old', '#s2z2', 'old', 6500], ['mole', '#s2z2', 'mole', 6500],
+  ...[['move', 's1z1'], ['left', 's1z3'], ['dbl', 's2z1'], ['right', 's2z3'], ['wheel', 's2z2'], ['hold', 's3z2'], ['home', 's4z1'], ['enter', 's4z1'], ['shift', 's4z3'], ['lang', 's4z2'], ['pad', 's4z4'], ['win', 's5z1']].map(([k, z]) => ['n_' + k, '#' + z, 'n_' + k, 5200]),
   ...['w1', 'w2', 'w3', 'w4'].map((k) => [k, '#s2z2', k, 6500]), ...[1, 2, 3, 4, 5, 6].map((k) => ['f' + k, '#s6z6', k, 3200])];
 (async () => { const b = await chromium.launch(), mock = fs.readFileSync(path.join(__dirname, 'mock.js'), 'utf8'), jobs = J.filter((j) => !only.length || only.includes(j[0]));
   const one = async ([n, hash, fn, wait]) => { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 }); p.on('pageerror', (e) => console.log(n, e.message));
