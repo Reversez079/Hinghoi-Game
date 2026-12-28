@@ -40,6 +40,9 @@
   `.duo{position:absolute;left:170px;top:300px;display:flex}.duo span+span{margin-left:-52px}.play{position:absolute;left:620px;top:262px;width:486px;height:340px;padding:30px 24px 0;text-align:center}
     .play .tag{left:24px;top:-20px}.row1{display:flex;align-items:center;gap:8px;text-align:left}.row1 b{display:block;font-size:35px;line-height:1.35}.row1 small{font-size:24px;white-space:nowrap}.fc canvas{width:94px;height:80px}
     .row1 .sk{margin-left:auto}.big{width:100%;min-height:104px;font-size:54px;margin:14px 0 18px}.who .btn{min-height:56px}`);
+  D.homeB2 = () => { D.homeB(); const scr = document.querySelector('#ui .scr'); scr.insertAdjacentHTML('beforeend', '<button class="btn nav sq tl"><b class="q">?</b></button>');
+    scr.querySelector('.foot').innerHTML = `<button class="btn">เลือกด่าน</button><button class="btn hp" style="--c:#ff8a66,#c93a3a">ไปรษณีย์</button><button class="btn hp" style="--c:#5a62d0,#2a2a7a">หอดูดาว</button><button class="btn hp" style="--c:#3fc4d8,#146f94">ถามวับ</button><button class="btn">ลานซ้อม</button><button class="btn">ตั้งค่า</button>`;
+    css.textContent += '.foot{gap:18px!important}.hp{color:#fff!important;background:linear-gradient(var(--c))!important}'; };
   D.homeC = () => show(`<h1 class="title"></h1>${snd}<div class="card what">วันนี้อยากฝึกอะไร</div>
     <div class="doors">${[['เมาส์', 'ด่าน 1 2 3', 'm:left', 'chick'], ['พิมพ์', 'ด่าน 4 และลานซ้อม', 'k', 'worm'], ['โปรแกรม ไฟล์', 'ด่าน 5 6', 'i:folder', 'hamster'], ['อินเทอร์เน็ต', 'ด่าน 7 8', 'i:web', 'crab']]
       .map(([a, b, k, f], i) => `<div class="card door${i ? '' : ' now'}">${i ? '' : '<div class="tag">เริ่มตรงนี้</div>'}${sk(k, 128)}<b>${a}</b><small>${b}</small><span class="f" data-face="${f}"></span></div>`).join('')}</div>
@@ -82,6 +85,38 @@
     .in2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px}.in2 .c{position:relative;height:166px;text-align:center;padding-top:4px;display:block}.in2 .fc canvas{width:112px;height:92px;margin:0 auto}.in2 b{display:block;font-size:27px;line-height:1.3}.in2 small{display:block;font-size:24px;line-height:1.3;color:#8f3f2a;white-space:nowrap}
     .in2 .num{position:absolute;left:-7px;top:-9px}.in2 .tag{right:-6px;top:-16px}.ex{grid-auto-flow:row;gap:12px}.ex .btn{min-height:50px;padding:0 6px;font-size:26px}
     .ok{position:absolute;right:-6px;bottom:-8px;width:40px;height:40px;border-radius:50%;background:#2f8a5a;color:#fff;line-height:38px;font-size:27px;box-shadow:0 0 0 3px var(--gold)}`);
+
+  // ---- หน้าเลือกด่านแบบ ค รอบสอง: ไปรษณีย์ หอดูดาว ถามวับ เด่นขึ้น
+  const SHORT = ['คลิก', 'เคาะ หมุนล้อ', 'ลาก', 'พิมพ์', 'หน้าต่าง', 'บันทึกไฟล์', 'เข้าเว็บ', 'แท็บ รหัส', 'ทำป้าย'], KIND = [['เมาส์', 'm:left', [0, 1, 2], '#ff9a6a,#d4553c'], ['แป้นพิมพ์', 'k', [3], '#6fb0f0,#3a6cc0'],
+    ['โปรแกรม ไฟล์', 'i:folder', [4, 5], '#a58cf0,#6a50c0'], ['อินเทอร์เน็ต', 'i:web', [6, 7], '#4cc3b4,#1c7a78'], ['ใช้ทุกอย่าง', 'star', [8], '#ffd05a,#e08a2a']];
+  const tile = (i) => `<div class="card c${i === NEXT ? ' now' : ''}">${i === NEXT ? '<div class="tag">ต่อไป</div>' : ''}<span class="num">${i + 1}</span><span class="fc" data-face="${st[i].who || 'star'}"></span><span class="tx"><b>${st[i].s}</b><small>${SHORT[i]}</small></span>${i === DONE ? '<span class="ok">✓</span>' : ''}</div>`;
+  const group = ([t, k, l, col], n) => `<div class="grp" style="grid-column:span ${n || l.length};--g:linear-gradient(${col})"><div class="hd">${sk(k, 50)}<b>${t}</b></div><div class="in2">${l.map(tile).join('')}</div></div>`;
+  const prop = (k, w, h) => `<span data-prop="${k}:${w}:${h}"></span>`, WHO = [['post', 'ไปรษณีย์', 'เล่นรอเพื่อน', 'mailbox'], ['sky', 'หอดูดาว', 'ด่านท้าทาย', 'scope'], ['ask', 'ถามวับ', 'สงสัย ถามได้', 'wab']];
+  const props = () => document.querySelectorAll('[data-prop]').forEach((e) => { const [k, w, h] = e.dataset.prop.split(':').map((v, i) => (i ? +v : v)), [v, c] = Art.paper.canvas(w * 2, h * 2); c.scale(2, 2); c.translate(w / 2, h - 8);
+    if (k === 'wab') { const z = h * 0.86, q = z * Art.PAPER_PAD; c.drawImage(Art.paperDuo('wab', 'happy', Math.round(z * 2), 0, false).img, -q / 2, -z * 0.545 - q / 2 + 2, q, q); } else { const f = (h - 16) / (k === 'scope' ? 205 : 222); c.scale(f, f); Art.paperProps[k](c); }
+    v.style.cssText = `width:${w}px;height:${h}px`; e.append(v); });
+  const page = (body, foot, style) => { show(`${S.bar('home', 'home', '')}<div class="hang card goal">เลือกด่าน</div>${body}<div class="foot">${foot}</div>`, MAPCSS + style); props(); };
+  const MAPCSS = `.gc{position:absolute;left:92px;width:1096px;top:112px;display:grid;gap:16px 14px}.grp{border-radius:20px;background:var(--g);padding:0 11px 13px;box-shadow:0 0 0 3px var(--gold),0 8px 16px rgba(20,4,44,.5)}.hd{display:flex;align-items:center;gap:8px;height:52px;color:#fff;font-size:28px;white-space:nowrap;text-shadow:0 2px 3px rgba(40,10,40,.45)}
+    .in2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:13px}.c{position:relative;text-align:center}.fc canvas{margin:0 auto}.c b{display:block;font-size:26px;line-height:1.3;white-space:nowrap}.c small{display:block;font-size:24px;line-height:1.25;color:#8f3f2a;white-space:nowrap}.c .num{position:absolute;left:-7px;top:-9px;width:40px;height:40px;font-size:25px}
+    .c .tag{right:-6px;top:-18px}.ok{position:absolute;right:-6px;bottom:-8px;width:38px;height:38px;border-radius:50%;background:#2f8a5a;color:#fff;line-height:36px;font-size:26px;box-shadow:0 0 0 3px var(--gold)}
+    .post{--a:#ff8a66,#c93a3a}.sky{--a:#5a62d0,#2a2a7a}.ask{--a:#3fc4d8,#146f94}.sp{position:relative;border-radius:20px;color:#fff;background:linear-gradient(var(--a));box-shadow:0 0 0 4px var(--gold),0 6px 0 4px var(--kraft),0 16px 18px rgba(20,4,44,.5);text-shadow:0 2px 3px rgba(20,4,44,.5)}.sp b{display:block;font-size:36px;line-height:1.35;white-space:nowrap}.sp small{display:block;font-size:24px;line-height:1.3;white-space:nowrap}`;
+  const extra = btn('', 'ลานซ้อมพิมพ์', 'keys') + btn('', 'เช็กฝีมือ', '');
+  // สองแถว 5 ช่อง ลานซ้อมอยู่ในหมวดแป้นพิมพ์
+  const yard = `<div class="card c"><span class="yk">${keys}</span><span class="tx"><b>ลานซ้อม</b><small>พิมพ์คล่อง</small></span></div>`;
+  const two5 = () => `<div class="gc" style="grid-template-columns:repeat(5,1fr);gap:13px 14px">${group(KIND[0])}${group(KIND[1], 2).replace(/<\/div><\/div>$/, yard + '</div></div>')}${KIND.slice(2).map((q) => group(q)).join('')}</div>`;
+  const FIVE = `.gc{grid-template-columns:repeat(5,minmax(0,1fr))!important}.in2{grid-auto-columns:minmax(0,1fr)!important;gap:10px!important}.grp{padding-bottom:11px!important}.hd{height:44px!important;font-size:26px!important}.hd .sk{scale:.86}.c{height:104px;display:flex;align-items:center;text-align:left;padding:0 2px 0 4px;gap:2px}.fc canvas{width:74px;height:63px}.yk{width:74px;padding:0 4px 0 8px}.yk svg{width:62px;display:block}.c .tx{letter-spacing:-.4px}`;
+  // ค1 แถวใหญ่ด้านล่าง
+  D.mapC1 = () => page(`${two5()}<div class="row3">${WHO.map(([c, t, d, p]) => `<div class="sp ${c}">${prop(p, 124, 144)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`, btn('', 'เช็กฝีมือ เริ่มด่านไหนดี', ''),
+  FIVE + `.row3{position:absolute;left:92px;top:464px;width:1096px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.row3 .sp{height:154px;display:flex;align-items:center;gap:12px;padding:0 10px 0 22px}.row3 b{font-size:40px!important}.row3 small{font-size:26px!important}`);
+  // ค2 เสาขวา
+  D.mapC2 = () => page(`<div class="gc" style="grid-template-columns:repeat(3,1fr);width:760px;left:84px;gap:13px 14px">${KIND.map((k) => group(k)).join('')}</div>
+    <div class="col">${WHO.map(([c, t, d, p]) => `<div class="sp ${c}">${prop(p, 112, 146)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`, extra,
+  `.grp{padding-bottom:11px!important}.hd{height:46px!important;font-size:26px!important}.hd .sk{scale:.9}.c{height:108px;display:flex;align-items:center;text-align:left;padding:0 2px 0 4px}.fc canvas{width:86px;height:73px}.c b{font-size:25px!important}.c .tx{letter-spacing:-.4px}
+    .col{position:absolute;left:870px;top:112px;width:326px;display:grid;gap:22px}.col .sp{height:156px;display:flex;align-items:center;padding:0 4px 0 6px;gap:4px}.col small{white-space:normal!important}`);
+  // ค3 ของตั้งหน้าเวที
+  D.mapC3 = () => page(`${two5()}<button class="btn chk">เช็กฝีมือ</button><div class="floor">${WHO.map(([c, t, d, p]) => `<div class="it ${c}"><i class="sh"></i>${prop(p, 200, 176)}<div class="sp"><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`, '',
+  FIVE + `.chk{position:absolute;right:112px;top:14px;min-height:62px!important;font-size:27px!important}.floor{position:absolute;left:130px;top:452px;width:1020px;display:grid;grid-template-columns:repeat(3,1fr)}.it{position:relative;text-align:center;height:262px}.it canvas{margin:0 auto;position:relative}.it .sp{position:absolute;left:50%;top:160px;translate:-50% 0;padding:0 18px 6px;width:290px}.it .sp b{font-size:35px}
+    .sh{position:absolute;left:50%;top:-20px;translate:-50% 0;width:320px;height:230px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,140,.75),rgba(255,226,140,0))}`);
 
   // ---- ในด่านและหน้าจบ
   const can = (k) => T.play['s1z' + k].can;
