@@ -59,7 +59,7 @@ const DO = {
 // บอตเล่นโซนที่เปิดอยู่จนจบ stop(ก้าวที่) คืน true = หยุดก่อน
 async function bot(p, ms = 90000, stop) {
   const end = Date.now() + ms; let n = 0; while (Date.now() < end) {
-    const s = await p.evaluate(() => (['sum', 'answer', 'post', 'stamps'].includes(window.Game.app.page) ? 'done'
+    const s = await p.evaluate(() => (['sum', 'answer', 'post', 'stamps', 'sky'].includes(window.Game.app.page) ? 'done'
       : ['done', 'swap'].includes(window.Game.app.page) ? window.Game.app.page
       : window.Game.app.page === 'play' && window.Game.stage.now.bot()));
     if (s === 'done' || s === 'swap') await DO.free(p); if (s === 'done') return n;
@@ -453,7 +453,8 @@ const SUITES = {
       for (const id of ids) { await press(p, 'book:' + id); await onPage(p, 'book'); const n = await p.locator('.rail .btn').count();
         for (let z = 1; z <= n; z++) { await press(p, `zone:${id}:${z}`); await check(id + 'z' + z); } await press(p, 'map');
         await onPage(p, 'map'); }
-        await press(p, 'home'); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await p.evaluate(() => {
+        await press(p, 'home'); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await press(p, 'sky'); await onPage(p, 'sky');
+        await check('หอดูดาว'); await press(p, 'map'); await onPage(p, 'map'); await p.evaluate(() => {
           window.Game.players.set(0); window.Game.app.go('book:s1:3'); }); await onPage(p, 'book'); await press(p, 'mode:2'); await check('book สองคน');
         await press(p, 'play:s1:3:main');
         await onPage(p, 'play'); await p.evaluate(() => { window.Game.save.data.duo.turn = true; window.Game.stage.now.rest = true; });
@@ -494,6 +495,7 @@ const SUITES = {
     ['ask-2p0', '2p0'], ['ask-2p1', '2p1'], ['ask-2p2', '2p2']].map(([k, part]) => [k,
     () => require('./test-ask.js')(part, { open, onPage, until, press, clean, need, DO, bot })])),
   post: () => require('./test-post.js')({ open, onPage, until, press, clean, need, DO, bot }), // งาน วงรอบ และเมืองของไปรษณีย์
+  sky: () => require('./test-sky.js')({ open, onPage, until, press, clean, need, DO, bot }), // หอดูดาว
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
   ...require('./test-news.js')({ open, onPage, until, press, clean, need, DO }), // การ์ดของใหม่
   ...require('./test-teach.js')({ open, onPage, until, press, clean, need, DO }), // สอนจอจริงทีละขั้น และข้อลองเอง
@@ -520,7 +522,7 @@ const SUITES = {
             's7z4-2p', 's8z1', 's8z2', 's8z3', 's8z4', 's8z1-order', 's8z1-memo', 's8z2-order', 's8z2-memo', 's8z3-order', 's8z3-make', 's8z3-make-2p',
               's8z1-2p', 's8z2-2p', 's8z3-2p', 's9z1', 's9z1-menu', 's9z2', 's9z3', 's9z4',
               'spz13', 'spz23', 'spz23-2p', 'spz31', 'spz32', 'spz32-2p', 'spz41', 'spz43', 'spz43-2p', 'spz83',
-                'spz92']) await slowZone(id).catch((e) => late.push(e.message));
+                'spz92', 'sxd1', 'sxd1-2p', 'sxd2', 'sxd3', 'sxd3-2p']) await slowZone(id).catch((e) => late.push(e.message));
     need(!late.length, late.join('\n'));
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ

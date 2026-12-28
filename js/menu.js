@@ -18,7 +18,7 @@
     T.two, two)}${W.names.map(([t, k], i) => `<div class="named n${
     i + 1}"><b>${t}</b>${K.html(k, 42)}</div>`).join('')}<div class="card goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
     <button class="btn go big" data-go="play:${n.sid}:${n.z}:main">${S.icon('play', 60)}${W.play}</button>${S.btn('map', W.every, 'map', 'allb')}</div>
-    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('soon', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
+    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('sky', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
     T.ask, '', 'hp wab')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
 
   H.map = () => { const n = M.next(), tile = (i) => { const on = n && n.i === i, ok = M.full(i);
@@ -28,11 +28,9 @@
         ok ? '✓' : i + 1}</i>${on ? `<em class="tag">${W.next}</em>` : ''}</div>`; };
   const group = ([t, k, l, c]) => `<div class="group ${c}" style="grid-column:span ${l.length}"><div class="hd">${K.html(k, 46)}<b>${t}</b></div><div
     class="in3">${l.map(tile).join('')}</div></div>`;
-  const spot = (s, go, c) => `<button class="spot ${c}" data-go="${go}"><span data-prop="${c}:104:126"></span><span><b>${s.n}</b><small>${
-    c === 'sky' ? W.building
-    : s.d}</small></span></button>`, [a, b, c] = T.specials;
+  const spot = (s, go, c) => `<button class="spot ${c}" data-go="${go}"><span data-prop="${c}:104:126"></span><span><b>${s.n}</b><small>${s.d}</small></span></button>`, [a, b, c] = T.specials;
   return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${T.pick}</div><div class="town">${W.kinds.map(group).join('')}</div>
-    <div class="extra">${spot(a, 'post', 'post')}${spot(b, 'soon', 'sky')}${spot(c, 'ask', 'wab')}</div>
+    <div class="extra">${spot(a, 'post', 'post')}${spot(b, 'sky', 'sky')}${spot(c, 'ask', 'wab')}</div>
     <div class="foot">${S.btn('yard', W.yard, 'keys')}${S.btn('check', T.lesson.check)}${sum()}</div>`; };
 
   // หน้าจบโซน: เด็กเลือกเองว่าจะเก็บดาวเพิ่มหรือไปต่อ สองทางหน้าตาเท่ากัน  ไม่มีดาวให้เก็บแล้วจึงเหลือปุ่มใหญ่ปุ่มเดียว  a = { sid, z, st }

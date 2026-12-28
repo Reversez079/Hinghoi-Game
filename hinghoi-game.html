@@ -939,6 +939,24 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .tv.on { background: #2f8a5a; box-shadow: 0 0 0 5px #ffcf4a; } .tv.wait { opacity: .75; }
 .sy { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font-size: 40px; line-height: 1.5; } .sy.bad { color: #b8342c; }
 </style>
+<style>
+/* หอดูดาว: หน้าเลือกดาว 8 ดวง */
+.sky8 { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; }
+.sky8 path { fill: none; stroke: rgba(255, 240, 190, .6); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 13; }
+.star8 { position: absolute; translate: -50% -46px; width: max-content; padding: 0; border: 0; background: none; cursor: inherit; display: grid; justify-items: center;
+  font: 700 26px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; color: #6b2f3c; }
+.star8 canvas { display: block; width: 92px; height: 92px; transition: scale .15s; }
+.star8:hover canvas, .star8:focus-visible canvas { scale: 1.14; } .star8:focus-visible { outline: 4px solid #7cc8ff; outline-offset: 2px; border-radius: 14px; }
+.star8 b { position: relative; margin-top: -6px; padding: 2px 14px; border-radius: 11px; background: #fffaf0; box-shadow: 0 0 0 3px #ffcf7a, 0 6px 8px rgba(20, 4, 44, .45);
+  white-space: nowrap; }
+.star8:hover b { background: #ffe07a; } .star8.s2 b { background: linear-gradient(#ffe07a, #ffb03a); }
+.star8 b i { margin-left: 8px; font-style: normal; color: #1f6b34; }
+.star8 small { margin-top: 5px; font-size: 24px; line-height: 1.2; color: #e4dcff; } .star8.later canvas { opacity: .5; } .star8.later b { background: #d8cfea; }
+.star8.new canvas { animation: pop .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.goal .hard { font-style: normal; font-size: 25px; padding: 0 14px; border-radius: 10px; background: #5a62d0; color: #fff; }
+.goal .tot { display: inline-flex; align-items: center; gap: 6px; } .goal .tot i canvas, .gotit i canvas { display: block; width: 40px; height: 40px; }
+.scr[data-name=sky] .crew { left: 0; width: 1280px; } .scr[data-name=sky] .gotit { top: 528px; }
+</style>
 </head>
 <body>
 <main class="stage"><div class="in" id="game">
@@ -1138,6 +1156,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       s6z6: { tasks: 9, teach: [0, 1, 2, 3, 4], next: 0.9, place: { note: [330, 40, 700, 440] } },
         // รอบแรก 5 ขั้น: พิมพ์ บันทึก ปิด เปิดกลับมา เปลี่ยนชื่อ รอบสอง 4 ขั้น
       // ด่าน 7: gap = เคาะสองทีห่างกันได้กี่วินาที  count = กี่เกาะ  pages = เกาะมีกี่หน้านอกจากหน้าแรก (2 หรือ 3)
+      // หอดูดาว: ดาว 1-3 (ไฟล์ js/stages/sx.js)  count = กี่ข้อ ข้อสุดท้ายทำเอง  open = เล่นคนเดียว วางไฟล์แล้วกี่วินาทีจึงเปิด
+      sxz1: { count: 4, gap: 0.8 }, sxz2: { count: 5, gap: 0.8 }, sxz3: { count: 5, gap: 0.8, open: 0.6 },
       s7z1: { count: 4, gap: 0.8, order: 4, dark: 4 }, s7z2: { count: 3, pages: [2, 2, 3], order: 3, pic: 1 },
       s7z3: { count: 3, lost: 2.6, keep: 3.4, order: 4, memo: 4, look: 5 }, // look = เปิดป้ายที่อยู่ให้ดูกี่วินาที
         // lost = ไปเจอทะเลว่าง keep = ดูเกาะที่ไปถึง กี่วินาที
@@ -1781,7 +1801,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 (function () {
   const T = window.Game.text;
   T.menu = {
-    play: 'เล่นเลย', next: 'ต่อไป', stage: (n, t) => `ด่าน ${n} ${t}`, train: (t) => `ฝึก${t}`, yard: 'ลานซ้อมพิมพ์', building: 'กำลังสร้าง', ok: 'จบแล้ว',
+    play: 'เล่นเลย', next: 'ต่อไป', stage: (n, t) => `ด่าน ${n} ${t}`, train: (t) => `ฝึก${t}`, yard: 'ลานซ้อมพิมพ์', ok: 'จบแล้ว',
     by: 'พัฒนาโดย', maker: 'KruPonlawat',
     // หมวดในหน้าเลือกด่าน [ชื่อ, ภาพทักษะ, ด่านไหนบ้าง, ชื่อสีใน css/menu.css]
     kinds: [['เมาส์', 'm:left', [0, 1, 2], 'mouse'], ['แป้นพิมพ์', 'keys', [3], 'keys'], ['โปรแกรม ไฟล์', 'folder', [4, 5], 'file'],
@@ -1838,6 +1858,56 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     url: ['ช่องที่อยู่เว็บ', 'อยู่บนสุด', ['คลิกในช่องบนสุด', 'พิมพ์ 2 ตัว', 'พิมพ์อีกตัว', 'กด Enter']],
     find: ['ช่องค้นหา', 'มีรูปแว่นขยาย', ['คลิกในช่องค้นหา', 'พิมพ์ 2 ตัว', 'พิมพ์อีกตัว', 'กด Enter']], tab: ['แท็บ', 'แท็บที่สอง', 'คลิกแท็บ เปลี่ยนหน้า']
   };
+})();
+</script>
+<script>
+// ข้อความของหอดูดาว (sx) โหมดท้าทาย  ที่อยู่เว็บแต่งขึ้นทั้งหมด ขึ้นต้นด้วย wibwab- เพื่อไม่ให้ชนกับเว็บจริง
+(function () {
+  const T = window.Game.text;
+  T.sky = {
+    pick: 'เลือกดาวที่อยากลอง', hard: 'ท้าทาย', other: 'ดาวดวงอื่น', got: 'ได้ดาวแล้ว', done: 'เก่งแล้ว', shut: 'ให้เพื่อนเปิดช่องนี้ก่อน',
+    names: ['ผ่าที่อยู่เว็บ', 'ปุ่มลัดมือไว', 'นามสกุลไฟล์', 'แบ่งครึ่งจอ', 'ค้นให้ตรงใจ', 'ที่อยู่เต็มของไฟล์', 'ถ่ายภาพหน้าจอ', 'เว็บนี้เชื่อได้ไหม'],
+
+    // ---- ดาว 1 ผ่าที่อยู่เว็บ  part = ความหมายของแต่ละชิ้น | = ขึ้นบรรทัดใหม่
+    part: { lock: 'ส่งแบบ|เข้ารหัส', name: 'ชื่อเว็บ', end: 'เว็บ|ของใคร', page: 'หน้าไหน' },
+    cut: 'ลากไปที่ความหมาย', cutGoal: 'ชิ้นนี้บอกอะไรเรา', ownGoal: 'ดูท้ายชื่อ เว็บของใคร', buildGoal: 'ประกอบที่อยู่เอง', typeGoal: 'พิมพ์ชื่อเว็บ',
+    not: { lock: 'ชิ้นนี้บอกว่าเข้ารหัส', name: 'ชิ้นนี้คือชื่อเว็บ', end: 'ชิ้นนี้บอกว่าเว็บของใคร', page: 'ชิ้นนี้บอกว่าหน้าไหน' },
+    lock: 'เข้ารหัส = คนอื่นแอบอ่านไม่ได้ แต่ไม่ได้แปลว่าเว็บนั้นเชื่อได้',
+    // ท้ายชื่อ [ท้าย, กลุ่ม, ตัวอย่างเจ้าของ]
+    ends: [['.ac.th', 'สถานศึกษา', ['โรงเรียน', 'มหาวิทยาลัย']], ['.go.th', 'หน่วยงานรัฐ', ['ที่ว่าการ|อำเภอ', 'กระทรวง']],
+      ['.com', 'ร้านค้า ทั่วไป', ['ร้านขนม', 'ร้านของเล่น', 'ร้านหนังสือ']]],
+    is: (a, b) => `${a} คือ${b}`, names1: ['cat', 'moon', 'kite', 'star', 'fish', 'boat', 'tree', 'bird', 'frog', 'cake', 'duck', 'lamp'],
+    pages: [['/news', 'ข่าว'], ['/map', 'แผนที่'], ['/food', 'อาหาร'], ['/photo', 'รูปภาพ']],
+    ask: (own, page) => [`ฮูกอยากเข้าเว็บของ${own}`, `ไปที่หน้า${page}`], put: 'ลากมาต่อกัน', slot: 'พิมพ์ชื่อ', enter: 'กด Enter', erase: 'ลบก่อน',
+      go: 'เปิดเว็บได้แล้ว!',
+
+    // ---- ดาว 2 ปุ่มลัดมือไว
+    keys: [['A', 'เลือกทั้งหมด'], ['X', 'ตัดไปที่อื่น'], ['S', 'บันทึก'], ['F', 'หาคำในหน้า']], paste: 'วาง',
+    to: (n) => `ถึง ${n}`, from: 'จาก วิบ', file: 'จดหมาย', saved: 'บันทึกแล้ว', unsaved: 'ยังไม่บันทึก', find: 'หา', clip: 'ตัดไว้', nice: 'กระดาษใหม่',
+    old: 'กระดาษเก่า', every: 'ทุกคำ', play: (w) => `มาเล่น${w}กัน`, two: 'เคาะ 2 ที', one: 'คลิก',
+    saveGoal: 'บันทึกจดหมาย', findGoal: (w) => `หาคำว่า ${w} ให้เจอ`, moveGoal: (w) => `ย้ายคำว่า ${w} ไปช่องว่าง`, allGoal: 'ย้ายทุกคำไปกระดาษใหม่',
+    lastGoal: (w) => `ย้ายคำว่า ${w} แล้วบันทึก`,
+    withCtrl: 'กด Ctrl ค้างไว้ด้วย', paper: 'คลิกที่จดหมายก่อน', selFirst: 'เลือกคำก่อน', cutFirst: 'ต้องตัดก่อน', spot: 'คลิกที่ที่จะวางก่อน',
+    who: ['ก้าม', 'ตุ้ย', 'ฮูก'], hold: (k) => `กด Ctrl ค้าง แล้วกด ${k}`, notYet: 'บันทึกแล้ว แต่ยังย้ายไม่เสร็จ',
+    copied: 'คัดลอก คำเดิมยังอยู่ ลองตัด', other2: 'ยังไม่ใช่ปุ่มนี้', allOf: 'ต้องเลือกทั้งหมด', oneOfTwo: '1 จาก 2',
+    // คำที่ย้าย [คำ, ข้างหน้า, ข้างหลัง]
+    lines: [['แมว', 'ฉันมี', 'ชื่อส้ม'], ['ปลา', 'พ่อซื้อ', 'ตัวใหญ่'], ['ว่าว', 'เราเล่น', 'ริมทะเล'], ['ขนม', 'แม่ทำ', 'อร่อยมาก'], ['รถ', 'พี่ขับ', 'สีแดง'],
+      ['ดอกไม้', 'ยายปลูก', 'สวยจัง'], ['เรือ', 'เรานั่ง', 'ไปเกาะ'], ['กล้วย', 'ลิงกิน', 'หมดแล้ว']],
+    toys: ['ว่าว', 'บอล', 'น้ำ', 'ทราย', 'หมากรุก', 'เกม'],
+
+    // ---- ดาว 3 นามสกุลไฟล์
+    apps: { pic: 'ดูรูป', song: 'ฟังเพลง', doc: 'เปิดเอกสาร' }, fileGoal: 'ไฟล์นี้เปิดด้วยอะไร', sameGoal: 'ชื่อเหมือนกัน ดูที่ท้ายชื่อ', drag: 'ลากไปเปิด',
+    wantGoal: { pic: (w) => `ฮูกอยากดูรูป${w}`, song: (w) => `ฮูกอยากฟังเพลง${w}`, doc: (w) => `ฮูกอยากอ่านเรื่อง${w}` },
+    kinds: { '.jpg': 'รูปภาพ', '.png': 'รูปภาพ', '.mp3': 'เสียง', '.wav': 'เสียง', '.docx': 'เอกสาร Word', '.txt': 'ข้อความล้วน', '.pdf': 'เอกสารไว้อ่าน' },
+    cant: (app, ext) => `${app} เปิด ${ext} ไม่ได้`, open: 'เปิดดู',
+    things: ['แมว', 'ช้าง', 'ปลา', 'ลิง', 'ว่าว', 'เรือ', 'หมา', 'รถ', 'วัว', 'บ้าน', 'ไก่', 'ดาว'], report: 'รายงาน'
+  };
+  Object.assign(T.duo, { skySlot: 'เลื่อนไปช่องที่ถูก', skyOpen: 'กดเปิดไฟล์', skyKeys: 'กดปุ่มลัด' });
+  const word = (t, st) => st.ask;
+  Object.assign(T.play, {
+    sxz1: { goal: T.sky.cutGoal, word, can: 'อ่านที่อยู่เว็บ' }, sxz2: { goal: T.sky.saveGoal, word, can: 'ใช้ Ctrl กับ A X S F' },
+    sxz3: { goal: T.sky.fileGoal, word, can: 'ดูนามสกุลไฟล์' }
+  });
 })();
 </script>
 <script>
@@ -4551,6 +4621,7 @@ window.Game.voices = {
     Scene = Game.scene,
     Duo = (Game.duo = { jobs: {} }), KEY = { ArrowLeft: ['◀', 58], ArrowUp: ['▲', 58], ArrowDown: ['▼', 58], ArrowRight: ['▶', 58], Space: ['Space', 132],
       ControlLeft: ['Ctrl', 78], KeyC: ['C', 58], KeyV: ['V', 58], KeyZ: ['Z', 58],
+      KeyA: ['A', 58], KeyX: ['X', 58], KeyS: ['S', 58], KeyF: ['F', 58],
       Enter: ['Enter', 96] },
     NUM = [1, 2, 3, 4, 5, 6].map((n) => { KEY['Digit' + n] = [String(n), 46]; return 'Digit' + n; }),
     LR = ['ArrowLeft', 'ArrowRight'], ALL = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'], held = (k) => In.keys.has(k), BLUE = '#7fd0f4';
@@ -7802,7 +7873,7 @@ window.Game.voices = {
   H.pause = (id) => `<div class="hang card panel rest"><h2>${T.rest}</h2>${btn('resume', T.resume, 'play', 'go')}<div class="four">${tile('again', T.again,
     'again')}${id === 'sq' ? tile('unask', Game.ask.held && Game.ask.held.st ? T.askUi.back : T.askUi.back0, 'map') : id === 'sl' ? tile('yard',
       T.yard.other, 'keys')
-    : id === 'sp' ? tile('post', T.post.post, 'map') : id === 'sc' ? tile('map', T.lesson.leave, 'map') : tile('book:' + id, T.zones, 'map')}${
+    : id === 'sp' ? tile('post', T.post.post, 'map') : id === 'sx' ? tile('sky', T.sky.other, 'map') : id === 'sc' ? tile('map', T.lesson.leave, 'map') : tile('book:' + id, T.zones, 'map')}${
     tile('set', T.set, 'gear')}${tile('home', T.menu.home, 'home')}</div>${Game.players.two()
     ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div>`;
   const pickOne = ([t, k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
@@ -7885,7 +7956,7 @@ window.Game.voices = {
     all('[data-ptr]', (e) => { const c = e.getContext('2d'); c.scale(e.width / 300, e.width / 300); Art.pointerPic(c, +e.dataset.ptr); });
     all('[data-face]', (e) => { const k = 'f' + e.dataset.face; e.append(copy(posters[k] || (posters[k] = face(e.dataset.face)))); });
     all('[data-art]', (e) => { const [k, s, y] = e.dataset.art.split(':'), key = 'a' + k; if (!posters[key]) { const [v, c] = Art.paper.canvas(200, 200);
-      c.translate(100, 100 + +y); c.scale(+s, +s); (k === 'sx' ? Art.paperProps.topicStar(1) : Art.paperProps.envelope)(c); posters[key] = v; }
+      c.translate(100, 100 + +y); c.scale(+s, +s); (/^star\d/.test(k) ? Art.paperProps.topicStar(+k[4]) : Art.paperProps.envelope)(c); posters[key] = v; }
     e.append(copy(posters[key])); });
     all('[data-draw]', (e) => { const k = 'd' + e.dataset.draw, v = Game.post.draw(e.dataset.draw); posters[k] = v; e.append(v); });
     all('[data-poster]', (e) => { const v = U.poster(+e.dataset.poster, 440, 290); v.className = 'big'; e.append(v); });
@@ -7986,11 +8057,12 @@ window.Game.voices = {
   // อ่านลิงก์ คืน null ถ้าไม่ใช่ลิงก์ของเกม
   M.link = (hash) => {
     // ลิงก์ที่ไม่ใช่โซนก็ลงท้ายด้วยเวลาเรียนได้ เช่น #map-40 #sl-th-40
-    const min = /^(#(?:map|sum|card|check|sl|sp).*)-(30|40|50)$/.exec(hash); if (min) { const l = M.link(min[1]); return l && { ...l, time: +min[2] }; }
+    const min = /^(#(?:map|sum|card|check|sl|sp|sx).*)-(30|40|50)$/.exec(hash); if (min) { const l = M.link(min[1]); return l && { ...l, time: +min[2] }; }
     if (hash === '#check') return { to: 'check' }; const c = /^#card([1-9])?$/.exec(hash); if (c) return { to: 'card', no: +c[1] || 0 };
     if (hash === '#map' || hash === '#sum') return { to: hash.slice(1) }; const q = /^#q(\d\d)$/.exec(hash); if (q) return { to: 'ask', no: +q[1] };
     const y = /^#sl(?:-(th|en|mix|num|check|(?:shift|say)(?:-(?:th|en))?))?(-2p)?$/.exec(hash); if (y) return { to: 'yard', kind: y[1], mode: y[2] ? 2 : 1 };
     const p = /^#sp(?:z(\d\d?))?(-2p)?$/.exec(hash); if (p) return { to: 'post', no: +p[1] || 0, mode: p[2] ? 2 : 1 };
+    const x = /^#sx(?:d([1-8]))?(-2p)?$/.exec(hash); if (x) return { to: 'sky', no: +x[1] || 0, mode: x[2] ? 2 : 1 };
     const m = /^#(s[1-9])(?:z(\d))?((?:-\w+)*)$/.exec(hash); if (!m) return null; const s = T.stages.find((e) => e.id === m[1]), z = +m[2] || 0,
       opt = m[3].split('-').filter(Boolean), out = { to: z && z <= s.z.length ? 'play' : 'book', sid: s.id, z, mode: opt.includes('2p') ? 2 : 1 };
     opt.forEach((o) => { if (/^\d+$/.test(o)) out.time = +o; else if (o !== '2p' && o !== '1p') out.way = o; }); return out;
@@ -12796,6 +12868,334 @@ window.Game.voices = {
 })();
 </script>
 <script>
+// หอดูดาว (ด่านพิเศษ sx) เรื่องที่เกิน ป.4: หน้าเลือกดาว 8 ดวง ดวงไหนก่อนก็ได้  ดาวที่ N = โซน sxzN ลิงก์ #sxdN  ตัวดาวอยู่ js/stages/sx.js
+(function () {
+  const Game = window.Game, T = Game.text, W = T.sky, Save = Game.save, S = Game.screens, H = S.html, Sky = (Game.sky = {});
+  // ซ่อนจากรายชื่อด่าน แผนที่ ใบสรุป และชุดทดสอบโซนจึงไม่นับเป็นด่าน (เหมือนไปรษณีย์)
+  Object.defineProperty(Game.stage.all, 'sx', { value: { set: 'sxroom', zones: {} }, enumerable: false });
+  Sky.has = (n) => !!Game.stage.zone('sx', n);
+  // 0 ยังไม่ลอง 1 เล่นค้างไว้ 2 ได้ดาวแล้ว
+  Sky.state = (n) => ((Save.data.stars['sxz' + n] || []).length ? 2 : Save.data.at['sxz' + n] ? 1 : 0);
+  Sky.count = () => W.names.filter((_, i) => Sky.state(i + 1) === 2).length;
+
+  // ที่ของดาวและเส้นที่โยงถึงกัน ตามภาพร่าง
+  const AT = [[300, 164], [520, 236], [740, 160], [960, 184], [330, 338], [546, 400], [776, 346], [1004, 398]],
+    LINE = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [1, 5], [5, 6], [6, 7], [3, 7]];
+  H.sky = (arg) => { const two = Game.players.two(), got = arg && arg.got;
+    const star = (t, i) => { const n = i + 1, s = Sky.state(n), on = Sky.has(n); return `<button class="star8 s${s}${on ? '' : ' later'}${got === n ? ' new' : ''}"
+      style="left:${AT[i][0]}px;top:${AT[i][1]}px" data-go="star:${n}"><span data-art="star${s}:1.7:4"></span><b>${t}${s === 2
+      ? `<i role="img" aria-label="${W.done}">✓</i>` : ''}</b>${on ? '' : `<small>${T.soonTag}</small>`}</button>`; };
+    const seat = (n, t) => `<button class="btn${two === (n === 2) ? ' go' : ''}" data-go="mode:${n}" aria-pressed="${two === (n === 2)}" aria-label="${t}"
+      ><span data-duo="${n}"></span><span class="t">${t}</span></button>`;
+    return `${S.bar('map', 'map', T.back)}<div class="hang card goal"><em class="hard">${W.hard}</em><span class="say">${W.pick}</span><span class="tot"
+      ><i data-star="1"></i>${Sky.count()} / ${AT.length}</span></div>
+      <svg class="sky8" viewBox="0 0 1280 720" aria-hidden="true">${LINE.map(([a, b]) => `<path d="M${AT[a]}L${AT[b]}"/>`).join('')}</svg>
+      ${W.names.map(star).join('')}${got ? `<div class="card gotit" role="status"><i data-star="1"></i><b>${W.got}</b><span>${W.names[got - 1]}</span></div>` : ''}
+      <div class="crew">${seat(1, T.one)}${seat(2, T.two)}</div>`; };
+  Sky.PROPS = [{ art: 'scope', x: -250, z: 1.12, k: 1.05, w: 340, h: 300 }];
+  // ฮูกกับวับยืนข้างกล้อง
+  Sky.decor = (c, t) => { const A = Game.scene, hop = Sky.count() && !A.lite ? Math.max(0, Math.sin(t * 2.4)) * 8 : 0;
+    A.friend(c, 'owl', 'awake', 150, 236, 1.05, hop); A.actor(c, 'wab', 'happy', 80, 1046, 1.04, 0); };
+})();
+</script>
+<script>
+// กติกาหอดูดาวที่ลากไปวาง: skydrop ใช้ในดาว 1 (ผ่าที่อยู่เว็บ) และดาว 3 (นามสกุลไฟล์)  ช่องของกติกาดูหัวไฟล์ js/store.js
+// เป้า: { x, y, w, h, bin ช่องที่ถูก, skin, ... }  kit: { bins [{ x, y, w, h, k }], extra ของหลอกที่ลากได้แต่วางไม่ได้, gate คนแป้นเปิดช่องก่อน (สองคน),
+//   type คำที่ต้องพิมพ์ต่อเมื่อลากครบ (ช่องที่ type.bin), goal, word }  why(st, ของ, ช่อง) = ป้ายบอกเหตุผลเมื่อวางผิด
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, Port = S.port, T = Game.text.sky, C = Game.config, D = Art.paperProps, V = Art.view,
+    U = Art.board, Hint = Game.hint, Scene = Game.scene, R = Game.rounds, Ty = Game.typing, P = V.piece, B = V.box2, LR = Game.duo.kit.LR,
+    LAT = Port.LAT, two = () => Game.players.two();
+  const row = (n, gap, x) => Array.from({ length: n }, (_, i) => (x || 640) + (i - (n - 1) / 2) * gap),
+    HTTPS = 'https:' + '//'; // แยกไว้ เพราะ build.py ห้ามมีที่อยู่เว็บจริงในไฟล์
+  const split = (t) => t.split('|'), flat = (t) => t.replace('|', '');
+
+  // ---- ชิ้นของที่อยู่เว็บ และป้ายสองบรรทัด
+  const COL = { lock: '#e4dcff', name: '#ffe0a0', end: '#c8f0c0', page: '#c8e4ff' };
+  const lat = (c, t, x, y, px, w, col) => { c.font = `700 ${px}px ${LAT}`; const k = Math.min(1, w / c.measureText(t).width); c.save(); c.translate(x, y);
+    c.scale(k, 1);
+    c.textAlign = 'center'; c.fillStyle = col || U.PLUM; c.fillText(t, 0, 0); c.restore(); };
+  const chip = (c, t, k, x, y, w, h, dim) => S.paste(c, ['chip', t, k, w, h].join(), w + 40, h + 40, (d) => { P(d, B(-w / 2, -h / 2, w, h, 12), COL[k], 6);
+    lat(d, t, 0, 13, 38, w - 20); }, x, y, 1, dim, 6);
+  const words = (d, t, x, y, px, col) => { const l = split(t); l.forEach((v, i) => U.text(d, v, x, y + (i - (l.length - 1) / 2) * px * 1.3, px, col)); };
+  const wide = (() => { const c = Art.paper.canvas(4, 4)[1]; return (t, px) => { c.font = `700 ${px}px ${LAT}`; return Math.ceil(c.measureText(t).width); };
+    })();
+  // ตัวไฟล์ plain = ไม่มีรูปบอกใบ้ ต้องอ่านท้ายชื่อ
+  const EXT = { '.jpg': ['pic', '#e8604a'], '.png': ['pic', '#e8604a'], '.mp3': ['song', '#8459d6'], '.wav': ['song', '#8459d6'], '.docx': ['doc', '#2f78c8'],
+    '.txt': ['doc', '#2f78c8'], '.pdf': ['doc', '#2f78c8'] }, INK = '#5a4a78';
+  const inside = (c, app, w) => { if (app === 'song') D.noteDraw(c); else if (app === 'doc') D.pageDraw(c); else S.pic(c, w, 0, 0, 84); };
+  const file = (c, f, x, y, s, dim) => { S.paste(c, ['file', f.ext, f.w, f.plain].join(), 190, 230, (d) => { d.translate(0, -22); d.save(); d.scale(1.12, 1.12);
+    D.fileCard('', f.ext, f.plain ? () => 0 : (e) => inside(e, f.app, f.w), f.plain ? INK : EXT[f.ext][1])(d); d.restore();
+    const t = f.name + f.ext, w = Math.min(176, wide(t, 27) + 22); P(d, B(-w / 2, 86, w, 42, 9), '#fffaf0', 3); lat(d, t, 0, 116, 27, w - 12);
+      }, x, y, s, dim); };
+
+  // ---- โจทย์ดาว 1: ชิ้นไหนบอกอะไร x2, เว็บของใคร, ประกอบเอง
+  const site = (st, n) => 'wibwab-' + T.names1[(st.set + n * 5) % 12], end = (st, n) => (st.set + n) % 3;
+  const line = (list, y, gap) => { const w = list.map((p) => p.w), all = w.reduce((a, b) => a + b, 0) + gap * (list.length - 1); let x = 640 - all / 2;
+    list.forEach((p, i) => { p.x = x + w[i] / 2; p.y = y; x += w[i] + gap; }); return list; };
+  const piece = (k, t) => ({ s: 90, need: t, k, t, bin: k, w: wide(t, 38) + 34, h: 72, skin: 'chip' });
+  S.sky1 = (n, rnd, st) => { const name = site(st, n), e = T.ends[end(st, n)], page = T.pages[(st.set + n) % 4];
+    if (n < 2) { const list = line([...(n ? [piece('lock', HTTPS)] : []), piece('name', name), piece('end', e[0]), piece('page', page[0])], 184, 10),
+      keys = R.shuffle(list.map((p) => p.k), rnd), xs = row(keys.length, n ? 220 : 260);
+    return { list, kit: { rule: 'skydrop', gate: true, goal: T.cutGoal, word: T.cut, own: e, bins: keys.map((k, i) => ({ k, x: xs[i], y: 470, w: 204,
+      h: 176 })) } }; }
+    if (n === 2) { const xs = row(3, 292), own = (i) => T.ends[i][2][(st.set + i) % T.ends[i][2].length], order = R.shuffle([0, 1, 2], rnd),
+      bins = R.shuffle([0, 1, 2], rnd);
+      return { list: order.map((i, j) => ({ s: 90, need: name + T.ends[i][0], t: T.ends[i][0], name, bin: i, x: xs[j], y: 286, w: 262, h: 104, skin: 'web',
+        is: T.ends[i][1] })),
+        kit: { rule: 'skydrop', gate: true, goal: T.ownGoal, word: T.cut, legend: true, bins: bins.map((i, j) => ({ k: i, own: own(i), x: xs[j], y: 482,
+          w: 258, h: 156 })) } }; }
+    // ช่องเรียงตามที่อยู่จริง ชิ้นหลอกคือท้ายชื่ออื่นและหน้าอื่น
+    const other = T.pages[(st.set + n + 1) % 4], own = e[2][st.set % e[2].length], good = [piece('lock', HTTPS), piece('end', e[0]), piece('page', page[0])],
+      bad = [...T.ends.filter((q) => q !== e).map((q) => piece('end', q[0])), piece('page', other[0])], xs = row(3, 236), pool = R.shuffle([...good,
+        ...bad], rnd),
+      nw = wide(name, 38) + 34;
+    pool.forEach((p, i) => { p.x = xs[i % 3]; p.y = i < 3 ? 462 : 552; });
+    const bins = line([{ k: 'lock', w: 186 }, { k: 'name', w: nw }, { k: 'end', w: 150 }, { k: 'page', w: 160 }], 326, 8).map((b) => ({ ...b, h: 84 }));
+    return { list: [...good, { s: 90, need: name, bin: 'name', x: bins[1].x, y: 326, w: nw, h: 84, skin: 'type' }], kit: { rule: 'skydrop', gate: true,
+      goal: T.buildGoal,
+      word: T.put, bins, extra: bad, type: name, ask: T.ask(flat(own), page[1]), url: HTTPS + name + e[0] + page[0] } }; };
+
+  // ---- โจทย์ดาว 3: ไฟล์เดียว, สามไฟล์, ชื่อเหมือนกัน, ไม่มีรูปบอกใบ้, เลือกไฟล์เองจากสี่ไฟล์
+  const A = ['.jpg', '.mp3', '.docx'], A2 = [['.png', '.wav', '.pdf'], ['.jpg', '.mp3', '.txt'], ['.png', '.mp3', '.docx']], APP = ['pic', 'song', 'doc'];
+  S.sky3 = (n, rnd, st) => { const w = (i) => T.things[(st.set + n * 5 + i * 4) % 12], xs = row(3, 280), last = n === C.zones[st.id].count - 1,
+    bins = R.shuffle(APP, rnd).map((k, i) => ({ k, x: xs[i], y: 510, w: 250, h: 164 })),
+    make = (ext, name, x, plain) => { const app = EXT[ext][0]; return { s: 110, need: name + ext, ext, app, bin: app, w: 150, h: 190, x, y: 246, name,
+      word: name, skin: 'file',
+      f: { ext, app, name, w: name, plain } }; };
+    const kit = { rule: 'skydrop', bins, open: true, goal: T.fileGoal, word: T.drag };
+    if (!n) return { list: [make(A[st.set % 3], w(0), 640)], kit };
+    if (n === 1) return { list: R.shuffle(A, rnd).map((e, i) => make(e, e === '.docx' ? T.report : w(i), xs[i])), kit };
+    if (!last) return { list: R.shuffle(A2[(st.set + n) % 3], rnd).map((e, i) => make(e, w(0), xs[i], n === 3)), kit: { ...kit, goal: T.sameGoal } };
+    const want = APP[(st.set + (st.set >> 2)) % 3], x4 = row(4, 212), all = R.shuffle(['.jpg', '.mp3', '.docx', st.set % 2 ? '.txt' : '.png'], rnd),
+      hit = all.find((e) => EXT[e][0] === want), files = all.map((e, i) => make(e, w(0), x4[i], true));
+    // มีสองไฟล์ที่เปิดด้วยโปรแกรมเดียวกันได้ ใช้ไฟล์ไหนก็ถูก
+    files.forEach((f) => { f.fit = f.app === want; });
+    return { list: [files[all.indexOf(hit)]], kit: { ...kit, last: true, extra: files.filter((f) => f.ext !== hit), goal: T.wantGoal[want](w(0)) } }; };
+
+  // ---- กติกา  st.open = ช่องที่คนแป้นเปิดอยู่  st.load = ไฟล์ที่วางแล้วรอเปิด { t, b, at }
+  const gated = (st) => two() && st.kit.gate, things = (st) => [...st.targets.filter((t) => !t.done && t.skin !== 'type'), ...(st.kit.extra || [])],
+    left = (st) => st.targets.filter((t) => !t.done && t.skin !== 'type'), typing = (st) => !!st.kit.type && !left(st).length, binOf = (st,
+      t) => st.kit.bins.findIndex((b) => b.k === t.bin),
+    typed = (st) => st.w.i >= st.w.ch.length, last = (st) => st.n === st.plan.count - 1, over = (b, q, e) => Math.abs(b.x - q.x) < b.w / 2 + 14
+      && Math.abs(b.y - q.y) < b.h / 2 + 24
+      || (e && S.near(e, b.x, b.y, b.w, b.h));
+  const why = (st, t, b) => (t.skin === 'file' ? T.cant(T.apps[b.k], t.ext) : t.skin === 'web' ? T.is(t.t, t.is) : T.not[t.k]);
+  const tap = (ch) => Port.tap(ch);
+  S.rules.skydrop = { get duo() { return Game.stage.now && Game.stage.now.id === 'sxz3' ? 'skyOpen' : 'skySlot';
+    }, keys: (st) => (st.kit.gate ? LR : ['Enter']),
+    warm: (c, kit, list) => { [...list, ...(kit.extra || [])].forEach((t) => { if (t.skin === 'file') file(c, t.f, 0, 0, 1);
+      else if (t.skin === 'chip') chip(c, t.t, t.k, 0, 0, t.w, 64);
+      else if (t.skin === 'web') web(c, t, 0, 0); }); if (kit.type) Port.warm(c); },
+    begin: (st) => { const k = st.kit; st.open = gated(st) ? k.bins.length - 1 : -1; st.load = null; st.w = k.type ? Ty.word(k.type) : null; st.shown = {};
+      S.goal(st, k.goal); },
+    wab: (st) => { const b = st.kit.bins[st.load ? st.load.b : gated(st) && !typing(st) ? st.open : -1];
+      return b ? [Math.min(1050, b.x + b.w / 2 - 10), b.y - b.h / 2 - 6, 74] : [1152, 440, 88]; },
+    focus: (st, next) => { const k = st.kit; if (typing(st)) return { how: 'key', x: 640, y: 420, r: 60, bot: typed(st) ? Port.enter : tap(st.w.ch[st.w.i]) };
+      if (st.load) { const b = k.bins[st.load.b]; return two() ? { how: 'key', code: ['Enter'], x: b.x, y: b.y - 124, r: 60 } : null; }
+      const t = left(st).includes(st.held) ? st.held : next.skin === 'type' ? left(st)[0] : next, i = binOf(st, t), b = k.bins[i], secret = st.n > 0;
+      // คนแป้นเลื่อนช่อง ระหว่างนั้นคนเมาส์หยิบของรอได้
+      if (gated(st) && st.open !== i) return { ...S.arrow(st.open, i, b.x, b.y - b.h / 2 - 8), both: true, secret };
+      return { x: t.x, y: t.y, r: t.skin === 'file' ? 92 : 58, side: t.skin === 'file' ? '' : 'down', word: k.word, how: 'hold', path: [[t.x, t.y], [b.x,
+        b.y]], secret: secret && last(st) }; },
+    down: (st, e) => { if (st.load || typing(st)) return null; const t = things(st).find((q) => S.near(e, q.x, q.y, q.w, q.h));
+      if (!t) return st.kit.bins.some((b) => S.near(e, b.x, b.y, b.w, b.h)) ? null : 'miss'; st.held = t; const i = st.targets.indexOf(t);
+        if (i >= 0) st.next = i;
+      st.off = [e.x - t.x, e.y - t.y]; st.hand = { x: t.x, y: t.y }; Hint.busy(); return null; },
+    move: (st, e) => { if (st.held) st.hand = { x: Math.max(200, Math.min(1080, e.x - st.off[0])), y: Math.max(130, Math.min(590, e.y - st.off[1])) };
+      return null; },
+    up: (st, e) => { const t = st.held, k = st.kit; if (!t) return null; st.held = null; const i = k.bins.findIndex((b) => over(b, st.hand, e)),
+      b = k.bins[i]; if (!b || !e) return null;
+      const top = b.y - b.h / 2 - 4; if (gated(st) && st.open !== i) { S.note(st, b.x, top, T.shut); b.no = st.t; Hint.busy(); return null; }
+      const dud = !st.targets.includes(t) && !(t.fit && t.bin === b.k); if (t.bin !== b.k || dud) { b.no = t.no = st.t;
+        S.note(st, b.x, top, t.bin !== b.k ? why(st, t, b) : t.skin === 'file' ? T.is(t.ext, T.kinds[t.ext]) : T.is(t.t,
+          t.k === 'end' ? T.ends.find((q) => q[0] === t.t)[1]
+          : 'หน้า' + T.pages.find((q) => q[0] === t.t)[1])); return 'miss'; }
+      if (k.open) { st.load = { t, b: i, at: st.t }; Hint.hit(); return null; }
+      if (t.skin === 'web') S.note(st, b.x, top, T.is(t.t, t.is)); st.shown[b.k] = t; if (k.type && left(st).length === 1) S.goal(st, T.typeGoal); return t; },
+    key: (st, e) => { if (e.repeat) return null; if (typing(st)) { if (typed(st)) return /Enter$/.test(e.code) ? st.targets.find((t) => t.skin === 'type')
+      : null;
+      return S.typing(st, e, [440, 262, 400, 60]); }
+    if (two() && st.load && /Enter$/.test(e.code)) return show(st); const d = S.dir(e.code); if (gated(st) && d) st.open = Math.max(0,
+      Math.min(st.kit.bins.length - 1, st.open + d));
+    return null; },
+    tick: (st) => (st.load && !two() && st.t - st.load.at > C.zones[st.id].open ? [show(st)] : []),
+    draw: (c, st) => (st.id === 'sxz3' ? files : urls)(c, st),
+    front: (c, st) => { if (st.kit.type) Port.board(c, st, typing(st), st.w, typed(st), false); } };
+  // เปิดไฟล์: ของข้างในโผล่ในหน้าต่างของโปรแกรมนั้น  คืนเป้าของฉาก (ฉากสุดท้ายใช้ไฟล์ไหนที่ตรงก็ได้)
+  const show = (st) => { const { t, b } = st.load, bin = st.kit.bins[b]; st.load = null; st.shown[bin.k] = t; bin.at = st.t;
+    S.note(st, bin.x, bin.y - 86, T.is(t.ext, T.kinds[t.ext]));
+    return st.targets.includes(t) ? t : st.targets[0]; };
+
+  const web = (c, t, x, y, dim) => S.paste(c, 'web' + t.need, t.w + 50, t.h + 50, (d) => { U.card(d, -t.w / 2, -t.h / 2, t.w, t.h, 'cream', 14);
+    lat(d, t.name, 0, -12, 28, t.w - 24);
+    lat(d, t.t, 0, 34, 42, t.w - 24, '#c9502c'); }, x, y, 1, dim, 0);
+  const slot = (c, st, b, i, draw) => { const on = gated(st) && st.open === i && st.phase === 'play'; draw(b.x + S.wag(st, b.no), b.y);
+    if (on) S.ring(c, b.x, b.y, b.w + 14, b.h + 14); };
+  const lit = (st, t) => !st.held && st.phase === 'play' && st.targets[st.next] === t && !last(st);
+  const urls = (c, st) => { const k = st.kit, all = st.phase !== 'play';
+    if (k.type) S.card(c, 'ask' + k.ask.join(), 330, 104, 620, 108, 'cream', (d) => k.ask.forEach((t, i) => U.text(d, t, 310, 44 + i * 42, 32)));
+    if (k.legend) T.ends.forEach(([t, g], i) => S.card(c, 'leg' + t, 214 + i * 290, 108, 272, 92, 'nav', (d) => { lat(d, t, 136, 42, 36, 200, '#ffe9a0');
+      U.text(d, g, 136, 78, 27, '#fff'); }));
+    if (!k.type && !k.legend) S.card(c, 'url' + st.n, 640 - 424, 130, 848, 108, 'cream');
+    k.bins.forEach((b, i) => slot(c, st, b, i, (x, y) => { const got = st.shown[b.k];
+      if (k.type) { S.card(c, 'gap' + b.k, x - b.w / 2, y - b.h / 2, b.w, b.h, 'cream'); if (got) { chip(c, got.t, b.k, x, y, b.w - 14, 68); return; }
+        if (b.k !== 'name') { U.text(c, T.part[b.k].split('|').pop(), x, y + 10, 25, 'rgba(107,47,60,.55)'); return; }
+        const on = typing(st); if (!on) { U.text(c, T.slot, x, y + 10, 27, 'rgba(107,47,60,.55)'); return; } c.font = `700 38px ${LAT}`; c.textAlign = 'left';
+        const w = c.measureText(k.type).width, a = k.type.slice(0, st.w.i), q = x - w / 2; c.fillStyle = 'rgba(107,47,60,.28)';
+          c.fillText(k.type, q, y + 13); c.fillStyle = U.PLUM;
+        c.fillText(a, q, y + 13); if (!typed(st)) Port.caret(c, st, q + c.measureText(a).width - 2, y - 22, 46); return; }
+      const face = k.legend ? b.own : T.part[b.k]; S.card(c, 'bin' + face + !!got, x - b.w / 2, y - b.h / 2, b.w, b.h, got ? 'go' : 'cream', (d) => words(d,
+        face, b.w / 2, k.legend ? 58 : 62, 30));
+      if (got && k.legend) { lat(c, got.t, x, y + 56, 40, b.w - 20, '#c9502c'); return; }
+      if (got) { chip(c, got.t, b.k, x, y + 44, Math.min(got.w, b.w - 14), 64); } }));
+    if (!typing(st)) things(st).forEach((t) => { if (t === st.held) return; const x = t.x + S.wag(st, t.no); if (t.skin === 'web') web(c, t, x, t.y);
+      else { chip(c, t.t, t.k, x, t.y, t.w, 64); }
+      if (lit(st, t)) S.ring(c, t.x, t.y, t.w + 12, t.h + 8, '#ffb03a'); });
+    if (k.bins.length === 4 && !k.type && st.shown.lock) S.say(c, T.lock, 640, 592, 27);
+    if (k.type && all) S.say(c, T.go, 640, 440, 40); const h = st.held; if (h) { if (h.skin === 'web') web(c, h, st.hand.x, st.hand.y);
+      else chip(c, h.t, h.k, st.hand.x, st.hand.y, h.w, 64); } };
+  const TINT = { pic: ['#ff936a', '#cf4038'], song: ['#a898f4', '#6a48c0'], doc: ['#7cc8ff', '#2f78b8'] };
+  const files = (c, st) => { const k = st.kit, h = st.held; k.bins.forEach((b) => { S.paste(c, 'app' + b.k, 300, 210, (d) => { d.translate(0, 82);
+    D.bin(T.apps[b.k], '', TINT[b.k])(d); },
+    b.x + S.wag(st, b.no), b.y, 1.04); const got = st.shown[b.k], wait = st.load && k.bins[st.load.b] === b && st.load.t;
+  if (wait) file(c, wait.f, b.x, b.y - 74, 0.52); if (got) { const u = Scene.lite ? 1 : Math.min(1, (st.t - b.at) * 4);
+    S.paste(c, 'see' + b.k + got.word, 210, 160, (d) => { P(d, B(-90, -62, 180, 124, 10), '#fffdf6', 7);
+      P(d, B(-90, -62, 180, 24, [10, 10, 0, 0]), TINT[b.k][1], 0); d.translate(0, 14);
+      if (b.k === 'pic') S.pic(d, got.word, 0, 0, 88); else { d.scale(0.9, 0.9); inside(d, b.k); } }, b.x, b.y - 52, u); } });
+  things(st).forEach((t) => { if (t === h || (st.load && st.load.t === t)) return; file(c, t.f, t.x + S.wag(st, t.no), t.y, lit(st, t) ? S.beat(st) : 0.94); });
+  if (h) file(c, h.f, st.hand.x, st.hand.y, 1); };
+})();
+</script>
+<script>
+// กติกาหอดูดาว ดาว 2 ปุ่มลัดมือไว: skykeys เขียนจดหมายด้วย Ctrl+A X S F  ช่องของกติกาดูหัวไฟล์ js/store.js
+// kit: { mode: save find move all last, w คำที่หรือย้าย, line [คำ, หน้า, หลัง], who ถึงใคร, toy }
+// st.b = { on คลิกจดหมายแล้ว, sel '' word all, clip ที่ตัดไว้, spot คลิกที่วางแล้ว, put วางแล้ว, saved, find ช่องค้นหาเปิดอยู่ }
+// need(st) = ขั้นต่อไป: ตัวใหญ่หนึ่งตัว = กด Ctrl กับตัวนั้น  paper word spot fresh hit = คลิก  type = พิมพ์
+(function () {
+  const Game = window.Game, Art = window.Art, S = Game.store, Port = S.port, T = Game.text.sky, V = Art.view, U = Art.board, Hint = Game.hint,
+    Scene = Game.scene,
+    R = Game.rounds, Ty = Game.typing, P = V.piece, B = V.box2, M = Art.paper.canvas(4, 4)[1], PX = 33, MODE = ['save', 'find', 'move', 'all', 'last'],
+    BOX = [200, 112, 600, 328], OLD = [200, 112, 292, 328], NEW = [508, 112, 292, 328], X0 = 236, ROW = (i) => 218 + i * 58, SEL = '#9fd2ff';
+  const wide = (t, px) => U.width(M, t, px || PX), mid = ([x, y, w, h]) => [x + w / 2, y + h / 2], on = (e, r) => S.near(e, ...mid(r), r[2], r[3]),
+    round = (c, x, y, w, h, col) => { c.fillStyle = col; B(x, y, w, h, 8)(c); c.fill(); };
+  S.sky2 = (n, rnd, st) => { const mode = MODE[n], line = T.lines[(st.set + n * 3) % 8], order = R.shuffle(T.lines, rnd),
+    who = T.who[(st.set + n) % T.who.length];
+    return { list: [{ s: 100, need: mode + line[0], x: 500, y: 276 }], kit: { rule: 'skykeys', mode, line, order, w: line[0], who,
+      toy: T.toys[(st.set + n) % 6] } }; };
+  const moves = (k) => k.mode === 'move' || k.mode === 'last';
+  const need = (st) => { const k = st.kit, b = st.b; if (k.mode === 'save') return b.on ? 'S' : 'paper';
+    if (k.mode === 'find') return !b.find ? 'F' : st.w.i < st.w.ch.length ? 'type' : 'hit';
+    if (b.put) return 'S'; if (b.clip) return b.spot ? 'V' : moves(k) ? 'spot' : 'fresh';
+    if (moves(k)) return b.sel === 'word' ? 'X' : 'word'; return !b.on ? 'paper' : b.sel === 'all' ? 'X' : 'A'; };
+  // ที่ของคำบนกระดาษ [x, y, กว้าง, สูง]  คำที่ย้ายอยู่ผิดบรรทัด (บรรทัดที่สาม) ช่องว่างอยู่กลางประโยค
+  const TXT = 26, cell = (i) => [X0 - 14 + (i % 2) * 288, ROW(Math.floor(i / 2))], spots = (st) => { const k = st.kit, [w, pre] = k.line, gap = Math.max(96,
+    wide(w) + 20);
+    if (k.mode === 'find') { const i = k.order.findIndex((l) => l[0] === w), [x, y] = cell(i); return { hit: [x + wide(pre, TXT) - 4, y - 32, wide(w,
+      TXT) + 8, 46] }; }
+    return { hole: [X0 + wide(pre) + 6, ROW(1) - 38, gap, 52], word: [X0 + 250, ROW(2) - 38, wide(w) + 16, 52] }; };
+  // กดผิดปุ่มหรือผิดจังหวะ บอกว่าขาดอะไร
+  const lack = (key, go) => (go === 'paper' ? 'paper' : key === 'C' && go === 'X' ? 'copied' : key === 'X' && go === 'A' ? 'allOf' : key === 'V'
+    && /spot|fresh/.test(go)
+    ? 'spot' : key === 'V' && go === 'X' ? 'cutFirst' : /X/.test(key) && go === 'word' ? 'selFirst' : key === 'V' ? 'cutFirst' : 'other2');
+  const code = (k) => ({ how: 'key', code: ['ControlLeft', 'Key' + k], x: 640, y: 420, r: 60, hush: true });
+  S.rules.skykeys = { duo: 'skyKeys', keys: () => ['ControlLeft', 'KeyS'], warm: (c) => Port.warm(c),
+    begin: (st) => { const k = st.kit; st.b = { sel: '', clip: '', on: false }; st.mark = null; st.w = k.mode === 'find' ? Ty.word(k.w) : null;
+      S.goal(st, k.mode === 'save' ? T.saveGoal : k.mode === 'all' ? T.allGoal : T[k.mode + 'Goal'](k.w)); },
+    wab: () => [1134, 416, 84],
+    focus: (st) => { const go = need(st), k = st.kit, secret = k.mode === 'last' || (k.mode === 'all' && /[XV]/.test(go)), at = (r, word, how) => {
+      const [x, y] = mid(r);
+      return { x, y, r: how ? 62 : 74, word, how, secret }; };
+    if (go.length === 1) return { ...code(go), secret }; if (go === 'type') return { how: 'key', x: 640, y: 420, r: 60, bot: Port.tap(st.w.ch[st.w.i]) };
+    const s = go === 'paper' || go === 'fresh' ? null : spots(st);
+    return go === 'paper' ? at(k.mode === 'all' ? OLD : BOX, T.one) : go === 'fresh' ? at(NEW, T.one) : go === 'hit' ? at(s.hit,
+      T.one) : go === 'spot' ? at(s.hole, T.one)
+      : at(s.word, T.two, 'double'); },
+    down: (st, e) => { const go = need(st), k = st.kit, b = st.b, all = k.mode === 'all', pad = all ? OLD : BOX;
+      if (all && on(e, NEW)) { if (go === 'V') return null;
+      if (go !== 'fresh') { S.note(st, ...top(NEW), T.cutFirst); return 'miss'; } b.spot = true; Hint.hit(); return null; }
+    if (!on(e, pad)) return S.near(e, 953, 276, 270, 330) ? null : 'miss'; if (go === 'paper') { b.on = true; Hint.hit(); return null;
+      } if (!moves(k) && go !== 'hit') return null;
+    const s = spots(st); if (go === 'hit') return on(e, s.hit) ? st.targets[0] : 'miss'; if (b.put) return null;
+    if (b.clip) { if (on(e, s.hole)) { b.spot = true; Hint.hit(); return null; } b.spot = false; return 'miss'; }
+    if (on(e, s.word)) { if (b.sel) return null; st.mark = e.x; if (S.tap(st, 'word')) { st.mark = null; b.sel = 'word'; Hint.hit(); } return null; }
+    // ลากคลุมเริ่มจากข้างคำได้
+    if (Math.abs(e.y - s.word[1] - 26) < 34 && Math.abs(e.x - s.word[0] - s.word[2] / 2) < s.word[2] / 2 + 70) { st.mark = e.x; b.sel = ''; return null; }
+    b.sel = ''; if (on(e, s.hole)) S.note(st, ...top(s.hole), T.cutFirst); return 'miss'; },
+    up: (st, e) => { const a = st.mark; st.mark = null; if (a === null || !e || !moves(st.kit)) return null;
+      const [x, , w] = spots(st).word, l = Math.min(a, e.x), r = Math.max(a, e.x);
+      if (l < x + w * 0.3 && r > x + w * 0.7) { st.tapped = null; st.b.sel = 'word'; Hint.hit(); } return null; },
+    key: (st, e) => { const go = need(st), b = st.b, k = st.kit; if (e.repeat) return null; if (go === 'type' && !e.mod) return S.typing(st, e, [500, 122,
+      270, 44]);
+      const m = /^Key([AXSFVC])$/.exec(e.code), key = m && m[1]; if (!key) return null; const no = (t) => { S.note(st, 500, 214, T[t]); return 'miss'; };
+      if (!e.mod) return go === 'hit' ? null : no('withCtrl');
+      if (key === 'S' && b.put !== true && k.mode === 'last') { b.saved = true; S.note(st, 500, 214, T.notYet); return null; }
+      if (key !== go) return /type|hit/.test(go) && key === 'F' ? null : no(lack(key, go));
+      if (key === 'S') { b.saved = true; return st.targets[0]; } if (key === 'F') b.find = true; if (key === 'A') b.sel = 'all';
+      if (key === 'X') { b.clip = b.sel; b.sel = ''; b.saved = false; b.spot = false; }
+      if (key === 'V') { b.put = true; if (k.mode !== 'last') return st.targets[0]; } Hint.hit(); return null; },
+    draw: (c, st) => { const k = st.kit, b = st.b; (k.mode === 'all' ? sheets : letter)(c, st, k, b); cards(c, st, b); },
+    front: (c, st) => { const play = st.phase === 'play', go = play ? need(st) : '', f = play && S.lit(st), one = f && go.length === 1;
+      if (go === 'type') { Port.board(c, st, true, st.w, false, false); return; }
+      Port.keys(c, st, play, one ? [go.toLowerCase(), 'Ctrl'] : [], 'en', one ? T.hold(go) : ''); } };
+  const top = (r) => [r[0] + r[2] / 2, r[1] - 4];
+
+  const letter = (c, st, k, b) => { const [x, y, w, h] = BOX, [word, pre, post] = k.line, lit = b.on || moves(k), s = spots(st);
+    S.card(c, 'letter', x, y, w, h, 'cream', (d) => { P(d, B(0, 0, w, 54, [16, 16, 0, 0]), '#cfe4f6', 0); U.text(d, T.file, 24, 38, 29, U.PLUM, 'left'); });
+    if (k.mode === 'find') { k.order.forEach((l, i) => { const [a, q] = cell(i), full = st.w.i >= st.w.ch.length && l[0] === word;
+      if (full) round(c, ...s.hit, '#ffd84a'); U.text(c, l[1] + l[0] + l[2], a, q, TXT, U.PLUM, 'left'); });
+    if (b.find) { P(c, B(516, 116, 276, 46, 10), '#fff', 3); U.text(c, T.find, 530, 149, 27, '#a8583c', 'left');
+      const t = word.slice(0, st.w.i), q = 530 + wide(T.find, 27) + 14;
+      U.text(c, word, q, 149, 30, 'rgba(107,47,60,.28)', 'left'); U.text(c, t, q, 149, 30, U.PLUM, 'left');
+        if (st.w.i < st.w.ch.length) Port.caret(c, st, q + (t ? wide(t, 30) : 0), 122, 34); }
+    return; }
+    U.text(c, b.saved ? T.saved : T.unsaved, x + w - 24, y + 37, 26, b.saved ? '#1f6b34' : '#a8583c', 'right');
+      if (b.saved) Port.tick(c, x + w - 48 - wide(T.saved, 26), y + 28, 0.8);
+    U.text(c, T.to(k.who), X0, ROW(0), PX, U.PLUM, 'left'); U.text(c, T.from, X0, ROW(3), PX, U.PLUM, 'left');
+    if (!moves(k)) { U.text(c, pre + word + post, X0, ROW(1), PX, U.PLUM, 'left'); U.text(c, T.play(k.toy), X0, ROW(2), PX, U.PLUM, 'left');
+      if (lit) Port.caret(c, st, X0 + wide(T.play(k.toy)) + 4, ROW(2) - 32, 42); return; }
+    const [hx, hy, hw, hh] = s.hole; U.text(c, pre, X0, ROW(1), PX, U.PLUM, 'left'); U.text(c, post, hx + hw + 6, ROW(1), PX, U.PLUM, 'left');
+    if (b.put) U.text(c, word, hx + hw / 2, ROW(1), PX, '#c9502c'); else { round(c, hx, hy, hw, hh, b.spot ? '#fff' : '#f0dfcf');
+      c.strokeStyle = b.spot ? '#ffb03a' : '#c9a07c';
+      c.lineWidth = 3; c.setLineDash([8, 7]); B(hx, hy, hw, hh, 8)(c); c.stroke(); c.setLineDash([]); if (b.spot) Port.caret(c, st, hx + 10, hy + 7, 38); }
+    if (!b.clip) { const [a, q, m, n] = s.word; if (b.sel) round(c, a, q, m, n, SEL); U.text(c, word, a + m / 2, ROW(2), PX, '#c9502c'); } };
+  // ย้ายทั้งหน้า: กระดาษเก่าไปกระดาษใหม่
+  const sheets = (c, st, k, b) => { const text = [T.to(k.who), k.line[1] + k.w, T.play(k.toy), T.from], page = (r, name, kind, full, hot, sel, live) => {
+    S.card(c, name, ...r, 'cream', (d) => {
+    P(d, B(0, 0, r[2], 54, [16, 16, 0, 0]), kind, 0); U.text(d, name, r[2] / 2, 38, 28); });
+    if (full) text.forEach((t, i) => { const m = Math.min(1, 250 / wide(t, 29)), px = 29 * m; if (sel) round(c, r[0] + 14, ROW(i) - 34, wide(t, px) + 14,
+      48, SEL);
+      U.text(c, t, r[0] + 21, ROW(i), px, U.PLUM, 'left'); });
+    if (live) Port.caret(c, st, r[0] + 21, ROW(0) - 30, 40); if (hot) S.ring(c, ...mid(r), r[2] + 10, r[3] + 10, '#ffb03a'); };
+  page(OLD, T.old, '#e6d6c4', !b.clip, b.on && !b.clip, b.sel === 'all'); page(NEW, T.nice, '#ffe08a', b.put, b.spot && !b.put, false, b.spot && !b.put); };
+  // การ์ดปุ่มลัด 5 ใบทางขวา ใบที่ต้องใช้สว่าง
+  const cards = (c, st, b) => { const f = st.phase === 'play' && S.lit(st), go = f ? need(st) : '';
+    [...T.keys, ['V', T.paste]].forEach(([key, t], i) => { const y = 112 + i * 67, hot = go === key;
+    S.card(c, 'key' + key + hot, 822, y, 262, 58, hot ? 'go' : 'nav', (d) => { P(d, B(12, 9, 42, 40, 8), '#fff', 3); U.text(d, key, 33, 39, 30);
+      U.text(d, t, 70, 39, 28, hot ? U.PLUM : '#ffe9a0', 'left'); });
+    if (key === 'V' && b.clip && !b.put) { const w = st.kit.mode === 'all' ? T.every : st.kit.w, m = Math.min(1, 120 / wide(w, 27));
+      P(c, B(946, y + 8, 128, 42, 8), '#fffaf0', 3);
+      U.text(c, w, 1010, y + 38, 27 * m, '#c9502c'); } }); };
+})();
+</script>
+<script>
+// หอดูดาว (sx) ดาว 1-3: ผ่าที่อยู่เว็บ ปุ่มลัดมือไว นามสกุลไฟล์  หน้าเลือกดาวอยู่ js/sky.js กติกาอยู่ js/sky-drop.js js/sky-keys.js
+(function () {
+  const Game = window.Game, Art = window.Art, D = Art.paperProps, S = Game.store;
+  const icon = (c, on) => { if (!on) c.globalAlpha *= 0.45; c.translate(0, 2); c.scale(0.62, 0.62); D.topicStar(2)(c); };
+  // ฮูกและวับ = [x, ลึก, ขนาด]  สองคน duo.js วาดวับให้เอง
+  const cast = (owl, wab) => (c, A, s) => { const m = s.fin || s.clear ? 'happy' : 'awake'; A.friend(c, 'owl', m, owl[2], owl[0], owl[1], s.hop(0));
+    if (!s.duo && wab) A.actor(c, 'wab', m === 'happy' ? m : 'normal', wab[2], wab[0], wab[1], s.hop(1)); };
+  const zone = (o) => ({ act: 'store', duo: 'store', ways: { main: { plan: S.plan, bare: true, kinds: 1, look: () => 0 } }, keep: true, props: [], icon,
+    each: true, ...o });
+  Object.assign(Game.stage.all.sx.zones, {
+    z1: zone({ layout: S.sky1, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) }),
+    z2: zone({ layout: S.sky2, cast: cast([120, 1.1, 130], [1150, 1.1, 88]) }),
+    z3: zone({ layout: S.sky3, cast: cast([132, 1.1, 140], [1156, 1.1, 92]) })
+  });
+})();
+</script>
+<script>
 // ภาพบัตรภารกิจ 9 ใบ (SVG 220x130 ใช้ภาพเดียวกันทั้งบนจอและบนกระดาษ) และโคมโหลแสงบอกเวลา
 (function () {
   const Art = window.Art, I = Art.deskIcons, T = window.Game.text.lesson;
@@ -12876,7 +13276,7 @@ window.Game.voices = {
     k.say); };
 
   // ---- เหลือ 7 นาที: ชวนในหน้าที่ไม่ได้กำลังเล่นอยู่เท่านั้น ครั้งเดียว
-  const FREE = /^(map|book|done|yard|yardDone|post|stamps|checked)$/;
+  const FREE = /^(map|book|done|yard|yardDone|post|stamps|checked|sky)$/;
   L.asking = () => !!document.querySelector('#ui .veil');
   L.tick = (ui, page) => { if (!Save.data.lesson) return; const e = ui.querySelector('.jar'); if (e) { if (L.on()) ink(e); else e.remove(); }
     if (!FREE.test(page) || !L.low() || Save.data.lesson.told || L.asking() || ui.firstElementChild !== seen
@@ -12995,7 +13395,7 @@ window.Game.voices = {
     T.two, two)}${W.names.map(([t, k], i) => `<div class="named n${
     i + 1}"><b>${t}</b>${K.html(k, 42)}</div>`).join('')}<div class="card goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
     <button class="btn go big" data-go="play:${n.sid}:${n.z}:main">${S.icon('play', 60)}${W.play}</button>${S.btn('map', W.every, 'map', 'allb')}</div>
-    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('soon', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
+    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('sky', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
     T.ask, '', 'hp wab')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
 
   H.map = () => { const n = M.next(), tile = (i) => { const on = n && n.i === i, ok = M.full(i);
@@ -13005,11 +13405,9 @@ window.Game.voices = {
         ok ? '✓' : i + 1}</i>${on ? `<em class="tag">${W.next}</em>` : ''}</div>`; };
   const group = ([t, k, l, c]) => `<div class="group ${c}" style="grid-column:span ${l.length}"><div class="hd">${K.html(k, 46)}<b>${t}</b></div><div
     class="in3">${l.map(tile).join('')}</div></div>`;
-  const spot = (s, go, c) => `<button class="spot ${c}" data-go="${go}"><span data-prop="${c}:104:126"></span><span><b>${s.n}</b><small>${
-    c === 'sky' ? W.building
-    : s.d}</small></span></button>`, [a, b, c] = T.specials;
+  const spot = (s, go, c) => `<button class="spot ${c}" data-go="${go}"><span data-prop="${c}:104:126"></span><span><b>${s.n}</b><small>${s.d}</small></span></button>`, [a, b, c] = T.specials;
   return `${S.bar('home', 'home', T.home)}<div class="hang card goal">${T.pick}</div><div class="town">${W.kinds.map(group).join('')}</div>
-    <div class="extra">${spot(a, 'post', 'post')}${spot(b, 'soon', 'sky')}${spot(c, 'ask', 'wab')}</div>
+    <div class="extra">${spot(a, 'post', 'post')}${spot(b, 'sky', 'sky')}${spot(c, 'ask', 'wab')}</div>
     <div class="foot">${S.btn('yard', W.yard, 'keys')}${S.btn('check', T.lesson.check)}${sum()}</div>`; };
 
   // หน้าจบโซน: เด็กเลือกเองว่าจะเก็บดาวเพิ่มหรือไปต่อ สองทางหน้าตาเท่ากัน  ไม่มีดาวให้เก็บแล้วจึงเหลือปุ่มใหญ่ปุ่มเดียว  a = { sid, z, st }
@@ -13369,7 +13767,7 @@ window.Game.voices = {
     C = Game.config,
     Desk = Game.desktop,
     G = Art.paperGuide, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, App = (Game.app = { page: '', ready: false }),
-    Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, Lesson = Game.lesson, Check = Game.check, News = Game.news,
+    Duo = Game.players, Sound = Game.sound, Post = Game.post, Ask = Game.ask, Sky = Game.sky, Lesson = Game.lesson, Check = Game.check, News = Game.news,
     ASK = /^(ask|answer|poster)$/; // ASK = หน้าของถามวับ ซ้อนอยู่บนหน้าเดิม
   const game = document.getElementById('game'), ui = document.getElementById('ui'), [cb, ct] = ['.base',
     '.top'].map((q) => game.querySelector(q).getContext('2d'));
@@ -13378,12 +13776,12 @@ window.Game.voices = {
     shown = 0;
   new ResizeObserver((e) => game.style.setProperty('--k', e[0].contentRect.width / 1280)).observe(game.parentNode);
 
-  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap',
+  const SET = { home: 'home', set: 'home', map: 'sqmap', book: 'sqmap', yard: 'sl', sum: 's9', post: 'sp', stamps: 'sp', card: 'sqmap', sky: 'sx',
     checked: 'sqmap', teach: 'home' }, playing = () => !!Stage.now &&
     ['play',
     'pause', 'done',
     'ask', 'answer', 'poster', 'swap', 'yardDone', 'news', 'set'].includes(App.page);
-  function show(name, a) { if (!/^(done|post|stamps)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now();
+  function show(name, a) { if (!/^(done|post|stamps|sky)$/.test(name)) Sound.hush(); App.page = name; arg = a; hover = 0; shown = performance.now();
     if (!ASK.test(name) && name !== 'pause' && !(name === 'set' && Stage.now)) back = []; // ตั้งค่าที่เปิดจากหน้าหยุด โซนยังค้างอยู่
     const over = ASK.test(name); game.classList.toggle('asking', over); // ถามวับเต็มจอ ซ่อนเป้าของโซนที่พักไว้
     if (Stage.now) { Scene.over = over ? null : Stage.now.over; Scene.stamp = 'หน้า' + name; }
@@ -13395,7 +13793,8 @@ window.Game.voices = {
     const key = SET[name]; if (Scene.name === key && !Stage.now && curtain > 0.9) { show(name, a); return; }
     behind(() => { leave(); dress(name); show(name, a); });
   }
-  const dress = (name) => { const post = SET[name] === 'sp'; if (post) { Scene.load('sp', Post.PROPS, 'post'); Scene.grow = 1; } else Scene.load(SET[name]);
+  const dress = (name) => { const post = SET[name] === 'sp'; if (post) { Scene.load('sp', Post.PROPS, 'post'); Scene.grow = 1; }
+    else if (name === 'sky') { Scene.load('sx', Sky.PROPS, 'sky'); Scene.grow = 1; } else Scene.load(SET[name]);
     if (name === 'yard') Scene.over = Game.practice.decor; Scene.dark = SET[name] === 'home' ? 0.8 : 0.35; };
   const quit = () => { if (Stage.now && Stage.now.close) Stage.now.close(); Stage.now = null; }, leave = () => { quit(); Ask.drop(); Ask.calm(); V.todo = [];
     V.warm = []; Scene.C = 0; };
@@ -13419,7 +13818,7 @@ window.Game.voices = {
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
     if (st.sid === 'sc') { GO.checked(Check.done(st)); return; }
     if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st);
-      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); App.finish(st); };
+      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); if (st.sid === 'sx') open('sky', { got: st.z }); else App.finish(st); };
 
   const GO = {
     home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, 
@@ -13462,6 +13861,9 @@ window.Game.voices = {
     post: () => open('post'), stamps: () => open('stamps'), town: () => GO.job(5), later: () => { Post.later(); show('post'); }, enough: () => open('map'),
     job: (no) => { if (!Post.has(+no)) { open('post'); return; } if (!Duo.count()) Duo.set(1); Post.begin(+no); play('sp', +no, true, 'main');
       then(() => Post.watch(Stage.now)); },
+    // หอดูดาว: star:3 เข้าดาว 3 เล่นค้างไว้ก็เล่นต่อ
+    sky: () => open('sky'), star: (n) => { if (Sky.has(+n)) { GO.play('sx', +n, 'main'); return; } if (App.page !== 'sky') open('sky');
+      then(() => S.say(ui, T.soon)); },
     // เปลี่ยนจำนวนคนได้ทุกเมื่อ ด่านไม่เริ่มใหม่
     mode: (n) => { Duo.set(+n); if (App.page === 'pause') { back = []; show('play'); }
       else show(App.page, arg); if (App.page !== 'home' && (!Stage.now || !Stage.now.desk)) S.say(ui, +n === 2 ? T.nowTwo : T.nowOne); },
@@ -13489,9 +13891,10 @@ window.Game.voices = {
     // #q21 เปิดทับหน้าเดิม โซนที่เล่นอยู่ไม่หาย แล้วลบเลขออกจากที่อยู่ เปิดลิงก์เดิมซ้ำได้
     if (l.to === 'ask') { try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ข้าม */ }
       if (!App.page) open('map'); then(() => { GO.ask(l.no); if (!Ask.get(l.no)) S.say(ui, T.askUi.none(l.no)); }); return;
-        } if (/play|post/.test(l.to) || l.mode === 2) Duo.set(l.mode);
+        } if (/play|post|sky/.test(l.to) || l.mode === 2) Duo.set(l.mode);
     if (l.to === 'yard') { if (l.mode === 2) Duo.set(2); GO.yard(l.kind); return; } if (l.to === 'post') { if (l.no === 6) GO.stamps();
-      else if (l.no) GO.job(l.no); else GO.post(); } else if (l.to === 'play') play(l.sid, l.z, false, l.way);
+      else if (l.no) GO.job(l.no); else GO.post(); } else if (l.to === 'sky') { if (l.no) GO.star(l.no); else GO.sky(); }
+      else if (l.to === 'play') play(l.sid, l.z, false, l.way);
       else if (l.to === 'book') GO.book(l.sid, l.z); else open(l.to === 'sum' ? 'sum' : 'map');
   }
 
@@ -13551,6 +13954,7 @@ window.Game.voices = {
       st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
+    if (App.page === 'sky' && Scene.open > 0.9) Sky.decor(ct, clock);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];
     const card = live && st.above && /^(pause|swap|done|news|set)$/.test(App.page); Scene.still = card ? st.above : null;
     Scene.draw(cb, dt); if (live && st.above && !card && !ASK.test(App.page)) st.above(ct);

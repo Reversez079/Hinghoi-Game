@@ -2,7 +2,7 @@
 (function () {
   const T = window.Game.text;
   T.menu = {
-    play: 'เล่นเลย', next: 'ต่อไป', stage: (n, t) => `ด่าน ${n} ${t}`, train: (t) => `ฝึก${t}`, yard: 'ลานซ้อมพิมพ์', building: 'กำลังสร้าง', ok: 'จบแล้ว',
+    play: 'เล่นเลย', next: 'ต่อไป', stage: (n, t) => `ด่าน ${n} ${t}`, train: (t) => `ฝึก${t}`, yard: 'ลานซ้อมพิมพ์', ok: 'จบแล้ว',
     by: 'พัฒนาโดย', maker: 'KruPonlawat',
     // หมวดในหน้าเลือกด่าน [ชื่อ, ภาพทักษะ, ด่านไหนบ้าง, ชื่อสีใน css/menu.css]
     kinds: [['เมาส์', 'm:left', [0, 1, 2], 'mouse'], ['แป้นพิมพ์', 'keys', [3], 'keys'], ['โปรแกรม ไฟล์', 'folder', [4, 5], 'file'],
