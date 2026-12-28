@@ -120,6 +120,21 @@
       else say(c, t || T.fresh, 115, 154, 24, '#fff',
       'center'); if (n !== 1) return; c.save(); c.shadowColor = 'rgba(30,10,60,.35)'; c.shadowBlur = 10; box(c, 180, 48, 208, 188, 10, '#fff'); c.restore();
   T.menu.forEach((m, i) => say(c, m, 200, 86 + i * 44)); });
+  // ลบไฟล์ด้วยเมนูคลิกขวา
+  N.del1 = screen(null, [['right', 60, 40, 110, 130], ['left', 186, 142, 196, 42]], (c, n) => { desk(c); if (n > 1) return;
+    if (n) box(c, 60, 40, 110, 130, 10, 'rgba(255,255,255,.4)'); draw(c, 'note', 78, 44, 74); say(c, T.file, 115, 154, 24, '#fff', 'center'); if (!n) return;
+    c.save(); c.shadowColor = 'rgba(30,10,60,.35)'; c.shadowBlur = 10; box(c, 180, 48, 208, 188, 10, '#fff'); c.restore();
+    T.menu.forEach((m, i) => say(c, m, 200, 86 + i * 44)); });
+  // ลากคลุมข้อความ: เริ่มหน้าตัวแรก ลากจนสุดคำ
+  N.mark1 = screen([70, 48, 'D'], rep(['drag', 80, 108, 170, 60], 2), (c, n) => { desk(c, 1); win(c, 60, 20, 440, 214);
+    [0, 1].forEach((i) => box(c, 270 - i * 180, 132 + i * 76, 190 + i * 140, 13, 7, '#e3e6f0'));
+    c.font = "600 34px 'Noto Sans Thai Looped'"; const w = c.measureText(T.mark).width; if (n) box(c, 90, 112, w + 8, 52, 2, '#8ab8f5');
+    say(c, T.mark, 94, 150, 34); if (n > 1) return; line(c, RED, 6, [94, 188], [94 + w, 188]); fill(c, RED, [96 + w, 176], [118 + w, 188], [96 + w, 200]); });
+  // ป้ายหลอกที่ปิดไม่ได้
+  N.adult1 = screen([148, 246, 'R'], [['left', 366, 208, 184, 50]], (c, n) => { desk(c, 1); if (!n) { box(c, 70, 24, 330, 150, 12, '#3a1016');
+    box(c, 70, 24, 330, 40, [12, 12, 0, 0], '#e2493b'); line(c, '#fff', 4, [372, 36], [386, 52]); line(c, '#fff', 4, [386, 36], [372, 52]);
+    say(c, T.scam, 235, 120, 28, '#ffb0a0', 'center'); } box(c, 366, 208, 184, 50, 12, n ? '#2f8a5a' : '#2f6a8a');
+  say(c, n ? '✓' : T.call, 458, 242, 25, '#fff6dc', 'center'); });
   const icon = (n, tag, word, open) => screen(tag, [['double', 210, 60, 140, 130]], (c, k) => { desk(c); if (k) { open(c); return; } draw(c, n, 232, 58, 96);
     say(c, word, 280, 182, 26, '#fff', 'center'); });
   N.folder1 = icon('folder', [-20, 92, 'R'], T.folder, (c) => { win(c, 60, 20, 440, 214); say(c, T.folder, 82, 52);

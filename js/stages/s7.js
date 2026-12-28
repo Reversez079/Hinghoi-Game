@@ -54,7 +54,13 @@
       url = Web.url(site, i === 3 ? pages[set % 3] : ''), at = () => Desk.web.now(), say = (t) => Game.screens.say(document.getElementById('ui'), t),
       field = (w) => (byUrl || w.kind !== 'new' ? 'addr' : 'box'), listed = (w) => !byUrl && w.kind === 'find' && Web.find(w.q).some((r) => r[1] === url);
     const now = () => { const w = at(); return !w ? app : w.app + ':' + (listed(w) ? 'r:' + url : field(w)); };
-    const t = { at: (byUrl ? 'u:' : 'r:') + url, now, how: () => (at() ? 'left' : 'double'),
+    // ป้ายทีละขั้น: เปิดเบราว์เซอร์ คลิกช่อง พิมพ์ กด Enter (และเปิดผลที่ใช่)
+    const text = byUrl ? url : name, typed = (w) => (field(w) === 'box' ? w.box : w.addr).trim().toLowerCase() === text, plan = [{ k: 'open', pic: app,
+      say: W.open }, { k: byUrl ? 'bar' : 'box', pic: byUrl ? 'addr' : 'find', say: byUrl ? W.bar : W.box }, { k: 'type', pic: 'key:' + text[0],
+        say: W.type(text), word: text }, { k: 'enter', pic: 'key:Enter', say: W.enter, word: text, enter: true, card: 'enter' }, ...(byUrl ? [] : [{ k: 'link',
+          pic: 'link', say: W.pick(name) }])], on = () => { const w = at(); return !w ? 0 : listed(w) ? 4 : typed(w) && (w.kind === 'new' || w.on) ? 3
+          : w.on === field(w) ? 2 : 1; };
+    const t = { at: (byUrl ? 'u:' : 'r:') + url, now, plan, on, goal: W.own[+byUrl](text), how: () => (at() ? 'left' : 'double'),
       ask: () => { const w = at(); return !w ? (byUrl ? W.open : W.find(name)) : byUrl ? W.url(url) : listed(w) ? W.pick(name) : W.seek(name); },
       ok: (e) => { if (e.do === 'search') { if (byUrl) return false; return e.n && Web.find(e.text).some((r) => r[1] === url) ? 'step' : false; }
         if (e.do !== 'go' || e.by === 'back') return null; if (e.url !== url) return false; if (!byUrl || e.by === 'addr') return true; say(W.top);

@@ -142,8 +142,9 @@
   const near = (got, want) => { const s = got.trim();
     return s.length >= want.length - 1 && s.length <= want.length + 1 && (want.includes(s) || s.includes(want)); };
   // ยังไม่ได้เปิดรายการซื้อ ก็ต้องดับเบิลคลิกเปิดเองก่อน ข้อสุดท้ายจึงปิดหน้าต่าง
-  const sweep = (p, i) => { const s = p.note[p.line[i]][1], open = () => !!Desk.at(s), t = { pic: 'note', at: s, now: () => (open() ? s : J.note),
-    ask: () => (open() ? J.mark(s) : J.open(J.note)), how: () => (open() ? 'hold' : 'double'), to: () => (open() ? 'end' : null),
+  const sweep = (p, i) => { const s = p.note[p.line[i]][1], open = () => !!Desk.at(s), t = { at: s, now: () => (open() ? s : J.note),
+    plan: [{ k: 'open', pic: 'note', say: J.open(J.note) }, { k: 'mark', pic: 'sweep', say: J.mark(s), card: 'mark1' }], on: () => (open() ? 1 : 0),
+    goal: J.mark(s), ask: () => (open() ? J.mark(s) : J.open(J.note)), how: () => (open() ? 'hold' : 'double'), to: () => (open() ? 'end' : null),
     begin: () => { pull(p, 3).begin(); Desk.notes[J.note] = p.note.map((v) => v[1]); },
     ok: (e) => { if (e.do === 'select') return near(e.text, s);
       return e.do !== 'open' || !e.id ? null : e.id === J.note ? 'step' : false; },

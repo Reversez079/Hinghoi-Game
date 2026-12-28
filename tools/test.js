@@ -94,11 +94,16 @@ async function hintStill() { // บินผ่านไข่ไม่ฟัก
   await until(p, () => window.Game.stage.now.targets[0].fill > 0.2); await p.mouse.move(t.x - 250, t.y); await p.waitForTimeout(150); const a = await fill();
   await p.waitForTimeout(300); need(a > 0.2 && a < 1 && await fill() === a, 'ขยับออกแล้ววงแหวนต้องค้างไว้ ' + a); clean(p);
 }
-async function hintDesk() { // คลิกผิดไอคอนถูกมีกรอบสว่าง คลิกขวาไม่นับ หน้าต่างและเมนูเริ่มใช้ได้
+async function hintDesk() { // ข้อแรกชี้ให้เลย รอบลองเองพลาดสองครั้งจึงขอคำใบ้ได้ คลิกขวาไม่นับ หน้าต่างและเมนูเริ่มใช้ได้
   const p = await open({ hash: '#s1z4' }); await onPage(p, 'play'); await until(p, () => window.Game.stage.now.bot());
   const lit = () => { const e = document.querySelector('#desk .lit'); return e && e.dataset.id === window.Game.stage.now.targets[0].at; };
-  await DO.right(p, { x: 700, y: 300 }); await p.waitForTimeout(80); need(!await p.evaluate(lit), 'คลิกขวาไม่ควรนับว่าพลาด');
-  await DO.click(p, { x: 700, y: 300 }); await until(p, lit, 0, 5000).catch(() => need(false, 'คลิกผิดแล้วไอคอนที่ถูกต้องมีกรอบสว่าง'));
+  await until(p, lit, 0, 5000).catch(() => need(false, 'ข้อที่สอนต้องชี้ไอคอนที่ถูกตั้งแต่ต้น'));
+  await p.evaluate(() => { const G = window.Game; G.save.data.stars.s1z4 = ['main']; G.app.go('home'); G.app.go('play:s1:4'); }); await onPage(p, 'play');
+  await until(p, () => window.Game.stage.now.bot()); const miss = () => p.evaluate(() => window.Game.hint.state().miss);
+  await DO.right(p, { x: 700, y: 300 }); await p.waitForTimeout(80); need(await miss() === 0, 'คลิกขวาไม่ควรนับว่าพลาด');
+  for (let i = 0; i < 2; i++) await DO.click(p, { x: 700, y: 300 }); need(!await p.evaluate(lit), 'ลองเอง พลาดแล้วยังไม่ชี้จนกว่าจะขอ');
+  await p.waitForSelector('.help:not([hidden])', { timeout: 5000 }); await press(p, 'clue');
+  await until(p, lit, 0, 5000).catch(() => need(false, 'ขอคำใบ้แล้วไอคอนที่ถูกต้องมีกรอบสว่าง'));
   await p.evaluate(() => window.Game.desktop.run('note'));
   await until(p, () => document.activeElement.matches('#desk textarea')); await p.keyboard.type('a b แมว');
   need(await p.inputValue('#desk textarea') === 'a b แมว', 'พิมพ์ในบันทึกต้องได้'); await p.keyboard.press('Escape'); await onPage(p, 'pause',
@@ -491,6 +496,7 @@ const SUITES = {
   post: () => require('./test-post.js')({ open, onPage, until, press, clean, need, DO, bot }), // งาน วงรอบ และเมืองของไปรษณีย์
   sign: () => require('./test-sign.js')({ open, onPage, until, press, clean, need, DO, bot }), // ทำพลาดในด่าน 9 และใบสรุป
   ...require('./test-news.js')({ open, onPage, until, press, clean, need, DO }), // การ์ดของใหม่
+  ...require('./test-teach.js')({ open, onPage, until, press, clean, need, DO }), // สอนจอจริงทีละขั้น และข้อลองเอง
   lesson: () => require('./test-lesson.js')({ open, onPage, until, press, clean, need, DO, bot }), // โคมบอกเวลา บัตรภารกิจ เช็กฝีมือ ใบพิมพ์
   // เครื่องช้าลง 4 เท่ายังเล่นจบ ที่ความเร็วจริงของเกม วัดท่าละโซน
   async slow() {

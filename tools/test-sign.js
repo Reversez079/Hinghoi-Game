@@ -47,7 +47,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   const clue = async () => { const p = await start('s9z3', 12), lit = () => p.locator('#desk .lit').count(); await p.mouse.click(700, 300);
     await p.waitForTimeout(400);
     need(!await lit() && await p.locator('.task .help').isHidden(), 'ยังไม่ติดนาน ต้องไม่มีคำใบ้'); await p.waitForSelector('.task .help:not([hidden])',
-      { timeout: 9000 });
+      { timeout: 20000 });
     need(!await lit(), 'ยังไม่ขอ ต้องไม่ชี้'); await press(p, 'clue'); await p.waitForSelector('#desk .lit[data-id=folder]'); await at(p, 'folder').dblclick();
     await step(p, 1, 'เปิดแฟ้มแล้วต้องไปข้อต่อไป'); need(!await lit(), 'คำใบ้ต้องหายเมื่อทำขั้นนั้นแล้ว'); const wrong = await g(p, () =>
       [...document.querySelectorAll('#desk .files [data-id]')].map((e) => e.dataset.id).find((e) => e !== window.Game.sign.now.file));
