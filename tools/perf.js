@@ -9,7 +9,7 @@ const STEPS = [['map', 'map'], ['book:s1', 'book'], ['play:s1:1', 'play'], ['boo
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } }), c = await p.context().newCDPSession(p);
   await c.send('Emulation.setCPUThrottlingRate', { rate }); await p.goto('file://' + file); await p.waitForFunction(() => window.Game.app.page === 'home', null,
-    { timeout: 60000 });
+    { timeout: 60000 }); await p.evaluate(() => { if (window.Game.config.news) window.Game.config.news.on = false; }); // การ์ดของใหม่ไม่ขวางหน้าเล่น
   await p.mouse.move(500, 300);
   await p.evaluate(() => { window.gaps = []; let last = performance.now(); const f = (t) => { const n = performance.now(); window.gaps.push(n - last); last = n;
     requestAnimationFrame(f); }; requestAnimationFrame(f); });
