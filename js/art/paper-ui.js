@@ -37,6 +37,10 @@
 
   const ICON = {
     home: (c, k) => { P(c, Y([[-25, -1], [0, -25], [25, -1], [18, 4], [18, 24], [-18, 24], [-18, 4]]), k, 3); c.clearRect(-6, 6, 12, 18); },
+    full: (c, k) => { c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = k; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      c.beginPath(); c.moveTo(x * 21, y * 9); c.lineTo(x * 21, y * 21); c.lineTo(x * 9, y * 21); c.stroke(); } },
+    small: (c, k) => { c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = k; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      c.beginPath(); c.moveTo(x * 8, y * 22); c.lineTo(x * 8, y * 8); c.lineTo(x * 22, y * 8); c.stroke(); } },
     map: (c, k) => { for (const [x, y] of [[-22, -22], [3, -22], [-22, 3], [3, 3]]) P(c, B(x, y, 19, 19, 4), k, 3); },
     gear: (c, k) => { const p = []; for (let i = 0; i < 32; i++) { const a = (i / 32) * 6.283, q = i % 4 < 2 ? 25 : 18; p.push([Math.cos(a) * q,
       Math.sin(a) * q]); } P(c, Y(p), k, 3); c.globalCompositeOperation = 'destination-out'; O(0, 0, 8)(c); c.fill(); },

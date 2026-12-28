@@ -5,6 +5,9 @@
   // เลือกโซนและแบบฝึก: ซ้ายคือโซน ขวาคือการ์ดของโซนที่เลือก กดแบบไหนก่อนก็ได้ เกมไม่ชี้นำ  หน้านี้คือหน้าจบด้วย (st = โซนที่เพิ่งเล่นจบ)
   const star = (id, w) => { const on = (Game.save.data.stars[id] || []).includes(w);
     return `<i data-star="${+on}"${on ? ` role="img" aria-label="${T.stars}"` : ''}></i>`; };
+  // ชื่อของแบบฝึกบนการ์ด
+  M.way = (sid, z, w) => { const d = Game.stage.zone(sid, z); return d.names ? d.names[w] : d.desk ? T.stages.find((s) => s.id === sid).z[z - 1]
+    : w === 'main' ? T.pickWay.main : T.ways[w]; };
   H.book = ({ sid, z }) => {
     const i = T.stages.findIndex((s) => s.id === sid), s = T.stages[i], id = `${sid}z${z}`, def = Game.stage.zone(sid, z), two = Game.players.two(),
       P = T.pickWay;
@@ -14,8 +17,7 @@
     const real = def && def.desk, named = def && def.names, // names = ชื่อการ์ดของแต่ละแบบ (ด่าน 9)
       card = (w, k) => `<button class="btn go way" data-go="play:${sid}:${z}:${w}">
       <span class="pic" data-way="${id}:${w}"></span><small>${real
-        && !named ? P.real : P.no(k + 1)}</small><b>${named ? named[w] : real ? s.z[z - 1] : w === 'main' ? P.main
-      : T.ways[w]}</b>${star(id, w)}</button>`;
+        && !named ? P.real : P.no(k + 1)}</small><b>${M.way(sid, z, w)}</b>${star(id, w)}</button>`;
     const seat = (n, t) => `<button class="btn${two === (n === 2) ? ' go' : ''}" data-go="mode:${n}" aria-pressed="${two === (n === 2)}" aria-label="${t}"
       ><span data-duo="${n}"></span><span class="t">${t}</span></button>`;
     return `${S.bar('map', 'map', T.back)}<div class="hang card goal">${T.menu.stage(i + 1, s.n)}</div>

@@ -6,6 +6,11 @@
   S.btn = (go, label, ic, cls) => `<button class="btn ${cls || ''}" data-go="${go}">${ic ? icon(ic, 38) : ''}${label}</button>`;
   S.sq = (go, ic, label, cls) => `<button class="btn nav sq ${cls}" data-go="${go}" aria-label="${label}" title="${label}">${ic === '?'
     ? '<b class="q">?</b>' : icon(ic, 42, '#f4fffb')}</button>`;
+  // เต็มจอ: เกมใหญ่ขึ้นเมื่อแถบเบราว์เซอร์กินที่ (ห้องคอมเหลือสูง 591 จาก 720)  ฝังอยู่ในหน้าที่ไม่ให้ใช้ก็ไม่มีปุ่ม
+  S.full = () => (document.fullscreenEnabled ? S.sq('full', document.fullscreenElement ? 'small' : 'full', T.menu.full[+!!document.fullscreenElement], 'tl') : '');
+  // ปุ่มฟังคำสั่งซ้ำบนป้าย มีเฉพาะโซนที่มีเสียงพูด
+  S.hear = () => (Game.sound.line(Game.stage.now) ? `<button class="spk" data-go="hear" aria-label="${T.menu.hear}" title="${T.menu.hear}">${
+    icon('sound', 38)}</button>` : '');
   S.sound = () => S.sq('sound', Game.save.data.opt.sound ? 'sound' : 'mute', T.soundBtn, 'tr');
   // แถบบน: ปุ่มซ้าย ปุ่มถามวับ และปุ่มเสียง อยู่ที่เดิมทุกจอ
   S.bar = (go, ic, label) => S.sq(go, ic, label, 'tl') + S.sq('ask', '?', T.ask, 'tl two') + S.sound();
@@ -13,10 +18,10 @@
 
   // งานของไปรษณีย์หยุดได้ทันทีทุกหน้า และข้ามข้อเช็กฝีมือได้
   const enough = () => { const id = Game.stage.now.sid; return id === 'sp' ? Game.post.enough() : id === 'sc' ? Game.check.skip() : ''; };
-  H.play = () => `${S.bar('pause', 'pause', T.pause)}${enough()}<div class="hang card goal"><span class="say"></span><span class="lamps"></span></div>
+  H.play = () => `${S.bar('pause', 'pause', T.pause)}${enough()}<div class="hang card goal">${S.hear()}<span class="say"></span><span class="lamps"></span></div>
     <div class="card low" hidden></div>`;
   // โซนจอจริง: แถบคำสั่งด้านบน ปุ่มพักกับถามวับอยู่ขวาบน ข้างล่างคือจอคอมจำลองทั้งจอ
-  H.desk = () => `<div class="task"><span class="role" hidden></span><span class="say" aria-live="polite"></span>
+  H.desk = () => `<div class="task"><span class="role" hidden></span>${S.hear()}<span class="say" aria-live="polite"></span>
     <span class="pic" role="img"></span><button class="btn go help" data-go="clue" hidden>${T.sign.clue}</button><span class="got"></span>
     ${enough()}${S.sq('pause', 'pause', T.pause, '')}${S.sq('ask', '?', T.ask, '')}</div>`;
   // รอบลองของถามวับ (sq) พักแล้วกลับไปโซนเดิมได้เลย
@@ -94,7 +99,8 @@
   const copy = (src) => { const v = document.createElement('canvas'); v.width = src.width; v.height = src.height; v.getContext('2d').drawImage(src, 0, 0);
     return v; };
   S.show = (ui, name, arg) => {
-    ui.innerHTML = `<section class="scr" data-name="${name}">${
+    const same = ui.firstElementChild && ui.firstElementChild.dataset.name === name && !/^(news|done)$/.test(name); // วาดหน้าเดิมใหม่ ไม่เล่นท่าเปิดหน้าซ้ำ
+    ui.innerHTML = `<section class="scr${same ? ' still' : ''}" data-name="${name}">${
       H[name !== 'play' ? name : Game.stage.now.screen || (Game.stage.now.desk ? 'desk' : name)](arg)}</section>`;
     const all = (q, fn) => ui.querySelectorAll(q).forEach(fn);
     icons(ui); all('[data-star]', (e) => e.append(U.star(+e.dataset.star, 44)));

@@ -49,12 +49,12 @@
       show('play'); Sound.zone(Stage.now); rehearse(Stage.now); });
   }
   const newer = (k, view) => { News.open(k, view); show('news'); };
+  App.finish = (st) => show('done', { sid: st.sid, z: st.z, st });
   App.yard = (st) => show('yardDone', st); // จบรอบในลานซ้อม
   App.done = (st) => { if (Ask.on) { show('answer', st.z); return; }
     if (st.sid === 'sc') { GO.checked(Check.done(st)); return; }
     if (st.sid === 'sp') { const got = Post.done(st); Duo.done(st);
-      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); show('done',
-      { sid: st.sid, z: st.z, st }); };
+      open(got.big ? 'stamps' : 'post', { got }); then(() => Sound.fx('stamp', 0, 0.5)); return; } Duo.done(st); App.finish(st); };
 
   const GO = {
     home: () => open('home'), map: (m) => { if (m) Duo.set(+m); open('map'); }, 
@@ -103,14 +103,19 @@
     turn: () => { Duo.turn(); show(App.page, arg); }, 
     ready: (side) => { if (App.page !== 'swap') return; if (Duo.confirm(side)) show('play'); else Duo.show(ui); }, soon: () => S.say(ui, T.soon),
     fresh: () => { Game.save.clear(); Game.sign.clear(); News.drop(); show('home'); S.say(ui, T.cleared); },
+    hear: () => { const was = Game.save.data.opt.sound; Sound.hear(Stage.now); if (!was) knob(); },
+    full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
-      } const b = ui.querySelector('.tr');
-      if (b) { b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'), v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c);
-        v.style.width = v.style.height = '42px'; e.append(v); } },
+      } knob(); },
     opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); if (k === 'mouse') aim(); } show('set', arg);
       if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); },
     vol: (k, v) => { Sound.level(k, +v); show('set', arg); Sound.sample(k); }, tryout: () => { Sound.level(); show('set', arg); Sound.sample(); }
   };
+  // วาดปุ่มลำโพงมุมขวาบนใหม่ปุ่มเดียว
+  const knob = () => { const b = ui.querySelector('.tr'); if (!b) return; b.outerHTML = S.sound(); const e = ui.querySelector('.tr [data-icon]'),
+    v = Art.paperUI.icon(e.dataset.icon, 42, e.dataset.c); v.style.width = v.style.height = '42px'; e.append(v); };
+  // กด Esc ตอนเต็มจอ เบราว์เซอร์ออกจากเต็มจอโดยไม่ส่งปุ่มมาให้ จึงพักเกมให้เหมือนกด Esc ปกติ
+  document.addEventListener('fullscreenchange', () => { if (App.page === 'home') show('home'); else if (App.page === 'play' && !document.fullscreenElement) GO.pause(); });
   App.go = (to) => { const [n, ...a] = to.split(':'); GO[n](...a); };
   function follow() { // ลิงก์ตรงจุด
     const l = Game.map.link(location.hash); if (!l) { if (!App.page) open('home'); return; }
@@ -175,7 +180,8 @@
       ASK.test(App.page),
       // มีการ์ดเต็มจอ ไม่วาดตัวละครทับ
       acting = live && Scene.open > 0.9 && App.page !== 'pause' && !cards; if (live) st.onTop = acting;
-    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { st.update(dt); if (st.fresh &&
+    if (live && !busy && (App.page === 'play' || App.page === 'done' || App.page === 'yardDone')) { if (st.wait && App.page === 'play' && Sound.hold(st, dt)) st.wait += dt; // พูดคำสั่งให้จบก่อน
+      st.update(dt); if (st.fresh &&
       App.page === 'play') { st.fresh = false; S.count(ui, st); } }
     if (App.page === 'post' && Scene.open > 0.9) Post.decor(ct);
     if (App.page === 'home') home(clock); else if (!live) Scene.spots = [];

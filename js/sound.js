@@ -65,10 +65,17 @@
       S.heard['พูด ' + id] = (S.heard['พูด ' + id] || 0) + 1; syn.music.gain.setTargetAtTime(vol('music') * N().duck, ctx.currentTime + (wait || 0), 0.1);
       me.src.onended = () => { me.st = null; hush(); S.heard['พูดจบ ' + id] = (S.heard['พูดจบ ' + id] || 0) + 1; }; }).catch(() => { if (talk === me) talk = null; }); };
   // เริ่มโซน: พูดคำสั่งเดียวกับที่อยู่บนป้าย
-  S.zone = (st) => { const own = st.way && st.way !== 'main' && (Game.text.play[st.id] || {})[st.way];
-    const id = own ? `${st.id}-${st.way}` : st.id; owed = null; if (!S.has(id)) return; if (!vol('voice') || !ready()) { owed = st; return; }
-    S.say(id, 0.8); if (talk) talk.st = st; };
-  const again = (st, page) => { if (st !== owed || st.phase !== 'play' || st.n > 0) owed = null; else if (page === 'play' && vol('voice')) S.zone(st); };
+  S.line = (st) => { if (!st || !st.id) return ''; const own = st.way && st.way !== 'main' && (Game.text.play[st.id] || {})[st.way],
+    id = own ? `${st.id}-${st.way}` : st.id; return S.has(id) ? id : ''; };
+  S.zone = (st, wait) => { const id = S.line(st); owed = null; if (!id) return; if (!vol('voice') || !ready()) { owed = st; return; }
+    S.say(id, wait === undefined ? 0.8 : wait); if (talk) talk.st = st; owed = null; };
+  // ปุ่มลำโพงบนป้าย: ปิดเสียงอยู่ก็เปิดให้
+  S.hear = (st) => { if (!Save.data.opt.voice) Save.data.opt.voice = 3; Save.data.opt.sound = 1; Save.write(); S.zone(st, 0); };
+  // ทำเสร็จก่อนพูดจบ: รอให้พูดจบก่อนเปลี่ยนฉาก แต่ไม่เกิน hold วินาทีต่อหนึ่งครั้งที่พูด  app.js ถามทุกเฟรม
+  S.hold = (st, dt) => { if (!talk || talk.st !== st || talk.off || !/^(clear|end)$/.test(st.phase)) return false; talk.held = (talk.held || 0) + dt;
+    return talk.held < N().hold; };
+  const again = (st, page) => { if (st !== owed || st.phase === 'over') owed = null; else if (page === 'play' && vol('voice')) S.zone(st, 0.4); };
+  const mark = () => { const b = document.querySelector('.spk'); if (b) b.classList.toggle('on', !!(talk && talk.st && talk.src)); };
   S.hush = () => hush();
   // หน้าตั้งค่า: ปรับระดับ (ปรับแล้วเปิดเสียงให้เลย) และให้ฟังตัวอย่าง  k = music fx voice ไม่ใส่ = ลองฟังทุกอย่าง
   S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); o.sound = 1; Save.write();
@@ -76,7 +83,7 @@
   S.sample = (k) => { if (k !== 'music' && k !== 'voice') S.fx('word'); if (!k || k === 'voice') S.say('s1z1', k ? 0 : 0.5); };
 
   // app.js เรียกทุกเฟรม
-  S.tick = (st, page) => { watch(st, page); if (ready()) { if (owed) again(st, page); if (ctx.state === 'running') music(mood(st, page)); return; }
+  S.tick = (st, page) => { watch(st, page); mark(); if (ready()) { if (owed) again(st, page); if (ctx.state === 'running') music(mood(st, page)); return; }
     if (ctx && !on() && ctx.state === 'running') { hush(); stop(); S.mode = ''; ctx.suspend(); } };
   window.addEventListener('input', () => S.fx('desk')); // พิมพ์ในช่องของจอคอมจำลอง เคาะเบา ๆ ไม่บอกว่าถูกหรือผิด
   document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) ctx.suspend(); }); // กลับมาแล้ว tick เปิดต่อที่เดิม

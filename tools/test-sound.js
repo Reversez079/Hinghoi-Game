@@ -60,7 +60,15 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     need((await get(p))['พูดจบ s1z1'] === 1, 'หลังการ์ดสอนต้องพูดคำสั่งจนจบ ' + JSON.stringify(await get(p))); await bye(p);
     const q = await loud('#s3z1', 1); await until(q, () => window.Game.sound.heard['พูด s3z1']); await q.keyboard.press('Escape'); await onPage(q, 'pause');
     await press(q, 'resume'); await until(q, () => window.Game.sound.heard['พูดจบ s3z1'], null, 15000).catch(() => need(false, 'พักแล้วเล่นต่อต้องพูดใหม่')); await bye(q); };
+  // เล่นเร็วเท่าบอต เปิดเกมใหม่ มีการ์ดของใหม่คั่น: คำสั่งพูดต้องจบก่อนถึงหน้าจบโซน และปุ่มบนป้ายพูดซ้ำได้
+  const whole = async (id) => { const p = await open({ hash: '#' + id, speed: 1, init: spy, news: true }); await p.evaluate(() => { window.Game.save.data.opt.sound = 1; });
+    await p.keyboard.press('Shift'); const stop = Date.now() + 45000; let s; do { s = await p.evaluate((id) => { const G = window.Game, st = G.stage.now, h = G.sound.heard;
+        return { pg: G.app.page, end: h['พูดจบ ' + id], acts: G.app.page === 'news' ? G.news.bot() : G.app.page === 'play' && st && st.bot && !st.wait ? st.bot() : null }; }, id);
+      if (s.acts) for (const a of [].concat(s.acts)) await DO[a.do](p, a).catch(() => 0); await p.waitForTimeout(60); } while (!s.end && s.pg !== 'done' && Date.now() < stop);
+    need(s.end, id + ' คำสั่งพูดไม่จบ ' + JSON.stringify(await get(p))); if (id === 's1z3') { await until(p, () => window.Game.app.page === 'play'); await press(p, 'hear');
+      await until(p, () => window.Game.sound.heard['พูดจบ s1z3'] > 1, null, 9000).catch(() => need(false, 'ปุ่มบนป้ายต้องพูดซ้ำ')); } await bye(p); };
   await Promise.all([off(), zone(), type(), hand(), desk(), voice(), kept()]);
   try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'voice.js'), '--check'], { stdio: 'pipe' }); }
   catch (e) { need(false, String(e.stderr || e)); }
+  const Q = ['s1z1', 's1z3', 's2z1', 's2z4', 's5z2', 's6z4']; await Promise.all([0, 1, 2].map(async (i) => { await whole(Q[i]); await whole(Q[i + 3]); }));
 };
