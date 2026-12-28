@@ -56,22 +56,25 @@
   const q = (s) => document.querySelector('#ui ' + s), step = () => P[now.k].steps[now.i];
   // วาดภาพ กรอบที่ต้องกด คำสั่ง และไฟ ของขั้นนี้
   N.paint = () => { if (now.k === 'lang') { L.paint(now); return; } const p = P[now.k], z = q('.pz'), old = z.querySelector('canvas'), s = step(), hot = q('.hot'), say = W[now.k][2];
-    if (!old || p.live) { const [v, c] = Art.paper.canvas(p.w * 2, p.h * 2); c.scale(2, 2); v.style.cssText = `width:${p.w}px;height:${p.h}px`;
-      p.pic(c, now.i, now.t);
+    if (old && p.pull) { const c = old.getContext('2d'); c.clearRect(0, 0, p.w, p.h); 
+      p.pic(c, now.i, now.t, now.pull); } // ลากอยู่ วาดทับผืนเดิม
+    else if (!old || p.live) { const [v, c] = Art.paper.canvas(p.w * 2, p.h * 2); c.scale(2, 2); v.style.cssText = `width:${p.w}px;height:${p.h}px`;
+      p.pic(c, now.i, now.t, now.pull);
       if (old) old.replaceWith(v); else z.prepend(v); z.style.left = (980 - p.w) / 2 + 'px'; }
     hot.hidden = !Array.isArray(s); if (!hot.hidden) hot.style.cssText = `left:${s[1]}px;top:${s[2]}px;width:${s[3]}px;height:${s[4]}px${
       s[0] === 'touch' ? ';border-radius:50%' : ''}`;
-    const tag = z.querySelector('b'); if (tag) tag.hidden = !!p.live && now.i > 0;
+    if (!hot.hidden && p.pull) { const [dx, dy] = p.pull(now.pull); hot.style.transform = `translate(${dx}px,${dy}px)`;
+      hot.classList.toggle('held', !!now.pull); }
+    const tag = z.querySelector('b'); if (tag) tag.hidden = !!p.live && now.i > 0 || !!now.pull;
     if (Array.isArray(say) && say[now.i]) q('.do p').textContent = say[now.i]; if (!s) q('.do small').textContent = W.well;
     q('.lights').querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < now.i)); const b = q('.nskip');
       b.hidden = !now.view && now.idle < C.skip; };
   const Art = window.Art, origin = () => [150 + (980 - P[now.k].w) / 2, 96 + 88];
-  const inside = (s, e) => { if (!Array.isArray(s)) return true; const [x, y] = origin(); return e.x > x + s[1] - 8 && e.x < x + s[1] + s[3] + 8 &&
-    e.y > y + s[2] - 8
-    && e.y < y + s[2] + s[4] + 8; };
-  const hit = () => { now.i++; now.idle = 0; now.roll = 0; Game.sound.hit(); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
+  const inside = (s, e) => { if (!Array.isArray(s)) return true; const [x, y] = origin(), m = s[0] === 'drag' ? C.grab : 8;
+    return e.x > x + s[1] - m && e.x < x + s[1] + s[3] + m && e.y > y + s[2] - m && e.y < y + s[2] + s[4] + m; };
+  const hit = () => { now.i++; now.redo = false; now.idle = 0; now.roll = 0; Game.sound.hit(); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
   // ยังไม่ใช่: ป้ายที่ชี้เด้งให้ดู ไม่นับว่าผิด
-  const shy = () => { const b = q('.pz b') && !q('.pz b').hidden ? q('.pz b') : q('.do p'); b.classList.remove('hop'); void b.offsetWidth;
+  const shy = (say) => { const b = !say && q('.pz b') && !q('.pz b').hidden ? q('.pz b') : q('.do p'); b.classList.remove('hop'); void b.offsetWidth;
     b.classList.add('hop'); };
   N.event = (kind, e) => { if (now && now.k === 'lang') { L.event(now, kind, e); return; } const s = now && step(); if (!s || (e.el && kind === 'down')) return; const k = Array.isArray(s) ? s[0] : s, [, how,
     code] = /^(\w+):(\w+)$/.exec(k) || [];
@@ -84,6 +87,9 @@
       else if (!/^(Shift|Control|Meta|Alt|Backquote|CapsLock|Escape)/.test(e.code)) shy(); return; }
     if (/^key|^shift|^ctrl|^char$|^pad$/.test(k)) return;
     if (k === 'touch') { if (kind === 'move' && inside(s, e)) hit(); else if (kind === 'down') shy(); return; }
+    // ภาพขยับตามเมาส์ระหว่างลาก วาดเฟรมละครั้งใน N.tick
+    if (kind === 'move' && now.d && P[now.k].pull) { const [x, y] = origin(), [a, b] = now.d;
+      now.pull = [a - x, b - y, e.x - a, e.y - b]; now.redo = true; }
     if (kind === 'move') { if (k === 'move') { const [x, y] = now.a || [e.x, e.y]; now.a = [e.x, e.y]; now.far = (now.far || 0) + Math.hypot(e.x - x, e.y - y);
       if (now.far > C.move) { now.far = 0; hit(); } } return; }
     if (kind === 'wheel') { const up = e.dy < 0; if (!/^wheel/.test(k)) return; if (up !== (k === 'wheelup')) { shy(); return;
@@ -92,11 +98,14 @@
     if (kind === 'down') { if (/^wheel|^move$/.test(k)) { shy(); return; } if (e.button !== (k === 'right' ? 'right' : 'left') || !inside(s, e)) {
       now.d = null; shy(); return; }
       const t = performance.now(); if (k === 'double') { if (now.tap && t - now.tap < C.double) { now.tap = 0; hit(); } else now.tap = t; return;
-        } now.d = [e.x, e.y]; return; }
+        } now.d = [e.x, e.y]; now.pull = null; return; }
     if (kind === 'up' && now.d) { const far = Math.hypot(e.x - now.d[0], e.y - now.d[1]); now.d = null;
-      if (k === 'drag' ? far > C.drag : far < 60 && inside(s, e)) hit(); else shy(); } };
+      if (k === 'drag' ? far > (s[5] || C.drag) : far < 60 && inside(s, e)) hit();
+      // จับถูกแล้วแต่ลากสั้นไป: ภาพคืนที่เดิม แล้วชี้ที่วิธีทำ
+      else { now.pull = null; if (k === 'drag') N.paint(); shy(k === 'drag'); } } };
   // คืน true = จบการ์ดนี้ กลับไปเล่น
-  N.tick = (dt) => { if (!now) return false; if (now.k === 'lang') return L.tick(now, dt); if (now.end) { now.end -= dt; return now.end <= 0; } const was = now.idle; now.idle += dt;
+  N.tick = (dt) => { if (!now) return false; if (now.k === 'lang') return L.tick(now, dt);
+    if (now.redo) { now.redo = false; N.paint(); } if (now.end) { now.end -= dt; return now.end <= 0; } const was = now.idle; now.idle += dt;
     if (was < C.skip && now.idle >= C.skip) N.paint();
     return false; };
   N.shut = () => { if (!now) return; [now.k, ...(SAME[now.k] || [])].forEach((k) => { seen[k] = true; }); const b = now.box; now = null; soon = 0.35;
