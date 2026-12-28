@@ -522,7 +522,7 @@ const SUITES = {
             's7z4-2p', 's8z1', 's8z2', 's8z3', 's8z4', 's8z1-order', 's8z1-memo', 's8z2-order', 's8z2-memo', 's8z3-order', 's8z3-make', 's8z3-make-2p',
               's8z1-2p', 's8z2-2p', 's8z3-2p', 's9z1', 's9z1-menu', 's9z2', 's9z3', 's9z4',
               'spz13', 'spz23', 'spz23-2p', 'spz31', 'spz32', 'spz32-2p', 'spz41', 'spz43', 'spz43-2p', 'spz83',
-                'spz92']) await slowZone(id).catch((e) => late.push(e.message));
+                'spz92', 'sxd1', 'sxd1-2p', 'sxd2', 'sxd3', 'sxd3-2p']) await slowZone(id).catch((e) => late.push(e.message));
     need(!late.length, late.join('\n'));
   },
   // เล่นวน 10 รอบ หน่วยความจำและภาพในแคชต้องไม่เพิ่มเรื่อย ๆ
