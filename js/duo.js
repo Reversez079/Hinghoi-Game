@@ -39,8 +39,10 @@
   Duo.jobs.porch = (st) => space(st, (on) => { const t = () => st.targets[st.next], k = (e) => e.s / 100; return { word: T.duo.porch, // เปิดไฟหน้าบ้าน
     // ไฟดับ: ประตูมืดจนมองไม่ออกว่าเป็นห่วงหรือกระดิ่ง
     at: () => (on() && t() ? [t().x + 76 * k(t()), t().y - 122 * k(t()), 92] : null),
-    back: (c) => { left(st).forEach((e) => { if (e.show < 1 || (on() && e === t())) return; c.globalAlpha = 0.8; c.fillStyle = '#1c1244'; const q = k(e);
-      V.box2(e.x - 86 * q, e.y - 120 * q, 172 * q, 240 * q, [86 * q, 86 * q, 4, 4])(c); c.fill(); c.globalAlpha = 1; });
+    back: (c) => { left(st).forEach((e) => { if (e.show < 1 || (on() && e === t())) return; c.globalAlpha = e.wide ? 0.94 : 0.8; c.fillStyle = '#1c1244';
+      const q = k(e);
+      const w = e.wide || 86; // wide = กว้างเท่าไร และมืดจนไม่เห็นลาย
+      V.box2(e.x - w * q, e.y - 120 * q, 2 * w * q, 240 * q, [86 * q, 86 * q, 4, 4])(c); c.fill(); c.globalAlpha = 1; });
       const e = t(); if (e && e.show >= 1 && !on()) Duo.cap(c, 'Space', e.x, e.y + 30, st.t); },
     front: (c) => { const e = t(); if (!on() || !e || e.show < 1) return; Scene.halo(c, e.x, e.y - 126 * k(e), 70, 0.9); Art.paper.line(c, [[e.x,
       e.y - 176 * k(e)],
