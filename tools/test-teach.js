@@ -32,7 +32,9 @@ module.exports = ({ open, onPage, until, press, clean, need, DO }) => {
     for (const end = Date.now() + 70000; ;) { need(Date.now() < end, zone + ' เดินไม่จบ'); const now = await g(p, () => [window.Game.app.page,
       window.Game.stage.now && window.Game.stage.now.phase]);
       if (now[0] === 'done' || now[1] === 'over') break;
-      if (now[0] === 'swap') { await p.keyboard.press('Space'); await press(p, 'ready:mouse'); await onPage(p, 'play'); continue; } let s = await g(p, look); if (!s) { await p.waitForTimeout(50); continue; }
+      if (now[0] === 'swap') { await p.keyboard.press('Space'); await press(p, 'ready:mouse'); await onPage(p, 'play'); continue; }
+      let s = await g(p, look); if (!s) { if (o.two && await g(p, () => { const b = window.Game.stage.now && window.Game.stage.now.bot(); // ป้ายยังปิด
+        return !!b && b[0].key === 'Space'; })) await p.keyboard.press('Space'); await p.waitForTimeout(50); continue; }
       if (!seen.has(s.key)) { await p.waitForTimeout(130); const again = await g(p, look); if (!again || again.key !== s.key) continue; s = again;
         seen.add(s.key); count++;
         const at = `${zone} ข้อ ${s.n + 1} "${s.say}" `, own = !teach.includes(s.n); need(s.over <= 0, at + 'ป้ายล้น ' + s.over);
