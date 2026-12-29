@@ -42,6 +42,10 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     return p; };
     const blind = async () => { const p = await enter('#s4z1'); let a = await at(p); need(!a.from && !a.skip, 'ยังไม่รู้ภาษาและห้ามมีปุ่มข้าม');
       await p.waitForTimeout(6000); need(!(await at(p)).skip, 'รอเฉย ๆ ต้องไม่มีปุ่มข้าม'); await DO.char(p, F('ด')); need((await at(p)).from === 'th', 'ต้องรู้ว่าเป็นไทย');
+      const row = () => now(p, () => [document.querySelector('.wk').textContent, document.querySelector('.beats .on').textContent,
+        document.querySelectorAll('.beats .done').length].join('|'));
+      need(/ดูมือ.*ตัวหนอน/.test(await row()), 'ต้องสาธิตกดตัวหนอน ' + await row());
+      await until(p, () => /กด ด$/.test(document.querySelector('.beats .on').textContent), null, 4000); need((await row()).endsWith('|0'), 'ยังไม่ติ๊ก');
       await DO.char(p, F('ด')); a = await at(p); need(a.bad === 1 && /ยังเป็นไทย/.test(a.say), 'ไม่เปลี่ยนต้องบอก'); await DO.char(p, F('f')); // ไม่เห็นปุ่มตัวหนอนเลย
       need((await at(p)).to === 'en', 'ได้ f ต้องผ่าน'); await until(p, () => window.Game.news.now().s.i === 1); need((await at(p)).from === 'en', 'แบบที่ 2 เริ่มจากอังกฤษ');
       await DO.char(p, F('ด')); await onPage(p, 'play'); await p.waitForTimeout(1200); need(await now(p, () => window.Game.app.page) === 'play', 'สอนครั้งเดียว');
@@ -73,7 +77,8 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     await p.keyboard.press('Meta'); await p.waitForTimeout(500); a = await see(); need(/^1/.test(a[1]), '⊞ อย่างเดียวต้องกลับจังหวะ 1 ' + a);
     await p.keyboard.down('Meta'); await now(p, () => window.dispatchEvent(new Event('blur'))); await p.waitForTimeout(150); a = await see();
     need(/^1/.test(a[1]), 'เมนูเริ่มเด้งต้องไม่ติ๊ก Space ' + a); await p.keyboard.up('Meta');
-    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150); a = await see(); need(/ค้างไว้ แล้วกด Spacebar/.test(a[0]) && /^1/.test(a[1]) && /ค้างอยู่/.test(a[1]), 'ค้างอยู่ต้องยังไม่ติ๊กถูก ' + a);
+    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150);
+    a = await see(); need(/ค้างไว้ แล้วกด Spacebar/.test(a[0]) && /^1/.test(a[1]) && /ค้างอยู่/.test(a[1]), 'ค้างอยู่ต้องยังไม่ติ๊กถูก ' + a);
     need(await now(p, () => !document.querySelector('.beats .done') && window.Game.input.holding()), 'ระหว่างค้างห้ามมีขั้นที่เสร็จ');
     await until(p, () => /กด 1 ทีพอ/.test(document.querySelector('.wk').textContent), null, 4000); // ไม่ปล่อย Spacebar นานเกิน ต้องเตือน
     await p.keyboard.press('Space'); a = await see(); need(/^3/.test(a[1]), 'เคาะแล้วไปจังหวะ 3 ' + a); await p.keyboard.up('Meta');

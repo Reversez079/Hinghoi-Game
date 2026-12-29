@@ -1073,7 +1073,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     // grab = จุดที่ต้องกดค้างลาก กดพลาดขอบได้กี่พิกเซล
     // end = โชว์ว่าทำได้แล้วกี่วินาที skip = ไม่ได้ทำอะไรถูกกี่วินาทีแล้วขึ้นปุ่มข้าม (เมาส์ไม่มีล้อ แป้นไม่มีแป้นตัวเลข)
     // เปลี่ยนภาษา: tries = พิมพ์แล้วยังไม่เปลี่ยนกี่ครั้งจึงไปแบบถัดไป pass = โชว์ว่าผ่านกี่วินาที force = ปุ่มข้ามขึ้นหลังกี่วินาที
-    news: { tap: { beat: 0.45, nag: 2, warn: 1.4 }, // จังหวะภาพกด Spacebar ตอนค้างปุ่มหน้าต่าง และนานเท่าไรจึงเตือนให้ยกนิ้ว
+    news: { tap: { beat: 0.45, nag: 2, warn: 1.4 }, worm: { lift: 0.7, press: 0.5, off: 0.5, next: 1.6 }, // มือกดตัวหนอน: ยก กด ยก แล้วไปปุ่ม ด (วินาที)
+      // tap = จังหวะภาพกด Spacebar ตอนค้างปุ่มหน้าต่าง และนานเท่าไรจึงเตือนให้ยกนิ้ว
  on: true, move: 260, drag: 40, grab: 24, double: 600, roll: 60, end: 0.9, skip: 14,
       tries: 3, pass: 1.3, force: 90 },
     // งานวาดฉาก: ทำกี่มิลลิวินาทีต่อภาพ shut = หลังม่าน open = ตอนเมาส์นิ่งในหน้าเมนู calm = นิ่งกี่มิลลิวินาทีจึงเริ่ม
@@ -1946,6 +1947,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       // แบบที่ 2 สอนทีละจังหวะ
       beats: ['กด ⊞ ค้างไว้', 'กด Spacebar 1 ที', 'กด ด'], holding: '⊞ ค้างอยู่', held: '⊞ ค้างไว้ แล้วกด Spacebar 1 ที',
       early: 'กด ⊞ ค้างไว้ก่อน แล้วค่อยกด Spacebar 1 ที', warn: 'Spacebar กด 1 ทีพอ ⊞ ค้างไว้', up: 'เก่งมาก! ปล่อยมือได้แล้ว',
+      worm: (ch) => ['กดปุ่มตัวหนอน 1 ที', `กด ${ch}`], watch: 'ดูมือ แล้วกดตาม 1 ที', look: (ch) => `พิมพ์ ${ch} ดูว่าเปลี่ยนหรือยัง`,
+      next: (ch) => `แล้วกด ${ch}`, did: 'เก่งมาก! เปลี่ยนภาษาได้แล้ว',
       done: (g) => `✓ เปลี่ยนเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}แล้ว`,
       still: (g, w) => `ยังเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}อยู่ ${w === 0 ? 'กดปุ่ม 1 อีกที' : 'ลองใหม่ทีละจังหวะ'}` },
     pad: ['แป้นตัวเลข', 'อยู่ขวาสุดของแป้น', 'นิ้วกลางที่เลข 5 ลองกด 4 5 6'], num: ['ปุ่ม Num Lock', 'อยู่บนแป้นตัวเลข', 'กด 1 ที ให้ไฟติด'],
@@ -3270,7 +3273,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 })();
 </script>
 <script>
-// ปุ่มหน้าต่างถูกกดค้าง และจังหวะกด Spacebar 1 ที  พิกัดเดียวกับ U.keyBox ใช้ทั้งการ์ดสอนและแป้นในโซนพิมพ์ (ร่าง drafts/spacetap/)
+// ปุ่มหน้าต่างถูกกดค้าง จังหวะกด Spacebar 1 ที และมือกดปุ่มตัวหนอน  พิกัดเดียวกับ U.keyBox ใช้ทั้งการ์ดสอนและแป้นในโซนพิมพ์ (ร่าง drafts/spacetap/)
 (function () {
   const Art = window.Art, H = (Art.hold = {});
   const box = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
@@ -3286,8 +3289,18 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     .forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a, up ? y - 58 - b : y + b)); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 8;
     c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#d9493d'; c.fill(); };
   // ป้ายเล็กบนแป้น
-  H.tag = (c, x, y, t, red) => { const U = Art.board, w = U.width(c, t, 28) + 36; U.card(c, x - w / 2, y - 24, w, 48, red ? 'red' : 'go', 14);
-    U.text(c, t, x, y + 10, 28, red ? '#fff' : '#5a1f3c'); };
+  H.tag = (c, x, y, t, red) => { const U = Art.board; U.put(c, ['htag', t, red].join(), 420, 100, x, y, 1, (d) => { // วาดเก็บไว้ ป้ายมีเงาเบลอ
+    const w = U.width(d, t, 28) + 36; U.card(d, -w / 2, -24, w, 48, red ? 'red' : 'go', 14); U.text(d, t, 0, 10, 28, red ? '#fff' : '#5a1f3c'); }); };
+  // มือสาธิตกด 1 ที: down = แตะอยู่ ปุ่มยุบ  ไม่ down = ยกมือขึ้น  ปุ่ม f แตะมุมซ้ายล่าง ตัวอักษรจะได้ไม่ถูกบัง
+  H.poke = (c, n, down) => { const U = Art.board, [x, y, w, h, th, en] = U.keyBox(n), low = n === 'f';
+    U.put(c, ['poke', n, !!down].join(), 360, 340, x + (w - 5) / 2, y + h / 2, 1, (d) => { const lx = -(w - 5) / 2, ly = -h / 2;
+      if (down) { d.fillStyle = '#4c3880'; d.fillRect(lx - 4, ly - 4, w + 3, h + 6);
+        [[13, 0.28], [7, 0.6]].forEach(([r, a]) => { box(d, lx - r, ly - r + 3, w - 5 + 2 * r, h - 5 + 2 * r, 12 + r); d.lineWidth = 4;
+          d.strokeStyle = `rgba(255,214,90,${a})`; d.stroke(); }); U.key(d, lx, ly + 6, w, h, th, en, 'hot', 'th'); }
+      Art.hand(d, low ? -12 : down ? 4 : 14, low ? 16 : down ? 6 : 26, 0.66, { pose: 'point', act: ['index'], tip: 'index', flip: true, turn: 38 }); }); };
+  // ป้ายข้างมือ: ปุ่มตัวหนอน = 'กด 1 ที'  ปุ่ม ด = คำที่ส่งมา
+  H.say = (c, n, t) => { const [x, y, w] = Art.board.keyBox(n), f = n === 'f';
+    H.tag(c, x + w / 2 + (f ? 120 : 118), y + (f ? -8 : 14), t); };
   // จังหวะ Spacebar: up = ลูกศรชี้ลง  down = ปุ่มยุบ  warn = ยังไม่ปล่อยสักที ให้ยกนิ้ว
   H.tap = (c, f, words) => { const U = Art.board, [x, y, w, h] = U.keyBox('Space'), mid = x + w / 2;
     if (f === 'down') { c.fillStyle = '#4c3880'; c.fillRect(x - 4, y - 4, w + 4, h + 8); U.key(c, x, y + 6, w, h, ' ', null, 'hot'); }
@@ -8370,6 +8383,8 @@ window.Game.voices = {
       c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
     // ค้างปุ่มหน้าต่างอยู่: ปุ่มจมใต้นิ้ว (มือเอียงมากกว่าบนการ์ด ไม่ให้ตกขอบจอ)
     if (In.holding()) Art.hold.win(c, { turn: -80, pulse: Scene.lite ? 0 : Math.floor(o.t / C.news.tap.beat) % 2 });
+    // ชี้ตัวหนอน: มือสาธิตกดครั้งเดียวต่อรอบ แล้วยกค้างไว้ (กดตามสองทีภาษาจะกลับที่เดิม)
+    if (o.worm) { Art.hold.poke(c, '`', o.worm === 'press'); Art.hold.say(c, '`', T.type.once); }
     if (In.caps) { const [x, y, w] = box('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + w - 16, y + 11, 5.5, 0, 7); c.fill(); } c.restore();
   };
   // คำที่พิมพ์ไปแล้ว n ตัว: เขียวทับบนสีจาง สระและวรรณยุกต์อยู่ที่จริง
@@ -8410,7 +8425,8 @@ window.Game.voices = {
       return !(skin.show || o.bare) || h.trail || h.miss > 0; };
     const wrongLang = () => !pad() && !st.w.stuck && !Ty.tail(st.w) && !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
     // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ
-    const asking = () => wrongLang() && !st.w.tried && ((In.holding() && Ty.way(st) === 'win') || (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0]);
+    const turn = () => (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0];
+    const asking = () => wrongLang() && !st.w.tried && ((In.holding() && Ty.way(st) === 'win') || turn());
     st.wrongLang = wrongLang;
     // Caps Lock: 'on' ต้องเปิดก่อนพิมพ์คำใหญ่ทั้งคำ 'off' ไฟค้างอยู่ โซนฝึก Shift บอกก่อน โซนอื่นบอกเมื่อพิมพ์ผิด
     const caps = () => { const w = st.w; if (w.caps) return In.caps !== true && ((!w.i && !o.free) || w.why === 'shift') ? 'on' : '';
@@ -8448,7 +8464,8 @@ window.Game.voices = {
         if (st.phase === 'hang' && st.picked) solve(); }
       else { st.shake = 0.5; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; } };
     st.update = (dt) => {
-      st.t += dt; st.holdAt = In.holding() ? st.holdAt || st.t : 0; const fin = st.phase === 'end' || st.phase === 'over'; if (st.t > (st.until || 0)) st.mood = fin ? 'happy' : st.t % 4 < 0.14 ?
+      st.t += dt; st.holdAt = In.holding() ? st.holdAt || st.t : 0;
+      const fin = st.phase === 'end' || st.phase === 'over'; if (st.t > (st.until || 0)) st.mood = fin ? 'happy' : st.t % 4 < 0.14 ?
         'blink' : 'normal';
       if (st.phase === 'hang' && !mate()) solve(); // เพื่อนออกไปกลางคัน
       if (Scene.open > 0.95) { if (st.phase === 'hang') Hint.update(dt); if (st.phase === 'play') { Hint.update(dt); st.gap += dt;
@@ -8486,8 +8503,9 @@ window.Game.voices = {
       else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : pad() ? T.type.enter : T.type.send); }
       else if (w.why === 'row' && h) say(h, T.type.row);
       else if (o.seq && w.why === 'key' && w.ch.slice(w.i + 1).includes(w.bad.ch)) say(h, T.type.first(Art.lone(ch)));
-      else if (asking()) { if (h === '`') say('`', T.type.grave); else if (!In.holding()) say('Space', T.type.win);
-        else { const k = C.news.tap, t = st.t - st.holdAt; say('Win', T.type.keep); say('Space', t >= k.nag && !(Math.floor((t - k.nag) / k.warn) % 2) ? T.type.lift : T.type.tap); } }
+      else if (asking()) { if (h === '`') { /* มือสาธิตกับป้าย 'กด 1 ที' อยู่ใน Ty.keys */ } else if (!In.holding()) say('Space', T.type.win);
+        else { const k = C.news.tap, t = st.t - st.holdAt; say('Win', T.type.keep);
+          say('Space', t >= k.nag && !(Math.floor((t - k.nag) / k.warn) % 2) ? T.type.lift : T.type.tap); } }
       else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
       else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
         T.type.noShift); }
@@ -8495,6 +8513,8 @@ window.Game.voices = {
       else if (hot()[1] && (teach() || Hint.state().trail)) say(h, (held() ? T.type.then : T.type.hold) + Art.lone(ch));
       else if (h && (w.tried || wrongLang() || Hint.state().trail || (o.first && st.k === 0)))
         say(h, (w.tried || wrongLang() ? T.type.then : T.type.press) + Art.lone(ch)); };
+    const wormAt = () => { if (st.phase !== 'play' || locked() || st.w.stuck || !asking() || Ty.way(st) !== 'grave') return null; const K = C.news.worm,
+      t = st.ask % (C.typing.ask[0] + C.typing.ask[1]); return t >= K.lift && t < K.lift + K.press ? 'press' : 'lift'; };
     st.draw = (c, still) => {
       const fin = st.phase === 'end' || st.phase === 'over', hop = (p) => (fin && !Scene.lite ? Math.abs(Math.sin(st.t * 5 + p)) * 26 : 0);
       skin.cast(c, st, hop); if (still) return; const w = st.w, hide = skin.show && st.phase === 'play', bare = Hint.state().demo;
@@ -8512,7 +8532,7 @@ window.Game.voices = {
       if (skin.front) skin.front(c, st); const m = mate(); if (m && !fin) m.draw(c, st);
       const off = st.phase === 'play' && !locked() && wrongLang(), keys = hot();
       if (pad()) Ty.pad(c, { hot: keys, off: In.num === false && !noPad, fingers: o.fingers && Save.data.opt.fingers, t: st.t,
-        slide: st.slide }); else Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang,
+        slide: st.slide }); else Ty.keys(c, { hot: keys, lang: asking() ? In.lang : w.lang, worm: wormAt(),
         dim: (off && asking()) || (skin.solo && locked()), shift: st.phase === 'play' && In.find(w.ch[w.i]).shift, fingers:
         o.fingers && Save.data.opt.fingers, t: st.t,
         slide: st.slide });
@@ -13836,10 +13856,24 @@ window.Game.voices = {
   const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
     const [wx, wy] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
     [[wx + 4, wy + 2], [sx + sw / 2, sy + 2], [fx + 4, fy + 2]].forEach(([x, y], i) => badge(c, x, y, i + 1 < now ? '✓' : i + 1, i + 1 === now)); };
-  const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 800), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:400px'; // สูงกว่าแป้นเพราะข้อมือยื่นลงมา
+  const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 800), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2);
+    v.style.cssText = 'width:936px;height:400px'; // สูงกว่าแป้นเพราะข้อมือยื่นลงมา
     c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
-    if (s.to) return v; if (holding(s)) { press(c, s); return v; } if (combo(s)) { beats(c, s); return v; } const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
-    const [x, y] = mid(keys[0]); badge(c, x, y + 50, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); return v; };
+    if (s.to) return v; if (holding(s)) { press(c, s); return v; } if (combo(s)) { beats(c, s); return v; }
+    const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
+    const [x, y] = mid(keys[0]); badge(c, x, y + 50, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); if (worm(s)) demo(c, s); return v; };
+  // แบบตัวหนอน หน้าเว็บไม่เห็นการกด จึงสาธิตให้ดู: กดตัวหนอน 1 ที แล้วย้ายไปกด ด  มือไม่กดตัวหนอนซ้ำติดกัน (กดสองทีภาษากลับที่เดิม)
+  const worm = (s) => !s.ways[s.i] && !!s.from && !s.to;
+  const wormAt = (s) => { if (s.saw) return 'next'; const K = C.worm, t = (s.t || 0) % (K.lift + K.press + K.off + K.next);
+    return t < K.lift ? 'lift' : t < K.lift + K.press ? 'press' : t < K.lift + K.press + K.off ? 'off' : 'next'; };
+  const demo = (c, s) => { const at = wormAt(s), next = at === 'next', key = next ? 'f' : '`'; c.save(); c.translate(-DX, -DY);
+    Art.hold.poke(c, key, next || at === 'press'); Art.hold.say(c, key, next ? W.next(s.ch) : T.type.once); c.restore(); };
+  // สองขั้นของแบบตัวหนอน
+  const wormRow = (s) => { const p = q('.sy'), wk = q('.wk'), row = q('.beats'), K = Game.screens.keys, next = !s.to && wormAt(s) === 'next',
+      bad = !!s.bad && !s.to; p.hidden = true; wk.hidden = false; row.hidden = false; wk.classList.toggle('bad', bad);
+    wk.innerHTML = K(s.to ? W.did : bad ? W.still(s.from, 0) : next ? W.look(s.ch) : W.watch);
+    row.innerHTML = W.worm(s.ch).map((t, i) => { const done = !!s.to || (!i && s.saw), on = !done && i === (next ? 1 : 0);
+      return `<span class="${done ? 'done' : on ? 'on' : ''}"><b>${done ? '✓' : i + 1}</b>${t}</span>`; }).join('<i>➜</i>'); };
   // ระหว่างค้าง: นิ้วกดปุ่มหน้าต่างไว้ Spacebar ยุบเด้งให้ทำตาม นานเกินก็เตือนให้ยกนิ้ว สลับกับภาพกด
   const holding = (s) => combo(s) && !!s.held && !s.saw && !s.early;
   const frame = (s) => { const t = s.t || 0, K = C.tap, lite = Game.scene.lite, beat = lite ? 0 : Math.floor(t / K.beat) % 2;
@@ -13849,19 +13883,21 @@ window.Game.voices = {
     const [fx, fy] = U.keyBox('f'); A.win(c, { turn: -48, pulse: v.pulse, lift: v.lift }); A.tap(c, v.f, T.type);
     const [wx, wy, ww] = U.keyBox('Win'); A.tag(c, wx + ww / 2 + 56, wy - 36, T.type.keep); c.restore(); badge(c, fx - DX + 4, fy - DY + 2, 3, false); };
   const q = (n) => document.querySelector('#ui ' + n);
-  const box = (s) => { const b = q('.pz'); if (!b) return; b.replaceChildren(pic(s)); if (!s.early && !s.bad) { const w = q('.wk'), warn = frame(s).f === 'warn';
+  const box = (s) => { const b = q('.pz'); if (!b) return; b.replaceChildren(pic(s));
+    if (!s.early && !s.bad) { const w = q('.wk'), warn = frame(s).f === 'warn';
     w.classList.toggle('bad', warn); w.innerHTML = Game.screens.keys(warn ? W.warn : W.held); } };
   const skip = (now) => { const b = q('.nskip'); if (b) b.hidden = !(now.view || now.s.stuck || now.idle >= C.force); };
   L.paint = (now) => { const s = now.s, box = q('.pz'); if (!box) return; box.replaceChildren(pic(s));
     q('.ab').innerHTML = `${tv(s.from, s.ch)}<i>➜</i>${s.to ? tv(s.to, s.got, true) : s.bad ? tv(s.from, s.ch) : tv()}`;
     const p = q('.sy'), on = combo(s), K = Game.screens.keys; p.innerHTML = K(say(s)); p.hidden = on; p.classList.toggle('bad', !!s.bad && !s.to);
     // บรรทัดเหนือสามขั้น: บอกว่าผิดอะไรก่อน แล้วจึงให้กำลังใจ ปกติบอกชื่อปุ่ม
-    const wk = q('.wk'), hold = holding(s), warn = on && (s.early ? W.early : s.bad ? W.still(s.from) : hold && frame(s).f === 'warn' ? W.warn : ''); wk.hidden = !s.ways[s.i] || !!s.to; wk.classList.toggle('bad', !!warn);
+    const wk = q('.wk'), hold = holding(s), late = hold && frame(s).f === 'warn', warn = on && (s.early ? W.early : s.bad ? W.still(s.from) : late ? W.warn : '');
+    wk.hidden = !s.ways[s.i] || !!s.to; wk.classList.toggle('bad', !!warn);
     wk.innerHTML = K(warn || (on && s.saw ? W.up : hold ? W.held : T.news.winNote));
     const row = q('.beats'), n = step(s); row.hidden = !on;
     row.innerHTML = W.beats.map((t, i) => { const done = i + 1 < n && !(hold && !i), now2 = i + 1 === n || (hold && !i);
       return `<span class="${done ? 'done' : now2 ? 'on' : ''}"><b>${done ? '✓' : i + 1}</b>${K(hold && !i ? W.holding : t)}</span>`; }).join('<i>➜</i>');
-    skip(now); };
+    if (!s.ways[s.i] && s.from) wormRow(s); skip(now); };
   // คืน true = ครบทุกแบบแล้ว
   L.event = (now, kind, e) => { const s = now.s; if (s.to) return;
     // blind = เกมเดาว่าเปลี่ยนแล้วจากปุ่มหน้าต่างอย่างเดียว การ์ดไม่นับ ต้องเห็น Space จริง
@@ -13877,7 +13913,9 @@ window.Game.voices = {
     s.saw = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
   const next = (now, g, ch) => { const { ways, i } = now.s; now.s = { ways, i: i + 1, from: g, ch, to: null, bad: 0, saw: false, wait: 0 }; now.fresh = true; };
   L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (combo(s) && !!s.held !== held()) { s.held = held(); L.paint(now); }
-    if (holding(s)) { s.t = (s.t || 0) + dt; const v = JSON.stringify(frame(s)); if (v !== s.shown) { s.shown = v; box(s); } } else s.t = 0; if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
+    if (holding(s)) { s.t = (s.t || 0) + dt; const v = JSON.stringify(frame(s)); if (v !== s.shown) { s.shown = v; box(s); } }
+    else if (worm(s)) { s.t = (s.t || 0) + dt; const v = wormAt(s); if (v !== s.shown) { s.shown = v; L.paint(now); } } else s.t = 0;
+    if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
     else return true; } if (now.fresh) { now.fresh = false; q('.nw .new').textContent = W.of(now.s.i + 1, now.s.ways.length);
     q('.nw h2').textContent = W.title(now.s.i + 1); L.paint(now); } skip(now); return false; };
   L.bot = (now) => { const s = now.s; if (s.to) return null; if (!s.from) return [{ do: 'char', code: 'KeyF', key: 'ด' }];
