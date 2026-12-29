@@ -50,9 +50,9 @@
   }
   // Windows ไม่บอกหน้าเว็บว่าเปลี่ยนภาษาแล้ว และบางเครื่องส่งมาแค่บางปุ่ม จึงจับทุกทางที่เห็นได้ แล้วตอบเด็กทันทีด้วยค่าที่เดา
   let win = null; // กำลังกดปุ่ม Windows ค้าง { done เปลี่ยนแล้ว other กดปุ่มอื่นด้วย }
-  function swap(by) {
+  function swap(by, blind) { // blind = ไม่เห็นปุ่มที่สอง เดาเอา
     if (by === 'grave' && !I.canGrave()) return; if (win) win.done = true;
-    if (I.lang) I.lang = I.lang === 'th' ? 'en' : 'th'; I.guess = true; call('swap', { by });
+    if (I.lang) I.lang = I.lang === 'th' ? 'en' : 'th'; I.guess = true; call('swap', { by, blind: !!blind });
   }
   function hotkey(e, had) {
     const down = e.type === 'keydown', meta = /^Meta/.test(e.code); if (e.repeat) return;
@@ -61,7 +61,7 @@
     else if (e.code === 'Space' && (win || e.metaKey) && (down || !(had || (win && win.done)))) swap('win');
     else if (down && win) win.other = true;
     else if (meta && win) { const w = win; win = null; // ไม่เห็น Space: ถ้าไม่ใช่การเปิดเมนูเริ่ม (หน้าเว็บจะเสียโฟกัส) ถือว่าเปลี่ยนภาษา
-      if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win'); }, 250); }
+      if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win', true); }, 250); }
   }
   // เครื่องห้องคอมไม่ส่ง "ปล่อยปุ่มหน้าต่าง" มาให้ (29 ธ.ค. 2569) ปุ่มหรือเมาส์ถัดไปที่บอกว่าไม่ได้ค้างแล้ว จึงลืมได้
   const dropWin = (e) => { if (e.metaKey || /^Meta/.test(e.code || '')) return; I.keys.delete('MetaLeft'); I.keys.delete('MetaRight'); win = null; };
@@ -77,7 +77,7 @@
     box.addEventListener('pointerdown', (e) => { at(e); I.button = BUTTON[e.button] || ''; call('down', info(e)); });
     window.addEventListener('pointerup', (e) => { const b = I.button; I.button = ''; if (b) call('up', { ...info(e), button: b }); });
     window.addEventListener('pointercancel', () => { I.button = ''; });
-    window.addEventListener('blur', () => { if (win && !win.done && !win.other) swap('win'); win = null; I.button = ''; I.keys.clear(); });
+    window.addEventListener('blur', () => { if (win && !win.done && !win.other) swap('win', true); win = null; I.button = ''; I.keys.clear(); });
     ['contextmenu', 'dragstart'].forEach((n) => window.addEventListener(n, (e) => e.preventDefault()));
     // กันเผลอซูมหน้าเว็บด้วย Ctrl กับล้อ
     window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); else call('wheel', { x: I.tip.x, y: I.tip.y,
