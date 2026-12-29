@@ -939,13 +939,22 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .anews { position: absolute; left: 876px; top: 632px; width: 388px; min-height: 58px; padding: 0 10px; font-size: 25px; }
 
 /* การ์ดเปลี่ยนภาษา: จอซ้ายคือตัวที่ได้ก่อนเปลี่ยน จอขวาคือหลังเปลี่ยน */
-.lg { height: 536px; } .lg h2 { padding-left: 190px; text-align: left; font-size: 44px; } .lg .pz { left: 26px; top: 128px; transform: scale(1.06);
+.lg { height: 536px; } .lg h2 { padding-left: 190px; text-align: left; font-size: 44px; } .lg .pz { left: 26px; top: 102px; transform: scale(1.02);
   transform-origin: 432px 0; }
 .lg .ab { position: absolute; right: 30px; top: 12px; display: flex; align-items: center; gap: 14px; } .lg .ab i { font-style: normal; font-size: 40px; }
 .tv { display: grid; justify-items: center; align-content: center; width: 112px; height: 104px; border-radius: 14px; color: #fff; background: #2a1f55;
   box-shadow: 0 0 0 5px #8a6a4a; } .tv b { font-size: 52px; line-height: 1.15; } .tv small { font-size: 24px; line-height: 1.1; }
 .tv.on { background: #2f8a5a; box-shadow: 0 0 0 5px #ffcf4a; } .tv.wait { opacity: .75; }
 .sy { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font-size: 40px; line-height: 1.5; } .sy.bad { color: #b8342c; }
+/* ปุ่มรูปหน้าต่างในข้อความ วาดเองเป็นสี่ช่อง */
+.winkey { display: inline-block; width: .76em; height: .76em; margin: 0 .07em;
+  background: currentColor;
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 0 / 46% 46% no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 100% / 46% 46% no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 0 / 46% 46% no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 100% / 46% 46% no-repeat; }
+.lg .wk { position: absolute; left: 0; right: 0; bottom: 80px; margin: 0; text-align: center; font-size: 26px; line-height: 38px; color: #8f3f2a; }
+.lg .wk[hidden] { display: none; }
 </style>
 <style>
 /* หอดูดาว: หน้าเลือกดาว 8 ดวง */
@@ -1277,7 +1286,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     can: 'ทำเป็นแล้ว: ', stars: 'ได้ดาว',
     setTitle: 'ตั้งค่า', leftBtn: 'ปุ่มซ้าย', rightBtn: 'ปุ่มขวา',
     settings: [['เวลาเรียน', 'time', ['ไม่ตั้ง', '30', '40', '50 นาที']], ['คำสั่งในเกม', 'read', ['ภาพนำ', 'อ่านเอง']], 
-      ['ปุ่มเปลี่ยนภาษา', 'lang', ['ทั้งสองแบบ', 'Win + Space']], ['สีบอกนิ้ว', 'fingers', ['ปิด', 'เปิด']]],
+      ['ปุ่มเปลี่ยนภาษา', 'lang', ['ทั้งสองแบบ', '⊞ + Space']], ['สีบอกนิ้ว', 'fingers', ['ปิด', 'เปิด']]],
     setTabs: ['ทั่วไป', 'เสียง', 'เมาส์'], allSound: ['เสียงทั้งหมด', 'sound', ['ปิด', 'เปิด']], volume: [['เพลง', 'music'], ['เสียงประกอบ', 'fx'], ['เสียงพูด', 'voice']],
     louder: 'ดังขึ้น', softer: 'เบาลง', level: (n) => (n ? `ระดับ ${n} จาก 5` : 'ปิด'), tryout: 'ลองฟัง',
     // ตัวชี้ 3 แบบ เรียงตาม js/art/pointer.js: ชื่อ หัวการ์ดสอน คำสั่งในการ์ด ป้ายเตือน
@@ -1511,7 +1520,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     // eat ถึง first ใช้ในด่าน 4: ลบตัวผิด ส่งคำ กระโดด เปิดไฟ Num เลขแถวบน และตัวที่ต้องมาก่อน
     type: { eat: 'กด ⌫ เรียกแบ็กมากิน', send: 'กด Enter ส่งคำ', enter: 'กด Enter', hop: 'เคาะ Space กระโดด', num: 'กด Num ดูไฟ', row: 'กดปุ่มนี้แทน',
       first: (ch) => `กด ${ch} ก่อน`, now: 'ตอนนี้แป้นเป็น', swapped: 'กดเปลี่ยนภาษาแล้ว', to: 'เปลี่ยนเป็น', go: 'พิมพ์ต่อได้เลย',
-      grave: 'กดปุ่มนี้ 1 ที', win: 'กด Win ค้าง แล้วเคาะ Space', caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
+      grave: 'กดปุ่มนี้ 1 ที', win: 'กด ⊞ ค้าง แล้วเคาะ Space', caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
       hold: 'กด Shift ค้าง แล้วกด ', capsOn: 'กด 1 ที ให้ไฟติด', space: 'เคาะ Space เว้นวรรค', held: ['กด Shift อยู่', 'แป้นเป็นตัวบน'],
       allCaps: ['ตัวใหญ่ทั้งคำ', 'ใช้ Caps Lock'], capsHeld: ['ไฟติดค้าง', 'ใหญ่ทุกตัวเลย'], big: 'ตัวใหญ่', small: 'ตัวเล็ก', noShift: 'ปล่อย Shift ก่อน',
         then: 'แล้วพิมพ์ ', press: 'กดปุ่ม ', slip: 'ใบสั่ง', turn: 'ตา', word:
@@ -1918,9 +1927,10 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     del: ['ปุ่มลบ', 'มุมขวาบน', 'กด 1 ที ลบ 1 ตัว'], space: ['ปุ่มเว้นวรรค', 'ปุ่มยาวที่สุด', 'กด 1 ที แล้วปล่อย'],
     shift: ['ปุ่ม Shift', 'ค้างปุ่มนี้ไว้', 'กด Shift ค้าง แล้วกด A'], caps: ['ปุ่ม Caps Lock', 'อยู่ซ้ายมือ', ['กด 1 ที ไฟติด ได้ตัวใหญ่', 'กดอีกที ไฟดับ']],
     lang: ['ปุ่มเปลี่ยนภาษา'],
+    winNote: '⊞ คือปุ่มรูปหน้าต่าง บางแป้นเขียนว่า Win',
     ways: { of: (n, all) => `${n} จาก ${all}`, title: (n) => `เปลี่ยนภาษา แบบที่ ${n}`, first: 'กดปุ่ม ด ดูก่อน ได้ภาษาอะไร', wait: 'รอดู', name: { th: 'ไทย', en: 'อังกฤษ' },
-      go: ['กดปุ่ม 1 แล้วกดปุ่ม 2', 'กด Win ค้าง แล้วกด Space จากนั้นกดปุ่ม 2'], done: (g) => `✓ เปลี่ยนเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}แล้ว`,
-      still: (g, w) => `ยังเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}อยู่ ${w ? 'กด Win ค้าง แล้วกด Space' : 'กดปุ่ม 1 อีกที'}` },
+      go: ['กดปุ่ม 1 แล้วกดปุ่ม 2', 'กด ⊞ ค้าง แล้วกด Space จากนั้นกดปุ่ม 2'], done: (g) => `✓ เปลี่ยนเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}แล้ว`,
+      still: (g, w) => `ยังเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}อยู่ ${w ? 'กด ⊞ ค้าง แล้วกด Space' : 'กดปุ่ม 1 อีกที'}` },
     pad: ['แป้นตัวเลข', 'อยู่ขวาสุดของแป้น', 'นิ้วกลางที่เลข 5 ลองกด 4 5 6'], num: ['ปุ่ม Num Lock', 'อยู่บนแป้นตัวเลข', 'กด 1 ที ให้ไฟติด'],
     copy: ['คัดลอก', 'ค้างปุ่มนี้ไว้', 'กด Ctrl ค้าง แล้วกด C'], paste: ['วาง', 'ค้างปุ่มนี้ไว้', 'กด Ctrl ค้าง แล้วกด V'],
     undo: ['ย้อนที่ทำผิด', 'ค้างปุ่มนี้ไว้', 'กด Ctrl ค้าง แล้วกด Z'],
@@ -2964,13 +2974,21 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 (function () {
   const Art = window.Art, Q = Art.paper, V = Art.view, g = Art.paperProps.grad, P = V.piece, B = V.box2, O = V.disc, Y = V.poly, PLUM = '#6b2f3c',
     FONT = "Kodchasan, 'Noto Sans Thai Looped', sans-serif", U = (Art.board = { PLUM, FONT });
-  const text = (U.text = (c, t, x, y, s, col, al, f) => { c.fillStyle = col || PLUM; c.font = `700 ${s || 28}px ${f || FONT}`;
-    c.textAlign = al || 'center'; c.fillText(t, x, y); });
+  // ปุ่มรูปหน้าต่างบนแป้น (วาดเอง สี่ช่อง) ในข้อความเขียน ⊞ แล้ว U.text วาดรูปนี้แทนให้
+  U.winKey = (c, x, y, s, col) => { const d = s * 0.46; c.fillStyle = col || PLUM; [0, 1].forEach((i) => [0, 1].forEach((j) =>
+    c.fillRect(x + i * (s - d), y + j * (s - d), d, d))); };
+  const text = (U.text = (c, t, x, y, s, col, al, f) => { s = s || 28; c.fillStyle = col || PLUM; c.font = `700 ${s}px ${f || FONT}`;
+    const bits = String(t).split('⊞'); if (bits.length < 2) { c.textAlign = al || 'center'; c.fillText(t, x, y); return; }
+    const w = bits.map((b) => c.measureText(b).width), all = w.reduce((a, b) => a + b) + (bits.length - 1) * s * 0.9; c.textAlign = 'left';
+    let at = al === 'left' ? x : al === 'right' ? x - all : x - all / 2;
+    bits.forEach((b, i) => { if (i) { U.winKey(c, at + s * 0.07, y - s * 0.76, s * 0.76, col); at += s * 0.9; c.fillStyle = col || PLUM; }
+      c.fillText(b, at, y); at += w[i]; }); });
   U.small = (c, fn, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); fn(c); c.restore(); };
   U.face = (c, n, x, y, s, m) => { const f = Art.friend(n, m || 'awake'); c.drawImage(f.img, x - s / 2, y - s / 2, s, s); };
   // ปุ่มถามวับ อยู่ที่เดิมทุกจอ
   U.ask = (c, x, y, s) => { U.card(c, x, y, s, s * 0.94, 'nav'); text(c, '?', x + s / 2, y + s * 0.72, s * 0.7, '#ffe07a'); };
-  U.width = (c, t, s) => { c.font = `700 ${s}px ${FONT}`; return c.measureText(t).width; };
+  U.width = (c, t, s) => { const bits = String(t).split('⊞'); c.font = `700 ${s}px ${FONT}`;
+    return c.measureText(bits.join('')).width + (bits.length - 1) * s * 0.9; };
   // แผ่นป้ายกระดาษแข็งแบบเดียวกับปุ่มในเกม
   U.card = (c, x, y, w, h, kind, r) => {
     const k = { cream: ['#fffaf0', '#ffe2b4'], go: ['#ffe07a', '#ffb03a'], nav: ['#3fb3ae', '#14686f'], red: ['#ff936a', '#cf4038'] }[kind || 'cream'];
@@ -3017,6 +3035,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   U.key = (c, x, y, w, h, th, en, st, lang) => { const hot = st === 'hot', off = st === 'off', F = st === 'on' ? ['#fff6d0',
     '#ffd98a'] : hot ? ['#ffe07a', '#ffa62e'] : off ? ['#b9a7c4', '#93809f'] : ['#ffffff', '#e4d5e2']; P(c, B(x, y + 4, w - 5, h - 5, 9),
     hot ? '#b8602a' : '#7c6488', 4); P(c, B(x, y, w - 5, h - 7, 9), g(c, 0, y, 0, y + h, ...F), 0);
+    if (th === 'Win') { const k = Math.min(w, h) * 0.4; U.winKey(c, x + (w - 5 - k) / 2, y + (h - 7 - k) / 2, k); return; }
     if (!en) { text(c, th, x + (w - 5) / 2, y + h * 0.62, th.length > 1 ? 21 : 26, PLUM); return; } const comb = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(th);
       const T = lang === 'en' ? [en.toUpperCase(), 27, comb ? '◌' + th : th, 17] : [comb ? '◌' + th : th, 28, en.toUpperCase(), 17]; text(c, T[0],
       x + (w - 5) * 0.62, y + h * 0.68, T[1], PLUM); text(c, T[2], x + 11, y + h * 0.4, T[3], 'rgba(107,47,60,.55)'); };
@@ -7939,6 +7958,8 @@ window.Game.voices = {
   // แถบบน: ปุ่มซ้าย ปุ่มถามวับ และปุ่มเสียง อยู่ที่เดิมทุกจอ
   S.bar = (go, ic, label) => S.sq(go, ic, label, 'tl') + S.sq('ask', '?', T.ask, 'tl two') + S.sound();
   const btn = S.btn;
+  // ⊞ ในข้อความ HTML = ปุ่มรูปหน้าต่าง (บนฉากใช้ U.text วาดให้)
+  S.keys = (t) => t.replace(/⊞/g, '<i class="winkey" role="img" aria-label="ปุ่มหน้าต่าง"></i>');
 
   // งานของไปรษณีย์หยุดได้ทันทีทุกหน้า และข้ามข้อเช็กฝีมือได้
   const enough = () => { const id = Game.stage.now.sid; return id === 'sp' ? Game.post.enough() : id === 'sc' ? Game.check.skip() : ''; };
@@ -7959,7 +7980,7 @@ window.Game.voices = {
     tile('set', T.set, 'gear')}${tile('home', T.menu.home, 'home')}</div>${Game.players.two()
     ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div>`;
   const pickOne = ([t, k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
-    aria-pressed="${Game.save.data.opt[k] === i}">${x}</button>`).join('')}</span>`;
+    aria-pressed="${Game.save.data.opt[k] === i}">${S.keys(x)}</button>`).join('')}</span>`;
   // ระดับเสียง 0-5 กดบวกลบ ไม่ต้องลาก
   const level = ([t, k]) => { const n = Game.save.data.opt[k], b = (to, x, name) => `<button class="btn" data-go="vol:${k}:${to}" aria-label="${t} ${name}"${
     to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
@@ -13297,7 +13318,8 @@ window.Game.voices = {
       ${go('M104 58h12')}`,
     3: `<rect x="14" y="10" width="192" height="110" rx="9" fill="#dfeafc" stroke="#6b2f3c" stroke-width="3"/><g opacity=".35">${at('photo', 26, 18, 42)}</g>
       ${at('photo', 150, 68, 42)}${go('M74 46q46 4 66 32m-2-15l3 16-16-2')}${tip(180, 92)}`,
-    4: `${key(12, 14, 44, '~ `')}<text x="78" y="39" text-anchor="middle" font-size="18">${T.or}</text>${key(100, 14, 48, 'Win')}
+    4: `${key(12, 14, 44, '~ `')}<text x="78" y="39" text-anchor="middle" font-size="18">${T.or}</text>${key(100, 14, 48, '')}<path d="M115 23h8v8h-8zm10 0h8v8h-8zm-10 10h8v8h-8zm10 0h8v8h-8z" fill="#6b2f3c"/>
+      <text x="124" y="62" text-anchor="middle" font-size="14">Win</text>
       <text x="156" y="38" font-size="20">+</text>${key(170, 14, 42, 'Spc')}
       <rect x="20" y="78" width="180" height="38" rx="9" fill="#e6ecfa" stroke="#6b2f3c" stroke-width="3"/>
       <rect x="142" y="82" width="50" height="30" rx="6" fill="#ffd66b"/>
@@ -13733,7 +13755,7 @@ window.Game.voices = {
 })();
 </script>
 <script>
-// การ์ดเปลี่ยนภาษา ขึ้นก่อนพิมพ์คำแรกเสมอ สอนทั้งปุ่มตัวหนอนและ Win + Space  js/news.js เรียกใช้
+// การ์ดเปลี่ยนภาษา ขึ้นก่อนพิมพ์คำแรกเสมอ สอนทั้งปุ่มตัวหนอนและปุ่มหน้าต่าง + Space  js/news.js เรียกใช้
 // ผ่านเมื่อพิมพ์แล้วได้ตัวอักษรอีกภาษาจริง ไม่ใช่เมื่อเห็นการกดปุ่ม เพราะ Windows บางเครื่องไม่ส่งปุ่มเปลี่ยนภาษามาให้หน้าเว็บ
 (function () {
   const Game = window.Game, In = Game.input, Art = window.Art, U = Art.board, T = Game.text, W = T.news.ways, C = Game.config.news, L = (Game.newsLang = {});
@@ -13746,7 +13768,7 @@ window.Game.voices = {
   const tv = (g, ch, on) => `<span class="tv${on ? ' on' : ''}${g ? '' : ' wait'}"><b>${g ? ch : '?'}</b><small>${g ? W.name[g] : W.wait}</small></span>`;
   L.html = (now, close) => { const s = now.s, n = s.ways.length; return `<div class="dim"></div><div class="card nw wide lg" data-k="lang">${n > 1 ? `<span
     class="new">${W.of(s.i + 1, n)}</span>` : ''}<h2>${n > 1 ? W.title(s.i + 1) : T.news.lang[0]}</h2><div class="pz"></div><div class="ab"></div><p
-    class="sy"></p></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
+    class="sy"></p><p class="wk" hidden></p></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
   const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 636), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:318px';
@@ -13759,7 +13781,8 @@ window.Game.voices = {
   const skip = (now) => { const b = q('.nskip'); if (b) b.hidden = !(now.view || now.s.stuck || now.idle >= C.force); };
   L.paint = (now) => { const s = now.s, box = q('.pz'); if (!box) return; box.replaceChildren(pic(s));
     q('.ab').innerHTML = `${tv(s.from, s.ch)}<i>➜</i>${s.to ? tv(s.to, s.got, true) : s.bad ? tv(s.from, s.ch) : tv()}`;
-    const p = q('.sy'); p.textContent = say(s); p.classList.toggle('bad', !!s.bad && !s.to); skip(now); };
+    const p = q('.sy'); p.innerHTML = Game.screens.keys(say(s));
+    const wk = q('.wk'); wk.hidden = !s.ways[s.i] || !!s.to; wk.innerHTML = Game.screens.keys(T.news.winNote); p.classList.toggle('bad', !!s.bad && !s.to); skip(now); };
   // คืน true = ครบทุกแบบแล้ว
   L.event = (now, kind, e) => { const s = now.s; if (s.to) return; if (kind === 'swap') { s.saw = true; s.by = e.by; s.bad = 0; L.paint(now); return; }
     if (kind !== 'key' || e.repeat || e.mod) return; const g = In.side(e.code, e.key); if (!g || e.code === 'Backquote') return;

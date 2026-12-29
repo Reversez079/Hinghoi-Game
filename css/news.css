@@ -24,10 +24,19 @@
 .anews { position: absolute; left: 876px; top: 632px; width: 388px; min-height: 58px; padding: 0 10px; font-size: 25px; }
 
 /* การ์ดเปลี่ยนภาษา: จอซ้ายคือตัวที่ได้ก่อนเปลี่ยน จอขวาคือหลังเปลี่ยน */
-.lg { height: 536px; } .lg h2 { padding-left: 190px; text-align: left; font-size: 44px; } .lg .pz { left: 26px; top: 128px; transform: scale(1.06);
+.lg { height: 536px; } .lg h2 { padding-left: 190px; text-align: left; font-size: 44px; } .lg .pz { left: 26px; top: 102px; transform: scale(1.02);
   transform-origin: 432px 0; }
 .lg .ab { position: absolute; right: 30px; top: 12px; display: flex; align-items: center; gap: 14px; } .lg .ab i { font-style: normal; font-size: 40px; }
 .tv { display: grid; justify-items: center; align-content: center; width: 112px; height: 104px; border-radius: 14px; color: #fff; background: #2a1f55;
   box-shadow: 0 0 0 5px #8a6a4a; } .tv b { font-size: 52px; line-height: 1.15; } .tv small { font-size: 24px; line-height: 1.1; }
 .tv.on { background: #2f8a5a; box-shadow: 0 0 0 5px #ffcf4a; } .tv.wait { opacity: .75; }
 .sy { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font-size: 40px; line-height: 1.5; } .sy.bad { color: #b8342c; }
+/* ปุ่มรูปหน้าต่างในข้อความ วาดเองเป็นสี่ช่อง */
+.winkey { display: inline-block; width: .76em; height: .76em; margin: 0 .07em;
+  background: currentColor;
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 0 / 46% 46% no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 100% / 46% 46% no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 0 / 46% 46% no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 46% 46% no-repeat, linear-gradient(#000 0 0) 100% 100% / 46% 46% no-repeat; }
+.lg .wk { position: absolute; left: 0; right: 0; bottom: 80px; margin: 0; text-align: center; font-size: 26px; line-height: 38px; color: #8f3f2a; }
+.lg .wk[hidden] { display: none; }

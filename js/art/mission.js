@@ -17,7 +17,8 @@
       ${go('M104 58h12')}`,
     3: `<rect x="14" y="10" width="192" height="110" rx="9" fill="#dfeafc" stroke="#6b2f3c" stroke-width="3"/><g opacity=".35">${at('photo', 26, 18, 42)}</g>
       ${at('photo', 150, 68, 42)}${go('M74 46q46 4 66 32m-2-15l3 16-16-2')}${tip(180, 92)}`,
-    4: `${key(12, 14, 44, '~ `')}<text x="78" y="39" text-anchor="middle" font-size="18">${T.or}</text>${key(100, 14, 48, 'Win')}
+    4: `${key(12, 14, 44, '~ `')}<text x="78" y="39" text-anchor="middle" font-size="18">${T.or}</text>${key(100, 14, 48, '')}<path d="M115 23h8v8h-8zm10 0h8v8h-8zm-10 10h8v8h-8zm10 0h8v8h-8z" fill="#6b2f3c"/>
+      <text x="124" y="62" text-anchor="middle" font-size="14">Win</text>
       <text x="156" y="38" font-size="20">+</text>${key(170, 14, 42, 'Spc')}
       <rect x="20" y="78" width="180" height="38" rx="9" fill="#e6ecfa" stroke="#6b2f3c" stroke-width="3"/>
       <rect x="142" y="82" width="50" height="30" rx="6" fill="#ffd66b"/>

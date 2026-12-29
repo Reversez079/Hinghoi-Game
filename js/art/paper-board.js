@@ -2,13 +2,21 @@
 (function () {
   const Art = window.Art, Q = Art.paper, V = Art.view, g = Art.paperProps.grad, P = V.piece, B = V.box2, O = V.disc, Y = V.poly, PLUM = '#6b2f3c',
     FONT = "Kodchasan, 'Noto Sans Thai Looped', sans-serif", U = (Art.board = { PLUM, FONT });
-  const text = (U.text = (c, t, x, y, s, col, al, f) => { c.fillStyle = col || PLUM; c.font = `700 ${s || 28}px ${f || FONT}`;
-    c.textAlign = al || 'center'; c.fillText(t, x, y); });
+  // ปุ่มรูปหน้าต่างบนแป้น (วาดเอง สี่ช่อง) ในข้อความเขียน ⊞ แล้ว U.text วาดรูปนี้แทนให้
+  U.winKey = (c, x, y, s, col) => { const d = s * 0.46; c.fillStyle = col || PLUM; [0, 1].forEach((i) => [0, 1].forEach((j) =>
+    c.fillRect(x + i * (s - d), y + j * (s - d), d, d))); };
+  const text = (U.text = (c, t, x, y, s, col, al, f) => { s = s || 28; c.fillStyle = col || PLUM; c.font = `700 ${s}px ${f || FONT}`;
+    const bits = String(t).split('⊞'); if (bits.length < 2) { c.textAlign = al || 'center'; c.fillText(t, x, y); return; }
+    const w = bits.map((b) => c.measureText(b).width), all = w.reduce((a, b) => a + b) + (bits.length - 1) * s * 0.9; c.textAlign = 'left';
+    let at = al === 'left' ? x : al === 'right' ? x - all : x - all / 2;
+    bits.forEach((b, i) => { if (i) { U.winKey(c, at + s * 0.07, y - s * 0.76, s * 0.76, col); at += s * 0.9; c.fillStyle = col || PLUM; }
+      c.fillText(b, at, y); at += w[i]; }); });
   U.small = (c, fn, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); fn(c); c.restore(); };
   U.face = (c, n, x, y, s, m) => { const f = Art.friend(n, m || 'awake'); c.drawImage(f.img, x - s / 2, y - s / 2, s, s); };
   // ปุ่มถามวับ อยู่ที่เดิมทุกจอ
   U.ask = (c, x, y, s) => { U.card(c, x, y, s, s * 0.94, 'nav'); text(c, '?', x + s / 2, y + s * 0.72, s * 0.7, '#ffe07a'); };
-  U.width = (c, t, s) => { c.font = `700 ${s}px ${FONT}`; return c.measureText(t).width; };
+  U.width = (c, t, s) => { const bits = String(t).split('⊞'); c.font = `700 ${s}px ${FONT}`;
+    return c.measureText(bits.join('')).width + (bits.length - 1) * s * 0.9; };
   // แผ่นป้ายกระดาษแข็งแบบเดียวกับปุ่มในเกม
   U.card = (c, x, y, w, h, kind, r) => {
     const k = { cream: ['#fffaf0', '#ffe2b4'], go: ['#ffe07a', '#ffb03a'], nav: ['#3fb3ae', '#14686f'], red: ['#ff936a', '#cf4038'] }[kind || 'cream'];
@@ -55,6 +63,7 @@
   U.key = (c, x, y, w, h, th, en, st, lang) => { const hot = st === 'hot', off = st === 'off', F = st === 'on' ? ['#fff6d0',
     '#ffd98a'] : hot ? ['#ffe07a', '#ffa62e'] : off ? ['#b9a7c4', '#93809f'] : ['#ffffff', '#e4d5e2']; P(c, B(x, y + 4, w - 5, h - 5, 9),
     hot ? '#b8602a' : '#7c6488', 4); P(c, B(x, y, w - 5, h - 7, 9), g(c, 0, y, 0, y + h, ...F), 0);
+    if (th === 'Win') { const k = Math.min(w, h) * 0.4; U.winKey(c, x + (w - 5 - k) / 2, y + (h - 7 - k) / 2, k); return; }
     if (!en) { text(c, th, x + (w - 5) / 2, y + h * 0.62, th.length > 1 ? 21 : 26, PLUM); return; } const comb = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(th);
       const T = lang === 'en' ? [en.toUpperCase(), 27, comb ? '◌' + th : th, 17] : [comb ? '◌' + th : th, 28, en.toUpperCase(), 17]; text(c, T[0],
       x + (w - 5) * 0.62, y + h * 0.68, T[1], PLUM); text(c, T[2], x + 11, y + h * 0.4, T[3], 'rgba(107,47,60,.55)'); };
