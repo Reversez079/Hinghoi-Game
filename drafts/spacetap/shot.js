@@ -12,9 +12,11 @@ const draw = (f) => { const U = Art.board, c = document.querySelector('.pz canva
     ['Ctrl', 'Alt', 'Shift', 'z', 'x'].forEach((n) => { const [x, y, w, h] = U.keyBox(n); U.key(c, x - 190, y - 442, w, h, n.length > 1 ? n : n === 'z' ? 'ผ' : 'ป', n.length > 1 ? null : n, 'off', 'th'); });
     [[13, .28], [7, .6]].forEach(([d, a]) => { box(wx - d, wy - d + 3, ww - 5 + 2 * d, wh - 5 + 2 * d, 12 + d); c.lineWidth = 4; c.strokeStyle = `rgba(255,214,90,${a})`; c.stroke(); });
     box(wx - 1, wy + 1, ww - 3, wh - 2, 10); c.fillStyle = '#1f1340'; c.fill(); box(wx + 3, wy + 10, ww - 11, wh - 14, 7); c.fillStyle = '#d9771a'; c.fill();
-    U.winKey(c, cx - 9, wy + 23, 18, '#fff3da');
-    c.save(); c.translate(cx - 6, wy + 12); c.rotate(-0.75); c.scale(0.82, 0.82); const skin = (x, y, w, h, r) => { box(x, y, w, h, r); c.fillStyle = '#ffcfa8'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#8a4b32'; c.stroke(); };
-    skin(-28, -104, 58, 52, 22); skin(-12, -76, 26, 84, 13); box(-6, -10, 14, 14, 6); c.fillStyle = '#ffe8da'; c.fill(); c.restore(); };
+    U.winKey(c, cx, wy + 23, 18, '#fff3da');
+    // มือชุดเดียวกับที่สาธิตคลิกและลาก (Art.hand) วาดบนแผ่นซ้อนเพราะข้อมือยื่นพ้นแป้น
+    const r = document.querySelector('.pz canvas').getBoundingClientRect(), k = r.width / 936, [v, q] = Art.paper.canvas(1872, 960);
+    v.style.cssText = `position:fixed;left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${480 * k}px;z-index:60;pointer-events:none`; q.scale(2, 2);
+    Art.hand(q, cx - 8, wy + 16, 0.66, { pose: 'point', act: ['index'], tip: 'index', flip: true, turn: -48 }); document.body.append(v); };
   if (f !== 'd') hold();
   if (f === 'a' || f === 'b') { tag(wx + ww / 2 + 62, wy - 36, 'อย่าปล่อย'); tag(sx + sw / 2 + 90, sy - 34, 'กด 1 ครั้ง'); }
   if (f === 'a') arrow(sx + sw / 2 - 50, sy - 14);
