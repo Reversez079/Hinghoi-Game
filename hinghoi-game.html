@@ -960,7 +960,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 /* สามจังหวะของปุ่มหน้าต่าง */
 .beats { position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 18px; }
 .beats[hidden] { display: none; } .beats > i { font-style: normal; font-size: 34px; }
-.beats span { display: inline-flex; align-items: center; gap: 10px; padding: 4px 22px; border-radius: 16px; font-size: 34px; line-height: 1.5; white-space: nowrap;
+.beats span { display: inline-flex; align-items: center; gap: 10px; padding: 4px 22px; border-radius: 16px; font-size: 34px; line-height: 1.5;
+  white-space: nowrap;
   background: #efe0d6; box-shadow: 0 0 0 2px #c9ab9c; opacity: .65; }
 .beats span b { width: 36px; height: 36px; border-radius: 50%; background: #5a1f3c; color: #fff3da; font-size: 24px; line-height: 36px; text-align: center; }
 .beats span.on { background: #ffd86a; box-shadow: 0 0 0 4px #d9822b; opacity: 1; } .beats span.done { background: #cdeec4; opacity: 1; }
@@ -13803,7 +13804,8 @@ window.Game.voices = {
     c.fillStyle = th ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.12)'; for (let i = 1; i < 16; i += 2) c.fillRect(i * 80, 0, 80, H);
     line(c, 1010, 130);
     if (th) { P(c, D(1010, 180, 54), g(c, 0, 126, 0, 234, '#fffbe6', '#ffe08a'), 10); spot(c, 1036, 164, 44, '#322e80');
-      [[215, 300], [430, 150], [520, 330], [790, 310], [880, 130], [1085, 300]].forEach(([x, y]) => { line(c, x, y); P(c, star(x, y, 5, 15, 6), '#ffe58a', 5); }); }
+      [[215, 300], [430, 150], [520, 330], [790, 310], [880, 130], [1085, 300]].forEach(([x, y]) => { line(c, x, y); P(c, star(x, y, 5, 15, 6), '#ffe58a',
+        5); }); }
     else { P(c, star(1010, 186, 12, 88, 62), '#ffcf3f', 9); P(c, D(1010, 186, 50), g(c, 0, 136, 0, 236, '#fff09a', '#ffc62e'), 6);
       cloud(c, 200, 300); cloud(c, 800, 140); }
     hill(c, 430, 0, th ? '#2f4a86' : '#9ccf6a', th ? '#1d2a58' : '#5f9a45'); hill(c, 490, 210, th ? '#23386c' : '#7fbb52', th ? '#141c42' : '#487a37');
@@ -13828,7 +13830,8 @@ window.Game.voices = {
   const tile = (c, t, x, y, th) => { line(c, x, y); P(c, B(x - 34, y - 34, 68, 68, 16),
     g(c, 0, y - 34, 0, y + 34, th ? '#a9a6ff' : '#ffc45a', th ? '#6f6bd0' : '#ee8b2e'), 8); U.text(c, t, x, y + 15, 40, '#fff'); };
   const fly = (c, who, x, y, s) => { const q = c.createRadialGradient(x, y, 4, x, y, 80 * s); q.addColorStop(0, 'rgba(255,240,150,.75)');
-    q.addColorStop(1, 'rgba(255,240,150,0)'); spot(c, x, y, 80 * s, q); c.save(); c.translate(x, y); c.scale(s, s); Art.duoDraw(c, who, 'happy', 0); c.restore(); };
+    q.addColorStop(1, 'rgba(255,240,150,0)'); spot(c, x, y, 80 * s, q); c.save(); c.translate(x, y); c.scale(s, s); Art.duoDraw(c, who, 'happy', 0);
+      c.restore(); };
   const lamps = (c, n, all) => { for (let i = 0; i < all; i++) { const x = 212 + i * 52, y = 190, on = i < n; line(c, x, y - 22);
     if (on) spot(c, x, y, 34, 'rgba(255,214,60,.4)');
     P(c, B(x - 18, y - 20, 36, 44, 14), g(c, 0, y - 20, 0, y + 24, on ? '#fff3a0' : '#c9b3bd', on ? '#ffae2e' : '#937d8c'), 7);
@@ -13868,7 +13871,8 @@ window.Game.voices = {
   const Game = window.Game, Art = window.Art, A = Art.flip, W = Game.text.news.flip, C = Game.config.news.flip, F = (Game.flip = {}), d = document;
   let st = null;
   // ล็อกแป้นได้เฉพาะหน้าที่ไม่ได้อยู่ในกรอบของหน้าอื่น (หน้าทดลองเล่นอยู่ในกรอบ จึงข้ามฉากไป)
-  F.can = () => !!(C.on && window.top === window.self && navigator.keyboard && navigator.keyboard.lock && d.fullscreenEnabled && window.matchMedia('(pointer: fine)').matches);
+  F.can = () => !!(C.on && window.top === window.self && navigator.keyboard && navigator.keyboard.lock && d.fullscreenEnabled &&
+    window.matchMedia('(pointer: fine)').matches);
   F.on = () => !!st && st.box.isConnected;
   // ฟังก์ชันที่ให้ทดสอบดูสถานะได้
   F.state = () => st && { phase: st.phase, lamps: st.lamps, win: !!st.win, space: !!st.space, flipped: !!st.flipped, early: !!st.early };
@@ -13978,7 +13982,8 @@ window.Game.voices = {
     s.ch = e.key; s.bad++; s.miss = (s.miss || 0) + 1; if (s.by === 'grave' && s.saw && s.miss > 1) Game.typing.grave(false); // กดแล้วแต่ภาษาไม่เปลี่ยน
     s.saw = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
   const next = (now, g, ch) => { const { ways, i, flip } = now.s; now.s = { ways, flip, i: i + 1, from: g, ch, to: null, bad: 0, saw: false, wait: 0 }; now.fresh = true; };
-  L.tick = (now, dt) => { const s = now.s; if (F.on()) { F.tick(dt); return false; } now.idle += dt; if (combo(s) && !!s.held !== held()) { s.held = held(); L.paint(now); } if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
+  L.tick = (now, dt) => { const s = now.s; if (F.on()) { F.tick(dt); return false; } now.idle += dt; if (combo(s) && !!s.held !== held()) {
+    s.held = held(); L.paint(now); } if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
     else return true; } if (now.fresh) { now.fresh = false; q('.nw .new').textContent = W.of(now.s.i + 1, now.s.ways.length);
     q('.nw h2').textContent = W.title(now.s.i + 1); L.paint(now); } skip(now); return false; };
   L.bot = (now) => { const s = now.s; if (F.on()) { F.end(); return null; } if (s.to) return null; if (!s.from) return [{ do: 'char', code: 'KeyF', key: 'ด' }];

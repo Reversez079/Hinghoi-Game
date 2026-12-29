@@ -18,7 +18,8 @@
     c.fillStyle = th ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.12)'; for (let i = 1; i < 16; i += 2) c.fillRect(i * 80, 0, 80, H);
     line(c, 1010, 130);
     if (th) { P(c, D(1010, 180, 54), g(c, 0, 126, 0, 234, '#fffbe6', '#ffe08a'), 10); spot(c, 1036, 164, 44, '#322e80');
-      [[215, 300], [430, 150], [520, 330], [790, 310], [880, 130], [1085, 300]].forEach(([x, y]) => { line(c, x, y); P(c, star(x, y, 5, 15, 6), '#ffe58a', 5); }); }
+      [[215, 300], [430, 150], [520, 330], [790, 310], [880, 130], [1085, 300]].forEach(([x, y]) => { line(c, x, y); P(c, star(x, y, 5, 15, 6), '#ffe58a',
+        5); }); }
     else { P(c, star(1010, 186, 12, 88, 62), '#ffcf3f', 9); P(c, D(1010, 186, 50), g(c, 0, 136, 0, 236, '#fff09a', '#ffc62e'), 6);
       cloud(c, 200, 300); cloud(c, 800, 140); }
     hill(c, 430, 0, th ? '#2f4a86' : '#9ccf6a', th ? '#1d2a58' : '#5f9a45'); hill(c, 490, 210, th ? '#23386c' : '#7fbb52', th ? '#141c42' : '#487a37');
@@ -43,7 +44,8 @@
   const tile = (c, t, x, y, th) => { line(c, x, y); P(c, B(x - 34, y - 34, 68, 68, 16),
     g(c, 0, y - 34, 0, y + 34, th ? '#a9a6ff' : '#ffc45a', th ? '#6f6bd0' : '#ee8b2e'), 8); U.text(c, t, x, y + 15, 40, '#fff'); };
   const fly = (c, who, x, y, s) => { const q = c.createRadialGradient(x, y, 4, x, y, 80 * s); q.addColorStop(0, 'rgba(255,240,150,.75)');
-    q.addColorStop(1, 'rgba(255,240,150,0)'); spot(c, x, y, 80 * s, q); c.save(); c.translate(x, y); c.scale(s, s); Art.duoDraw(c, who, 'happy', 0); c.restore(); };
+    q.addColorStop(1, 'rgba(255,240,150,0)'); spot(c, x, y, 80 * s, q); c.save(); c.translate(x, y); c.scale(s, s); Art.duoDraw(c, who, 'happy', 0);
+      c.restore(); };
   const lamps = (c, n, all) => { for (let i = 0; i < all; i++) { const x = 212 + i * 52, y = 190, on = i < n; line(c, x, y - 22);
     if (on) spot(c, x, y, 34, 'rgba(255,214,60,.4)');
     P(c, B(x - 18, y - 20, 36, 44, 14), g(c, 0, y - 20, 0, y + 24, on ? '#fff3a0' : '#c9b3bd', on ? '#ffae2e' : '#937d8c'), 7);

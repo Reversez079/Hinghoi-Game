@@ -4,7 +4,8 @@
   const Game = window.Game, Art = window.Art, A = Art.flip, W = Game.text.news.flip, C = Game.config.news.flip, F = (Game.flip = {}), d = document;
   let st = null;
   // ล็อกแป้นได้เฉพาะหน้าที่ไม่ได้อยู่ในกรอบของหน้าอื่น (หน้าทดลองเล่นอยู่ในกรอบ จึงข้ามฉากไป)
-  F.can = () => !!(C.on && window.top === window.self && navigator.keyboard && navigator.keyboard.lock && d.fullscreenEnabled && window.matchMedia('(pointer: fine)').matches);
+  F.can = () => !!(C.on && window.top === window.self && navigator.keyboard && navigator.keyboard.lock && d.fullscreenEnabled &&
+    window.matchMedia('(pointer: fine)').matches);
   F.on = () => !!st && st.box.isConnected;
   // ฟังก์ชันที่ให้ทดสอบดูสถานะได้
   F.state = () => st && { phase: st.phase, lamps: st.lamps, win: !!st.win, space: !!st.space, flipped: !!st.flipped, early: !!st.early };
