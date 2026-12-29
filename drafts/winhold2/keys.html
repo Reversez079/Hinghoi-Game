@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="th"><meta charset="utf-8"><title>ทดสอบปุ่มเปลี่ยนภาษา</title>
+<style>
+ body { font: 22px/1.5 sans-serif; margin: 20px; color: #222; } input { font-size: 28px; width: 420px; }
+ table { border-collapse: collapse; margin: 12px 0; } td, th { border: 1px solid #999; padding: 4px 16px; text-align: center; }
+ .y { background: #cdeec4; } pre { font-size: 18px; background: #f4f4f4; padding: 10px; }
+</style>
+<h2>ทดสอบว่าเครื่องนี้ส่งปุ่มอะไรให้หน้าเว็บ</h2>
+<p>คลิกในช่อง แล้วทำ 3 อย่าง: (1) กดปุ่มตัวหนอนค้าง 2 วินาที แล้วปล่อย (2) พิมพ์ 1 ตัว
+(3) กดปุ่มหน้าต่างค้าง กด Space ค้าง 2 วินาที ปล่อย Space แล้วปล่อยปุ่มหน้าต่าง<br>เสร็จแล้วถ่ายภาพทั้งจอส่งมา (หน้านี้ไม่ส่งข้อมูลออกไปไหน)</p>
+<p><b>รอบที่ 2:</b> กดปุ่มล่างนี้ (เต็มจอและล็อกแป้น ถ้าถามสิทธิ์ให้กดอนุญาต) แล้วทำ 3 อย่างเดิมอีกครั้ง และดูด้วยว่าภาษาที่มุมจอเปลี่ยนไหม ถ่ายภาพอีกรูป ออกโดยกด Esc ค้าง 2 วินาที</p>
+<button id="lock" style="font-size:24px;padding:8px 20px">รอบที่ 2: เต็มจอ + ล็อกแป้น</button> <b id="state"></b><br><br>
+<input id="t" autofocus>
+<table><tr><th>ปุ่ม</th><th>เห็นตอนกด</th><th>เห็นตอนปล่อย</th><th>เห็นซ้ำตอนกดค้าง</th></tr>
+<tr id="Backquote"><th>ตัวหนอน</th><td></td><td></td><td></td></tr>
+<tr id="Meta"><th>หน้าต่าง</th><td></td><td></td><td></td></tr>
+<tr id="Space"><th>Space</th><td></td><td></td><td></td></tr></table>
+<pre id="log"></pre>
+<script>
+ const log = [], start = Date.now();
+ const add = (s) => { log.unshift(((Date.now() - start) / 1000).toFixed(2) + '  ' + s); document.getElementById('log').textContent = log.slice(0, 18).join('\n'); };
+ const mark = (code, n) => { const r = document.getElementById(/^(Meta|OS)/.test(code) ? 'Meta' : code); if (r) { r.cells[n].textContent = '✓'; r.cells[n].className = 'y'; } };
+ ['keydown', 'keyup'].forEach((n) => addEventListener(n, (e) => { mark(e.code, e.repeat ? 3 : n === 'keydown' ? 1 : 2);
+   add(n + (e.repeat ? ' (ซ้ำ)' : '') + '  code=' + e.code + '  key=' + e.key); }));
+ document.getElementById('lock').onclick = async () => { const say = (t) => { document.getElementById('state').textContent = t; add(t); };
+   document.querySelectorAll('td').forEach((c) => { c.textContent = ''; c.className = ''; });
+   try { await document.documentElement.requestFullscreen(); if (!navigator.keyboard || !navigator.keyboard.lock) return say('เบราว์เซอร์นี้ล็อกแป้นไม่ได้');
+     await navigator.keyboard.lock(); say('ล็อกแป้นแล้ว'); document.getElementById('t').focus(); } catch (err) { say('ล็อกไม่ได้: ' + err.message); } };
+ addEventListener('blur', () => add('หน้านี้เสียโฟกัส')); addEventListener('focus', () => add('กลับมาที่หน้านี้'));
+ document.getElementById('t').addEventListener('input', (e) => add('ได้ตัวอักษร: ' + (e.data || '')));
+</script>
+</html>

@@ -2163,13 +2163,15 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     else if (meta && win) { const w = win; win = null; // ไม่เห็น Space: ถ้าไม่ใช่การเปิดเมนูเริ่ม (หน้าเว็บจะเสียโฟกัส) ถือว่าเปลี่ยนภาษา
       if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win'); }, 250); }
   }
+  // เครื่องห้องคอมไม่ส่ง "ปล่อยปุ่มหน้าต่าง" มาให้ (29 ธ.ค. 2569) ปุ่มหรือเมาส์ถัดไปที่บอกว่าไม่ได้ค้างแล้ว จึงลืมได้
+  const dropWin = (e) => { if (e.metaKey || /^Meta/.test(e.code || '')) return; I.keys.delete('MetaLeft'); I.keys.delete('MetaRight'); win = null; };
   I.init = (box) => {
     const lost = (e) => { if (I.button && !e.buttons) { const b = I.button; I.button = ''; call('up', { ...info(e), button: b }); } }; // ปล่อยปุ่มนอกหน้าต่าง
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
       shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; I.moved = performance.now(); };
     // เป้าอยู่บนฉาก ถ้าชี้ปุ่ม HTML อยู่ ให้ปุ่มทำงานแทน
     const info = (e) => ({ x: I.tip.x, y: I.tip.y, button: BUTTON[e.button] || '', el: e.target.closest ? e.target.closest('button') : null });
-    box.addEventListener('pointermove', (e) => { at(e); lost(e); call('move', info(e)); });
+    box.addEventListener('pointermove', (e) => { at(e); lost(e); dropWin(e); call('move', info(e)); });
     // ลากของออกไปนอกจอเกมแล้วยังตามอยู่
     window.addEventListener('pointermove', (e) => { if (I.button && !box.contains(e.target)) { at(e); call('move', info(e)); } });
     box.addEventListener('pointerdown', (e) => { at(e); I.button = BUTTON[e.button] || ''; call('down', info(e)); });
@@ -2183,7 +2185,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       },
       { passive: false });
     window.addEventListener('keydown', (e) => {
-      state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
+      dropWin(e); state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
       if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
       // ปุ่มลัดของเบราว์เซอร์ที่ชนกับปุ่มลัดในเกม (คัดลอก วาง ย้อนกลับ บันทึก)
@@ -2191,7 +2193,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
       hotkey(e);
     });
-    window.addEventListener('keyup', (e) => { state(e); hotkey(e, I.keys.has(e.code)); I.keys.delete(e.code); });
+    window.addEventListener('keyup', (e) => { state(e); hotkey(e, I.keys.has(e.code)); I.keys.delete(e.code); dropWin(e); });
   };
 })();
 </script>
@@ -13789,14 +13791,12 @@ window.Game.voices = {
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
   const hot = (s, keys) => (s.to ? [] : combo(s) ? [['Win', 'Space', 'f'][step(s) - 1]] : [...keys, 'f']);
-  // เลขแยกคนละปุ่ม ปุ่มที่ค้างอยู่ยุบและเข้มลง
+  // เลขแยกคนละปุ่ม ปุ่มที่ค้างอยู่ใช้สีปุ่มถูกกดของแป้น (on)
   const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
-    const [wx, wy, ww, wh] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
-    if (s.held) { c.fillStyle = '#c96a1c'; c.beginPath(); c.roundRect(wx, wy + 4, ww - 5, wh - 7, 9); c.fill();
-      U.winKey(c, wx + ww / 2 - 13, wy + 15, 22, '#fff'); }
+    const [wx, wy] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
     [[wx + 4, wy + 2], [sx + sw / 2, sy + 2], [fx + 4, fy + 2]].forEach(([x, y], i) => badge(c, x, y, i + 1 < now ? '✓' : i + 1, i + 1 === now)); };
   const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 636), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:318px';
-    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
+    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), on: s.held && combo(s) ? ['Win'] : [], lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
     if (s.to) return v; if (combo(s)) { beats(c, s); return v; } const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
     const [x, y] = mid(keys[0]); badge(c, x, y + 50, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); return v; };
   const q = (n) => document.querySelector('#ui ' + n);

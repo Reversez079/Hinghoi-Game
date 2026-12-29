@@ -75,5 +75,14 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     const two = await now(p, () => { const U = window.Art.board, got = [], put = U.put; U.put = (c, k) => got.push(k);
       U.putSign(null, 640, 400, 'up', window.Game.text.type.win, 'key'); U.put = put; return got.join(); });
     need(/1 {2}กด/.test(two) && /2 {2}เคาะ/.test(two), 'ป้ายต้องแยกสองอัน ' + two); clean(p); await p.context().close(); };
-  return { newshold: hold, newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
+  // ลำดับปุ่มแบบเครื่องห้องคอม: เห็นปุ่มหน้าต่างแค่ตอนกด เห็น Space แค่ตอนปล่อย แล้ว Space ที่พิมพ์ต่อไปต้องไม่นับเป็นเปลี่ยนภาษา
+  const lab = async () => { const p = await open({ hash: '#s4z1', speed: 2 }); await onPage(p, 'play');
+    const send = (type, code, meta) => now(p, (a) => { window.dispatchEvent(new KeyboardEvent(a[0], { code: a[1], key: a[1], metaKey: a[2] }));
+      const In = window.Game.input; return [In.lang, In.guess, [...In.keys].join()].join('|'); }, [type, code, meta]);
+    await now(p, () => { const In = window.Game.input; In.lang = 'th'; In.guess = ''; });
+    await send('keydown', 'MetaLeft', true); let a = await send('keyup', 'Space', true); need(/^en\|true\|MetaLeft/.test(a), 'ปล่อย Space ต้องรู้ว่าเปลี่ยน ' + a);
+    a = await send('keydown', 'KeyA', false); need(!/Meta/.test(a), 'ปุ่มถัดไปต้องลืมปุ่มหน้าต่าง ' + a); await send('keyup', 'KeyA', false);
+    await now(p, () => { window.Game.input.guess = false; }); a = await send('keydown', 'Space', false); a = await send('keyup', 'Space', false);
+    need(/^en\|false\|/.test(a), 'Space ธรรมดาต้องไม่นับเป็นเปลี่ยนภาษา ' + a); clean(p); await p.context().close(); };
+  return { newslab: lab, newshold: hold, newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
 };
