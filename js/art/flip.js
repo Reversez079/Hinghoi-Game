@@ -60,7 +60,7 @@
     c.closePath(); c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#d9493d'; c.fill(); };
   const COL = { en: '#e2761f', th: '#3a2f86' };
 
-  // v = { name, start } หน้าเริ่ม หรือ { base ฉากเดิม, goal ฉากที่จะไป, slide 0-1, lamps, all, beat, beats, say, red, hot, on, up }
+  // v = { name, start } หน้าเริ่ม หรือ { base ฉากเดิม, goal ฉากที่จะไป, slide 0-1, lamps, all, beat, beats, say, red, hot, up }
   A.draw = (c, v) => { const L = bake(), n = v.name; c.clearRect(0, 0, 1280, 720);
     if (v.start) { put(c, L.en, 0, 0); c.save(); c.beginPath(); c.rect(640, 0, 640, H); c.clip(); put(c, L.th, 0, 0); c.restore();
       for (const s of [0, 1]) { c.save(); if (s) { c.translate(1280, 0); c.scale(-1, 1); } c.drawImage(L.curtain, 50, 66, 300, 580); c.restore(); }
@@ -75,5 +75,5 @@
     put(c, L.front, 0, 0); lamps(c, v.lamps, v.all);
     [[355, 292], [420, 196], [860, 196], [925, 292]].forEach(([x, y], i) => tile(c, abc[i], x, y, th));
     sign(c, n[lang], 640, 240, 280, COL[lang]); fly(c, 'wib', 245, 320, 1); fly(c, 'wab', 1035, 320, 1); banner(c, v.say, v.red);
-    beats(c, v.beats, v.beat); U.keyboard(c, { hot: v.hot, on: v.on, lang, dim: 1 }); v.up.forEach((k) => arrow(c, k)); };
+    beats(c, v.beats, v.beat); U.keyboard(c, { hot: v.hot, lang, dim: 1 }); v.up.forEach((k) => arrow(c, k)); };
 })();

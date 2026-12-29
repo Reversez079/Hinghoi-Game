@@ -17,13 +17,14 @@
     class="sy"></p><p class="wk" hidden></p><div class="beats" hidden></div></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
-  const hot = (s, keys) => (s.to ? [] : combo(s) ? [['Win', 'Space', 'f'][step(s) - 1]] : [...keys, 'f']);
-  // เลขแยกคนละปุ่ม ปุ่มที่ค้างอยู่ใช้สีปุ่มถูกกดของแป้น (on)
+  const hot = (s, keys) => { if (s.to) return []; if (!combo(s)) return [...keys, 'f']; const now = step(s), k = [['Win', 'Space', 'f'][now - 1]];
+    if (s.held && now === 2) k.push('Win'); return k; }; // ปุ่มที่ค้างอยู่สีเดียวกับปุ่มที่ต้องกด
+  // เลขแยกคนละปุ่ม
   const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
     const [wx, wy] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
     [[wx + 4, wy + 2], [sx + sw / 2, sy + 2], [fx + 4, fy + 2]].forEach(([x, y], i) => badge(c, x, y, i + 1 < now ? '✓' : i + 1, i + 1 === now)); };
   const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 636), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:318px';
-    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), on: s.held && combo(s) ? ['Win'] : [], lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
+    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
     if (s.to) return v; if (combo(s)) { beats(c, s); return v; } const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
     const [x, y] = mid(keys[0]); badge(c, x, y + 50, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); return v; };
   const q = (n) => document.querySelector('#ui ' + n);

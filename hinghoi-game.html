@@ -966,7 +966,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .beats span b { width: 36px; height: 36px; border-radius: 50%; background: #5a1f3c; color: #fff3da; font-size: 24px; line-height: 36px; text-align: center; }
 .beats span.on { background: #ffd86a; box-shadow: 0 0 0 4px #d9822b; opacity: 1; } .beats span.done { background: #cdeec4; opacity: 1; }
 /* ฉากเปลี่ยนภาษาเต็มจอ */
-.flip { position: absolute; inset: 0; z-index: 30; } .flip canvas { display: block; width: 1280px; height: 720px; }
+/* ต้องต่ำกว่าชั้นตัวชี้ .top (z-index 9) ไม่อย่างนั้นเมาส์หาย */
+.flip { position: absolute; inset: 0; z-index: 8; } .flip canvas { display: block; width: 1280px; height: 720px; }
 .flip .btn { position: absolute; margin: 0; } .flip .fgo { left: 490px; top: 506px; width: 300px; height: 112px; justify-content: center; font-size: 56px; }
 .flip .fgo[hidden] { display: none; } .flip .fout { left: 1118px; top: 84px; min-width: 104px; justify-content: center; font-size: 28px; }
 </style>
@@ -13846,7 +13847,7 @@ window.Game.voices = {
     c.closePath(); c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#d9493d'; c.fill(); };
   const COL = { en: '#e2761f', th: '#3a2f86' };
 
-  // v = { name, start } หน้าเริ่ม หรือ { base ฉากเดิม, goal ฉากที่จะไป, slide 0-1, lamps, all, beat, beats, say, red, hot, on, up }
+  // v = { name, start } หน้าเริ่ม หรือ { base ฉากเดิม, goal ฉากที่จะไป, slide 0-1, lamps, all, beat, beats, say, red, hot, up }
   A.draw = (c, v) => { const L = bake(), n = v.name; c.clearRect(0, 0, 1280, 720);
     if (v.start) { put(c, L.en, 0, 0); c.save(); c.beginPath(); c.rect(640, 0, 640, H); c.clip(); put(c, L.th, 0, 0); c.restore();
       for (const s of [0, 1]) { c.save(); if (s) { c.translate(1280, 0); c.scale(-1, 1); } c.drawImage(L.curtain, 50, 66, 300, 580); c.restore(); }
@@ -13861,7 +13862,7 @@ window.Game.voices = {
     put(c, L.front, 0, 0); lamps(c, v.lamps, v.all);
     [[355, 292], [420, 196], [860, 196], [925, 292]].forEach(([x, y], i) => tile(c, abc[i], x, y, th));
     sign(c, n[lang], 640, 240, 280, COL[lang]); fly(c, 'wib', 245, 320, 1); fly(c, 'wab', 1035, 320, 1); banner(c, v.say, v.red);
-    beats(c, v.beats, v.beat); U.keyboard(c, { hot: v.hot, on: v.on, lang, dim: 1 }); v.up.forEach((k) => arrow(c, k)); };
+    beats(c, v.beats, v.beat); U.keyboard(c, { hot: v.hot, lang, dim: 1 }); v.up.forEach((k) => arrow(c, k)); };
 })();
 </script>
 <script>
@@ -13884,7 +13885,7 @@ window.Game.voices = {
     const say = done ? W.done(C.rounds) : beat === 3 ? W.there(goal) : s.early ? W.early : beat === 2 ? W.tap : W.go(goal);
     return { name: W.name, base: other(goal), goal, slide: s.slide, lamps: s.lamps, all: C.rounds, beat, beats: W.beats, say,
       red: !done && (beat === 3 || !!s.early), burst: done || (s.flipped && s.slide >= 1),
-      hot: done || beat === 3 ? [] : [beat === 1 ? 'Win' : 'Space'], on: held, up: beat === 3 ? held : [] }; };
+      hot: done ? [] : [...held, ...(beat < 3 ? [beat === 1 ? 'Win' : 'Space'] : [])], up: beat === 3 ? held : [] }; };
   const paint = () => A.draw(st.c, view(st));
 
   const unlock = (s) => { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
@@ -13945,13 +13946,14 @@ window.Game.voices = {
     class="sy"></p><p class="wk" hidden></p><div class="beats" hidden></div></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
-  const hot = (s, keys) => (s.to ? [] : combo(s) ? [['Win', 'Space', 'f'][step(s) - 1]] : [...keys, 'f']);
-  // เลขแยกคนละปุ่ม ปุ่มที่ค้างอยู่ใช้สีปุ่มถูกกดของแป้น (on)
+  const hot = (s, keys) => { if (s.to) return []; if (!combo(s)) return [...keys, 'f']; const now = step(s), k = [['Win', 'Space', 'f'][now - 1]];
+    if (s.held && now === 2) k.push('Win'); return k; }; // ปุ่มที่ค้างอยู่สีเดียวกับปุ่มที่ต้องกด
+  // เลขแยกคนละปุ่ม
   const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
     const [wx, wy] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
     [[wx + 4, wy + 2], [sx + sw / 2, sy + 2], [fx + 4, fy + 2]].forEach(([x, y], i) => badge(c, x, y, i + 1 < now ? '✓' : i + 1, i + 1 === now)); };
   const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 636), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:318px';
-    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), on: s.held && combo(s) ? ['Win'] : [], lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
+    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
     if (s.to) return v; if (combo(s)) { beats(c, s); return v; } const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
     const [x, y] = mid(keys[0]); badge(c, x, y + 50, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); return v; };
   const q = (n) => document.querySelector('#ui ' + n);

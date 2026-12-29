@@ -17,7 +17,7 @@
     const say = done ? W.done(C.rounds) : beat === 3 ? W.there(goal) : s.early ? W.early : beat === 2 ? W.tap : W.go(goal);
     return { name: W.name, base: other(goal), goal, slide: s.slide, lamps: s.lamps, all: C.rounds, beat, beats: W.beats, say,
       red: !done && (beat === 3 || !!s.early), burst: done || (s.flipped && s.slide >= 1),
-      hot: done || beat === 3 ? [] : [beat === 1 ? 'Win' : 'Space'], on: held, up: beat === 3 ? held : [] }; };
+      hot: done ? [] : [...held, ...(beat < 3 ? [beat === 1 ? 'Win' : 'Space'] : [])], up: beat === 3 ? held : [] }; };
   const paint = () => A.draw(st.c, view(st));
 
   const unlock = (s) => { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();

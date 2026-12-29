@@ -81,7 +81,9 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     const see = () => now(p, () => window.Game.flip.state()), wait = (fn) => until(p, fn, null, 6000);
     const start = async () => { await now(p, () => { window.Game.save.data.opt.lang = 1; }); await show(p, 'lang'); await onPage(p, 'news'); await p.waitForSelector('.flip'); };
     const go = async () => { await p.click('.flip .fgo'); await wait(() => window.Game.flip.state().phase === 'play'); };
-    await start(); await go();
+    await start();
+    need(await now(p, () => +getComputedStyle(document.querySelector('.flip')).zIndex < +getComputedStyle(document.querySelector('canvas.top')).zIndex),
+      'ฉากต้องไม่ทับตัวชี้เมาส์'); await go();
     await p.keyboard.down('Space'); let a = await see(); need(a.early && !a.lamps, 'Space ก่อนต้องเตือน'); await p.keyboard.down('Meta'); a = await see();
     need(a.early && !a.lamps, 'ค้าง Space อยู่แล้วกดปุ่มหน้าต่างต้องยังไม่พลิก'); await p.keyboard.up('Space'); await p.keyboard.up('Meta');
     for (let i = 1; i <= 3; i++) { await p.keyboard.down('Meta'); await p.keyboard.down('Space'); a = await see(); need(a.lamps === i && a.flipped, 'รอบ ' + i);
