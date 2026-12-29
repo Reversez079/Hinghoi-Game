@@ -1,4 +1,4 @@
-// การ์ดเปลี่ยนภาษา ขึ้นก่อนพิมพ์คำแรกเสมอ สอนทั้งปุ่มตัวหนอนและ Win + Space  js/news.js เรียกใช้
+// การ์ดเปลี่ยนภาษา ขึ้นก่อนพิมพ์คำแรกเสมอ สอนทั้งปุ่มตัวหนอนและปุ่มหน้าต่าง + Space  js/news.js เรียกใช้
 // ผ่านเมื่อพิมพ์แล้วได้ตัวอักษรอีกภาษาจริง ไม่ใช่เมื่อเห็นการกดปุ่ม เพราะ Windows บางเครื่องไม่ส่งปุ่มเปลี่ยนภาษามาให้หน้าเว็บ
 (function () {
   const Game = window.Game, In = Game.input, Art = window.Art, U = Art.board, T = Game.text, W = T.news.ways, C = Game.config.news, L = (Game.newsLang = {});
@@ -11,7 +11,7 @@
   const tv = (g, ch, on) => `<span class="tv${on ? ' on' : ''}${g ? '' : ' wait'}"><b>${g ? ch : '?'}</b><small>${g ? W.name[g] : W.wait}</small></span>`;
   L.html = (now, close) => { const s = now.s, n = s.ways.length; return `<div class="dim"></div><div class="card nw wide lg" data-k="lang">${n > 1 ? `<span
     class="new">${W.of(s.i + 1, n)}</span>` : ''}<h2>${n > 1 ? W.title(s.i + 1) : T.news.lang[0]}</h2><div class="pz"></div><div class="ab"></div><p
-    class="sy"></p></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
+    class="sy"></p><p class="wk" hidden></p></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
   const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 636), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:318px';
@@ -24,7 +24,8 @@
   const skip = (now) => { const b = q('.nskip'); if (b) b.hidden = !(now.view || now.s.stuck || now.idle >= C.force); };
   L.paint = (now) => { const s = now.s, box = q('.pz'); if (!box) return; box.replaceChildren(pic(s));
     q('.ab').innerHTML = `${tv(s.from, s.ch)}<i>➜</i>${s.to ? tv(s.to, s.got, true) : s.bad ? tv(s.from, s.ch) : tv()}`;
-    const p = q('.sy'); p.textContent = say(s); p.classList.toggle('bad', !!s.bad && !s.to); skip(now); };
+    const p = q('.sy'); p.innerHTML = Game.screens.keys(say(s));
+    const wk = q('.wk'); wk.hidden = !s.ways[s.i] || !!s.to; wk.innerHTML = Game.screens.keys(T.news.winNote); p.classList.toggle('bad', !!s.bad && !s.to); skip(now); };
   // คืน true = ครบทุกแบบแล้ว
   L.event = (now, kind, e) => { const s = now.s; if (s.to) return; if (kind === 'swap') { s.saw = true; s.by = e.by; s.bad = 0; L.paint(now); return; }
     if (kind !== 'key' || e.repeat || e.mod) return; const g = In.side(e.code, e.key); if (!g || e.code === 'Backquote') return;
