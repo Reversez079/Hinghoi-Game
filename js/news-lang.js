@@ -4,37 +4,56 @@
   const Game = window.Game, In = Game.input, Art = window.Art, U = Art.board, T = Game.text, W = T.news.ways, C = Game.config.news, L = (Game.newsLang = {});
   const KEYS = [['`'], ['Win', 'Space']], other = (g) => (g === 'th' ? 'en' : 'th'), CH = { th: 'ด', en: 'f' }, DX = 190, DY = 442;
   const mid = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX + w / 2, y - DY + h / 2]; };
-  // now.s = { ways แบบที่ต้องสอน, i แบบที่, from ภาษาก่อนเปลี่ยน, ch ตัวที่ได้, to, bad พิมพ์แล้วยังไม่เปลี่ยน, saw เห็นกดปุ่มเปลี่ยน, wait }
+  // แบบปุ่มหน้าต่าง: เด็กมักกดพร้อมกัน จึงสอนทีละจังหวะ 1 กด ⊞ ค้าง 2 เคาะ Space 3 กดปุ่ม ด ดูผล
+  const held = () => In.keys.has('MetaLeft') || In.keys.has('MetaRight'), combo = (s) => s.ways[s.i] === 1 && !!s.from && !s.to;
+  const step = (s) => (s.saw ? 3 : s.held ? 2 : 1);
+  // now.s = { held ค้างปุ่มหน้าต่างอยู่ early เคาะ Space ก่อน ways แบบที่ต้องสอน, i แบบที่, from ภาษาก่อนเปลี่ยน, ch ตัวที่ได้, to, bad พิมพ์แล้วยังไม่เปลี่ยน, saw เห็นกดปุ่มเปลี่ยน, wait }
   L.open = (now) => { const g = In.guess ? null : In.lang; now.s = { ways: Game.save.data.opt.lang ? [1] : [0, 1], i: 0, from: g, ch: g && CH[g], to: null, bad: 0,
     saw: false, wait: 0 }; };
-  const say = ({ ways, i, from, to, bad }) => (to ? W.done(to) : !from ? W.first : bad ? W.still(from, ways[i]) : W.go[ways[i]]);
+  const say = ({ ways, i, from, to, bad }) => (to ? W.done(to) : !from ? W.first : bad ? W.still(from, ways[i]) : W.go);
   const tv = (g, ch, on) => `<span class="tv${on ? ' on' : ''}${g ? '' : ' wait'}"><b>${g ? ch : '?'}</b><small>${g ? W.name[g] : W.wait}</small></span>`;
   L.html = (now, close) => { const s = now.s, n = s.ways.length; return `<div class="dim"></div><div class="card nw wide lg" data-k="lang">${n > 1 ? `<span
     class="new">${W.of(s.i + 1, n)}</span>` : ''}<h2>${n > 1 ? W.title(s.i + 1) : T.news.lang[0]}</h2><div class="pz"></div><div class="ab"></div><p
-    class="sy"></p><p class="wk" hidden></p></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
+    class="sy"></p><p class="wk" hidden></p><div class="beats" hidden></div></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
+  const hot = (s, keys) => (s.to ? [] : combo(s) ? [['Win', 'Space', 'f'][step(s) - 1]] : [...keys, 'f']);
+  // เลขแยกคนละปุ่ม ปุ่มที่ค้างอยู่ยุบและเข้มลง
+  const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
+    const [wx, wy, ww, wh] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
+    if (s.held) { c.fillStyle = '#c96a1c'; c.beginPath(); c.roundRect(wx, wy + 4, ww - 5, wh - 7, 9); c.fill();
+      U.winKey(c, wx + ww / 2 - 13, wy + 15, 22, '#fff'); }
+    [[wx + 4, wy + 2], [sx + sw / 2, sy + 2], [fx + 4, fy + 2]].forEach(([x, y], i) => badge(c, x, y, i + 1 < now ? '✓' : i + 1, i + 1 === now)); };
   const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 636), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:318px';
-    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: s.to ? [] : [...keys, 'f'], lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
-    if (s.to) return v; const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
-    const [x, y] = mid(keys[0]), two = keys.length > 1, bx = x + (two ? 40 : 0), by = y + (two ? -46 : 50);
-    if (two) { c.strokeStyle = '#5a1f3c'; c.lineWidth = 5; [x, bx + 110].forEach((q) => { c.beginPath(); c.moveTo(bx, by); c.lineTo(q, y - 20); c.stroke(); }); }
-    badge(c, bx, by, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); return v; };
+    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
+    if (s.to) return v; if (combo(s)) { beats(c, s); return v; } const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
+    const [x, y] = mid(keys[0]); badge(c, x, y + 50, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); return v; };
   const q = (n) => document.querySelector('#ui ' + n);
   const skip = (now) => { const b = q('.nskip'); if (b) b.hidden = !(now.view || now.s.stuck || now.idle >= C.force); };
   L.paint = (now) => { const s = now.s, box = q('.pz'); if (!box) return; box.replaceChildren(pic(s));
     q('.ab').innerHTML = `${tv(s.from, s.ch)}<i>➜</i>${s.to ? tv(s.to, s.got, true) : s.bad ? tv(s.from, s.ch) : tv()}`;
-    const p = q('.sy'); p.innerHTML = Game.screens.keys(say(s));
-    const wk = q('.wk'); wk.hidden = !s.ways[s.i] || !!s.to; wk.innerHTML = Game.screens.keys(T.news.winNote); p.classList.toggle('bad', !!s.bad && !s.to); skip(now); };
+    const p = q('.sy'), on = combo(s), K = Game.screens.keys; p.innerHTML = K(say(s)); p.hidden = on; p.classList.toggle('bad', !!s.bad && !s.to);
+    // บรรทัดเหนือสามขั้น: บอกว่าผิดอะไรก่อน แล้วจึงให้กำลังใจ ปกติบอกชื่อปุ่ม
+    const wk = q('.wk'), warn = on && (s.early ? W.early : s.bad ? W.still(s.from) : ''); wk.hidden = !s.ways[s.i] || !!s.to; wk.classList.toggle('bad', !!warn);
+    wk.innerHTML = K(warn || (on && s.held && !s.saw ? W.held : T.news.winNote));
+    const row = q('.beats'), n = step(s); row.hidden = !on;
+    row.innerHTML = W.beats.map((t, i) => { const done = i + 1 < n;
+      return `<span class="${done ? 'done' : i + 1 === n ? 'on' : ''}"><b>${done ? '✓' : i + 1}</b>${K(t)}</span>`; }).join('<i>➜</i>');
+    skip(now); };
   // คืน true = ครบทุกแบบแล้ว
-  L.event = (now, kind, e) => { const s = now.s; if (s.to) return; if (kind === 'swap') { s.saw = true; s.by = e.by; s.bad = 0; L.paint(now); return; }
-    if (kind !== 'key' || e.repeat || e.mod) return; const g = In.side(e.code, e.key); if (!g || e.code === 'Backquote') return;
+  L.event = (now, kind, e) => { const s = now.s; if (s.to) return;
+    if (kind === 'swap') { s.saw = true; s.early = false; s.by = e.by; s.bad = 0; L.paint(now); return; }
+    if (kind !== 'key' || e.repeat) return;
+    if (combo(s)) { // Space ลงก่อนปุ่มหน้าต่าง = กดพร้อมกันหรือสลับลำดับ เตือนจนกว่าจะกดใหม่ถูกลำดับ
+      if (/^Meta/.test(e.code)) { if (!In.keys.has('Space')) { s.early = false; s.bad = 0; s.saw = false; } s.held = true; L.paint(now); return; }
+      if (e.code === 'Space' && !e.mod && !held()) { s.early = true; s.saw = false; L.paint(now); return; } }
+    if (e.mod) return; const g = In.side(e.code, e.key); if (!g || e.code === 'Backquote') return;
     if (!s.from) { s.from = g; s.ch = e.key; L.paint(now); return; }
     if (g !== s.from) { s.to = g; s.got = e.key; s.wait = C.pass; now.idle = 0; Game.sound.hit(); L.paint(now); return; }
     s.ch = e.key; s.bad++; s.miss = (s.miss || 0) + 1; if (s.by === 'grave' && s.saw && s.miss > 1) Game.typing.grave(false); // กดแล้วแต่ภาษาไม่เปลี่ยน
     s.saw = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
   const next = (now, g, ch) => { const { ways, i } = now.s; now.s = { ways, i: i + 1, from: g, ch, to: null, bad: 0, saw: false, wait: 0 }; now.fresh = true; };
-  L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
+  L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (combo(s) && !!s.held !== held()) { s.held = held(); L.paint(now); } if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
     else return true; } if (now.fresh) { now.fresh = false; q('.nw .new').textContent = W.of(now.s.i + 1, now.s.ways.length);
     q('.nw h2').textContent = W.title(now.s.i + 1); L.paint(now); } skip(now); return false; };
   L.bot = (now) => { const s = now.s; if (s.to) return null; if (!s.from) return [{ do: 'char', code: 'KeyF', key: 'ด' }];
