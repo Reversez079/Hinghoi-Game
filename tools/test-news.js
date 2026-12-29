@@ -80,14 +80,9 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     const send = (type, code, meta) => now(p, (a) => { window.dispatchEvent(new KeyboardEvent(a[0], { code: a[1], key: a[1], metaKey: a[2] }));
       const In = window.Game.input; return [In.lang, In.guess, [...In.keys].join()].join('|'); }, [type, code, meta]);
     await now(p, () => { const In = window.Game.input; In.lang = 'th'; In.guess = ''; });
-    await send('keydown', 'MetaLeft', true); let a = await send('keyup', 'Space', true); need(await now(p, () => String(window.Game.input.echo())) === 'Win,Space', 'เปลี่ยนแล้วต้องทาปุ่มหน้าต่างกับ Space เขียว');
-    need(/^en\|true\|MetaLeft/.test(a), 'ปล่อย Space ต้องรู้ว่าเปลี่ยน ' + a);
+    await send('keydown', 'MetaLeft', true); let a = await send('keyup', 'Space', true); need(/^en\|true\|MetaLeft/.test(a), 'ปล่อย Space ต้องรู้ว่าเปลี่ยน ' + a);
     a = await send('keydown', 'KeyA', false); need(!/Meta/.test(a), 'ปุ่มถัดไปต้องลืมปุ่มหน้าต่าง ' + a); await send('keyup', 'KeyA', false);
     await now(p, () => { window.Game.input.guess = false; }); a = await send('keydown', 'Space', false); a = await send('keyup', 'Space', false);
-    need(/^en\|false\|/.test(a), 'Space ธรรมดาต้องไม่นับเป็นเปลี่ยนภาษา ' + a);
-    // ตัวหนอนหน้าเว็บไม่เห็น: พิมพ์ได้อีกภาษาโดยไม่เห็นปุ่มเปลี่ยน ปุ่มตัวหนอนต้องเขียว
-    await p.waitForTimeout(1700); const grave = await now(p, () => { const In = window.Game.input, was = String(In.echo());
-      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', key: 'ก' })); return was + '|' + String(In.echo()); });
-    need(grave === 'null|`', 'ภาษาเปลี่ยนเองต้องทาตัวหนอนเขียว ' + grave); clean(p); await p.context().close(); };
+    need(/^en\|false\|/.test(a), 'Space ธรรมดาต้องไม่นับเป็นเปลี่ยนภาษา ' + a); clean(p); await p.context().close(); };
   return { newslab: lab, newshold: hold, newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
 };

@@ -42,27 +42,21 @@
     if (now && now !== (thai(want) ? 'th' : 'en')) return 'lang'; return e.caps && !!e.shift === at.shift ? 'caps' : 'shift';
   };
   // ภาษาที่แป้นส่งมาจริง ดูจากตัวอักษรเทียบกับปุ่ม
-  // ปุ่มเปลี่ยนภาษาที่เพิ่งกด แป้นบนจอใช้ทาเขียว { keys, at, half เห็นแค่ปุ่มหน้าต่าง ยังไม่เห็น Space }
-  let echo = null;
-  const did = (by, half) => { echo = { keys: by === 'grave' ? ['`'] : ['Win', 'Space'], at: performance.now(), half }; };
-  const fresh = () => echo && performance.now() - echo.at < Game.config.typing.echo * 1000;
-  I.echo = () => (fresh() ? echo.keys : null); I.half = () => !!(fresh() && echo.half);
   function state(e) {
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
     const now = e.type === 'keydown' && e.code !== 'Backquote' && !(e.ctrlKey || e.altKey || e.metaKey) && side(e.code, e.key);
-    // ภาษาเปลี่ยนโดยไม่เห็นปุ่มเลย = กดตัวหนอน (เครื่องห้องคอมไม่ส่งปุ่มนี้มาให้หน้าเว็บ)
-    if (now) { if (I.lang && now !== I.lang && !I.guess) did('grave'); I.lang = now; I.guess = false; }
+    if (now) { I.lang = now; I.guess = false; }
     if (e.type === 'keydown' && /^Numpad\d$/.test(e.code)) I.num = /^\d$/.test(e.key); // ตัวที่ได้จริงเชื่อได้กว่าสถานะที่เบราว์เซอร์บอก
   }
   // Windows ไม่บอกหน้าเว็บว่าเปลี่ยนภาษาแล้ว และบางเครื่องส่งมาแค่บางปุ่ม จึงจับทุกทางที่เห็นได้ แล้วตอบเด็กทันทีด้วยค่าที่เดา
   let win = null; // กำลังกดปุ่ม Windows ค้าง { done เปลี่ยนแล้ว other กดปุ่มอื่นด้วย }
   function swap(by) {
     if (by === 'grave' && !I.canGrave()) return; if (win) win.done = true;
-    if (I.lang) I.lang = I.lang === 'th' ? 'en' : 'th'; I.guess = true; did(by); call('swap', { by });
+    if (I.lang) I.lang = I.lang === 'th' ? 'en' : 'th'; I.guess = true; call('swap', { by });
   }
   function hotkey(e, had) {
     const down = e.type === 'keydown', meta = /^Meta/.test(e.code); if (e.repeat) return;
-    if (down && meta) { win = { done: false, other: false }; did('win', true); } // กด ⊞ อย่างเดียวก็ทาเขียวทั้ง ⊞ และ Space
+    if (down && meta) win = { done: false, other: false };
     else if (e.code === 'Backquote' && (down ? !(e.ctrlKey || e.altKey || e.metaKey) : !had)) swap('grave');
     else if (e.code === 'Space' && (win || e.metaKey) && (down || !(had || (win && win.done)))) swap('win');
     else if (down && win) win.other = true;

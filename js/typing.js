@@ -77,11 +77,8 @@
       if (g) at[g[0]] = g[1]; }); [-1, 1].forEach((s) => { const use = s in at ? at[s] : -1; U.put(c, 'hand' + s + use, 170,
       240,
       640 + s * 528, 580, 1, (d) => { d.scale(1.15, 1.15); D.hand(s, use)(d); }); }); }
-    // ปุ่มเปลี่ยนภาษาที่กดแล้วเป็นสีเขียว: กด ⊞ แล้วเขียวทั้ง ⊞ และ Space ทันที
-    const done = [...new Set([...(In.keys.has('MetaLeft') || In.keys.has('MetaRight') ? ['Win', 'Space'] : []), ...(In.echo() || [])])];
-    o.hot.filter((n) => !done.includes(n)).forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
+    o.hot.forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
     In.keys.forEach((code) => { const n = keyName(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
-    done.forEach((n) => Ty.cap(c, n, 'done', o.lang, 0, up));
     if (In.caps) { const [x, y, w] = box('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + w - 16, y + 11, 5.5, 0, 7); c.fill(); } c.restore();
   };
   // คำที่พิมพ์ไปแล้ว n ตัว: เขียวทับบนสีจาง สระและวรรณยุกต์อยู่ที่จริง
@@ -121,9 +118,8 @@
     const help = () => { const h = Hint.state(); if (o.hide && o.hide(st)) return h.trail;
       return !(skin.show || o.bare) || h.trail || h.miss > 0; };
     const wrongLang = () => !pad() && !st.w.stuck && !Ty.tail(st.w) && !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
-    // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ ค้างปุ่มหน้าต่างอยู่ให้ชี้ Space ต่อไม่สลับ
-    const winDown = () => In.keys.has('MetaLeft') || In.keys.has('MetaRight');
-    const asking = () => wrongLang() && !st.w.tried && ((winDown() && Ty.way(st) === 'win') || (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0]);
+    // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ
+    const asking = () => wrongLang() && !st.w.tried && (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0];
     st.wrongLang = wrongLang;
     // Caps Lock: 'on' ต้องเปิดก่อนพิมพ์คำใหญ่ทั้งคำ 'off' ไฟค้างอยู่ โซนฝึก Shift บอกก่อน โซนอื่นบอกเมื่อพิมพ์ผิด
     const caps = () => { const w = st.w; if (w.caps) return In.caps !== true && ((!w.i && !o.free) || w.why === 'shift') ? 'on' : '';
@@ -195,12 +191,11 @@
       U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6,
       'up', t, 'key'); };
       if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
-      const won = !pad() && In.echo();
-      if (w.stuck) say(h, o.eatSay || T.type.eat); else if (won) say(won[won.length - 1], won[0] === '`' ? T.type.did : In.half() ? T.type.winTap : T.type.winUp); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
+      if (w.stuck) say(h, o.eatSay || T.type.eat); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
       else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : pad() ? T.type.enter : T.type.send); }
       else if (w.why === 'row' && h) say(h, T.type.row);
       else if (o.seq && w.why === 'key' && w.ch.slice(w.i + 1).includes(w.bad.ch)) say(h, T.type.first(Art.lone(ch)));
-      else if (asking()) { if (h === '`') say('`', T.type.grave); else if (winDown()) say('Space', T.type.winTap); else say('Space', T.type.win); }
+      else if (asking()) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
       else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
       else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
         T.type.noShift); }

@@ -60,18 +60,13 @@
   const EN = [['`1234567890-=', 0], ['qwertyuiop[]', 1.5], ["asdfghjkl;'", 1.75], ['zxcvbnm,./', 2.25]], TH = ["_ๅ/-ภถุึคตจขช", 'ๆไำพะัีรนยบล',
     'ฟหกดเ้่าสวง', 'ผปแอิืทมใฝ'], UP = ['%+๑๒๓๔ู฿๕๖๗๘๙', '๐"ฎฑธํ๊ณฯญฐ,', 'ฤฆฏโฌ็๋ษศซ.', '()ฉฮฺ์?ฒฬฦ']; // UP = ตอนกด Shift
   const KH = 47, KW = 56;
-  // st: hot = กดปุ่มนี้ (ส้ม) on = กำลังกด done = ปุ่มเปลี่ยนภาษาที่กดแล้ว (เขียว ยุบ มีเครื่องหมายถูก) off = หรี่
-  const face = (c, x, y, w, h, th, en, lang) => {
+  U.key = (c, x, y, w, h, th, en, st, lang) => { const hot = st === 'hot', off = st === 'off', F = st === 'on' ? ['#fff6d0',
+    '#ffd98a'] : hot ? ['#ffe07a', '#ffa62e'] : off ? ['#b9a7c4', '#93809f'] : ['#ffffff', '#e4d5e2']; P(c, B(x, y + 4, w - 5, h - 5, 9),
+    hot ? '#b8602a' : '#7c6488', 4); P(c, B(x, y, w - 5, h - 7, 9), g(c, 0, y, 0, y + h, ...F), 0);
     if (th === 'Win') { const k = Math.min(w, h) * 0.4; U.winKey(c, x + (w - 5 - k) / 2, y + (h - 7 - k) / 2, k); return; }
     if (!en) { text(c, th, x + (w - 5) / 2, y + h * 0.62, th.length > 1 ? 21 : 26, PLUM); return; } const comb = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(th);
-    const T = lang === 'en' ? [en.toUpperCase(), 27, comb ? '◌' + th : th, 17] : [comb ? '◌' + th : th, 28, en.toUpperCase(), 17];
-    text(c, T[0], x + (w - 5) * 0.62, y + h * 0.68, T[1], PLUM); text(c, T[2], x + 11, y + h * 0.4, T[3], 'rgba(107,47,60,.55)'); };
-  U.key = (c, x, y0, w, h, th, en, st, lang) => { const done = st === 'done', hot = st === 'hot', y = done ? y0 + 4 : y0;
-    const F = done ? ['#c9f7ae', '#55c04f'] : st === 'on' ? ['#fff6d0', '#ffd98a'] : hot ? ['#ffe07a', '#ffa62e']
-      : st === 'off' ? ['#b9a7c4', '#93809f'] : ['#ffffff', '#e4d5e2'];
-    if (done) P(c, B(x - 6, y - 6, w + 7, h + 5, 14), 'rgba(120,255,140,.55)', 0); else P(c, B(x, y + 4, w - 5, h - 5, 9), hot ? '#b8602a' : '#7c6488', 4);
-    P(c, B(x, y, w - 5, h - 7, 9), g(c, 0, y, 0, y + h, ...F), 0); face(c, x, y, w, h, th, en, lang);
-    if (!done) return; c.beginPath(); c.arc(x + w - 11, y, 11, 0, 7); c.fillStyle = '#1f7a35'; c.fill(); text(c, '✓', x + w - 11, y + 6, 18, '#fff'); };
+      const T = lang === 'en' ? [en.toUpperCase(), 27, comb ? '◌' + th : th, 17] : [comb ? '◌' + th : th, 28, en.toUpperCase(), 17]; text(c, T[0],
+      x + (w - 5) * 0.62, y + h * 0.68, T[1], PLUM); text(c, T[2], x + 11, y + h * 0.4, T[3], 'rgba(107,47,60,.55)'); };
   const SPECIAL = [[0, 13, 2, '⌫'], [1, 0, 1.5, 'Tab'], [1, 13.5, 1.5, '\\'], [2, 0, 1.75,
       'Caps'], [2, 12.75, 2.25, 'Enter'], [3, 0, 2.25, 'Shift'], [3, 12.25, 2.75, 'Shift'], [4, 0, 1.5, 'Ctrl'], [4, 1.5, 1.25, 'Win'], [4, 2.75, 1.25,
       'Alt'], [4, 4, 6, ' '], [4, 10, 1.25, 'Alt'], [4, 11.25, 1.25, 'Fn'], [4, 12.5, 2.5, 'Ctrl']];
@@ -85,8 +80,8 @@
   U.finger = (n) => { const p = col(n); if (!p) return null; const i = p[0] ? p[1] : p[1] - 1;
     return [i < 5 ? -1 : 1, i < 4 ? Math.max(0, i) : i < 6 ? 3 : Math.max(0, 9 - i)]; };
   function keyboard(c, o) {
-    o = o || {}; const hot = o.hot || [], x0 = 640 - (15 * KW) / 2, y0 = o.y || 462, st = (n) => (o.done && o.done.includes(n)
-      ? 'done' : hot.includes(n) ? 'hot' : o.dim ? 'off' : ''), special = SPECIAL;
+    o = o || {}; const hot = o.hot || [], x0 = 640 - (15 * KW) / 2, y0 = o.y || 462, st = (n) => (hot.includes(n)
+      ? 'hot' : o.on && o.on.includes(n) ? 'on' : o.dim ? 'off' : ''), special = SPECIAL;
     P(c, B(x0 - 16, y0 - 14, 15 * KW + 27, KH * 5 + 24, 18), g(c, 0, y0, 0, 720, '#5b4390', '#33235e'), 12);
     EN.forEach(([row, dx], j) => [...row].forEach((k, i) => U.key(c, x0 + (dx + i) * KW, y0 + j * KH, KW, KH, [...(o.up ? UP : TH)[j]][i], k, st(k), o.lang)));
       special.forEach(([j, i, w, t]) => U.key(c, x0 + i * KW, y0 + j * KH, w * KW, KH, t, null, st(t === ' ' ? 'Space' : t)));
