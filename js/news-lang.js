@@ -18,14 +18,16 @@
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
   const hot = (s, keys) => (s.to ? [] : combo(s) ? [['Win', 'Space', 'f'][step(s) - 1]] : [...keys, 'f']);
-  // เลขแยกคนละปุ่ม ปุ่มที่ค้างอยู่ใช้สีปุ่มถูกกดของแป้น (on)
+  // ปุ่มที่กดไปแล้ว ทาเขียว (แทนเลขจังหวะ)
+  const done = (s) => (s.to ? KEYS[s.ways[s.i]] : combo(s) ? ['Win', 'Space'].slice(0, step(s) - 1) : s.saw && !s.ways[s.i] ? ['`'] : []);
+  // เลขแยกคนละปุ่ม ปุ่มที่กดแล้วมีเครื่องหมายถูกบนปุ่มเองแล้ว
   const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
     const [wx, wy] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
-    [[wx + 4, wy + 2], [sx + sw / 2, sy + 2], [fx + 4, fy + 2]].forEach(([x, y], i) => badge(c, x, y, i + 1 < now ? '✓' : i + 1, i + 1 === now)); };
+    [[wx + 4, wy + 2], [sx + sw / 2, sy + 2], [fx + 4, fy + 2]].forEach(([x, y], i) => { if (i + 1 >= now) badge(c, x, y, i + 1, i + 1 === now); }); };
   const pic = (s) => { const [v, c] = Art.paper.canvas(1872, 636), keys = s.from && !s.to ? KEYS[s.ways[s.i]] : []; c.scale(2, 2); v.style.cssText = 'width:936px;height:318px';
-    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), on: s.held && combo(s) ? ['Win'] : [], lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
+    c.save(); c.translate(-DX, -DY); U.keyboard(c, { hot: hot(s, keys), done: done(s), lang: s.from === 'en' ? 'en' : 'th', dim: 1 }); c.restore();
     if (s.to) return v; if (combo(s)) { beats(c, s); return v; } const [fx, fy] = mid('f'); if (!keys.length) { badge(c, fx, fy - 46, 1, true); return v; }
-    const [x, y] = mid(keys[0]); badge(c, x, y + 50, 1, !s.saw); badge(c, fx, fy - 46, 2, s.saw); return v; };
+    const [x, y] = mid(keys[0]); if (!s.saw) badge(c, x, y + 50, 1, true); badge(c, fx, fy - 46, 2, s.saw); return v; };
   const q = (n) => document.querySelector('#ui ' + n);
   const skip = (now) => { const b = q('.nskip'); if (b) b.hidden = !(now.view || now.s.stuck || now.idle >= C.force); };
   L.paint = (now) => { const s = now.s, box = q('.pz'); if (!box) return; box.replaceChildren(pic(s));
@@ -33,7 +35,7 @@
     const p = q('.sy'), on = combo(s), K = Game.screens.keys; p.innerHTML = K(say(s)); p.hidden = on; p.classList.toggle('bad', !!s.bad && !s.to);
     // บรรทัดเหนือสามขั้น: บอกว่าผิดอะไรก่อน แล้วจึงให้กำลังใจ ปกติบอกชื่อปุ่ม
     const wk = q('.wk'), warn = on && (s.early ? W.early : s.bad ? W.still(s.from) : ''); wk.hidden = !s.ways[s.i] || !!s.to; wk.classList.toggle('bad', !!warn);
-    wk.innerHTML = K(warn || (on && s.held && !s.saw ? W.held : T.news.winNote));
+    wk.innerHTML = K(warn || (on && s.saw ? T.type.winUp : on && s.held ? W.held : T.news.winNote));
     const row = q('.beats'), n = step(s); row.hidden = !on;
     row.innerHTML = W.beats.map((t, i) => { const done = i + 1 < n;
       return `<span class="${done ? 'done' : i + 1 === n ? 'on' : ''}"><b>${done ? '✓' : i + 1}</b>${K(t)}</span>`; }).join('<i>➜</i>');

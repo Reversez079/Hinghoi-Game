@@ -244,7 +244,7 @@ async function typeLang() { // ปุ่มถูกแต่คนละภา�
   await DO.char(p, { code: 'Backquote', key: 'Process' }); b = await typed(p); need(b.miss === 1 && b.hot[0] !== '`', 'กดตัวหนอนแล้วต้องชี้ปุ่มตัวอักษร');
   await good(p); b = await typed(p); need(b.right === 2 && !b.off, 'ผิดภาษาไม่ควรหักความแม่น ' + JSON.stringify(b));
   await other(p); await DO.char(p, { code: 'Backquote', key: '`' }); await other(p); b = await typed(p); // เครื่องที่ปุ่มตัวหนอนเปลี่ยนภาษาไม่ได้
-  need(b.hot.join() === 'Win,Space', 'ตัวหนอนใช้ไม่ได้ต้องชี้ Win + Space ' + b.hot); await good(p); clean(p); await p.context().close();
+  need(b.hot.join() === 'Win', 'ตัวหนอนใช้ไม่ได้ต้องชี้ Win ' + b.hot); await good(p); clean(p); await p.context().close();
 }
 async function typeBoth() { // สลับภาษาต้องได้ฝึกปุ่มเปลี่ยนภาษาทั้งสองแบบ แบบละทั้งไปไทยและไปอังกฤษ ครูตั้งให้เหลือแบบเดียวได้
   const run = async (hash, init) => { const p = await open({ hash, speed: 3, init }), seen = []; await onPage(p, 'play');
@@ -253,7 +253,7 @@ async function typeBoth() { // สลับภาษาต้องได้ฝ�
       if (k === 4) { need(!a.off, hash + ' พ้นช่วงสอนแล้วต้องให้เด็กรู้เอง'); await other(p); seen.push((await typed(p)).hot.join('+')); }
       for (let n = a.i; n < [...a.w].length; n++) await good(p); } clean(p); await p.context().close(); return seen.join(' '); };
   const one = () => localStorage.setItem('hinghoi', JSON.stringify({ t: Date.now(), at: {}, stars: {}, opt: { lang: 1 } }));
-  const [a, b, c] = await Promise.all([run('#sl-mix'), run('#s4z2'), run('#sl-mix', one)]), want = '` Win+Space Win+Space `';
+  const [a, b, c] = await Promise.all([run('#sl-mix'), run('#s4z2'), run('#sl-mix', one)]), want = '` Win Win `';
   need(a === want && b === want, `ต้องชี้ครบสองแบบ ลานซ้อม ${a} ประตู ${b}`); need(!c.includes('`'), 'ครูตั้ง Win + Space แล้วต้องไม่ชี้ตัวหนอน ' + c);
 }
 async function typeSwap() { // กดเปลี่ยนภาษาแล้วเกมต้องตอบทันที ไม่ว่า Windows ส่งปุ่มมาให้หน้าเว็บเห็นครบหรือไม่ครบ
