@@ -33,6 +33,7 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     await p.waitForSelector('.nskip:not([hidden])', { timeout: 8000 }); await press(p, 'newsoff'); await onPage(p, 'play'); clean(p);
       await p.context().close(); };
   // การ์ดเปลี่ยนภาษา: ขึ้นก่อนพิมพ์คำแรก ข้ามไม่ได้ ผ่านจากตัวที่ได้จริงแม้เครื่องไม่ส่งปุ่มเปลี่ยนภาษามา และไม่ขังเด็กเมื่อเปลี่ยนไม่ได้
+  const out = async (p) => { await p.waitForSelector('.flip'); await p.click('.flip .fout'); };
   const F = (key) => ({ code: 'KeyF', key }), lang = async () => { const at = (p) => now(p, () => { const n = window.Game.news.now(), s = n && n.s; return s && { i: s.i,
       from: s.from, to: s.to, bad: s.bad, say: document.querySelector('.sy').textContent, skip: !document.querySelector('.nskip').hidden }; });
     const enter = async (hash) => { const p = await open({ hash, speed: 3, news: true }); await onPage(p, 'news'); if (await now(p, () => window.Game.news.now().k) === 'home') {
@@ -43,11 +44,11 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     const blind = async () => { const p = await enter('#s4z1'); let a = await at(p); need(!a.from && !a.skip, 'ยังไม่รู้ภาษาและห้ามมีปุ่มข้าม');
       await p.waitForTimeout(6000); need(!(await at(p)).skip, 'รอเฉย ๆ ต้องไม่มีปุ่มข้าม'); await DO.char(p, F('ด')); need((await at(p)).from === 'th', 'ต้องรู้ว่าเป็นไทย');
       await DO.char(p, F('ด')); a = await at(p); need(a.bad === 1 && /ยังเป็นไทย/.test(a.say), 'ไม่เปลี่ยนต้องบอก'); await DO.char(p, F('f')); // ไม่เห็นปุ่มตัวหนอนเลย
-      need((await at(p)).to === 'en', 'ได้ f ต้องผ่าน'); await until(p, () => window.Game.news.now().s.i === 1); need((await at(p)).from === 'en', 'แบบที่ 2 เริ่มจากอังกฤษ');
+      need((await at(p)).to === 'en', 'ได้ f ต้องผ่าน'); await until(p, () => window.Game.news.now().s.i === 1); need((await at(p)).from === 'en', 'แบบที่ 2 เริ่มจากอังกฤษ'); await out(p);
       await DO.char(p, F('ด')); await onPage(p, 'play'); await p.waitForTimeout(1200); need(await now(p, () => window.Game.app.page) === 'play', 'สอนครั้งเดียว');
       clean(p); await p.context().close(); };
     const broken = async () => { const p = await enter('#s4z2'); await DO.char(p, F('ด')); for (let i = 0; i < 3; i++) { await DO.char(p, { code: 'Backquote', key: '_' });
-      await DO.char(p, F('ด')); } await until(p, () => window.Game.news.now().s.i === 1); need(await now(p, () => !window.Game.typing.grave()), 'ต้องจำว่าตัวหนอนใช้ไม่ได้');
+      await DO.char(p, F('ด')); } await until(p, () => window.Game.news.now().s.i === 1); need(await now(p, () => !window.Game.typing.grave()), 'ต้องจำว่าตัวหนอนใช้ไม่ได้'); await out(p);
       need(!(await at(p)).skip, 'แบบที่ 2 ยังข้ามไม่ได้'); for (let i = 0; i < 3; i++) await DO.char(p, F('ด')); need((await at(p)).skip, 'ไม่ได้ทั้งสองแบบต้องข้ามได้');
       await press(p, 'newsoff'); await onPage(p, 'play'); clean(p); await p.context().close(); };
     await Promise.all([blind(), broken()]); };
@@ -75,6 +76,25 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     const two = await now(p, () => { const U = window.Art.board, got = [], put = U.put; U.put = (c, k) => got.push(k);
       U.putSign(null, 640, 400, 'up', window.Game.text.type.win, 'key'); U.put = put; return got.join(); });
     need(/1 {2}กด/.test(two) && /2 {2}เคาะ/.test(two), 'ป้ายต้องแยกสองอัน ' + two); clean(p); await p.context().close(); };
+  // ฉากเปลี่ยนภาษาเต็มจอ: พลิกได้เฉพาะกดถูกจังหวะ ปุ่มไม่หลุดไปถึงการ์ด ครบแล้วกลับมาลองของจริง ออกได้ และเครื่องล็อกแป้นไม่ได้ต้องไม่ค้าง
+  const flip = async () => { const p = await open({ hash: '#s4z1', speed: 2 }); await onPage(p, 'play');
+    const see = () => now(p, () => window.Game.flip.state()), wait = (fn) => until(p, fn, null, 6000);
+    const start = async () => { await now(p, () => { window.Game.save.data.opt.lang = 1; }); await show(p, 'lang'); await onPage(p, 'news'); await p.waitForSelector('.flip'); };
+    const go = async () => { await p.click('.flip .fgo'); await wait(() => window.Game.flip.state().phase === 'play'); };
+    await start(); await go();
+    await p.keyboard.down('Space'); let a = await see(); need(a.early && !a.lamps, 'Space ก่อนต้องเตือน'); await p.keyboard.down('Meta'); a = await see();
+    need(a.early && !a.lamps, 'ค้าง Space อยู่แล้วกดปุ่มหน้าต่างต้องยังไม่พลิก'); await p.keyboard.up('Space'); await p.keyboard.up('Meta');
+    for (let i = 1; i <= 3; i++) { await p.keyboard.down('Meta'); await p.keyboard.down('Space'); a = await see(); need(a.lamps === i && a.flipped, 'รอบ ' + i);
+      await p.waitForTimeout(700); need((await see()).lamps === i, 'ค้างไว้ต้องไม่นับซ้ำ'); await p.keyboard.up('Space'); await p.keyboard.up('Meta');
+      if (i < 3) await wait(() => window.Game.flip.state() && !window.Game.flip.state().flipped); }
+    await wait(() => !window.Game.flip.state() && !document.fullscreenElement);
+    const b = await now(p, () => { const G = window.Game, s = G.news.now().s; return [document.querySelector('.nw h2').textContent, s.bad, s.to, G.input.guess,
+      !!document.fullscreenElement].join(); });
+    need(b === 'ทีนี้ลองของจริง,0,,false,false', 'จบแล้วต้องมาลองของจริงโดยปุ่มไม่หลุดมา ' + b);
+    await start(); await go(); await p.keyboard.press('Escape'); await wait(() => !window.Game.flip.state()); need(await now(p, () => window.Game.app.page) === 'news', 'Esc ออกจากฉาก ไม่พักเกม');
+    await start(); await p.click('.flip .fout'); need(!(await see()), 'ปุ่มออก');
+    await now(p, () => { navigator.keyboard.lock = () => Promise.reject(new Error('no')); }); await start(); await p.click('.flip .fgo'); await wait(() => !window.Game.flip.state());
+    clean(p); await p.context().close(); };
   // ลำดับปุ่มแบบเครื่องห้องคอม: เห็นปุ่มหน้าต่างแค่ตอนกด เห็น Space แค่ตอนปล่อย แล้ว Space ที่พิมพ์ต่อไปต้องไม่นับเป็นเปลี่ยนภาษา
   const lab = async () => { const p = await open({ hash: '#s4z1', speed: 2 }); await onPage(p, 'play');
     const send = (type, code, meta) => now(p, (a) => { window.dispatchEvent(new KeyboardEvent(a[0], { code: a[1], key: a[1], metaKey: a[2] }));
@@ -84,5 +104,5 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     a = await send('keydown', 'KeyA', false); need(!/Meta/.test(a), 'ปุ่มถัดไปต้องลืมปุ่มหน้าต่าง ' + a); await send('keyup', 'KeyA', false);
     await now(p, () => { window.Game.input.guess = false; }); a = await send('keydown', 'Space', false); a = await send('keyup', 'Space', false);
     need(/^en\|false\|/.test(a), 'Space ธรรมดาต้องไม่นับเป็นเปลี่ยนภาษา ' + a); clean(p); await p.context().close(); };
-  return { newslab: lab, newshold: hold, newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
+  return { newsflip: flip, newslab: lab, newshold: hold, newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
 };
