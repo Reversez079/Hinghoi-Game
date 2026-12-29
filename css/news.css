@@ -6,6 +6,8 @@
 .nw .whom { position: absolute; right: 28px; top: 22px; padding: 2px 18px; font-size: 26px; line-height: 40px; border-radius: 14px; background: #ffd86a; }
 .nw .whom.k { background: #9adcf4; }
 .pz { position: absolute; top: 88px; } .pz canvas { display: block; }
+/* การ์ดเปลี่ยนภาษา: มือที่กดปุ่มทับบรรทัดข้างล่างได้ แต่กรอบตัวอักษรมุมขวายังอยู่บนสุด */
+.card[data-k='lang'] .pz { z-index: 2; pointer-events: none; } .card[data-k='lang'] .ab { z-index: 3; }
 .pz b { position: absolute; padding: 0 16px; font-size: 30px; line-height: 46px; color: #fff6e2; white-space: nowrap; border-radius: 11px;
   background: linear-gradient(#3fb3ae, #14686f); box-shadow: 0 0 0 3px var(--gold), 0 5px 10px rgba(20, 4, 44, .5); }
 .pz b[hidden] { display: none; }

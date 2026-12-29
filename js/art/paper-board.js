@@ -64,6 +64,9 @@
     '#ffd98a'] : hot ? ['#ffe07a', '#ffa62e'] : off ? ['#b9a7c4', '#93809f'] : ['#ffffff', '#e4d5e2']; P(c, B(x, y + 4, w - 5, h - 5, 9),
     hot ? '#b8602a' : '#7c6488', 4); P(c, B(x, y, w - 5, h - 7, 9), g(c, 0, y, 0, y + h, ...F), 0);
     if (th === 'Win') { const k = Math.min(w, h) * 0.4; U.winKey(c, x + (w - 5 - k) / 2, y + (h - 7 - k) / 2, k); return; }
+    // ปุ่มตัวหนอนวาดครบสี่ตัวเหมือนปุ่มจริง ~ ตัวใหญ่สุดให้เห็นว่าเป็นตัวหนอน
+    if (en === '`') { [['~', 0.34, 0.47, 34], ['%', 0.72, 0.38, 17], ['`', 0.3, 0.86, 22], ['_', 0.72, 0.55, 19]].forEach(([t, fx, fy, px]) =>
+      text(c, t, x + (w - 5) * fx, y + h * fy, px, PLUM)); return; }
     if (!en) { text(c, th, x + (w - 5) / 2, y + h * 0.62, th.length > 1 ? 21 : 26, PLUM); return; } const comb = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(th);
       const T = lang === 'en' ? [en.toUpperCase(), 27, comb ? '◌' + th : th, 17] : [comb ? '◌' + th : th, 28, en.toUpperCase(), 17]; text(c, T[0],
       x + (w - 5) * 0.62, y + h * 0.68, T[1], PLUM); text(c, T[2], x + 11, y + h * 0.4, T[3], 'rgba(107,47,60,.55)'); };

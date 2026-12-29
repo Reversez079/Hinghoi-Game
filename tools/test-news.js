@@ -42,6 +42,10 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     return p; };
     const blind = async () => { const p = await enter('#s4z1'); let a = await at(p); need(!a.from && !a.skip, 'ยังไม่รู้ภาษาและห้ามมีปุ่มข้าม');
       await p.waitForTimeout(6000); need(!(await at(p)).skip, 'รอเฉย ๆ ต้องไม่มีปุ่มข้าม'); await DO.char(p, F('ด')); need((await at(p)).from === 'th', 'ต้องรู้ว่าเป็นไทย');
+      const row = () => now(p, () => [document.querySelector('.wk').textContent, document.querySelector('.beats .on').textContent,
+        document.querySelectorAll('.beats .done').length].join('|'));
+      need(/ดูมือ.*ตัวหนอน/.test(await row()), 'ต้องสาธิตกดตัวหนอน ' + await row());
+      await until(p, () => /กด ด$/.test(document.querySelector('.beats .on').textContent), null, 4000); need((await row()).endsWith('|0'), 'ยังไม่ติ๊ก');
       await DO.char(p, F('ด')); a = await at(p); need(a.bad === 1 && /ยังเป็นไทย/.test(a.say), 'ไม่เปลี่ยนต้องบอก'); await DO.char(p, F('f')); // ไม่เห็นปุ่มตัวหนอนเลย
       need((await at(p)).to === 'en', 'ได้ f ต้องผ่าน'); await until(p, () => window.Game.news.now().s.i === 1); need((await at(p)).from === 'en', 'แบบที่ 2 เริ่มจากอังกฤษ');
       await DO.char(p, F('ด')); await onPage(p, 'play'); await p.waitForTimeout(1200); need(await now(p, () => window.Game.app.page) === 'play', 'สอนครั้งเดียว');
@@ -69,12 +73,19 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     let a = await see(); need(/Win/.test(a[0]) && /^1/.test(a[1]) && a[2], 'เริ่มที่จังหวะ 1 ' + a);
     await p.keyboard.down('Space'); a = await see(); need(/ค้างไว้ก่อน/.test(a[0]) && /^1/.test(a[1]), 'Space ก่อนต้องเตือน ' + a);
     await p.keyboard.down('Meta'); a = await see(); need(/ค้างไว้ก่อน/.test(a[0]), 'ยังค้าง Space อยู่ต้องยังเตือน ' + a); await p.keyboard.up('Space'); await p.keyboard.up('Meta');
-    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150); a = await see(); need(/อย่าเพิ่งปล่อย/.test(a[0]) && /^2/.test(a[1]), 'ค้างแล้วไปจังหวะ 2 ' + a);
+    // กด ⊞ อย่างเดียวแล้วปล่อย หรือเมนูเริ่มเด้ง ต้องไม่ติ๊กผ่าน Space
+    await p.keyboard.press('Meta'); await p.waitForTimeout(500); a = await see(); need(/^1/.test(a[1]), '⊞ อย่างเดียวต้องกลับจังหวะ 1 ' + a);
+    await p.keyboard.down('Meta'); await now(p, () => window.dispatchEvent(new Event('blur'))); await p.waitForTimeout(150); a = await see();
+    need(/^1/.test(a[1]), 'เมนูเริ่มเด้งต้องไม่ติ๊ก Space ' + a); await p.keyboard.up('Meta');
+    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150);
+    a = await see(); need(/ค้างไว้ แล้วกด Spacebar/.test(a[0]) && /^1/.test(a[1]) && /ค้างอยู่/.test(a[1]), 'ค้างอยู่ต้องยังไม่ติ๊กถูก ' + a);
+    need(await now(p, () => !document.querySelector('.beats .done') && window.Game.input.holding()), 'ระหว่างค้างห้ามมีขั้นที่เสร็จ');
+    await until(p, () => /กด 1 ทีพอ/.test(document.querySelector('.wk').textContent), null, 4000); // ไม่ปล่อย Spacebar นานเกิน ต้องเตือน
     await p.keyboard.press('Space'); a = await see(); need(/^3/.test(a[1]), 'เคาะแล้วไปจังหวะ 3 ' + a); await p.keyboard.up('Meta');
     await DO.char(p, { code: 'KeyF', key: 'f' }); await onPage(p, 'play');
     const two = await now(p, () => { const U = window.Art.board, got = [], put = U.put; U.put = (c, k) => got.push(k);
       U.putSign(null, 640, 400, 'up', window.Game.text.type.win, 'key'); U.put = put; return got.join(); });
-    need(/1 {2}กด/.test(two) && /2 {2}เคาะ/.test(two), 'ป้ายต้องแยกสองอัน ' + two); clean(p); await p.context().close(); };
+    need(/1 {2}กด/.test(two) && /2 {2}กด Spacebar/.test(two), 'ป้ายต้องแยกสองอัน ' + two); clean(p); await p.context().close(); };
   // ลำดับปุ่มแบบเครื่องห้องคอม: เห็นปุ่มหน้าต่างแค่ตอนกด เห็น Space แค่ตอนปล่อย แล้ว Space ที่พิมพ์ต่อไปต้องไม่นับเป็นเปลี่ยนภาษา
   const lab = async () => { const p = await open({ hash: '#s4z1', speed: 2 }); await onPage(p, 'play');
     const send = (type, code, meta) => now(p, (a) => { window.dispatchEvent(new KeyboardEvent(a[0], { code: a[1], key: a[1], metaKey: a[2] }));
