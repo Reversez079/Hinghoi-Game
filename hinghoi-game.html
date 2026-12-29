@@ -1529,7 +1529,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     // eat ถึง first ใช้ในด่าน 4: ลบตัวผิด ส่งคำ กระโดด เปิดไฟ Num เลขแถวบน และตัวที่ต้องมาก่อน
     type: { eat: 'กด ⌫ เรียกแบ็กมากิน', send: 'กด Enter ส่งคำ', enter: 'กด Enter', hop: 'เคาะ Space กระโดด', num: 'กด Num ดูไฟ', row: 'กดปุ่มนี้แทน',
       first: (ch) => `กด ${ch} ก่อน`, now: 'ตอนนี้แป้นเป็น', swapped: 'กดเปลี่ยนภาษาแล้ว', to: 'เปลี่ยนเป็น', go: 'พิมพ์ต่อได้เลย',
-      grave: 'กดปุ่มนี้ 1 ที', win: 'กด ⊞ ค้าง แล้วเคาะ Space', winHold: 'กด ⊞ ค้าง', winTap: 'ดีมาก! เคาะ Space',
+      grave: 'กดปุ่มนี้ 1 ที', win: 'กด ⊞ ค้าง แล้วเคาะ Space', winTap: 'เคาะ Space แล้วปล่อย',
       winUp: 'เก่งมาก! ปล่อยมือ', did: 'เปลี่ยนได้แล้ว!', winBeats: ['1  กด ⊞ ค้าง', '2  เคาะ Space'], caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
       hold: 'กด Shift ค้าง แล้วกด ', capsOn: 'กด 1 ที ให้ไฟติด', space: 'เคาะ Space เว้นวรรค', held: ['กด Shift อยู่', 'แป้นเป็นตัวบน'],
       allCaps: ['ตัวใหญ่ทั้งคำ', 'ใช้ Caps Lock'], capsHeld: ['ไฟติดค้าง', 'ใหญ่ทุกตัวเลย'], big: 'ตัวใหญ่', small: 'ตัวเล็ก', noShift: 'ปล่อย Shift ก่อน',
@@ -1941,7 +1941,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     ways: { of: (n, all) => `${n} จาก ${all}`, title: (n) => `เปลี่ยนภาษา แบบที่ ${n}`, first: 'กดปุ่ม ด ดูก่อน ได้ภาษาอะไร', wait: 'รอดู', name: { th: 'ไทย', en: 'อังกฤษ' },
       go: 'กดปุ่ม 1 แล้วกดปุ่ม 2',
       // แบบที่ 2 สอนทีละจังหวะ
-      beats: ['กด ⊞ ค้าง', 'เคาะ Space', 'กด ด'], held: 'ดีมาก อย่าเพิ่งปล่อย', early: 'กด ⊞ ค้างไว้ก่อน แล้วค่อยเคาะ Space', done: (g) => `✓ เปลี่ยนเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}แล้ว`,
+      beats: ['กด ⊞ ค้าง', 'เคาะ Space', 'กด ด'], held: 'ดีมาก! เคาะ Space แล้วปล่อยมือ', early: 'กด ⊞ ค้างไว้ก่อน แล้วค่อยเคาะ Space', done: (g) => `✓ เปลี่ยนเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}แล้ว`,
       still: (g, w) => `ยังเป็น${g === 'th' ? 'ไทย' : 'อังกฤษ'}อยู่ ${w === 0 ? 'กดปุ่ม 1 อีกที' : 'ลองใหม่ทีละจังหวะ'}` },
     pad: ['แป้นตัวเลข', 'อยู่ขวาสุดของแป้น', 'นิ้วกลางที่เลข 5 ลองกด 4 5 6'], num: ['ปุ่ม Num Lock', 'อยู่บนแป้นตัวเลข', 'กด 1 ที ให้ไฟติด'],
     copy: ['คัดลอก', 'ค้างปุ่มนี้ไว้', 'กด Ctrl ค้าง แล้วกด C'], paste: ['วาง', 'ค้างปุ่มนี้ไว้', 'กด Ctrl ค้าง แล้วกด V'],
@@ -2143,10 +2143,11 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     if (now && now !== (thai(want) ? 'th' : 'en')) return 'lang'; return e.caps && !!e.shift === at.shift ? 'caps' : 'shift';
   };
   // ภาษาที่แป้นส่งมาจริง ดูจากตัวอักษรเทียบกับปุ่ม
-  // ปุ่มเปลี่ยนภาษาที่เพิ่งกด แป้นบนจอใช้ทาเขียว { keys, at }
+  // ปุ่มเปลี่ยนภาษาที่เพิ่งกด แป้นบนจอใช้ทาเขียว { keys, at, half เห็นแค่ปุ่มหน้าต่าง ยังไม่เห็น Space }
   let echo = null;
-  const did = (by) => { echo = { keys: by === 'grave' ? ['`'] : ['Win', 'Space'], at: performance.now() }; };
-  I.echo = () => (echo && performance.now() - echo.at < Game.config.typing.echo * 1000 ? echo.keys : null);
+  const did = (by, half) => { echo = { keys: by === 'grave' ? ['`'] : ['Win', 'Space'], at: performance.now(), half }; };
+  const fresh = () => echo && performance.now() - echo.at < Game.config.typing.echo * 1000;
+  I.echo = () => (fresh() ? echo.keys : null); I.half = () => !!(fresh() && echo.half);
   function state(e) {
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
     const now = e.type === 'keydown' && e.code !== 'Backquote' && !(e.ctrlKey || e.altKey || e.metaKey) && side(e.code, e.key);
@@ -2162,7 +2163,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   }
   function hotkey(e, had) {
     const down = e.type === 'keydown', meta = /^Meta/.test(e.code); if (e.repeat) return;
-    if (down && meta) win = { done: false, other: false };
+    if (down && meta) { win = { done: false, other: false }; did('win', true); } // กด ⊞ อย่างเดียวก็ทาเขียวทั้ง ⊞ และ Space
     else if (e.code === 'Backquote' && (down ? !(e.ctrlKey || e.altKey || e.metaKey) : !had)) swap('grave');
     else if (e.code === 'Space' && (win || e.metaKey) && (down || !(had || (win && win.done)))) swap('win');
     else if (down && win) win.other = true;
@@ -8339,8 +8340,8 @@ window.Game.voices = {
       if (g) at[g[0]] = g[1]; }); [-1, 1].forEach((s) => { const use = s in at ? at[s] : -1; U.put(c, 'hand' + s + use, 170,
       240,
       640 + s * 528, 580, 1, (d) => { d.scale(1.15, 1.15); D.hand(s, use)(d); }); }); }
-    // ปุ่มเปลี่ยนภาษาที่กดแล้วเป็นสีเขียว: ปุ่มหน้าต่างเขียวตั้งแต่ตอนกด
-    const done = [...(In.keys.has('MetaLeft') || In.keys.has('MetaRight') ? ['Win'] : []), ...(In.echo() || [])];
+    // ปุ่มเปลี่ยนภาษาที่กดแล้วเป็นสีเขียว: กด ⊞ แล้วเขียวทั้ง ⊞ และ Space ทันที
+    const done = [...new Set([...(In.keys.has('MetaLeft') || In.keys.has('MetaRight') ? ['Win', 'Space'] : []), ...(In.echo() || [])])];
     o.hot.filter((n) => !done.includes(n)).forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
     In.keys.forEach((code) => { const n = keyName(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
     done.forEach((n) => Ty.cap(c, n, 'done', o.lang, 0, up));
@@ -8447,7 +8448,7 @@ window.Game.voices = {
       return g.map((p, i) => ({ ...p, ch: st.w.ch.slice(p.at, p.at + p.n), s, y, x: x + (i - (n - 1) / 2) * s * 1.12 })); };
     const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; if (w.stuck) return ['⌫']; if (pad() && Ty.dim(st)) return ['Num'];
       const at = find(w.ch[w.i]), keys = [name(at.code)]; if (Ty.tail(w)) return keys;
-      if (asking()) return [Ty.way(st) === 'grave' ? '`' : winDown() ? 'Space' : 'Win']; if (caps()) return ['Caps'];
+      if (asking()) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (caps()) return ['Caps'];
       // Shift ข้างตรงข้ามกับมือที่กดตัวอักษร
       if (at.shift && !(w.caps && In.caps) && (!o.free || w.why || Hint.state().trail)) keys.push(U.finger(keys[0])[0] < 0 ? 'ShiftR' : 'Shift');
         return help() || w.tried || wrongLang() || In.guess ?
@@ -8458,11 +8459,11 @@ window.Game.voices = {
       'up', t, 'key'); };
       if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
       const won = !pad() && In.echo();
-      if (w.stuck) say(h, o.eatSay || T.type.eat); else if (won) say(won[won.length - 1], won[0] === '`' ? T.type.did : T.type.winUp); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
+      if (w.stuck) say(h, o.eatSay || T.type.eat); else if (won) say(won[won.length - 1], won[0] === '`' ? T.type.did : In.half() ? T.type.winTap : T.type.winUp); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
       else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : pad() ? T.type.enter : T.type.send); }
       else if (w.why === 'row' && h) say(h, T.type.row);
       else if (o.seq && w.why === 'key' && w.ch.slice(w.i + 1).includes(w.bad.ch)) say(h, T.type.first(Art.lone(ch)));
-      else if (asking()) say(h, h === '`' ? T.type.grave : h === 'Win' ? T.type.winHold : T.type.winTap);
+      else if (asking()) { if (h === '`') say('`', T.type.grave); else if (winDown()) say('Space', T.type.winTap); else say('Space', T.type.win); }
       else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
       else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
         T.type.noShift); }
@@ -13793,9 +13794,9 @@ window.Game.voices = {
   const Game = window.Game, In = Game.input, Art = window.Art, U = Art.board, T = Game.text, W = T.news.ways, C = Game.config.news, L = (Game.newsLang = {});
   const KEYS = [['`'], ['Win', 'Space']], other = (g) => (g === 'th' ? 'en' : 'th'), CH = { th: 'ด', en: 'f' }, DX = 190, DY = 442;
   const mid = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX + w / 2, y - DY + h / 2]; };
-  // แบบปุ่มหน้าต่าง: เด็กมักกดพร้อมกัน จึงสอนทีละจังหวะ 1 กด ⊞ ค้าง 2 เคาะ Space 3 กดปุ่ม ด ดูผล
+  // แบบปุ่มหน้าต่าง: 1 กด ⊞ ค้าง 2 เคาะ Space 3 กดปุ่ม ด ดูผล  หน้าเว็บไม่เห็น Space ตอนกด จึงกด ⊞ แล้วผ่านจังหวะ 1 และ 2 เลย
   const held = () => In.keys.has('MetaLeft') || In.keys.has('MetaRight'), combo = (s) => s.ways[s.i] === 1 && !!s.from && !s.to;
-  const step = (s) => (s.saw ? 3 : s.held ? 2 : 1);
+  const step = (s) => (s.saw || s.held ? 3 : 1);
   // now.s = { held ค้างปุ่มหน้าต่างอยู่ early เคาะ Space ก่อน ways แบบที่ต้องสอน, i แบบที่, from ภาษาก่อนเปลี่ยน, ch ตัวที่ได้, to, bad พิมพ์แล้วยังไม่เปลี่ยน, saw เห็นกดปุ่มเปลี่ยน, wait }
   L.open = (now) => { const g = In.guess ? null : In.lang; now.s = { ways: Game.save.data.opt.lang ? [1] : [0, 1], i: 0, from: g, ch: g && CH[g], to: null, bad: 0,
     saw: false, wait: 0 }; };
@@ -13806,9 +13807,9 @@ window.Game.voices = {
     class="sy"></p><p class="wk" hidden></p><div class="beats" hidden></div></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
-  const hot = (s, keys) => (s.to ? [] : combo(s) ? [['Win', 'Space', 'f'][step(s) - 1]] : [...keys, 'f']);
+  const hot = (s, keys) => (s.to ? [] : combo(s) && step(s) > 1 ? ['f'] : [...keys, 'f']);
   // ปุ่มที่กดไปแล้ว ทาเขียว (แทนเลขจังหวะ)
-  const done = (s) => (s.to ? KEYS[s.ways[s.i]] : combo(s) ? ['Win', 'Space'].slice(0, step(s) - 1) : s.saw && !s.ways[s.i] ? ['`'] : []);
+  const done = (s) => (s.to ? KEYS[s.ways[s.i]] : combo(s) ? (step(s) > 1 ? ['Win', 'Space'] : []) : s.saw && !s.ways[s.i] ? ['`'] : []);
   // เลขแยกคนละปุ่ม ปุ่มที่กดแล้วมีเครื่องหมายถูกบนปุ่มเองแล้ว
   const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
     const [wx, wy] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
@@ -13834,15 +13835,15 @@ window.Game.voices = {
     if (kind === 'swap') { s.saw = true; s.early = false; s.by = e.by; s.bad = 0; L.paint(now); return; }
     if (kind !== 'key' || e.repeat) return;
     if (combo(s)) { // Space ลงก่อนปุ่มหน้าต่าง = กดพร้อมกันหรือสลับลำดับ เตือนจนกว่าจะกดใหม่ถูกลำดับ
-      if (/^Meta/.test(e.code)) { if (!In.keys.has('Space')) { s.early = false; s.bad = 0; s.saw = false; } s.held = true; L.paint(now); return; }
-      if (e.code === 'Space' && !e.mod && !held()) { s.early = true; s.saw = false; L.paint(now); return; } }
+      if (/^Meta/.test(e.code)) { if (!In.keys.has('Space')) { s.early = false; s.bad = 0; s.saw = false; s.held = true; } L.paint(now); return; }
+      if (e.code === 'Space' && !e.mod && !held()) { s.early = true; s.saw = s.held = false; L.paint(now); return; } }
     if (e.mod) return; const g = In.side(e.code, e.key); if (!g || e.code === 'Backquote') return;
     if (!s.from) { s.from = g; s.ch = e.key; L.paint(now); return; }
     if (g !== s.from) { s.to = g; s.got = e.key; s.wait = C.pass; now.idle = 0; Game.sound.hit(); L.paint(now); return; }
     s.ch = e.key; s.bad++; s.miss = (s.miss || 0) + 1; if (s.by === 'grave' && s.saw && s.miss > 1) Game.typing.grave(false); // กดแล้วแต่ภาษาไม่เปลี่ยน
-    s.saw = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
+    s.saw = s.held = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
   const next = (now, g, ch) => { const { ways, i } = now.s; now.s = { ways, i: i + 1, from: g, ch, to: null, bad: 0, saw: false, wait: 0 }; now.fresh = true; };
-  L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (combo(s) && !!s.held !== held()) { s.held = held(); L.paint(now); } if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
+  L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
     else return true; } if (now.fresh) { now.fresh = false; q('.nw .new').textContent = W.of(now.s.i + 1, now.s.ways.length);
     q('.nw h2').textContent = W.title(now.s.i + 1); L.paint(now); } skip(now); return false; };
   L.bot = (now) => { const s = now.s; if (s.to) return null; if (!s.from) return [{ do: 'char', code: 'KeyF', key: 'ด' }];

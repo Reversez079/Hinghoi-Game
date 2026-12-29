@@ -77,8 +77,8 @@
       if (g) at[g[0]] = g[1]; }); [-1, 1].forEach((s) => { const use = s in at ? at[s] : -1; U.put(c, 'hand' + s + use, 170,
       240,
       640 + s * 528, 580, 1, (d) => { d.scale(1.15, 1.15); D.hand(s, use)(d); }); }); }
-    // ปุ่มเปลี่ยนภาษาที่กดแล้วเป็นสีเขียว: ปุ่มหน้าต่างเขียวตั้งแต่ตอนกด
-    const done = [...(In.keys.has('MetaLeft') || In.keys.has('MetaRight') ? ['Win'] : []), ...(In.echo() || [])];
+    // ปุ่มเปลี่ยนภาษาที่กดแล้วเป็นสีเขียว: กด ⊞ แล้วเขียวทั้ง ⊞ และ Space ทันที
+    const done = [...new Set([...(In.keys.has('MetaLeft') || In.keys.has('MetaRight') ? ['Win', 'Space'] : []), ...(In.echo() || [])])];
     o.hot.filter((n) => !done.includes(n)).forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
     In.keys.forEach((code) => { const n = keyName(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
     done.forEach((n) => Ty.cap(c, n, 'done', o.lang, 0, up));
@@ -185,7 +185,7 @@
       return g.map((p, i) => ({ ...p, ch: st.w.ch.slice(p.at, p.at + p.n), s, y, x: x + (i - (n - 1) / 2) * s * 1.12 })); };
     const hot = () => { const w = st.w; if (st.phase !== 'play' || locked()) return []; if (w.stuck) return ['⌫']; if (pad() && Ty.dim(st)) return ['Num'];
       const at = find(w.ch[w.i]), keys = [name(at.code)]; if (Ty.tail(w)) return keys;
-      if (asking()) return [Ty.way(st) === 'grave' ? '`' : winDown() ? 'Space' : 'Win']; if (caps()) return ['Caps'];
+      if (asking()) return Ty.way(st) === 'grave' ? ['`'] : ['Win', 'Space']; if (caps()) return ['Caps'];
       // Shift ข้างตรงข้ามกับมือที่กดตัวอักษร
       if (at.shift && !(w.caps && In.caps) && (!o.free || w.why || Hint.state().trail)) keys.push(U.finger(keys[0])[0] < 0 ? 'ShiftR' : 'Shift');
         return help() || w.tried || wrongLang() || In.guess ?
@@ -196,11 +196,11 @@
       'up', t, 'key'); };
       if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
       const won = !pad() && In.echo();
-      if (w.stuck) say(h, o.eatSay || T.type.eat); else if (won) say(won[won.length - 1], won[0] === '`' ? T.type.did : T.type.winUp); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
+      if (w.stuck) say(h, o.eatSay || T.type.eat); else if (won) say(won[won.length - 1], won[0] === '`' ? T.type.did : In.half() ? T.type.winTap : T.type.winUp); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
       else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : pad() ? T.type.enter : T.type.send); }
       else if (w.why === 'row' && h) say(h, T.type.row);
       else if (o.seq && w.why === 'key' && w.ch.slice(w.i + 1).includes(w.bad.ch)) say(h, T.type.first(Art.lone(ch)));
-      else if (asking()) say(h, h === '`' ? T.type.grave : h === 'Win' ? T.type.winHold : T.type.winTap);
+      else if (asking()) { if (h === '`') say('`', T.type.grave); else if (winDown()) say('Space', T.type.winTap); else say('Space', T.type.win); }
       else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
       else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
         T.type.noShift); }

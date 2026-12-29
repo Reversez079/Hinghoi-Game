@@ -4,9 +4,9 @@
   const Game = window.Game, In = Game.input, Art = window.Art, U = Art.board, T = Game.text, W = T.news.ways, C = Game.config.news, L = (Game.newsLang = {});
   const KEYS = [['`'], ['Win', 'Space']], other = (g) => (g === 'th' ? 'en' : 'th'), CH = { th: 'ด', en: 'f' }, DX = 190, DY = 442;
   const mid = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX + w / 2, y - DY + h / 2]; };
-  // แบบปุ่มหน้าต่าง: เด็กมักกดพร้อมกัน จึงสอนทีละจังหวะ 1 กด ⊞ ค้าง 2 เคาะ Space 3 กดปุ่ม ด ดูผล
+  // แบบปุ่มหน้าต่าง: 1 กด ⊞ ค้าง 2 เคาะ Space 3 กดปุ่ม ด ดูผล  หน้าเว็บไม่เห็น Space ตอนกด จึงกด ⊞ แล้วผ่านจังหวะ 1 และ 2 เลย
   const held = () => In.keys.has('MetaLeft') || In.keys.has('MetaRight'), combo = (s) => s.ways[s.i] === 1 && !!s.from && !s.to;
-  const step = (s) => (s.saw ? 3 : s.held ? 2 : 1);
+  const step = (s) => (s.saw || s.held ? 3 : 1);
   // now.s = { held ค้างปุ่มหน้าต่างอยู่ early เคาะ Space ก่อน ways แบบที่ต้องสอน, i แบบที่, from ภาษาก่อนเปลี่ยน, ch ตัวที่ได้, to, bad พิมพ์แล้วยังไม่เปลี่ยน, saw เห็นกดปุ่มเปลี่ยน, wait }
   L.open = (now) => { const g = In.guess ? null : In.lang; now.s = { ways: Game.save.data.opt.lang ? [1] : [0, 1], i: 0, from: g, ch: g && CH[g], to: null, bad: 0,
     saw: false, wait: 0 }; };
@@ -17,9 +17,9 @@
     class="sy"></p><p class="wk" hidden></p><div class="beats" hidden></div></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
-  const hot = (s, keys) => (s.to ? [] : combo(s) ? [['Win', 'Space', 'f'][step(s) - 1]] : [...keys, 'f']);
+  const hot = (s, keys) => (s.to ? [] : combo(s) && step(s) > 1 ? ['f'] : [...keys, 'f']);
   // ปุ่มที่กดไปแล้ว ทาเขียว (แทนเลขจังหวะ)
-  const done = (s) => (s.to ? KEYS[s.ways[s.i]] : combo(s) ? ['Win', 'Space'].slice(0, step(s) - 1) : s.saw && !s.ways[s.i] ? ['`'] : []);
+  const done = (s) => (s.to ? KEYS[s.ways[s.i]] : combo(s) ? (step(s) > 1 ? ['Win', 'Space'] : []) : s.saw && !s.ways[s.i] ? ['`'] : []);
   // เลขแยกคนละปุ่ม ปุ่มที่กดแล้วมีเครื่องหมายถูกบนปุ่มเองแล้ว
   const beats = (c, s) => { const at = (n) => { const [x, y, w, h] = U.keyBox(n); return [x - DX, y - DY, w, h]; }, now = step(s);
     const [wx, wy] = at('Win'), [sx, sy, sw] = at('Space'), [fx, fy] = at('f');
@@ -45,15 +45,15 @@
     if (kind === 'swap') { s.saw = true; s.early = false; s.by = e.by; s.bad = 0; L.paint(now); return; }
     if (kind !== 'key' || e.repeat) return;
     if (combo(s)) { // Space ลงก่อนปุ่มหน้าต่าง = กดพร้อมกันหรือสลับลำดับ เตือนจนกว่าจะกดใหม่ถูกลำดับ
-      if (/^Meta/.test(e.code)) { if (!In.keys.has('Space')) { s.early = false; s.bad = 0; s.saw = false; } s.held = true; L.paint(now); return; }
-      if (e.code === 'Space' && !e.mod && !held()) { s.early = true; s.saw = false; L.paint(now); return; } }
+      if (/^Meta/.test(e.code)) { if (!In.keys.has('Space')) { s.early = false; s.bad = 0; s.saw = false; s.held = true; } L.paint(now); return; }
+      if (e.code === 'Space' && !e.mod && !held()) { s.early = true; s.saw = s.held = false; L.paint(now); return; } }
     if (e.mod) return; const g = In.side(e.code, e.key); if (!g || e.code === 'Backquote') return;
     if (!s.from) { s.from = g; s.ch = e.key; L.paint(now); return; }
     if (g !== s.from) { s.to = g; s.got = e.key; s.wait = C.pass; now.idle = 0; Game.sound.hit(); L.paint(now); return; }
     s.ch = e.key; s.bad++; s.miss = (s.miss || 0) + 1; if (s.by === 'grave' && s.saw && s.miss > 1) Game.typing.grave(false); // กดแล้วแต่ภาษาไม่เปลี่ยน
-    s.saw = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
+    s.saw = s.held = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
   const next = (now, g, ch) => { const { ways, i } = now.s; now.s = { ways, i: i + 1, from: g, ch, to: null, bad: 0, saw: false, wait: 0 }; now.fresh = true; };
-  L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (combo(s) && !!s.held !== held()) { s.held = held(); L.paint(now); } if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
+  L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
     else return true; } if (now.fresh) { now.fresh = false; q('.nw .new').textContent = W.of(now.s.i + 1, now.s.ways.length);
     q('.nw h2').textContent = W.title(now.s.i + 1); L.paint(now); } skip(now); return false; };
   L.bot = (now) => { const s = now.s; if (s.to) return null; if (!s.from) return [{ do: 'char', code: 'KeyF', key: 'ด' }];

@@ -42,10 +42,11 @@
     if (now && now !== (thai(want) ? 'th' : 'en')) return 'lang'; return e.caps && !!e.shift === at.shift ? 'caps' : 'shift';
   };
   // ภาษาที่แป้นส่งมาจริง ดูจากตัวอักษรเทียบกับปุ่ม
-  // ปุ่มเปลี่ยนภาษาที่เพิ่งกด แป้นบนจอใช้ทาเขียว { keys, at }
+  // ปุ่มเปลี่ยนภาษาที่เพิ่งกด แป้นบนจอใช้ทาเขียว { keys, at, half เห็นแค่ปุ่มหน้าต่าง ยังไม่เห็น Space }
   let echo = null;
-  const did = (by) => { echo = { keys: by === 'grave' ? ['`'] : ['Win', 'Space'], at: performance.now() }; };
-  I.echo = () => (echo && performance.now() - echo.at < Game.config.typing.echo * 1000 ? echo.keys : null);
+  const did = (by, half) => { echo = { keys: by === 'grave' ? ['`'] : ['Win', 'Space'], at: performance.now(), half }; };
+  const fresh = () => echo && performance.now() - echo.at < Game.config.typing.echo * 1000;
+  I.echo = () => (fresh() ? echo.keys : null); I.half = () => !!(fresh() && echo.half);
   function state(e) {
     if (e.getModifierState) { I.caps = e.getModifierState('CapsLock'); I.num = e.getModifierState('NumLock'); }
     const now = e.type === 'keydown' && e.code !== 'Backquote' && !(e.ctrlKey || e.altKey || e.metaKey) && side(e.code, e.key);
@@ -61,7 +62,7 @@
   }
   function hotkey(e, had) {
     const down = e.type === 'keydown', meta = /^Meta/.test(e.code); if (e.repeat) return;
-    if (down && meta) win = { done: false, other: false };
+    if (down && meta) { win = { done: false, other: false }; did('win', true); } // กด ⊞ อย่างเดียวก็ทาเขียวทั้ง ⊞ และ Space
     else if (e.code === 'Backquote' && (down ? !(e.ctrlKey || e.altKey || e.metaKey) : !had)) swap('grave');
     else if (e.code === 'Space' && (win || e.metaKey) && (down || !(had || (win && win.done)))) swap('win');
     else if (down && win) win.other = true;

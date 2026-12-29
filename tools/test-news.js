@@ -69,8 +69,8 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     let a = await see(); need(/Win/.test(a[0]) && /^1/.test(a[1]) && a[2], 'เริ่มที่จังหวะ 1 ' + a);
     await p.keyboard.down('Space'); a = await see(); need(/ค้างไว้ก่อน/.test(a[0]) && /^1/.test(a[1]), 'Space ก่อนต้องเตือน ' + a);
     await p.keyboard.down('Meta'); a = await see(); need(/ค้างไว้ก่อน/.test(a[0]), 'ยังค้าง Space อยู่ต้องยังเตือน ' + a); await p.keyboard.up('Space'); await p.keyboard.up('Meta');
-    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150); a = await see(); need(/อย่าเพิ่งปล่อย/.test(a[0]) && /^2/.test(a[1]), 'ค้างแล้วไปจังหวะ 2 ' + a);
-    await p.keyboard.press('Space'); a = await see(); need(/^3/.test(a[1]), 'เคาะแล้วไปจังหวะ 3 ' + a); await p.keyboard.up('Meta');
+    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150); a = await see(); need(/เคาะ Space/.test(a[0]) && /^3/.test(a[1]), 'กด ⊞ อย่างเดียวต้องผ่านจังหวะ 1 และ 2 ' + a);
+    await p.keyboard.press('Space'); a = await see(); need(/^3/.test(a[1]), 'เคาะแล้วยังอยู่จังหวะ 3 ' + a); await p.keyboard.up('Meta');
     await DO.char(p, { code: 'KeyF', key: 'f' }); await onPage(p, 'play');
     const two = await now(p, () => { const U = window.Art.board, got = [], put = U.put; U.put = (c, k) => got.push(k);
       U.putSign(null, 640, 400, 'up', window.Game.text.type.win, 'key'); U.put = put; return got.join(); });
