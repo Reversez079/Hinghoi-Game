@@ -73,12 +73,14 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     await p.keyboard.press('Meta'); await p.waitForTimeout(500); a = await see(); need(/^1/.test(a[1]), '⊞ อย่างเดียวต้องกลับจังหวะ 1 ' + a);
     await p.keyboard.down('Meta'); await now(p, () => window.dispatchEvent(new Event('blur'))); await p.waitForTimeout(150); a = await see();
     need(/^1/.test(a[1]), 'เมนูเริ่มเด้งต้องไม่ติ๊ก Space ' + a); await p.keyboard.up('Meta');
-    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150); a = await see(); need(/อย่าเพิ่งปล่อย/.test(a[0]) && /^2/.test(a[1]), 'ค้างแล้วไปจังหวะ 2 ' + a);
+    await p.waitForTimeout(400); await p.keyboard.down('Meta'); await p.waitForTimeout(150); a = await see(); need(/ค้างไว้ แล้วกด Spacebar/.test(a[0]) && /^1/.test(a[1]) && /ค้างอยู่/.test(a[1]), 'ค้างอยู่ต้องยังไม่ติ๊กถูก ' + a);
+    need(await now(p, () => !document.querySelector('.beats .done') && window.Game.input.holding()), 'ระหว่างค้างห้ามมีขั้นที่เสร็จ');
+    await until(p, () => /กด 1 ทีพอ/.test(document.querySelector('.wk').textContent), null, 4000); // ไม่ปล่อย Spacebar นานเกิน ต้องเตือน
     await p.keyboard.press('Space'); a = await see(); need(/^3/.test(a[1]), 'เคาะแล้วไปจังหวะ 3 ' + a); await p.keyboard.up('Meta');
     await DO.char(p, { code: 'KeyF', key: 'f' }); await onPage(p, 'play');
     const two = await now(p, () => { const U = window.Art.board, got = [], put = U.put; U.put = (c, k) => got.push(k);
       U.putSign(null, 640, 400, 'up', window.Game.text.type.win, 'key'); U.put = put; return got.join(); });
-    need(/1 {2}กด/.test(two) && /2 {2}เคาะ/.test(two), 'ป้ายต้องแยกสองอัน ' + two); clean(p); await p.context().close(); };
+    need(/1 {2}กด/.test(two) && /2 {2}กด Spacebar/.test(two), 'ป้ายต้องแยกสองอัน ' + two); clean(p); await p.context().close(); };
   // ลำดับปุ่มแบบเครื่องห้องคอม: เห็นปุ่มหน้าต่างแค่ตอนกด เห็น Space แค่ตอนปล่อย แล้ว Space ที่พิมพ์ต่อไปต้องไม่นับเป็นเปลี่ยนภาษา
   const lab = async () => { const p = await open({ hash: '#s4z1', speed: 2 }); await onPage(p, 'play');
     const send = (type, code, meta) => now(p, (a) => { window.dispatchEvent(new KeyboardEvent(a[0], { code: a[1], key: a[1], metaKey: a[2] }));

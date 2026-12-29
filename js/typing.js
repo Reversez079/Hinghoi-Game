@@ -78,7 +78,10 @@
       240,
       640 + s * 528, 580, 1, (d) => { d.scale(1.15, 1.15); D.hand(s, use)(d); }); }); }
     o.hot.forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
-    In.keys.forEach((code) => { const n = keyName(code); if (n && box(n)) Ty.cap(c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
+    In.keys.forEach((code) => { const n = keyName(code); if (n && n !== 'Win' && box(n)) Ty.cap( // ปุ่มหน้าต่างมีหน้าตาของมันเอง (ข้างล่าง)
+      c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
+    // ค้างปุ่มหน้าต่างอยู่: ปุ่มจมใต้นิ้ว (มือเอียงมากกว่าบนการ์ด ไม่ให้ตกขอบจอ)
+    if (In.holding()) Art.hold.win(c, { turn: -80, pulse: Scene.lite ? 0 : Math.floor(o.t / C.news.tap.beat) % 2 });
     if (In.caps) { const [x, y, w] = box('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + w - 16, y + 11, 5.5, 0, 7); c.fill(); } c.restore();
   };
   // คำที่พิมพ์ไปแล้ว n ตัว: เขียวทับบนสีจาง สระและวรรณยุกต์อยู่ที่จริง
@@ -119,7 +122,7 @@
       return !(skin.show || o.bare) || h.trail || h.miss > 0; };
     const wrongLang = () => !pad() && !st.w.stuck && !Ty.tail(st.w) && !!In.lang && In.lang !== st.w.lang && (st.w.why || o.coach > st.n || In.guess);
     // กำลังชี้ปุ่มเปลี่ยนภาษา (true) หรือถึงตาชี้ตัวที่ต้องพิมพ์ต่อ
-    const asking = () => wrongLang() && !st.w.tried && (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0];
+    const asking = () => wrongLang() && !st.w.tried && ((In.holding() && Ty.way(st) === 'win') || (st.ask || 0) % (C.typing.ask[0] + C.typing.ask[1]) < C.typing.ask[0]);
     st.wrongLang = wrongLang;
     // Caps Lock: 'on' ต้องเปิดก่อนพิมพ์คำใหญ่ทั้งคำ 'off' ไฟค้างอยู่ โซนฝึก Shift บอกก่อน โซนอื่นบอกเมื่อพิมพ์ผิด
     const caps = () => { const w = st.w; if (w.caps) return In.caps !== true && ((!w.i && !o.free) || w.why === 'shift') ? 'on' : '';
@@ -157,7 +160,7 @@
         if (st.phase === 'hang' && st.picked) solve(); }
       else { st.shake = 0.5; Hint.miss(); st.mood = 'oops'; st.until = st.t + 0.8; } };
     st.update = (dt) => {
-      st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; if (st.t > (st.until || 0)) st.mood = fin ? 'happy' : st.t % 4 < 0.14 ?
+      st.t += dt; st.holdAt = In.holding() ? st.holdAt || st.t : 0; const fin = st.phase === 'end' || st.phase === 'over'; if (st.t > (st.until || 0)) st.mood = fin ? 'happy' : st.t % 4 < 0.14 ?
         'blink' : 'normal';
       if (st.phase === 'hang' && !mate()) solve(); // เพื่อนออกไปกลางคัน
       if (Scene.open > 0.95) { if (st.phase === 'hang') Hint.update(dt); if (st.phase === 'play') { Hint.update(dt); st.gap += dt;
@@ -195,7 +198,8 @@
       else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : pad() ? T.type.enter : T.type.send); }
       else if (w.why === 'row' && h) say(h, T.type.row);
       else if (o.seq && w.why === 'key' && w.ch.slice(w.i + 1).includes(w.bad.ch)) say(h, T.type.first(Art.lone(ch)));
-      else if (asking()) { if (h === '`') say('`', T.type.grave); else say('Space', T.type.win); }
+      else if (asking()) { if (h === '`') say('`', T.type.grave); else if (!In.holding()) say('Space', T.type.win);
+        else { const k = C.news.tap, t = st.t - st.holdAt; say('Win', T.type.keep); say('Space', t >= k.nag && !(Math.floor((t - k.nag) / k.warn) % 2) ? T.type.lift : T.type.tap); } }
       else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
       else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
         T.type.noShift); }

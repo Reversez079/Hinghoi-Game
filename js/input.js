@@ -54,6 +54,8 @@
     if (by === 'grave' && !I.canGrave()) return; if (win) win.done = true;
     if (I.lang) I.lang = I.lang === 'th' ? 'en' : 'th'; I.guess = true; call('swap', { by, blind: !!blind });
   }
+  // กำลังค้างปุ่มหน้าต่างและยังไม่ได้เปลี่ยนภาษา
+  I.holding = () => !!win && !win.done && (I.keys.has('MetaLeft') || I.keys.has('MetaRight'));
   function hotkey(e, had) {
     const down = e.type === 'keydown', meta = /^Meta/.test(e.code); if (e.repeat) return;
     if (down && meta) win = { done: false, other: false };
