@@ -15,7 +15,7 @@ const draw = (o) => { const U = Art.board, box = document.querySelector('#game')
     c.save(); c.translate(x, y); c.scale(s, s); Art.duoDraw(c, who, 'happy', 0); c.restore(); };
   const letters = (th) => [...(th ? 'กขคง' : 'ABCD')].forEach((t, i) => { const x = [95, 270, 1000, 1185][i], y = [330, 185, 325, 385][i];
     O(x, y, 44, '#fff'); O(x, y, 38, th ? '#8f8cf0' : '#ffb03a'); U.text(c, t, x, y + 17, 46, '#fff'); });
-  const big = (t, y, s, col) => { c.lineJoin = 'round'; c.lineWidth = 16; c.strokeStyle = '#fff'; c.font = `800 ${s}px ${getComputedStyle(document.body).fontFamily}`; c.textAlign = 'center';
+  const big = (t, y, s, col) => { c.lineJoin = 'round'; c.lineWidth = 16; c.strokeStyle = '#fff'; c.font = `700 ${s}px ${U.FONT}`; c.textAlign = 'center';
     c.strokeText(t, 640, y); c.fillStyle = col; c.fillText(t, 640, y); };
   const say = (t, y, red) => { const w = U.width(c, t, 40) + 70; R(640 - w / 2 - 4, y - 4, w + 8, 74, 22, '#fff'); R(640 - w / 2, y, w, 66, 18, red ? '#d9493d' : '#fff3da'); U.text(c, t, 640, y + 46, 40, red ? '#fff' : '#5a1f3c'); };
   const lamps = (n) => { R(24, 22, 236, 80, 24, 'rgba(255,255,255,.85)'); [0, 1, 2].forEach((i) => { const x = 74 + i * 68, on = i < n;
