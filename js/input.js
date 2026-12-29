@@ -63,13 +63,15 @@
     else if (meta && win) { const w = win; win = null; // ไม่เห็น Space: ถ้าไม่ใช่การเปิดเมนูเริ่ม (หน้าเว็บจะเสียโฟกัส) ถือว่าเปลี่ยนภาษา
       if (!w.done && !w.other) setTimeout(() => { if (document.hasFocus()) swap('win'); }, 250); }
   }
+  // เครื่องห้องคอมไม่ส่ง "ปล่อยปุ่มหน้าต่าง" มาให้ (29 ธ.ค. 2569) ปุ่มหรือเมาส์ถัดไปที่บอกว่าไม่ได้ค้างแล้ว จึงลืมได้
+  const dropWin = (e) => { if (e.metaKey || /^Meta/.test(e.code || '')) return; I.keys.delete('MetaLeft'); I.keys.delete('MetaRight'); win = null; };
   I.init = (box) => {
     const lost = (e) => { if (I.button && !e.buttons) { const b = I.button; I.button = ''; call('up', { ...info(e), button: b }); } }; // ปล่อยปุ่มนอกหน้าต่าง
     const at = (e) => { const b = box.getBoundingClientRect(), x = ((e.clientX - b.left) * 1280) / b.width, y = ((e.clientY - b.top) * 720) / b.height;
       shaking(x - I.tip.x, e.timeStamp); I.tip = { x, y }; I.touched = true; I.moved = performance.now(); };
     // เป้าอยู่บนฉาก ถ้าชี้ปุ่ม HTML อยู่ ให้ปุ่มทำงานแทน
     const info = (e) => ({ x: I.tip.x, y: I.tip.y, button: BUTTON[e.button] || '', el: e.target.closest ? e.target.closest('button') : null });
-    box.addEventListener('pointermove', (e) => { at(e); lost(e); call('move', info(e)); });
+    box.addEventListener('pointermove', (e) => { at(e); lost(e); dropWin(e); call('move', info(e)); });
     // ลากของออกไปนอกจอเกมแล้วยังตามอยู่
     window.addEventListener('pointermove', (e) => { if (I.button && !box.contains(e.target)) { at(e); call('move', info(e)); } });
     box.addEventListener('pointerdown', (e) => { at(e); I.button = BUTTON[e.button] || ''; call('down', info(e)); });
@@ -83,7 +85,7 @@
       },
       { passive: false });
     window.addEventListener('keydown', (e) => {
-      state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
+      dropWin(e); state(e); I.keys.add(e.code); const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
       const typing = /^(TEXTAREA|INPUT)$/.test(e.target.tagName); // กำลังพิมพ์ในจอคอมจำลอง
       if (!typing && (/^Arrow/.test(e.code) || (e.code === 'Space' && !onButton) || /^(Alt|Slash|Quote|Backspace)/.test(e.code))) e.preventDefault();
       // ปุ่มลัดของเบราว์เซอร์ที่ชนกับปุ่มลัดในเกม (คัดลอก วาง ย้อนกลับ บันทึก)
@@ -91,6 +93,6 @@
       call('key', { code: e.code, key: e.key, repeat: e.repeat, shift: e.shiftKey, caps: I.caps, mod: e.ctrlKey || e.altKey || e.metaKey });
       hotkey(e);
     });
-    window.addEventListener('keyup', (e) => { state(e); hotkey(e, I.keys.has(e.code)); I.keys.delete(e.code); });
+    window.addEventListener('keyup', (e) => { state(e); hotkey(e, I.keys.has(e.code)); I.keys.delete(e.code); dropWin(e); });
   };
 })();
