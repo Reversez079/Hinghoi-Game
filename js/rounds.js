@@ -136,6 +136,14 @@
     const cfg = { ...C.ways.dark, ...C.zones[st.id].dark }, K = 0.5, X = 168, Y = 66, [veil, m] = Q.canvas(944 * K, 566 * K), [hole, h] = Q.canvas(128, 128),
       g = h.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.6, 0.96], [0.82, 0.5], [1, 0]].forEach(([s, a]) => g.addColorStop(s, `rgba(0,0,0,${a})`));
     h.fillStyle = g; h.fillRect(0, 0, 128, 128); let r = cfg.near, night = 1, lamp = null;
+    // วาดผ้ามืดลงเวที: รอบรูแสงใช้ภาพผ้า ที่เหลือทึบเท่ากันหมดจึงระบายสีเรียบ เร็วกว่ายืดภาพทั้งผืนมาก  box = [ซ้าย, บน, ขวา, ล่าง] ของรูแต่ละรู
+    const DARK = 'rgba(12,7,40,.95)', drape = (c, box) => { const put = (x, y, w, q) => c.drawImage(veil, (x - X) * K, (y - Y) * K, w * K, q * K, x, y, w, q),
+      top = Y + 60, end = Y + 566, right = X + 944, ys = [...new Set([top, end, ...box.flatMap((b) => [b[1], b[3]])])].filter((y) => y >= top && y <= end)
+        .sort((a, b) => a - b); put(X, Y, 944, 60); c.fillStyle = DARK;
+      for (let i = 0; i + 1 < ys.length; i++) { const y = ys[i], q = ys[i + 1] - y; let x = X;
+        box.filter((b) => b[1] <= y && b[3] > y).sort((a, b) => a[0] - b[0])
+        .forEach((b) => { const from = Math.max(x, b[0]), to = Math.min(right, b[2]); if (to <= from) return; if (from > x) c.fillRect(x, y, from - x, q);
+          put(from, y, to - from, q); x = to; }); if (x < right) c.fillRect(x, y, right - x, q); } };
     // own.beam(st) => { x, y, r } แสงไม่ได้ตามตัวชี้ (ลิฟต์) own.holes = [[x, y, รัศมี]] ที่ต้องเห็นตลอด own.above(c, st) วาดเหนือความมืด
     return {
       count: cfg.lens.length, secret: true, roam: true, hold: () => cfg.hold,
@@ -150,14 +158,16 @@
         st.targets.forEach((t) => { if (Math.hypot(t.x - p.x, t.y - p.y) < r * (own.beam ? 0.86 : 0.75)) t.seen = 1; });
       },
       above: (c, top) => {
-        if (!night || st.phase === 'over') return; const p = lamp || Game.input.tip, cut = (x, y, q) => m.drawImage(hole, (x - X - q) * K, (y - Y - q) * K,
-          q * 2 * K, q * 2 * K);
-        m.globalCompositeOperation = 'copy'; m.fillStyle = 'rgba(12,7,40,.95)'; m.fillRect(0, 0, veil.width, veil.height);
+        if (!night || st.phase === 'over') return; const p = lamp || Game.input.tip, box = [], even = (v,
+          up) => (up ? Math.ceil(v / 2) + 1 : Math.floor(v / 2) - 1) * 2,
+          cut = (x, y, q) => { box.push([even(x - q), even(y - q), even(x + q, 1), even(y + q, 1)]); m.drawImage(hole, (x - X - q) * K, (y - Y - q) * K,
+          q * 2 * K, q * 2 * K); };
+        m.globalCompositeOperation = 'copy'; m.fillStyle = DARK; m.fillRect(0, 0, veil.width, veil.height);
           m.globalCompositeOperation = 'destination-out';
         cut(p.x, p.y, r); (own.holes || []).forEach((q) => cut(...q)); st.targets.forEach((t) => { if (!t.done && !t.seen) return;
           m.globalAlpha = t.done ? 1 : 0.45; cut(t.x, top(t), t.s * 1.25); });
         m.globalAlpha = 1; m.drawImage(Scene.front(), X, Y, 944, 60, 0, 0, veil.width, 60 * K); // กันสาดอยู่หน้าความมืด
-        c.globalAlpha = night; c.drawImage(veil, X, Y, 944, 566); c.globalAlpha = 1; if (own.above) own.above(c, st);
+        c.globalAlpha = night; drape(c, box); c.globalAlpha = 1; if (own.above) own.above(c, st);
         if (Scene.lite || lamp || st.phase !== 'play' || r <= cfg.near + 4) return;
         c.save(); c.beginPath(); c.rect(X, Y, 944, 562); c.clip(); c.lineWidth = 4; [1, 0.84, 0.68].forEach((k, i) => { c.strokeStyle = `rgba(255,226,140,${0.12
           + i * 0.12})`; c.beginPath(); c.arc(p.x, p.y, r * k, 0, 7); c.stroke(); }); c.restore();
