@@ -4,7 +4,8 @@
 // สองคน: คนเมาส์สืบเว็บซ้าย คนแป้นกด Enter สืบเว็บขวา แล้วคุยกันก่อนเลือก
 (function () {
   const Game = window.Game, Art = window.Art, S = Game.store, Port = S.port, T = Game.text.sky, W = T.trust, D = Art.paperProps, V = Art.view, U = Art.board,
-    Hint = Game.hint, Duo = Game.duo, R = Game.rounds, P = V.piece, B = V.box2, O = V.disc, g = D.grad, two = () => Game.players.two(), KEYS = ['who', 'when',
+    Hint = Game.hint, Scene = Game.scene, Duo = Game.duo, R = Game.rounds, P = V.piece, B = V.box2, O = V.disc, g = D.grad, two = () => Game.players.two(),
+      KEYS = ['who', 'when',
       'same'];
   // เบาะแสแต่ละข้อ [เว็บที่เชื่อได้, อีกเว็บ]  who: ชื่อคนเขียน when: วันที่ same: เว็บอื่นพูดเหมือนกันไหม
   S.sky8 = (n, rnd, st) => { const i = (st.set + n * 5) % 12, [art, yes, no] = W.topics[i], keys = KEYS.slice(0, Math.min(3, n + 1)),
@@ -20,12 +21,12 @@
   const X = [420, 860], CW = 412, TOP = 114, pic = (k) => 96 + (3 - k.n) * 44, row = (k, i) => TOP + pic(k) + 98 + i * 52, foot = (k) => row(k, k.n - 1) + 62,
     ids = (st, i) => st.kit.sides[i].clues.map((q) => i + q.k), shut = (st, i) => ids(st, i).filter((id) => !st.seen.includes(id)),
     all = (st) => !shut(st, 0).length && !shut(st, 1).length, best = (st) => st.kit.sides.findIndex((q) => q.good);
-  const open = (st, id) => { st.seen.push(id); st.flip[id] = st.t; Hint.hit(); if (all(st)) S.goal(st, W.choose); return null; };
+  const open = (st, id) => { st.seen.push(id); Hint.hit(); if (all(st)) S.goal(st, W.choose); return null; };
   // ไม่ใช่เว็บนี้: บอกเหตุผลข้อแรกที่ไม่น่าเชื่อ
-  const judge = (st, i) => { st.vote = -1; if (st.kit.sides[i].good) return st.targets[0]; st.no = { i, at: st.t };
+  const judge = (st, i) => { st.vote = -1; if (st.kit.sides[i].good) { st.live = true; return st.targets[0]; } st.no = { i, at: st.t };
     S.note(st, X[i], foot(st.kit) - 34, st.kit.sides[i].clues.find((q) => !q.ok).why); return 'miss'; };
   S.rules.skytrust = { get duo() { const st = Game.stage.now; return st && st.seen && all(st) ? 'skyAgree' : 'skyTrust'; }, keys: () => ['Enter'],
-    begin: (st) => { st.seen = []; st.flip = {}; st.vote = -1; st.no = null; S.goal(st, W.goal); },
+    begin: (st) => { st.seen = []; st.vote = -1; st.no = null; S.goal(st, W.goal); },
     wab: (st) => (all(st) ? [640, 470, 78] : [1100, 300, 78]),
     focus: (st) => { const k = st.kit, l = shut(st, 0), r = shut(st, 1), spot = (i, id) => ({ x: X[i], y: row(k, KEYS.indexOf(id.slice(1))), r: 62,
       word: W.look,
@@ -42,16 +43,19 @@
     key: (st, e) => { if (e.repeat || !two() || !/Enter$/.test(e.code)) return null; const r = shut(st, 1); if (r.length) return open(st, r[0]);
       if (st.vote >= 0) return judge(st, st.vote); S.note(st, 640, 330, all(st) ? W.talk : W.wait); return null; },
     warm: (c, kit) => kit.sides.forEach((q, i) => face(c, kit, q, i, false)),
-    draw: (c, st) => { const k = st.kit, end = st.phase !== 'play', f = S.lit(st); k.sides.forEach((q,
-      i) => { const x = X[i] + (st.no && st.no.i === i ? S.wag(st,
-      st.no.at) : 0), a = c.globalAlpha; if (end && !q.good) c.globalAlpha = a * 0.45; face(c, k, q, x, end && q.good);
-    q.clues.forEach((v, j) => clue(c, st, k, v, i + v.k, x, row(k, j), f && f.x === X[i] && f.y === row(k, j) && f.how !== 'key'));
-    if (!end) S.card(c, 'trust' + all(st), x - 140, foot(k) - 28, 280, 56, st.vote === i ? 'go' : all(st) ? 'nav' : 'cream', (d) => U.text(d, W.trust, 140,
-      38, 28,
-      st.vote === i ? U.PLUM : all(st) ? '#ffe9a0' : 'rgba(107,47,60,.45)')); else if (q.good) { Port.tick(c, x - 84, foot(k) - 2, 1.4);
-        U.text(c, W.yes, x + 16, foot(k) + 11, 32, '#1f6b34'); } c.globalAlpha = a; });
-    if (two() && !end && shut(st, 1).length && !(f && f.how === 'key')) Duo.cap(c, 'Enter', X[1] + 128, row(k, KEYS.indexOf(shut(st, 1)[0].slice(1))), st.t);
-    if (end) S.say(c, W.tip[st.n], 640, 586, 30); } };
+    ...S.sky.calm((st) => [st.seen, st.vote], (c, st) => { const k = st.kit, end = st.phase !== 'play'; k.sides.forEach((q, i) => {
+      if (Scene.lite && end && !q.good) return; const x = X[i] + (st.no && st.no.i === i ? S.wag(st, st.no.at) : 0), a = c.globalAlpha,
+        pick = st.vote === i, on = all(st); if (end && !q.good) c.globalAlpha = a * 0.45; face(c, k, q, x, end && q.good);
+      q.clues.forEach((v, j) => clue(c, st, k, v, i + v.k, x, row(k, j)));
+      if (!end) S.card(c, 'trust' + on, x - 140, foot(k) - 28, 280, 56, pick ? 'go' : on ? 'nav' : 'cream', (d) => U.text(d, W.trust, 140, 38, 28,
+        pick ? U.PLUM : on ? '#ffe9a0' : 'rgba(107,47,60,.45)')); else if (q.good) { Port.tick(c, x - 84, foot(k) - 2, 1.4);
+          U.text(c, W.yes, x + 16, foot(k) + 11, 32, '#1f6b34'); } c.globalAlpha = a; });
+    if (end) S.say(c, W.tip[st.n], 640, 586, 30); },
+    // กรอบเบาะแสที่ชวนคลิก และปุ่ม Enter ของคนแป้น
+    (c, st) => { const k = st.kit, f = S.lit(st), key = f && f.how === 'key', r = shut(st, 1); if (st.phase !== 'play') return;
+      if (f && !key && !all(st)) S.ring(c, f.x, f.y, CW - 26, 58, '#ffb03a');
+      if (two() && r.length && !key) Duo.cap(c, 'Enter', X[1] + 128, row(k, KEYS.indexOf(r[0].slice(1))), st.t); },
+    (st) => !!st.no && st.t - st.no.at < 0.6) };
   const draw = (d, art, s) => { if (art === 'whale') { d.translate(0, s * 0.08); d.scale(s / 140, s / 140); D.whale(d);
     } else if (Art.FRIENDS.includes(art)) U.face(d, art, 0, -s * 0.14,
     s * 1.3); else S.pic(d, art, 0, 0, s); };
@@ -64,10 +68,10 @@
   d.save(); d.translate(CW / 2, 16 + h / 2); draw(d, k.art, h - 14); d.restore(); const m = U.width(d, q.h, 32); d.save(); d.translate(CW / 2, h + 56);
     d.scale(Math.min(1, (CW - 36) / m), 1); U.text(d, q.h, 0, 0, 32, '#c9502c'); d.restore(); });
   // ปุ่มเบาะแส เปิดแล้วเป็นคำตอบ  ข้อท้ายไม่บอก ✓ หรือ ? ให้คิดเอง
-  const clue = (c, st, k, v, id, x, y, hot) => { const on = st.seen.includes(id), w = CW - 40; if (!on) { S.card(c, 'ask8' + v.k, x - w / 2, y - 22, w, 44,
+  const clue = (c, st, k, v, id, x, y) => { const on = st.seen.includes(id), w = CW - 40; if (!on) { S.card(c, 'ask8' + v.k, x - w / 2, y - 22, w, 44,
     'nav', (d) => {
     d.save(); d.translate(36, 21); D.lensDraw('#ffe9a0')(d); d.restore(); U.text(d, W.ask[v.k], 66, 32, 27, '#ffe9a0', 'left'); });
-  if (hot) S.ring(c, x, y, w + 14, 58, '#ffb03a'); return; }
+  return; }
   const mark = k.mark || st.phase !== 'play'; S.paste(c, ['fact', v.t, mark].join(), w + 20, 64, (d) => { P(d, B(-w / 2, -22, w, 44, 10), '#fffdf6', 3);
     P(d, O(-w / 2 + 28, 0, 15), !mark ? '#8ab8e0' : v.ok ? '#3fa563' : '#b8a4c0', 2); if (mark && v.ok) Art.paper.line(d, [[-w / 2 + 20, 0], [-w / 2 + 26, 7],
       [-w / 2 + 37, -8]], 4.5, '#fff'); else if (mark) U.text(d, '?', -w / 2 + 28, 9, 26, '#fff'); const m = U.width(d, v.t, 27); d.save();

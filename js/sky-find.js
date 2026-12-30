@@ -35,7 +35,8 @@
   // ข้อท้าย: กดคำเพื่อใส่ กดซ้ำเพื่อเอาออก
   const flip = (st, o) => { const q = st.pick ? st.pick.q : st.q; return o === '" "' ? { ...q, quote: !q.quote }
     : { ...q, w: q.w.includes(o) ? q.w.filter((w) => w !== o) : [...q.w, o] }; };
-  const turn = (st, q) => { st.old = st.q; st.q = q; st.ran = st.t; }, run = (st) => { const k = st.kit, was = st.q, { q, i } = st.pick, h = hits(k, q), had = hits(k, was).length; st.pick = null; turn(st, q);
+  const turn = (st, q) => { st.old = st.q; st.q = q; st.ran = st.t; }, run = (st) => { const k = st.kit, was = st.q, { q, i } = st.pick, h = hits(k, q),
+    had = hits(k, was).length; st.pick = null; turn(st, q);
     if (right(k, q)) { st.live = true; return [st.targets[0]]; } const lost = !h.includes(k.hit);
     if (k.tiles) { if (lost) { st.miss(false); say(st, h.length ? F.gone : F.none); } else Hint.busy(); return []; }
     if (k.steps[st.step][i].ok) { st.step++; Hint.hit(); return []; }
@@ -56,7 +57,8 @@
       return run(st)[0] || null; },
     tick: (st) => { const z = C.zones[st.id]; if (st.off && st.t - st.off.at > z.back) { turn(st, st.off.q); st.off = null; Hint.busy(); }
       return st.pick && !two() && st.t - st.pick.at > z.find ? run(st) : []; },
-    ...S.sky.calm((st) => [show(st.q), st.pick && show(st.pick.q), !!st.off, st.step], (c, st) => { const k = st.kit, end = st.phase !== 'play', q = st.pick ? st.pick.q : st.q, n = hits(k, st.q).length, text = show(q);
+    ...S.sky.calm((st) => [show(st.q), st.pick && show(st.pick.q), !!st.off, st.step], (c, st) => { const k = st.kit, end = st.phase !== 'play',
+      q = st.pick ? st.pick.q : st.q, n = hits(k, st.q).length, text = show(q);
       S.card(c, 'findbar', 236, 104, 808, 76, 'cream', (d) => { d.strokeStyle = '#a8583c'; d.lineWidth = 6; V.disc(44, 34, 13)(d); d.stroke();
         Q.line(d, [[54, 44], [64, 55]], 6, '#a8583c'); });
       c.font = `700 38px ${Port.LAT}`; c.textAlign = 'left'; c.fillStyle = st.pick ? '#c9502c' : U.PLUM; c.fillText(text, 322, 155);
@@ -64,7 +66,9 @@
         U.text(d, F.count(n), 0, 10, 28); }, 936, 142, 1, 0, 0);
       k.cards.forEach((e, i) => { const see = (z) => (found(e.t, z) ? 1 : 0.16), u = Scene.lite ? 1 : Math.min(1, (st.t - st.ran) / FADE),
         a = see(st.old) + (see(st.q) - see(st.old)) * u, [x, y] = at(i), win = end && e === k.hit;
-      const g = c.globalAlpha; c.globalAlpha = g * a; if (a < 0.9) { c.save(); c.translate(x, y + (1 - a) * 6); c.rotate((i % 2 ? 1 : -1) * 0.05 * (1 - a));
+      if (Scene.lite && end && !win) return; // เครื่องช้า: ตอนฉากเลื่อนขึ้นเหลือแต่เว็บที่เจอ
+      const g = c.globalAlpha; c.globalAlpha = g * a; if (a < 0.9 && !Scene.lite) { c.save(); c.translate(x, y + (1 - a) * 6);
+        c.rotate((i % 2 ? 1 : -1) * 0.05 * (1 - a));
         card(c, e, 0, 0, 1); c.restore(); } else card(c, e, x, y, win && !Scene.lite ? 1.08 : 1); c.globalAlpha = g;
       if (win) S.ring(c, x, y, W + 32, H + 20, '#ffcf4a'); });
       if (end) { S.say(c, F.tip[st.n], 640, OY, 32); return; }

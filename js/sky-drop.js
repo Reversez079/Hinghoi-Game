@@ -36,8 +36,10 @@
     list.forEach((p, i) => { p.x = x + w[i] / 2; p.y = y; x += w[i] + gap; }); return list; };
   const piece = (k, t) => ({ s: 90, need: t, k, t, bin: k, w: wide(t, 38) + 34, h: 72, skin: 'chip' });
   S.sky = { chip, lat, words, wide, file, line, piece }; // ดาว 5 6 8 ใช้ต่อ
-  // ของนิ่งวาดรวมกับฉากหลัง (เครื่องช้า) moving = กำลังขยับ วาดทุกเฟรม  ข้อจบแล้วต้องตั้ง st.live = true เพราะ sig ไม่ถูกถามหลังจบข้อ
-  S.sky.calm = (sig, paint, over, moving) => S.bay.fixed((st) => [st.phase, ...sig(st)], paint, over, (st) => /clear|end|over/.test(st.phase) || moving(st));
+  // ของนิ่งวาดรวมกับฉากหลังตอนเล่น (เครื่องช้า) moving = กำลังขยับ วาดทุกเฟรม  จบข้อแล้วย้ายออกจากฉากหลัง (loose) ฉากหลังจึงไม่ต้องวาดใหม่ตอนเลื่อนขึ้น
+  // ตอนทำข้อสำเร็จต้องตั้ง st.live = true เพราะ sig ไม่ถูกถามหลังจบข้อ
+  S.sky.calm = (sig, paint, over, moving) => { const go = (st) => st.phase !== 'play' || (!Scene.lite && moving(st)); return { loose: true,
+    sig: (st) => [go(st), ...sig(st)], still: (c, st) => { if (!go(st)) paint(c, st); }, draw: (c, st) => { if (go(st)) paint(c, st); over(c, st); } }; };
   S.sky1 = (n, rnd, st) => { const name = site(st, n), e = T.ends[end(st, n)], page = T.pages[(st.set + n) % 4];
     if (n < 2) { const list = line([...(n ? [piece('lock', HTTPS)] : []), piece('name', name), piece('end', e[0]), piece('page', page[0])], 184, 10),
       keys = R.shuffle(list.map((p) => p.k), rnd), xs = row(keys.length, n ? 220 : 260);

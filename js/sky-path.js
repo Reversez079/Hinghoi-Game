@@ -52,12 +52,10 @@
     key: (st, e) => { if (e.repeat || !two()) return null; if (e.code === 'ArrowRight' && st.cur < st.deep) { st.cur++; Hint.hit(); } return null; },
     tick: (st) => { const a = st.tapped; if (!two()) st.cur = Math.max(st.cur, st.deep); if (a && st.t - a.at > C.zones[st.id].gap + 0.4) { st.tapped = null;
       st.miss(false); } return []; },
-    ...S.sky.calm((st) => [st.deep, st.cur], (c, st) => { const k = st.kit, end = st.phase !== 'play', at = strip(k), tall = !!k.segs[0].mean;
+    ...S.sky.calm((st) => [st.deep], (c, st) => { const k = st.kit, end = st.phase !== 'play', at = strip(k), tall = !!k.segs[0].mean;
       S.card(c, 'path' + k.wide + tall, 640 - k.wide / 2 - 26, 108, k.wide + 52, tall ? 140 : 92, 'cream');
-      k.segs.forEach((q, i) => { const { x, w } = at[i], past = i < st.deep || end, now = !end && i === st.cur && tall;
-        if (now) { c.fillStyle = 'rgba(255,190,60,.55)'; B(x - w / 2 - 8, 114, w + 16, 128, 16)(c); c.fill(); }
-        S.paste(c, ['seg', q.t, past, now].join(), w + 20, 80, (d) => { P(d, B(-w / 2, -30, w, 60, 10), past ? '#c8f0c0' : now ? '#ffe07a' : '#ece4f4', 4);
-          lat(d, q.t, 0, 12, k.px, w - 16); }, x, 153, 1, 0, 3); if (q.mean) U.text(c, q.mean, x, 224, 26, now ? U.PLUM : '#a8583c');
+      k.segs.forEach((q, i) => { const { x, w } = at[i], past = i < st.deep || end;
+        seg(c, k, q, x, w, past, false);
         if (i) lat(c, '\\', x - w / 2 - 15, 168, 40, 30, '#a8583c'); });
       if (end) { const f = k.rows[k.rows.length - 1].find((o) => o.t === k.segs[k.segs.length - 1].t); file(c, f.f, 640, Y - 26, 1.08); S.say(c, W.found, 640,
         596, 38); return; }
@@ -65,11 +63,17 @@
         here, 190, 35, 27)); const u = Scene.lite ? 1 : Math.min(1, (st.t - st.turnAt) * 5), g = c.globalAlpha;
       spot(st).forEach(({ o, x }) => { c.globalAlpha = g * u; thing(c, o, x + S.wag(st, o.no), Y, 0.76 + 0.18 * u); c.globalAlpha = g; }); },
     // ของที่ต้องเคาะเด้งอยู่บนของนิ่ง
-    (c, st) => { const s = S.lit(st), hot = st.phase === 'play' && s && s.how === 'double' && !busy(st) && spot(st).find((q) => q.x === s.x); if (!hot) return;
+    (c, st) => { const k = st.kit, m = strip(k)[st.cur]; if (st.phase === 'play' && m && k.segs[0].mean) { c.fillStyle = 'rgba(255,190,60,.55)';
+      B(m.x - m.w / 2 - 8, 114, m.w + 16, 128, 16)(c); c.fill(); seg(c, k, k.segs[st.cur], m.x, m.w, st.cur < st.deep, true); }
+    const s = S.lit(st), hot = st.phase === 'play' && s && s.how === 'double' && !busy(st) && spot(st).find((q) => q.x === s.x); if (!hot) return;
       thing(c, hot.o, hot.x, Y, S.beat(st) * 1.06); S.ring(c, hot.x, Y + 14, 226, 216, '#ffb03a'); }, (st) => busy(st)) };
   const busy = (st) => st.t - st.turnAt < 0.3 || st.t - st.oops < 0.6;
+  const seg = (c, k, q, x, w, past, now) => { S.paste(c, ['seg', q.t, past, now].join(), w + 20, 80, (d) => { P(d, B(-w / 2, -30, w, 60, 10),
+    past ? '#c8f0c0' : now ? '#ffe07a' : '#ece4f4', 4); lat(d, q.t, 0, 12, k.px, w - 16); }, x, 153, 1, 0, 3);
+  if (q.mean) U.text(c, q.mean, x, 224, 26, now ? U.PLUM : '#a8583c'); };
   const thing = (c, o, x, y, s) => { if (o.kind === 'file') { file(c, o.f, x, y + 14, s * 0.94); return; } S.paste(c, 'it' + o.t, 230, 230,
-    (d) => { d.translate(0, -22); if (o.kind === 'drive') { d.translate(0, 26); d.scale(1.1, 1.1); D.skyDrive(o.t)(d); return; } D.skyFold(o.t)(d); const w = Math.min(208,
+    (d) => { d.translate(0, -22); if (o.kind === 'drive') { d.translate(0, 26); d.scale(1.1, 1.1); D.skyDrive(o.t)(d); return; } D.skyFold(o.t)(d);
+      const w = Math.min(208,
       wide(o.t, 30) + 28); P(d, B(-w / 2, 78, w, 46, 10), '#fffaf0', 4);
     lat(d, o.t, 0, 111, 30, w - 14); }, x, y + 6, s); };
 })();

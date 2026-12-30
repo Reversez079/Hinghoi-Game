@@ -156,7 +156,8 @@
         const p = t.power; const lit = t.done || t.flash;
         t.power = Scene.lite ? +!!lit : Math.max(0, Math.min(1, p + (lit ? dt * 5 : -dt * 5))); t.jump = Scene.lite ? 0 : Math.max(0, t.jump - dt * 1.7);
         t.shake = Math.max(0, (t.shake || 0) - dt); if (st.phase === 'clear' && st.wait < 1.1) t.up += dt * (260 + t.up * 2.4);
-        if (s !== t.show || p !== t.power || t.jump || t.shake || (t.up && t.up < 800)) live = 1; });
+        // loose = ของไม่อยู่ในฉากหลัง
+        if (s !== t.show || p !== t.power || t.jump || t.shake || (t.up && t.up < 800 && !(Scene.lite && st.loose))) live = 1; });
       if (st.wait) { st.wait = Math.max(0, st.wait - dt); if (!st.wait) { if (st.phase === 'end') { st.phase = 'over'; Game.app.done(st);
         } else scene(st.n + 1); } }
       // ยิ่งปลุกได้มาก สวนยิ่งสว่าง และของในสวนเด้งตั้งขึ้น
