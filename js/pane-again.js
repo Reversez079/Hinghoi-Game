@@ -127,7 +127,8 @@
       return { list: kinds.slice(0, cfg.lens[n]).map((need, i) => { const W = wins[i]; return { s: 64, need, ask: W.app,
         x: Math.round(W.x + W.w * (0.32 + rnd() * 0.36)), y: Math.round(W.y + 116
         + rnd() * 34) }; }), kit: { rule: 'seek', wins: G.shuffle(wins, rnd) } }; },
-    tick: (dt) => { base.tick(dt); st.targets.forEach((t) => { if (!t.done && under(st, t)) t.seen = 0; }); } }; } }; // ยังโดนบังอยู่ ไม่มีแสงค้าง
+    tick: (dt) => { base.tick(dt); Pane.calm(st); st.targets.forEach((t) => { if (!t.done && under(st, t)) t.seen = 0; }); },
+    over: (c) => Pane.base(c, st) }; } }; // ยังโดนบังอยู่ ไม่มีแสงค้าง
 
   // ---- z2 ต่อเป็นภาพ: ลากหน้าต่างไปตรงที่ของมัน ใกล้พอแล้วดูดเข้าที่ สองคนรอวับกด Space (งาน glue)
   const VIEW = (rnd, set, n) => { const h = G.shuffle(HATS, rnd); return [(set + n) % 4, pick(rnd, 0, 2), h[0], h[1]]; };

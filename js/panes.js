@@ -170,10 +170,12 @@
   if (f) { const s = Math.max(0.62, W.grip / 46) * (Scene.lite ? 1 : 1 + Math.sin(st.t * 5) * 0.06);
     U.put(c, 'grip' + f.dir, 70, 70, f.x, f.y, s, D.grip(f.dir)); } };
   // ทั้งเวที: ของหลังหน้าต่าง ไอคอน หน้าต่าง แถบล่าง แล้วฮูกที่กำลังเดิน
+  const low = (st) => (st.baseOf === st.kit ? st.base : -1); // เพิ่งขึ้นรอบใหม่ ค่าของรอบก่อนใช้ไม่ได้
   function stage(c, st) {
     const kit = st.kit, dt = limit(st.t - (st.drew || 0), 0, 0.1), R = rule(st), y = slide(st) * (st.def.leave === 'down' ? 1 : -1), show = st.targets[0].show;
     // ภาพเต็มทึบแล้ว ไม่ต้องวาดชิ้นข้างใต้
-    c.save(); c.translate(0, y); c.globalAlpha = show; const at = lit(st), whole = st.full && st.t - st.full > 0.9; if (R.back && !whole) R.back(c, st);
+    c.save(); c.translate(0, y); c.globalAlpha = show; const at = lit(st), whole = st.full && st.t - st.full > 0.9;
+      if (R.back && !whole && !(low(st) >= 0)) R.back(c, st);
     (kit.icons || []).forEach((q) => { const on = at && at.part === 'icon' && at.W === q.W,
       s = (on && !Scene.lite ? 1.04 + Math.sin(st.t * 5) * 0.05 : 1) * 0.92;
       if (R.icon) { R.icon(c, st, q, s); return; } Pane.icon(c, q.W.app, q.x, q.y, s, on || Pane.up(q.W) ? 0 : 0.25);
@@ -181,7 +183,8 @@
       if (q.done) U.put(c, 'owlok', 70, 70, q.x + 38, q.y + 30, 1, (d) => { V.piece(d, V.disc(0, 0, 24), '#fff6e2', 5);
         d.drawImage(Art.friend('owl', 'awake').img, -25, -29,
         50, 50); }); });
-    st.old = (st.old || []).filter((W) => W.v > 0); st.old.forEach((W) => pane(c, st, W, dt)); if (!whole) kit.wins.forEach((W) => pane(c, st, W, dt));
+    st.old = (st.old || []).filter((W) => W.v > 0); st.old.forEach((W) => pane(c, st, W, dt));
+      if (!whole) kit.wins.forEach((W, i) => { if (!(i < low(st))) pane(c, st, W, dt); });
     if (kit.dock) { const n = kit.dock.length, w = n * 118 + 40; U.put(c, 'dock' + n, w + 60, 150, 640, 572, 1, (d) => U.card(d, -w / 2, -46, w, 92, 'cream',
       22));
       kit.dock.forEach((W, i) => { const p = slot(st, i), on = at && at.part === 'dock' && at.W === W;
@@ -191,6 +194,17 @@
         : '#b08a9a'; V.box2(p.x - (Pane.top(st) === W ? 22 : 8), p.y + 37, Pane.top(st) === W ? 44 : 16, 6, 3)(c); c.fill(); }); }
     if (R.front) R.front(c, st); c.globalAlpha = 1; c.restore();
   }
+  // หน้าต่างที่นิ่งอยู่ วาดรวมกับฉากหลังครั้งเดียว (เครื่องช้า) แผนเรียก calm ใน tick และ base ใน over
+  // st.base = กี่บานล่างสุดที่อยู่บนฉากหลังแล้ว (-1 = วาดทุกอย่างบน canvas บน เช่นตอนฉากเลื่อน) บานที่ขยับและบานที่ทับอยู่ข้างบนต้องวาดทุกเฟรม
+  const rest = (st, W) => { const r = Pane.rect(st, W); return Pane.up(W) && W.v === 1 && !(st.grip && st.grip.W === W) && !(W.no && st.t - W.no < 0.6) && W.d
+    && W.d.every((v, i) => v === r[i]) && !W.owls.length && !W.grip; };
+  Pane.calm = (st) => { const a = st.kit.wins, t = st.targets[0], at = lit(st), still = t.show === 1 && !slide(st), i = still ? a.findIndex((W) => !rest(st,
+    W)) : -1;
+    st.base = still ? (i < 0 ? a.length : i) : -1; st.baseOf = st.kit; const key = !still ? '' : [st.n, st.phase, st.targets.map((o) => +!!o.done), a.slice(0,
+      st.base).map((W) => [W.app, W.d,
+      at && at.W === W ? at.part : '', !!W.glow && st.t - W.glow < 1.4])].join('|'); if (key !== st.laid) { st.laid = key; st.live = true; } };
+  Pane.base = (c, st) => { if (!(low(st) >= 0)) return; c.save(); Scene.gap(c); const R = rule(st); if (R.back) R.back(c, st);
+    st.kit.wins.slice(0, st.base).forEach((W) => pane(c, st, W, 0)); c.restore(); };
   // เตรียมภาพไว้ตั้งแต่ม่านยังปิด
   Pane.warm = (apps) => apps.forEach((a) => { skin(a, 0); skin(a, 1); });
   Pane.teach = (st) => teach(st, Hint.state()); timed('pane');
