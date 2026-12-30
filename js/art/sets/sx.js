@@ -24,4 +24,38 @@
   D.noteDraw = (c) => { Q.line(c, [[-14, 26], [-14, -30], [28, -40], [28, 16]], 7, '#8459d6'); P(c, O(-25, 26, 14, 11), '#8459d6', 3); P(c, O(17, 17, 14,
     11), '#8459d6', 3); };
   D.pageDraw = (c) => { for (let i = 0; i < 4; i++) Q.line(c, [[-36, -26 + i * 17], [36 - (i === 3) * 26, -26 + i * 17]], 6, '#3a84c8'); };
+  // ---- ดาว 5: หัวสัตว์สี ๆ บนการ์ดเว็บ  INK = [สีตัว, สีหูข้างใน, สีตา]
+  const INK = { ดำ: ['#4a4360', '#332c48', '#ffe07a'], ขาว: ['#fff6ea', '#e8d4dc', '#4a2f52'], ส้ม: ['#ffb86a', '#e88a3a', '#4a2f52'],
+    ฟ้า: ['#a8d8ff', '#6aa8dc', '#4a2f52'] };
+  D.skyHead = (kind, col) => (c) => { const [k, dark, eye] = INK[col], both = (fn) => { fn(-1); fn(1); };
+    if (kind === 'กระต่าย') both((e) => { P(c, O(e * 16, -42, 11, 32), k, 4); O(e * 16, -40, 5, 22)(c); c.fillStyle = dark; c.fill(); });
+    if (kind === 'หมี') both((e) => { P(c, O(e * 30, -24, 14), k, 4); O(e * 30, -24, 7)(c); c.fillStyle = dark; c.fill(); });
+    if (kind === 'แมว') both((e) => P(c, Y([[e * 37, -4], [e * 35, -42], [e * 9, -26]]), k, 4));
+    P(c, O(0, 6, 40, 34), k, 4); if (kind === 'หมา') both((e) => P(c, O(e * 38, 2, 12, 26), dark, 3));
+    both((e) => { O(e * 14, 2, 5, 7)(c); c.fillStyle = eye; c.fill(); }); P(c, kind === 'แมว' || kind === 'กระต่าย' ? Y([[-5, 13], [5, 13], [0, 19]])
+      : O(0, 16, 8, 6), kind === 'แมว' || kind === 'กระต่าย' ? '#ff9ab8' : '#2a1a34', 2); };
+  D.skyCar = (col) => (c) => { P(c, B(-46, 6, 92, 24, 9), INK[col][0], 4); for (const e of [-1, 1]) P(c, O(e * 26, 32, 10), '#1c1628', 3); };
+
+  // ---- ดาว 6: แฟ้มและไดรฟ์ มีรูปบอกว่าข้างในคืออะไร
+  const man = (c, x, y, s, k) => { P(c, O(x, y - 12 * s, 13 * s), k, 3); P(c, B(x - 20 * s, y + 5 * s, 40 * s, 26 * s, [18 * s, 18 * s, 4, 4]), k, 3); };
+  const MARK = { Music: D.noteDraw, Documents: D.pageDraw, Pictures: (c) => { P(c, B(-40, -32, 80, 64, 5), '#bfe6ff', 3); P(c, Y([[-36, 28], [-10, -8],
+    [8, 14], [18, 2], [36, 28]]), '#3fa563', 0); O(18, -14, 8)(c); c.fillStyle = '#ffc23e'; c.fill(); }, Users: (c) => { man(c, -16, 0, 0.9, '#5cc09a');
+      man(c, 18, 4, 0.9, '#3a84c8'); }, wibwab: (c) => { P(c, O(-20, -10, 15, 20), '#e4f4ff', 3); P(c, O(20, -10, 15, 20), '#e4f4ff', 3);
+        P(c, O(0, 0, 15, 26), '#ffcf4a', 4); O(0, 14, 9, 8)(c); c.fillStyle = '#fff6b0'; c.fill(); }, Public: (c) => man(c, 0, 0, 1.2, '#8459d6'),
+    Windows: (c) => { for (let i = 0; i < 8; i++) { c.save(); c.rotate(i * 0.785); P(c, B(-6, -34, 12, 16, 3), '#8a98b8', 0); c.restore(); }
+      P(c, O(0, 0, 25), '#8a98b8', 4); O(0, 0, 10)(c); c.fillStyle = '#fffaf0'; c.fill(); } };
+  D.skyFold = (name) => (c) => { P(c, B(-92, -78, 84, 40, 10), '#d98f1f', 5); P(c, B(-92, -58, 184, 124, 12), g(c, 0, -58, 0, 66, '#ffdf7a', '#f0a52a'), 8);
+    if (!MARK[name]) return; P(c, B(-34, -28, 68, 62, 10), 'rgba(255,253,246,.92)', 0); c.save(); c.translate(0, 3); c.scale(0.6, 0.6); MARK[name](c);
+    c.restore(); };
+  D.skyDrive = (name) => (c) => { P(c, B(-92, -40, 184, 92, 14), g(c, 0, -40, 0, 52, '#e4e8f8', '#98a4cc'), 8); P(c, B(-76, 18, 152, 18, 9), '#5a628c', 0);
+    P(c, O(66, 27, 5), '#8af0a8', 0); c.fillStyle = PL; c.textAlign = 'center'; c.font = `700 40px ${FONT}`; c.fillText(name, 0, 6); };
+
+  // ---- ดาว 8: วาฬ แม่กุญแจ และแว่นขยาย
+  D.whale = (c) => { P(c, (d) => { d.beginPath(); d.moveTo(-100, 4); d.bezierCurveTo(-90, -60, 40, -50, 70, -4); d.quadraticCurveTo(86, -4, 102, -32);
+    d.quadraticCurveTo(108, 16, 70, 26); d.quadraticCurveTo(-30, 52, -100, 4); d.closePath(); }, '#3a4a84', 5); O(-64, -2, 5)(c); c.fillStyle = '#fff';
+      c.fill();
+    Q.curve(c, [-40, -46, -44, -66, -60, -62], 5, '#e4f4ff'); Q.curve(c, [-40, -46, -36, -66, -20, -62], 5, '#e4f4ff'); };
+  D.lockDraw = (c) => { c.strokeStyle = '#7a5a2a'; c.lineWidth = 5; c.beginPath(); c.arc(0, -8, 8, Math.PI, 0); c.stroke(); P(c, B(-13, -8, 26, 21, 5),
+    '#ffcf4a', 2); };
+  D.lensDraw = (col) => (c) => { c.strokeStyle = col; c.lineWidth = 5; O(-3, -3, 10)(c); c.stroke(); Q.line(c, [[5, 5], [14, 14]], 6, col); };
 })();
