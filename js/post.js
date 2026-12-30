@@ -80,7 +80,8 @@
       P.ready() ? S.btn('later', p.later ? W.bigReady : W.later, '', p.later ? 'go' : '') : '')}`; };
   H.stamps = () => `${S.bar('post', 'map', W.post)}
     <div class="hang card goal">${W.today}</div><div class="stampbook" role="img" aria-label="${[...SK, 'all'].map((s) =>
-    `${W.skills[s]} ${Math.min(3, get(now().done, s))}`).join(' ')}" data-draw="book"></div>${row(S.btn('post', W.next, '', 'go'), S.btn('town', W.town),
+    `${W.skills[s]} ${Math.min(3, get(now().done, s))}`).join(' ')} ${W.skills.sky} ${
+    Game.sky.count()}" data-draw="book"></div>${row(S.btn('post', W.next, '', 'go'), S.btn('town', W.town),
     S.btn('enough', W.enough, '', 'nav'))}`;
-  P.shown = (s) => Math.min(3, get(now().done, s));
+  P.shown = (s) => Math.min(3, get(now().done, s)); // แถวท้าทายนับจากดาวที่ได้ในหอดูดาว
 })();

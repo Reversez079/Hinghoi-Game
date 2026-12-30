@@ -985,6 +985,33 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .goal .hard { font-style: normal; font-size: 25px; padding: 0 14px; border-radius: 10px; background: #5a62d0; color: #fff; }
 .goal .tot { display: inline-flex; align-items: center; gap: 6px; } .goal .tot i canvas, .gotit i canvas { display: block; width: 40px; height: 40px; }
 .scr[data-name=sky] .crew { left: 0; width: 1280px; } .scr[data-name=sky] .gotit { top: 528px; }
+
+/* ดาว 4 แบ่งครึ่งจอ: หน้าเว็บก่อนไปเกาะ และขอบจอที่คำใบ้ชี้ */
+.edge { position: absolute; top: 200px; width: 10px; height: 160px; pointer-events: none; } .edge.l { left: 0; } .edge.r { right: 0; }
+.wpage.trip { padding: 12px 24px; text-align: left; background: linear-gradient(#f2faff, #cfeafa); } .trip .wname { font-size: 34px; margin-bottom: 8px; }
+.trow { display: grid; grid-template-columns: 170px 96px 1fr; align-items: center; height: 96px; margin-bottom: 10px; padding: 0 18px; border-radius: 14px;
+  background: #fff; font-size: 30px; white-space: nowrap; } .trow canvas { display: block; } .trow b { font-size: 36px; color: #1d3a5c; }
+/* ดาว 7 ถ่ายภาพหน้าจอ (js/desk-snip.js)  จอมืดใช้เงาทึบไม่เบลอ จึงเบาพอสำหรับเครื่องช้า */
+.wpage.shot { padding: 0; overflow: hidden; } .shotpage { display: block; }
+.pc .sncard { position: absolute; left: 22px; bottom: 72px; z-index: 971; display: flex; align-items: center; gap: 10px; padding: 9px 18px 13px;
+  font: 700 27px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; color: #6b2f3c; white-space: nowrap; }
+.sncard i { font-style: normal; } .sncard .key { min-width: 62px; height: 54px; padding: 0 16px; display: grid; place-items: center; border-radius: 11px;
+  background: #fff; border: 3px solid #b99567; border-bottom-width: 8px; } .sncard .key svg { width: 30px; }
+.sncard .key:hover { background: #ffe9ae; } .sncard .key.down { background: #ffc94a; border-bottom-width: 3px; translate: 0 3px; }
+.sncard.on { pointer-events: none; } .sncard.on span { color: #2f7a4a; }
+.snip { position: absolute; inset: 0; z-index: 970; overflow: hidden; cursor: crosshair; touch-action: none; background: rgba(8, 12, 30, .5); }
+.snip.cut { background: none; } .sframe { position: absolute; outline: 4px solid #fff; box-shadow: 0 0 0 1400px rgba(8, 12, 30, .5); pointer-events: none; }
+.sframe i { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #2f7fe0; translate: -50% -50%; }
+.sframe i:nth-child(2n) { left: 100%; } .sframe i:nth-child(n+3) { top: 100%; } .aim { position: absolute; pointer-events: none; }
+.sbar { position: absolute; z-index: 2; left: 500px; top: 10px; display: flex; gap: 6px; padding: 6px 8px; border-radius: 12px; background: #f6f8fc;
+  cursor: default; }
+.sbar button { width: 62px; height: 48px; display: grid; place-items: center; border-radius: 9px; } .sbar button:hover { background: #e4eaf6; }
+.sbar button[aria-pressed=true] { background: #bcd5fb; } .sbar svg { width: 32px; fill: none; stroke: #1d2433; stroke-width: 1.8; }
+.pc .snshot { position: absolute; right: 22px; bottom: 76px; z-index: 971; display: grid; justify-items: center; gap: 2px; padding: 12px 18px 8px;
+  font: 700 27px/1.4 Kodchasan, 'Noto Sans Thai Looped', sans-serif; color: #6b2f3c; animation: pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.snshot canvas { border: 3px solid #fff; outline: 2px solid #b99567; } .snshot span { font-size: 24px; color: #a8583c; }
+.pc:has(.sncard) .pair { left: 518px; bottom: 74px; width: 742px; pointer-events: none; z-index: 972; font-size: 24px; }
+.pc:has(.snip) .guide { z-index: 980; } .snip .lit { background: none !important; }
 </style>
 <style>
 /* หน้าที่เปิดจากมือถือ (นอกเวที หน่วยเป็นพิกเซลของจอจริง) และหน้าถามว่าใครเล่น */
@@ -1247,6 +1274,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
       sxz1: { count: 4, gap: 0.8 }, sxz2: { count: 5, gap: 0.8 }, sxz3: { count: 5, gap: 0.8, open: 0.6 },
       // find = เล่นคนเดียว เลือกคำแล้วกี่วินาทีจึงค้น  back = ค้นผิดแล้วกี่วินาทีจึงกลับไปคำเดิม
       sxz5: { count: 5, find: 0.5, back: 2.2 }, sxz6: { count: 4, gap: 0.8 }, sxz8: { count: 5 },
+      sxz4: { tasks: 4, teach: [0], next: 1.3 }, sxz7: { tasks: 4, teach: [0, 2], next: 1.9 }, // จอจำลอง next = ดูภาพที่ถ่ายได้กี่วินาที
       s7z1: { count: 4, gap: 0.8, order: 4, dark: 4 }, s7z2: { count: 3, pages: [2, 2, 3], order: 3, pic: 1 },
       s7z3: { count: 3, lost: 2.6, keep: 3.4, order: 4, memo: 4, look: 5 }, // look = เปิดป้ายที่อยู่ให้ดูกี่วินาที
         // lost = ไปเจอทะเลว่าง keep = ดูเกาะที่ไปถึง กี่วินาที
@@ -2019,6 +2047,24 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     cant: (app, ext) => `${app} เปิด ${ext} ไม่ได้`, open: 'เปิดดู',
     things: ['แมว', 'ช้าง', 'ปลา', 'ลิง', 'ว่าว', 'เรือ', 'หมา', 'รถ', 'วัว', 'บ้าน', 'ไก่', 'ดาว'], report: 'รายงาน',
 
+    // ---- ดาว 4 แบ่งครึ่งจอ  rows = [หัวข้อในเว็บ, ของที่เป็นไปได้, คำถาม] ทุกคำพิมพ์ได้โดยไม่ใช้ Shift
+    split: { goal: 'แบ่งครึ่งจอ', side: { l: 'ซ้าย', r: 'ขวา' }, web: (s) => `ลากเว็บไปชนขอบ${s}`, note: (s) => `ลากบันทึกไปชนขอบ${s}`,
+      write: (q) => `อ่านในเว็บ แล้วจดว่า${q}`, last: (q) => `แบ่งครึ่งจอ แล้วจดว่า${q}`, to: (n) => `ไป${n}`, title: (n) => `ก่อนไป${n}`,
+      rows: [['เอาไปด้วย', ['กล้วย', 'ปลา', 'ไข่', 'ขนม', 'ว่าว', 'ดอกไม้'], 'เอาอะไรไปด้วย'], ['ห้ามเอาไป', ['หมา', 'แมว', 'ลิง', 'วัว', 'รถ', 'ไก่'],
+        'ห้ามเอาอะไรไป'],
+        ['ที่นั่นมี', ['เรือ', 'บ้าน', 'ต้นไม้', 'ดาว'], 'ที่นั่นมีอะไร']],
+      edge: 'ลากต่อ ให้ปลายลูกศรชนขอบจอ', still: 'ยังต้องใช้หน้าต่างนี้', lang: 'กดเปลี่ยนเป็นภาษาไทยก่อน', look: 'ยังไม่ตรง ดูคำในเว็บอีกที' },
+
+    // ---- ดาว 7 ถ่ายภาพหน้าจอ
+    snip: { goal: 'ถ่ายภาพหน้าจอ', press: 'คลิกปุ่มหน้าต่าง', after: (k) => `แล้วคลิก ${k}`, keyTip: (k) => `กด ${k}`, isle: 'ลากกรอบ ให้ได้เกาะทั้งเกาะ',
+      one: (w) => `เก็บภาพ${w}อย่างเดียว`, two: (a, b) => `เก็บ${a}กับ${b} ในภาพเดียว`, whole: (n) => `ถ่ายทั้งหน้าต่าง ${n}`, mode: 'เลือกแบบทั้งหน้าต่าง',
+      pick: (n) => `คลิกหน้าต่าง ${n}`, enter: 'กด Enter ถ่ายเลย', card: 'คลิก 3 ปุ่ม', on: 'กดแล้ว', early: 'กดหน้าต่างกับ Shift ค้างก่อน',
+      modes: { rect: 'ลากกรอบ', window: 'ทั้งหน้าต่าง', full: 'ทั้งจอ', x: 'เลิกถ่าย' }, got: 'เก็บภาพแล้ว', paste: 'วางด้วย Ctrl V',
+      lack: { l: 'ขาดด้านซ้าย', r: 'ขาดด้านขวา', u: 'ขาดด้านบน', d: 'ขาดด้านล่าง' }, extra: (t) => `ติด${t}มาด้วย`, words: 'ตัวหนังสือ',
+      all: 'ได้มาทั้งจอเลย ลองกรอบเล็กลง', other: (n) => `นั่นคือ${n}`, tiny: 'กดค้าง แล้วลากเป็นกรอบ', win: 'หน้าต่างอื่น',
+      rows: { keys: ['คลิกปุ่มหน้าต่าง บนจอ', 'กด Shift แล้วกด S'], frame: ['ลากกรอบ', 'รอเพื่อนลากก่อน'], pick: ['เลือกหน้าต่าง', 'รอเพื่อนเลือกก่อน'],
+        go: ['ลากใหม่ก็ได้', '← ↑ ↓ → ขยายกรอบ  Enter ถ่าย'], sure: ['เลือกใหม่ก็ได้', 'กด Enter ถ่าย'] } },
+
     // ---- ดาว 5 ค้นให้ตรงใจ  | = ขึ้นบรรทัดใหม่  nil = คำที่ไม่ช่วยค้น
     find5: { pets: ['แมว', 'หมา', 'กระต่าย', 'หมี'], nil: ['นะ', 'ครับ', 'จ้า'], eat: 'อาหาร', home: 'บ้าน', of: (w, a) => `${w}|${a}`,
       food: { แมว: 'ปลา', หมา: 'ไข่', กระต่าย: 'กล้วย', หมี: 'ปลา' }, doing: [['ปลา', 'กินปลา'], ['ว่าว', 'เล่นว่าว'], ['เรือ', 'นั่งเรือ']],
@@ -2055,6 +2101,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   Object.assign(T.play, {
     sxz1: { goal: T.sky.cutGoal, word, can: 'อ่านที่อยู่เว็บ' }, sxz2: { goal: T.sky.saveGoal, word, can: 'ใช้ Ctrl กับ A X S F' },
     sxz3: { goal: T.sky.fileGoal, word, can: 'ดูนามสกุลไฟล์' },
+    sxz4: { goal: T.sky.split.goal, word, can: 'แบ่งครึ่งจอ อ่านไปจดไป' }, sxz7: { goal: T.sky.snip.goal, word, can: 'ถ่ายภาพหน้าจอ' },
     sxz5: { goal: T.sky.names[4], word, can: 'เลือกคำค้นที่ดี' }, sxz6: { goal: T.sky.path.goal, word, can: 'อ่านที่อยู่เต็มของไฟล์' },
     sxz8: { goal: T.sky.trust.goal, word, can: 'ดูว่าเว็บไหนเชื่อได้' }
   });
@@ -3268,12 +3315,23 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     drag: rect(3, 5, 22, 20, 3, '#fff', edge()) + rect(6, 8, 16, 14, 1, '#8fd3f5') + line('M22 28l14 11M36 29v10H26', 4, RED),
     adult: '<circle cx="17" cy="15" r="8" fill="#ffd9b8" stroke="#5b2338" stroke-width="2"/><path d="M4 43c0-11 6-17 13-17s13 6 13 17z" fill="#2f7fa8"'
       + ' stroke="#5b2338" stroke-width="2"/>' + line('M33 12q5 6 0 12M38 8q9 10 0 20', 3, RED),
+    // หอดูดาว: ปุ่มหน้าต่าง หน้าต่างชนขอบครึ่งจอ กรอบถ่ายภาพ แบบถ่ายทั้งหน้าต่าง
+    win: rect(8, 10, 32, 32, 6, '#b99567') + rect(8, 7, 32, 30, 6, '#fff', edge('#b99567')) + [[15, 13], [25, 13], [15, 23], [25, 23]].map(([x, y]) =>
+      rect(x, y, 8, 8, 1, INK)).join(''),
+    halfr: rect(3, 7, 42, 32, 4, '#dfe8fb', edge()) + rect(24, 9, 19, 28, 2, '#ffd23f') + line('M9 23h22M25 16l7 7-7 7', 4, RED),
+    halfl: rect(3, 7, 42, 32, 4, '#dfe8fb', edge()) + rect(5, 9, 19, 28, 2, '#ffd23f') + line('M39 23H17M23 16l-7 7 7 7', 4, RED),
+    frame: rect(7, 10, 32, 26, 1, '#8fd3f5', edge('#2f7fe0')) + [[7, 10], [39, 10], [7, 36], [39, 36]].map(([x, y]) =>
+      `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#2f7fe0" stroke-width="2.4"/>`).join('') + line('M13 16l17 14M31 22v9h-9', 3.4, RED),
+    wmode: rect(5, 8, 38, 32, 4, '#cfe0fa') + rect(12, 13, 24, 21, 2, '#fff', edge('#1d2433')) + line('M12 20h24', 3, '#1d2433'),
+    pick: rect(4, 8, 40, 32, 4, '#ffd23f') + rect(8, 12, 32, 24, 2, '#fff', edge()) + rect(8, 12, 32, 7, 2, '#c9d8ee') + line('M25 24l9 9M25 31v-7h7', 3.4,
+      RED),
     inks: dots, ok: rect(4, 8, 40, 32, 7, '#0f6cbd') + line('M15 24l7 7 12-14', 5, '#fff'),
     friend: '<circle cx="24" cy="24" r="19" fill="#ffd86a" stroke="#5b2338" stroke-width="2.4"/><path d="M17 20h.01M31 20h.01" stroke="#5b2338"'
       + ' stroke-width="6" stroke-linecap="round"/>' + line('M16 29q8 8 16 0', 3)
   };
-  Art.stepPic = (p) => (typeof p === 'function' ? Art.stepPic(p()) : !p ? '' : p[0] === '<' ? p 
-    : p.startsWith('key:') ? S(key(p.slice(4))) : p.startsWith('ink:') ? S(`<circle cx="24" cy="24" r="17" fill="${p.slice(4)}" stroke="#3a3350" stroke-width="3"/>`) : STEP[p] ? S(STEP[p]) : I[p] || '');
+  Art.stepPic = (p) => (typeof p === 'function' ? Art.stepPic(p()) : !p ? '' : p[0] === '<' ? p
+    : p.startsWith('key:') ? S(key(p.slice(4)))
+    : p.startsWith('ink:') ? S(`<circle cx="24" cy="24" r="17" fill="${p.slice(4)}" stroke="#3a3350" stroke-width="3"/>`) : STEP[p] ? S(STEP[p]) : I[p] || '');
 })();
 </script>
 <script>
@@ -4096,6 +4154,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     P(c, (d) => { d.beginPath(); d.rect(-46, -52, 92, 104); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { d.moveTo(-39 + i * 13 + 4, s * 52);
       d.arc(-39 + i * 13, s * 52, 4, 0, 7); } }, '#fffdf6', 5);
     P(c, B(-37, -43, 74, 86, 4), g(c, 0, -43, 0, 43, ...k), 0); if (name === 'all') { c.scale(0.72, 0.72); D.starDraw(c); return; }
+    if (name === 'sky') { c.scale(0.76, 0.76); D.topicStar(2)(c); return; }
     const f = Art.friend(name, 'awake'); c.save(); B(-37, -43, 74, 86, 4)(c); c.clip(); c.drawImage(f.img, -52, -56, 104, 104); c.restore(); };
 })();
 </script>
@@ -6868,6 +6927,12 @@ window.Game.voices = {
   };
   const hide = (k) => { wins[k].classList.add('min'); Desk.front(null); tell('min', k); };
   Desk.hide = hide;
+  // ดูและจัดหน้าต่างจากในโซน: box คืน { el, at: [x, y, กว้าง, สูง], min, max } ไม่ได้เปิดคืน null  covered = แถบบนของหน้าต่างนี้ถูกบานอื่นบังกลางแถบ
+  Desk.box = (k) => { const w = wins[k]; return w ? { el: w, at: w.box, min: w.classList.contains('min'), max: w.classList.contains('max') } : null; };
+  Desk.place = (k, at) => { const w = wins[k]; if (!w) return; w.classList.remove('min', 'max'); place(w, ...at); };
+  Desk.covered = (k) => { const w = wins[k], x = w.box[0] + w.box[2] / 2, y = w.box[1] + 26; return Object.keys(wins).some((n) => { const o = wins[n],
+    [a, b, c, d] = o.box; return n !== k && !o.classList.contains('min') && +o.style.zIndex > +w.style.zIndex && x > a && x < a + c && y > b && y < b + d;
+      }); };
   const place = (w, x, y, a, b) => { w.box = [x, y, a, b]; Object.assign(w.style, { left: x + 'px', top: y + 'px', width: a + 'px', height: b + 'px' }); };
   function shut(k) { wins[k].remove(); delete wins[k]; if (!(opt.pins || []).includes(k)) { apps[k].remove(); delete apps[k]; } Desk.front(null); }
   // เปิดโปรแกรม k หน้าตาข้างในมาจาก Desk.apps[k](หน้าต่าง, arg) ด่านเพิ่มเองได้ คืน element ของหน้าต่าง
@@ -7097,7 +7162,8 @@ window.Game.voices = {
       list.forEach(([t, u, d]) => { const a = el(p, 'button', 'res'); el(a, 'b', '', t); el(a, 'i', '', u); el(a, 'span', '', d); a.dataset.id = id(w,
         'r:' + u);
         a.onclick = () => go(w, u, 'link'); }); },
-    site(w, p, s) { const m = Game.web.page(s.url), S = Game.store; el(p, 'h2', 'wname', m.title); el(p, 'p', '', m.body); const pics = el(p, 'div', 'wpics');
+    site(w, p, s) { const m = Game.web.page(s.url), S = Game.store; if (m.paint) { m.paint(p); return; } el(p, 'h2', 'wname', m.title);
+      el(p, 'p', '', m.body); const pics = el(p, 'div', 'wpics');
       if (m.art) cell(pics, 300, 210, (c) => Game.web.isle(c, m.art, 150, 204, 0.82)); m.pics.forEach((k) => cell(pics, 150, 140, (c) => S.pic(c, k, 75, 72,
         124)));
       const nav = el(p, 'nav'); m.links.forEach(([t, u]) => { const a = el(nav, 'button', u === s.url ? 'on' : '', t); a.dataset.id = id(w, 'l:' + u);
@@ -7450,6 +7516,7 @@ window.Game.voices = {
 //   config.zones[โซน].teach = [ข้อที่สอน] ข้ออื่นและรอบเล่นซ้ำเป็น "ลองเอง" ติดเกิน config.desk จึงมีปุ่มขอคำใบ้  ไม่มี teach = แบบเดิม
 //   quiet = ไม่มีคำใบ้เอง ติดเกิน config.sign.clue วินาทีขึ้นปุ่มขอคำใบ้ กดแล้วชี้ขั้นต่อไปขั้นเดียว
 //     งานใน quiet ใช้ step() ทำไปกี่ขั้น และ met() ครบหรือยัง แทน ok
+//   keys() ของงาน = ขั้นนี้เป็นตาคนแป้น  key(st, e) ของโซน = รับปุ่มเอง คืน true เมื่อใช้ปุ่มนั้นแล้ว
 //   pair(st) = งานของสองคนเอง (ไม่ใช้ป้าย Space)  tick(st, dt) เรียกทุกเฟรม  end = ชื่นชมผลงานกี่วินาที  turn = สลับที่ก่อนเริ่ม
 //   tasks ได้ { way, key, at } เป็นตัวสุดท้าย (แบบไหน และเล่นค้างไว้ที่ข้อไหน)
 //     begin() จัดจอก่อนเริ่มข้อนี้, to() id ของที่ต้องลากไปหา หรือ 'end' = สุดบรรทัด วาดเส้นประนำทาง }
@@ -7544,7 +7611,8 @@ window.Game.voices = {
     tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(desk); Desk.on = act;
     const begin = () => { if (task().begin) task().begin(); }; begin();
     // ปุ่มที่คลิกค้างไว้ต้องไม่ทำงานเมื่อกด Space
-    st.event = (kind, e) => { if (kind !== 'key' || e.code !== 'Space' || e.repeat || !shut() || !Desk.full()) return; const a = document.activeElement;
+    st.event = (kind, e) => { if (def.key && kind === 'key' && st.phase === 'play' && Desk.full() && def.key(st, e)) return;
+      if (kind !== 'key' || e.code !== 'Space' || e.repeat || !shut() || !Desk.full()) return; const a = document.activeElement;
       if (a && a.blur) a.blur(); st.opened = st.fresh = true; Hint.reset(); };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
@@ -7596,7 +7664,8 @@ window.Game.voices = {
       if (part) spell(say, ...part); const tip = (st.phase === 'play' && !hide && t.note && t.note()) || '', scr = ui.querySelector('.scr');
         let e = scr.querySelector('.dtip');
       if (tip && !e) { e = document.createElement('div'); e.className = 'card dtip'; scr.append(e); } if (e) { e.hidden = !tip; e.textContent = tip; }
-      if (!role.hidden) { role.classList.toggle('keys', hide); role.innerHTML = `<b>${hide ? T.duo.who(duo.who().keys, T.keys) : T.duo.who(duo.who().mouse,
+      if (!role.hidden) { const kb = hide || !!(t.keys && t.keys()); role.classList.toggle('keys', kb);
+        role.innerHTML = `<b>${kb ? T.duo.who(duo.who().keys, T.keys) : T.duo.who(duo.who().mouse,
         T.mouse)}</b>${hide ? `<span class="open"><kbd>Space</kbd>${T.duo.sign}</span>` : ''}`; }
       pic.innerHTML = Art.stepPic(t.pic);
       pic.setAttribute('aria-label', typeof t.pic === 'string' ? T.desk.name[t.pic] || T.desk.start : '');
@@ -10626,7 +10695,8 @@ window.Game.voices = {
     return [['ขนมรูป' + w, `cake.test/${k}`, 'วิธีทำขนม'], [Web.name(k), Web.url(k), Web.sites[k].d], ['ตุ๊กตา' + w, `toy.test/${k}`, 'ร้านขายของเล่น']]
       .filter(([, u]) => u !== 'cake.test/cake'); };
   // หน้าเว็บของที่อยู่ { title, body, pics, links [[ชื่อ, ที่อยู่]] } ไม่มีเว็บนี้คืน null
-  Web.page = (u) => { const at = split(u); if (!at) return null; const [k, p] = at, s = Web.sites[k], tail = Web.sites[p];
+  Web.extra = {}; // หน้าที่โซนวาดเอง [ที่อยู่] = { title, paint(กล่องของหน้า) } ใช้ในหอดูดาว ดาว 4 กับ 7
+  Web.page = (u) => { if (Web.extra[u]) return Web.extra[u]; const at = split(u); if (!at) return null; const [k, p] = at, s = Web.sites[k], tail = Web.sites[p];
     if (tail && (k === 'cake' || k === 'toy')) return { title: (k === 'cake' ? 'ขนมรูป' : 'ตุ๊กตา') + tail.w, pics: k === 'cake' ? ['ขนม', 'ไข่'] : ['ว่าว',
       'รถ'],
       body: k === 'cake' ? 'วันนี้สอนทำขนม' : 'ร้านนี้ขายของเล่น', links: [] };
@@ -12715,9 +12785,10 @@ window.Game.voices = {
       P.ready() ? S.btn('later', p.later ? W.bigReady : W.later, '', p.later ? 'go' : '') : '')}`; };
   H.stamps = () => `${S.bar('post', 'map', W.post)}
     <div class="hang card goal">${W.today}</div><div class="stampbook" role="img" aria-label="${[...SK, 'all'].map((s) =>
-    `${W.skills[s]} ${Math.min(3, get(now().done, s))}`).join(' ')}" data-draw="book"></div>${row(S.btn('post', W.next, '', 'go'), S.btn('town', W.town),
+    `${W.skills[s]} ${Math.min(3, get(now().done, s))}`).join(' ')} ${W.skills.sky} ${
+    Game.sky.count()}" data-draw="book"></div>${row(S.btn('post', W.next, '', 'go'), S.btn('town', W.town),
     S.btn('enough', W.enough, '', 'nav'))}`;
-  P.shown = (s) => Math.min(3, get(now().done, s));
+  P.shown = (s) => Math.min(3, get(now().done, s)); // แถวท้าทายนับจากดาวที่ได้ในหอดูดาว
 })();
 </script>
 <script>
@@ -12773,12 +12844,14 @@ window.Game.voices = {
     all = w.reduce((a, b) => a + b + 10, -10); let x = 110 - all / 2; list.forEach((n, i) => { if (mouse(n)) U.mouse(c, x + 31, 46, 0.42, n);
       else U.key(c, x, 18, w[i], 48, n, null, ''); x += w[i] + 10; }); };
 
-  // ---- สมุดแสตมป์: ทักษะละ 3 ดวง เห็นช่องที่ยังว่าง  แถวท้าทายขึ้นเมื่อมีหอดูดาว (S19)
+  // ---- สมุดแสตมป์: ทักษะละ 3 ดวง เห็นช่องที่ยังว่าง  แถวท้าทาย = ดาว 8 ดวงของหอดูดาว ดวงที่ได้แล้วขึ้นสี
   const book = (c) => { V.piece(c, B(8, 6, 888, 500, 18), '#a8443c', 12); [24, 458].forEach((x) => V.piece(c, B(x, 18, 422, 476, 12), g(c, x, 0, x + 422, 0,
     '#fffaf0', '#ffeccc'), 4));
     Q.line(c, [[452, 22], [452, 490]], 6, 'rgba(107,47,60,.25)'); [...P.SKILLS, 'all'].forEach((s,
       i) => { const x = 24 + Math.floor(i / 5) * 434, y = 68 + (i % 5) * 93, n = P.shown(s);
-      U.text(c, W.skills[s], x + 16, y + 10, 27, PL, 'left'); for (let j = 0; j < 3; j++) at(c, x + 186 + j * 91, y, 0.74, D.stamp(s, j < n, P.COL[s])); }); };
+      U.text(c, W.skills[s], x + 16, y + 10, 27, PL, 'left'); for (let j = 0; j < 3; j++) at(c, x + 186 + j * 91, y, 0.74, D.stamp(s, j < n, P.COL[s])); });
+    U.text(c, W.skills.sky, 474, 450, 27, PL, 'left'); for (let j = 0; j < 8; j++) at(c, 626 + (j % 4) * 66, 418 + Math.floor(j / 4) * 46, 0.42,
+      D.stamp('sky', Game.sky.state(j + 1) === 2, P.COL.sky)); };
 
   // ภาพในหน้าจอ HTML: data-draw="ชื่อ:ค่า"
   const PIC = { gift: [84, 84, (c, k) => P.icon(c, k, 42, 42, 74)], mail: [54, 54, (c, k) => at(c, 27, 27, 0.4,
@@ -13764,7 +13837,255 @@ window.Game.voices = {
 })();
 </script>
 <script>
-// หอดูดาว (sx) ดาว 1 2 3 5 6 8  หน้าเลือกดาวอยู่ js/sky.js กติกาอยู่ js/sky-*.js
+// เครื่องมือถ่ายภาพหน้าจอในจอคอมจำลอง (หอดูดาว ดาว 7): แผ่นปุ่มสามปุ่ม จอมืดลง แถบเลือกแบบ กรอบที่ลากได้ และภาพที่ได้
+// ปุ่มหน้าต่าง + Shift + S จริงเกมรับไม่ได้ (Windows เอาไปก่อน) เด็กจึงคลิกปุ่มบนแผ่นแทน
+// แจ้งด่านทาง Desk.on: { do: 'snip', act: key กดปุ่ม | early กด S ก่อน | on จอมืดแล้ว | mode | frame ได้กรอบ (สองคน รอ Enter) | tiny | shot ถ่าย | off }
+// id ที่คำใบ้และบอตใช้: snip:win :shift :s  snip:rect :window :full :x  snip:a ถึง snip:b มุมของกรอบที่ควรลาก  snip:pick หน้าต่างที่ควรเลือก  snip:frame
+// พิกัดทุกตัวเป็นของจอจำลอง 1280x636
+(function () {
+  const Game = window.Game, Art = window.Art, Desk = Game.desktop, T = Game.text.sky.snip, W = 1280, H = 636, TOP = 84,
+    Snip = (Desk.snip = { held: {}, on: false, mode: 'rect', box: null, app: '', got: false });
+  let card = null, layer = null, frame = null, from = null, aim = null;
+  const el = (p, tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html;
+    return p.appendChild(e); };
+  const tell = (act, id) => Desk.on && Desk.on({ do: 'snip', act, id }), two = () => Game.players.two(),
+    drop = () => { const a = document.activeElement; if (a && a.blur) a.blur(); }; // ปุ่มที่คลิกค้างไว้ต้องไม่ทำงานเมื่อกด Enter
+  const icon = (d) => Art.deskSvg(d, '20 20'), LOGO = icon('<path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z" fill="#5b2338"/>'),
+    MODE = { rect: '<rect x="3" y="4" width="14" height="12"/>', window: '<rect x="3" y="4" width="14" height="12"/><path d="M3 8h14"/>',
+      full: '<rect x="2" y="3" width="16" height="11"/><path d="M6 17h8"/>', x: '<path d="M4 4l12 12M16 4L4 16"/>' };
+  const put = (e, [x, y, w, h]) => Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  const spot = (e) => { const r = Desk.pc.getBoundingClientRect(), k = W / r.width; return [Math.max(0, Math.min(W, (e.clientX - r.left) * k)),
+    Math.max(0, Math.min(H, (e.clientY - r.top) * k))]; };
+  // กรอบของ element ในพิกัดจอจำลอง
+  Snip.rect = (e) => { const p = Desk.where(e); return [p.x - p.w / 2, p.y - p.h / 2 - TOP, p.w, p.h]; };
+
+  // วางแผ่นปุ่มใหม่ เรียกตอนเริ่มทุกข้อ  want() = { box: กรอบที่ควรลาก } หรือ { app: หน้าต่างที่ควรเลือก } ใช้กับคำใบ้
+  Snip.open = (want) => { aim = want; [card, layer].forEach((e) => e && e.remove()); Desk.pc.querySelectorAll('.snshot').forEach((e) => e.remove());
+    layer = frame = from = null; Object.assign(Snip, { held: {}, on: false, sure: false, mode: 'rect', box: null, app: '', got: false });
+    card = el(Desk.pc, 'div', 'card sncard');
+    [['win', LOGO], ['shift', 'Shift'], ['s', 'S']].forEach(([k, t], i) => { if (i) el(card, 'i', '', '+'); const b = el(card, 'button', 'key', t);
+      b.dataset.id = 'snip:' + k; b.setAttribute('aria-label', k === 'win' ? T.press : t); b.onclick = () => { drop(); Snip.press(k); }; });
+    el(card, 'span', '', T.card); };
+  // สองปุ่มแรกกดแล้วค้าง คลิกซ้ำ = ปล่อย  S ใช้ได้เมื่อค้างครบสองปุ่ม
+  Snip.press = (k, down) => { if (Snip.on || !card) return; const h = Snip.held; if (k === 's') { if (h.win && h.shift) start(); else tell('early'); return; }
+    if (down && h[k]) return; h[k] = !h[k]; card.querySelector(`[data-id="snip:${k}"]`).classList.toggle('down', h[k]); tell(h[k] ? 'key' : 'up', k); };
+  function start() {
+    Snip.on = true; card.classList.add('on'); card.querySelectorAll('.key').forEach((b) => { b.classList.add('down'); b.disabled = true; });
+    card.lastChild.textContent = T.on; layer = el(Desk.pc, 'div', 'snip'); const bar = el(layer, 'div', 'sbar');
+    Object.keys(MODE).forEach((m) => { const b = el(bar, 'button', '', icon(MODE[m])); b.dataset.id = 'snip:' + m; b.title = T.modes[m];
+      b.setAttribute('aria-label', T.modes[m]); b.onclick = () => { drop(); choose(m); }; });
+    bar.onpointerdown = (e) => e.stopPropagation(); layer.onpointerdown = down; layer.onpointermove = move; layer.onpointerup = up;
+    layer.onpointercancel = () => { from = null; }; tell('on'); if (layer) paint();
+  }
+  function choose(m) { if (m === 'x') { Snip.open(aim); tell('off'); return; } Snip.mode = m; clear(); if (m !== 'full') { paint(); tell('mode', m); return; }
+    set([0, 0, W, H]); if (two()) tell('frame'); else tell('shot'); }
+  // แถบเลือกแบบ และจุดที่คำใบ้ชี้
+  function paint() { layer.querySelectorAll('.sbar button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === 'snip:' + Snip.mode));
+    layer.querySelectorAll('.aim').forEach((e) => e.remove()); const a = aim && aim(); if (!a) return; const dot = (id, r) => { const e = el(layer, 'i', 'aim');
+      e.dataset.id = id; put(e, r); }; if (a.app) { const b = Desk.box(a.app); if (b) dot('snip:pick', b.at); return; } const [x, y, w, h] = a.box;
+    dot('snip:a', [x - 6, y - 6, 12, 12]); dot('snip:b', [x + w - 6, y + h - 6, 12, 12]); }
+  function clear() { if (frame) frame.remove(); frame = null; Snip.box = null; Snip.app = ''; layer.classList.remove('cut'); }
+  function set(r) { if (!frame) { frame = el(layer, 'div', 'sframe', '<i></i><i></i><i></i><i></i>'); frame.dataset.id = 'snip:frame';
+    layer.classList.add('cut'); }
+    Snip.box = r; put(frame, r); }
+  // หน้าต่างบนสุดที่ตัวชี้อยู่
+  const under = (x, y) => [...Desk.pc.querySelectorAll('.win:not(.min)')].filter((w) => { const [a, b, c, d] = Desk.box(w.dataset.app).at;
+    return x > a && x < a + c && y > b && y < b + d; }).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+  const hover = (x, y) => { const w = under(x, y); if (!w) return ''; set(Desk.box(w.dataset.app).at); return (Snip.app = w.dataset.app); };
+  function down(e) { if (e.button || Snip.mode === 'full') return; layer.setPointerCapture(e.pointerId); from = spot(e); if (Snip.mode === 'rect') clear(); }
+  function move(e) { const [x, y] = spot(e); if (Snip.mode === 'window') { if (!Snip.sure) hover(x, y); return; } if (!from) return;
+    if (!e.buttons) { up(e); return; } const [a, b] = from; if (frame || Math.hypot(x - a, y - b) > 6) set([Math.min(a, x), Math.min(b, y), Math.abs(x - a),
+      Math.abs(y - b)]); }
+  function up(e) { if (!from) return; from = null; if (Snip.mode === 'window') { if (!hover(...spot(e))) return; Snip.sure = two();
+    } else if (!frame || Snip.box[2] < 30
+    || Snip.box[3] < 30) { clear(); tell('tiny'); return; } tell(two() ? 'frame' : 'shot'); }
+  // คนแป้น: ลูกศรดันขอบด้านนั้นออก กด Shift ด้วย = ดึงเข้า
+  Snip.nudge = (d, inn) => { if (!frame || from || Snip.mode !== 'rect') return; let [x, y, w, h] = Snip.box; const s = inn ? -10 : 10;
+    if (d === 'l') { x -= s; w += s; } if (d === 'r') w += s; if (d === 'u') { y -= s; h += s; } if (d === 'd') h += s;
+    if (w < 30 || h < 30 || x < 0 || y < 0 || x + w > W || y + h > H) return; set([x, y, w, h]); };
+  Snip.again = () => { Snip.sure = false; if (Snip.mode === 'full') { Snip.mode = 'rect'; clear(); paint(); } };
+
+  // เก็บภาพ: ตัดจากผืนที่วาดหน้าเว็บจริง ย่อไว้มุมขวาล่าง
+  Snip.keep = () => { const [x, y, w, h] = Snip.box, k = Math.min(1, 230 / w, 150 / h), [v, c] = Art.paper.canvas(w * k * 2, h * k * 2); c.scale(k * 2, k * 2);
+    c.fillStyle = '#e9eef8'; c.fillRect(0, 0, w, h); c.translate(-x, -y); Desk.pc.querySelectorAll('.win:not(.min)').forEach((n) => {
+      const [a, b, q, r] = Desk.box(n.dataset.app).at; c.fillStyle = '#fff'; c.fillRect(a, b, q, r); c.fillStyle = '#c9d6ec'; c.fillRect(a, b, q, 52);
+      n.querySelectorAll('canvas.shotpage').forEach((p) => c.drawImage(p, ...Snip.rect(p))); });
+    v.style.width = w * k + 'px'; v.style.height = h * k + 'px'; layer.remove(); layer = frame = null; Snip.on = Snip.sure = false; Snip.got = true;
+    const s = el(Desk.pc, 'div', 'card snshot'); s.setAttribute('role', 'status'); s.append(v); el(s, 'b', '', T.got); el(s, 'span', '', T.paste);
+    Game.sound.fx('stamp'); };
+})();
+</script>
+<script>
+// หอดูดาว ดาว 4 แบ่งครึ่งจอ (จอจำลอง): ลากเว็บไปขอบหนึ่ง ลากบันทึกไปอีกขอบ แล้วอ่านข้างหนึ่งจดอีกข้าง  ข้อสุดท้ายเกาะใหม่ ทำเองทั้งหมด
+// ชนขอบไหนก่อนก็ได้ อีกบานต้องไปอีกฝั่ง  ปิดหน้าต่างที่ต้องใช้ เกมเปิดกลับมาให้พร้อมคำที่จดไว้
+(function () {
+  const Game = window.Game, Art = window.Art, Desk = Game.desktop, Web = Game.web, Sky = Game.sky, T = Game.text.sky.split, HALF = 640,
+    HOME = { web: [430, 30, 700, 470], note: [70, 90, 520, 400] },
+    // ที่เริ่มของหน้าต่าง: อยู่ค่อนไปทางขอบที่จะไป พอเว็บไปถึงขอบแล้วจะไม่บังบันทึก
+    home = (k, web) => { const [x, y, w, h] = HOME[k]; return [web === 'l' ? 1280 - x - w : x, y, w, h]; };
+  const say = (t) => Game.screens.say(document.getElementById('ui'), t), el = (p, tag, cls, text) => { const e = document.createElement(tag);
+    if (cls) e.className = cls; if (text) e.textContent = text; return p.appendChild(e); };
+  // เปิดหน้าเว็บที่โซนวาดเอง ล็อกช่องที่อยู่ไว้ เด็กจะได้ไม่หลุดไปหน้าอื่น
+  Sky.visit = (app, k, paint) => { const u = Web.url(k, 'sky'); Web.extra[u] = { title: Web.name(k), paint }; Desk.web.visit(app, u);
+    const w = Desk.box(app).el; w.addr.disabled = true; w.page.classList.add('own'); return w; };
+  // ครึ่งไหนของจอ l r หรือ '' ถ้ายังไม่ชนขอบ
+  const half = (k) => { const b = Desk.box(k); return !b || b.min || b.max || b.at[2] !== HALF ? '' : b.at[0] === 0 ? 'l' : b.at[0] === HALF ? 'r' : ''; },
+    far = { l: 'r', r: 'l', '': '' }, both = () => !!half('web') && half('note') === far[half('web')];
+
+  const tasks = (count, rnd, desk, again, set) => {
+    const pick = (list, no) => { const l = list.filter((w) => w !== no); return l[Math.floor(rnd() * l.length)]; };
+    // หนึ่งเกาะ: ของสามแถวในเว็บ ถามแถวเดียว  side = เว็บไปขอบไหน
+    const isle = (k, q, side) => { const w = Web.sites[k].w, rows = T.rows.map(([t, list]) => [t, pick(list, w)]); return { k, rows, ask: rows[q][0],
+      quiz: T.rows[q][2],
+      word: rows[q][1], side: { web: side, note: far[side] }, head: `${T.to(Web.name(k))}\n${rows[q][0]} ` }; };
+    const a = isle(Web.keys[set % 12], set % 3, set % 2 ? 'l' : 'r'), b = isle(Web.keys[(set + 5) % 12], (set + 1) % 3, set % 2 ? 'r' : 'l');
+    let memo = '', best = 9;
+    const area = () => { const n = Desk.box('note'); return n && n.el.querySelector('textarea'); };
+    const page = (o) => (p) => { p.classList.add('trip'); el(p, 'h2', 'wname', T.title(Web.name(o.k))); o.rows.forEach(([t, w]) => { const r = el(p, 'div',
+      'trow'),
+      [v, c] = Art.paper.canvas(168, 168); el(r, 'span', '', t); c.scale(2, 2); Game.store.pic(c, w, 42, 42, 76); v.style.width = v.style.height = '84px';
+      r.append(v); el(r, 'b', '', w); }); };
+    const web = (o, at) => { Sky.visit('web', o.k, page(o)); Desk.place('web', at); Desk.box('web').el.querySelector('.wtop').dataset.id = 'top:web'; };
+    const note = (o, at) => { const w = Desk.run('note'), t = area(); Desk.place('note', at); w.querySelector('.wtop').dataset.id = 'top:note';
+      t.dataset.id = 'memo';
+      t.value = o.head + memo; const end = () => { if (t.selectionStart < o.head.length
+        && t.selectionStart === t.selectionEnd) t.setSelectionRange(t.value.length,
+        t.value.length); }; t.addEventListener('click', end); t.setSelectionRange(t.value.length, t.value.length); };
+    const typed = (o) => { const t = area(), v = t ? t.value : '', i = v.lastIndexOf(o.ask); return (i < 0 ? v : v.slice(i + o.ask.length)).trim(); };
+    const side = (s) => [s === 'l' ? 0 : HALF, 0, HALF, 572];
+    return Array.from({ length: count }, (_, i) => {
+      const last = i === count - 1, o = last ? b : a, want = (k) => far[half(k === 'web' ? 'note' : 'web')] || o.side[k];
+      const move = (k, ok) => ({ k: 'half', app: k, pic: () => (t.now() === k ? k : 'half' + want(k)), say: () => T[k](T.side[want(k)]), ok });
+      const all = [move('web', () => !!half('web')), move('note', both), { k: 'write', pic: 'key:' + o.word[0], say: () => T.write(o.quiz), word: o.word,
+        ok: () => typed(o) === o.word }], need = last ? all : all.slice(0, i + 1), plan = last ? all : [all[i]],
+      cur = () => need.find((s) => !s.ok()) || need[need.length - 1];
+      const t = { pic: 'web', at: `split${i}`, sig: [o.k, o.word, i].join(), plan, on: () => Math.max(0, plan.indexOf(cur())),
+        goal: () => (last ? T.last(o.quiz) : cur().say()),
+        ask: () => cur().say(), keys: () => cur().k === 'write',
+        begin: () => { const was = !last && i && half('web'); if (was) o.side = { web: was, note: far[was] }; // เด็กเอาเว็บไปขอบไหน ข้อต่อไปอยู่ขอบนั้น
+          best = 9; memo = ''; Desk.tidy(); web(o, !last && i ? side(o.side.web) : home('web', o.side.web));
+          note(o, !last && i > 1 ? side(o.side.note) : home('note', o.side.web));
+          ['l', 'r'].forEach((s) => { if (!Desk.pc.querySelector('.edge.' + s)) el(Desk.pc, 'i', 'edge ' + s).dataset.id = 'edge:' + s; }); },
+        // เรียกทุกเฟรม: จำคำที่จดไว้ และเปิดหน้าต่างที่ถูกปิดกลับมา
+        keep: () => { if (area()) memo = area().value.startsWith(o.head) ? area().value.slice(o.head.length) : memo;
+          const lost = !Desk.box('web') ? 'web' : !Desk.box('note')
+          ? 'note' : ''; if (!lost) return; if (lost === 'web') web(o, home('web', o.side.web)); else note(o, home('note', o.side.web)); say(T.still); },
+        now: () => { const s = cur(), k = s.app || 'note', w = Desk.box(k); return !w || w.min || Desk.covered(k) ? k : s.app ? 'top:' + k : 'memo'; },
+        how: () => (/^top:/.test(t.now()) ? 'hold' : 'left'), to: () => (/^top:/.test(t.now()) ? 'edge:' + want(cur().app) : null),
+        part: () => (cur().k === 'write' ? [typed(o), o.word] : null),
+        note: () => { const v = cur().k === 'write' && typed(o); return !v || o.word.startsWith(v) ? '' : /[a-z;'[\]]/i.test(v) ? T.lang : T.look; },
+        ok: (e) => { if (!/^(type|move|max|size|min)$/.test(e.do)) return null; const left = need.filter((s) => !s.ok()).length; if (!left) return true;
+          if (left < best) { const first = best === 9; best = left; if (!first || left < need.length) return 'step'; }
+          if (e.do === 'move' && e.art === cur().app && !half(e.art)) { say(T.edge); return false; } return null; },
+        bot: () => { const id = t.now(), p = Desk.at(id); if (!p) return null; if (id === 'memo') return [{ do: 'click', x: p.x, y: p.y },
+          { do: 'key', key: 'Control+a' }, { do: 'type', text: o.head.split('\n')[1] + o.word }]; if (t.how() !== 'hold') return [{ do: 'click', x: p.x,
+            y: p.y }];
+        const x = t.to() === 'edge:l' ? 3 : 1277; return [{ do: 'drag', x: p.x, y: p.y, to: [[(p.x + x) / 2, 300], [x, 300]] }]; } };
+      return t; }); };
+  Sky.split = { desk: { icons: ['bin'], pins: ['web', 'note'], place: HOME }, tasks, tick: (st) => st.targets[st.n].keep() };
+})();
+</script>
+<script>
+// หอดูดาว ดาว 7 ถ่ายภาพหน้าจอ (จอจำลอง): กดสามปุ่มบนแผ่น แล้วลากกรอบให้ได้ของครบ ไม่ติดของอื่น  เครื่องมืออยู่ js/desk-snip.js
+// ข้อ 1 เกาะทั้งเกาะ  2 รูปเดียวจากสามรูป  3 ทั้งหน้าต่าง  4 สองรูปในภาพเดียว ทำเอง   สองคน: คนเมาส์ลากกรอบ คนแป้นขยับขอบแล้วกด Enter ถ่าย
+(function () {
+  const Game = window.Game, Art = window.Art, Desk = Game.desktop, Snip = Desk.snip, Web = Game.web, Sky = Game.sky, T = Game.text.sky.snip, U = Art.board,
+    two = () => Game.players.two(), ONE = { web: [90, 8, 1000, 470] }, PAIR = { web: [40, 8, 590, 470], chrome: [650, 8, 590, 470] }, SLACK = 12,
+      INK = '#1d3a5c',
+    THINGS = ['แมว', 'ปลา', 'กล้วย', 'ว่าว', 'บ้าน', 'รถ', 'ดอกไม้', 'ไข่', 'ขนม', 'เรือ', 'หมา', 'ลิง'], shuffle = Game.rounds.shuffle;
+  const say = (t) => Game.screens.say(document.getElementById('ui'), t), size = {};
+  // ขอบจริงของรูป วัดจากจุดที่มีสี (ครั้งเดียวต่อรูป) คืน [x, y, w, h] เทียบกับจุดที่วาง
+  const tight = (key, fn) => { if (size[key]) return size[key]; const R = 220, v = document.createElement('canvas'); v.width = v.height = R * 2;
+    const c = v.getContext('2d', { willReadFrequently: true }); c.translate(R, R); fn(c); const d = c.getImageData(0, 0, R * 2, R * 2).data;
+    let [a, b, p, q] = [R * 2, R * 2, 0, 0]; for (let y = 0; y < R * 2; y += 2) for (let x = 0; x < R * 2; x += 2) if (d[(y * R * 2 + x) * 4 + 3] > 60) {
+      a = Math.min(a, x); p = Math.max(p, x + 2); b = Math.min(b, y); q = Math.max(q, y + 2); } return (size[key] = [a - R, b - R, p - a, q - b]); };
+  const join = (list) => { const x = Math.min(...list.map((r) => r[0])), y = Math.min(...list.map((r) => r[1])); return [x, y,
+    Math.max(...list.map((r) => r[0] + r[2])) - x, Math.max(...list.map((r) => r[1] + r[3])) - y]; };
+
+  // หน้าเว็บทั้งหน้าเป็นผืนเดียว  items = [{ name, fn, x, y, hit ต้องได้ }]  lines = ตัวหนังสือด้านซ้าย  o.page = ผืนที่วาด o.items[].b = ขอบบนผืน
+  const paint = (o) => (p) => { p.classList.add('shot'); const w = p.clientWidth, h = p.clientHeight, [v, c] = Art.paper.canvas(w * 2, h * 2); c.scale(2, 2);
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#e4f5ff'); g.addColorStop(1, '#a4d6f2'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    let wide = 0; o.lines.forEach((t, i) => { const s = i ? 28 : 38; U.text(c, t, 34, i ? 74 + i * 48 : 62, s, INK, 'left'); wide = Math.max(wide,
+      U.width(c, t, s)); });
+    o.items.forEach((e) => { const b = tight(e.key, e.fn); e.b = [e.x + b[0], e.y + b[1], b[2], b[3]]; c.save(); c.translate(e.x, e.y); e.fn(c);
+      c.restore(); });
+    o.words = { name: T.words, b: [34, 26, wide, 48 * o.lines.length] }; v.style.width = w + 'px'; v.style.height = h + 'px'; v.className = 'shotpage';
+    p.append(v); o.page = v; };
+  // ขอบบนผืน → ขอบบนจอจำลอง
+  const real = (o, b) => { const r = Snip.rect(o.page); return [r[0] + b[0], r[1] + b[1], b[2], b[3]]; };
+  // กรอบนี้ได้ของครบและไม่ติดของอื่นไหม  '' = พอดี ไม่อย่างนั้นคืนเหตุผล
+  const judge = (box, need, rest) => { const [x, y, w, h] = box, t = join(need); if (x > t[0] + SLACK) return T.lack.l;
+    if (x + w < t[0] + t[2] - SLACK) return T.lack.r;
+    if (y > t[1] + SLACK) return T.lack.u; if (y + h < t[1] + t[3] - SLACK) return T.lack.d; const e = rest.find(({ b }) => Math.min(x + w, b[0] + b[2])
+      - Math.max(x, b[0]) > SLACK && Math.min(y + h, b[1] + b[3]) - Math.max(y, b[1]) > SLACK); return e ? T.extra(e.name) : ''; };
+
+  const tasks = (count, rnd, desk, again, set) => {
+    const key = (i) => Web.keys[(set + i * 5) % 12], about = (k) => [Web.name(k), Web.fair[k].see.join(''), Web.fair[k].at],
+      isle = (k, x, y, s) => ({ key: k + s, name: Web.name(k), fn: (c) => Web.isle(c, k, 0, 0, s), x, y, hit: true }),
+      pic = (w, x, y, s) => ({ key: w + s, name: w, fn: (c) => Game.store.pic(c, w, 0, 0, s), x, y }), COL = [500, 690, 880];
+    const make = [
+      () => { const k = key(0); return { ask: T.isle, wins: { web: { k, lines: about(k), items: [isle(k, 700, 330, 1.06)] } } }; },
+      () => { const l = shuffle(THINGS, rnd).slice(0, 3), n = set % 3, items = l.map((w, i) => pic(w, COL[i], 190, 128)); items[n].hit = true;
+        return { ask: T.one(l[n]), wins: { web: { k: key(1), lines: [Web.name(key(1)), ...l], items } } }; },
+      () => { const ks = [key(2), key(3)], n = set % 2, wins = {}; ['web', 'chrome'].forEach((w, i) => { wins[w] = { k: ks[i], lines: about(ks[i]).slice(0, 2),
+        items: [isle(ks[i], 400, 330, 0.84)] }; }); return { ask: T.whole(Web.name(ks[n])), app: ['web', 'chrome'][n], name: Web.name(ks[n]), wins }; },
+      // สองรูปที่อยู่ติดกัน ข้างกันหรือบนล่าง
+      () => { const l = shuffle(THINGS, rnd).slice(0, 6), [p, q] = [[0, 1], [1, 4], [4, 5], [2, 5], [3, 4], [0, 3], [1, 2]][Math.floor(rnd() * 7)],
+        items = l.map((w, i) => pic(w, COL[i % 3], i < 3 ? 92 : 262, 116)); items[p].hit = items[q].hit = true;
+        return { ask: T.two(l[p], l[q]), wins: { web: { k: key(4), lines: [Web.name(key(4))], items } } }; }];
+    return make.slice(0, count).map((fn, i) => {
+      const o = fn(), apps = Object.keys(o.wins), HOME = apps.length > 1 ? PAIR : ONE, main = o.wins.web,
+        need = () => main.items.filter((e) => e.hit).map((e) => real(main, e.b)),
+        rest = () => [...main.items.filter((e) => !e.hit), main.words].map((e) => ({ name: e.name, b: real(main, e.b) }));
+      const show = (k) => { Sky.visit(k, o.wins[k].k, paint(o.wins[k])); Desk.place(k, HOME[k]); };
+      const aim = () => { if (o.app) return { app: o.app }; const [x, y, w, h] = join(need()); return { box: [x - 14, y - 14, w + 28, h + 28] }; };
+      // ถ่ายแล้วได้อะไร
+      const why = () => { if (Snip.mode === 'full') return T.all;
+        if (o.app) { if (Snip.mode === 'window') return Snip.app === o.app ? '' : T.other(o.wins[Snip.app] ?
+        Web.name(o.wins[Snip.app].k) : T.win); return judge(Snip.box, [HOME[o.app]], apps.filter((k) => k !== o.app).map((k) => ({ name: Web.name(o.wins[k].k),
+        b: HOME[k] }))); } return judge(Snip.box, need(), rest()); }, ready = () => two() && !!Snip.box && (Snip.mode !== 'window' || Snip.sure) && !why();
+      const K = (k, name, press) => ({ k: 'key', pic: k === 'win' ? 'win' : 'key:' + name, say: press,
+        tx: () => (two() && k !== 'win' ? T.keyTip(name) : '') }),
+        steps = [K('win', '', T.press), K('shift', 'Shift', T.after('Shift')), K('s', 'S', T.after('S')), ...(o.app ? [{ k: 'mode', pic: 'wmode', say: T.mode,
+          tx: T.modes.window }, { k: 'pick', pic: 'pick', say: T.pick(o.name) }] : [{ k: 'frame', pic: 'frame', say: o.ask }])],
+        ENTER = { k: 'enter', pic: 'key:Enter', say: T.enter, card: 'enter' };
+      const now = () => { const h = Snip.held; if (!Snip.on) return !h.win ? 'snip:win' : !h.shift ? 'snip:shift' : 'snip:s'; if (ready()) return 'snip:frame';
+        return o.app ? (Snip.mode === 'window' ? 'snip:pick' : 'snip:window') : Snip.mode === 'rect' ? 'snip:a' : 'snip:rect'; };
+      const t = { pic: 'frame', at: `snip${i}`, sig: [o.ask, set % 12, i].join(), get plan() { return two() ? [...steps, ENTER] : steps; }, goal: o.ask,
+        ask: o.ask,
+        on: () => { if (Snip.got) return steps.length - (two() ? 0 : 1); const n = ['snip:win', 'snip:shift', 'snip:s'].indexOf(now());
+          return n >= 0 ? n : now() === 'snip:frame' ? steps.length : now() === 'snip:window' ? 3
+          : steps.length - 1; },
+        now, how: () => (now() === 'snip:a' ? 'hold' : now() === 'snip:frame' ? 'enter' : 'left'), to: () => (now() === 'snip:a' ? 'snip:b' : null),
+        begin: () => { Desk.tidy(); apps.forEach(show); Snip.open(aim); },
+        keep: () => { const lost = apps.find((k) => !Desk.box(k)); if (lost) show(lost); },
+        ok: (e) => { if (e.do !== 'snip') return null; if (e.act === 'key') return 'step'; if (e.act === 'early') { say(T.early); return false; }
+          if (e.act === 'on') { apps.forEach((k) => { Desk.place(k, HOME[k]); Desk.front(k); }); return 'step'; } // หน้าต่างที่ย้ายไป กลับมาอยู่ที่เห็นได้
+          if (e.act === 'mode') return (e.id === 'window') === !!o.app ? 'step' : null; if (e.act === 'tiny') { say(T.tiny); return false; }
+          if (e.act === 'frame') { const w = why(); if (w) say(w); return w ? null : 'step'; } if (e.act !== 'shot') return null;
+          const w = why(); if (w) { say(w); Snip.again(); return false; } Snip.keep(); return true; },
+        bot: () => { const id = now(), p = Desk.at(id), q = id === 'snip:a' && Desk.at('snip:b'); if (!p) return null;
+          if (id === 'snip:frame') return [{ do: 'key',
+          key: 'Enter' }]; return q ? [{ do: 'drag', x: p.x, y: p.y, to: [[q.x, q.y]] }] : [{ do: 'click', x: p.x, y: p.y }]; },
+        rows: () => (!Snip.on ? T.rows.keys : Snip.mode === 'window' || (o.app && !Snip.box) ? (Snip.sure ? T.rows.sure : T.rows.pick)
+          : Snip.box ? T.rows.go : T.rows.frame) };
+      return t; }); };
+
+  const ARROW = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' };
+  // คนแป้น: Shift กับ S ตอนเริ่ม ลูกศรขยับขอบ Enter ถ่าย
+  const key = (st, e) => { if (!two()) return false; if (!Snip.on) { if (/^Shift/.test(e.code)) { Snip.press('shift', true); return true; }
+    if (e.code === 'KeyS' && !e.repeat) { Snip.press('s'); return true; } return false; }
+  if (ARROW[e.code]) { Snip.nudge(ARROW[e.code], e.shift); return true; }
+  if (/Enter$/.test(e.code) && !e.repeat && Snip.box && (Snip.mode !== 'window' || Snip.sure)) { Desk.on({ do: 'snip', act: 'shot' }); return true;
+    } return false; };
+  let was = '';
+  Sky.snip = { desk: { icons: ['bin'], pins: ['web', 'chrome'], place: { ...PAIR, ...ONE } }, tasks, key,
+    tick: (st) => { const t = st.targets[st.n], r = t.rows().join(); t.keep(); if (r !== was) { was = r; st.fresh = true; } },
+    pair: (st) => ({ rows: st.targets[st.n].rows(), lamps: null }) };
+})();
+</script>
+<script>
+// หอดูดาว (sx) ดาว 1-8 (ดาว 4 กับ 7 อยู่บนจอจำลอง)  หน้าเลือกดาวอยู่ js/sky.js กติกาอยู่ js/sky-*.js
 (function () {
   const Game = window.Game, Art = window.Art, D = Art.paperProps, S = Game.store;
   const icon = (c, on) => { if (!on) c.globalAlpha *= 0.45; c.translate(0, 2); c.scale(0.62, 0.62); D.topicStar(2)(c); };
@@ -13773,10 +14094,13 @@ window.Game.voices = {
     if (!s.duo && wab) A.actor(c, 'wab', m === 'happy' ? m : 'normal', wab[2], wab[0], wab[1], s.hop(1)); };
   const zone = (o) => ({ act: 'store', duo: 'store', ways: { main: { plan: S.plan, bare: true, kinds: 1, look: () => 0 } }, keep: true, props: [], icon,
     each: true, ...o });
+  const desk = (o) => ({ ways: { main: {} }, keep: true, props: [], icon, cast: (c, A, s) => { const m = s.fin ? 'happy' : 'awake';
+    A.friend(c, 'owl', m, 170, 280, 1.16, s.hop(0)); A.actor(c, 'wab', s.fin ? m : 'normal', 120, 1000, 1.16, s.hop(1)); }, ...o });
   Object.assign(Game.stage.all.sx.zones, {
     z1: zone({ layout: S.sky1, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) }),
     z2: zone({ layout: S.sky2, cast: cast([120, 1.1, 130], [1150, 1.1, 88]) }),
     z3: zone({ layout: S.sky3, cast: cast([132, 1.1, 140], [1156, 1.1, 92]) }),
+    z4: desk(Game.sky.split), z7: desk(Game.sky.snip),
     z5: zone({ layout: S.sky5, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) }),
     z6: zone({ layout: S.sky6, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) }),
     z8: zone({ layout: S.sky8, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) })

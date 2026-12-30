@@ -50,12 +50,14 @@
     all = w.reduce((a, b) => a + b + 10, -10); let x = 110 - all / 2; list.forEach((n, i) => { if (mouse(n)) U.mouse(c, x + 31, 46, 0.42, n);
       else U.key(c, x, 18, w[i], 48, n, null, ''); x += w[i] + 10; }); };
 
-  // ---- สมุดแสตมป์: ทักษะละ 3 ดวง เห็นช่องที่ยังว่าง  แถวท้าทายขึ้นเมื่อมีหอดูดาว (S19)
+  // ---- สมุดแสตมป์: ทักษะละ 3 ดวง เห็นช่องที่ยังว่าง  แถวท้าทาย = ดาว 8 ดวงของหอดูดาว ดวงที่ได้แล้วขึ้นสี
   const book = (c) => { V.piece(c, B(8, 6, 888, 500, 18), '#a8443c', 12); [24, 458].forEach((x) => V.piece(c, B(x, 18, 422, 476, 12), g(c, x, 0, x + 422, 0,
     '#fffaf0', '#ffeccc'), 4));
     Q.line(c, [[452, 22], [452, 490]], 6, 'rgba(107,47,60,.25)'); [...P.SKILLS, 'all'].forEach((s,
       i) => { const x = 24 + Math.floor(i / 5) * 434, y = 68 + (i % 5) * 93, n = P.shown(s);
-      U.text(c, W.skills[s], x + 16, y + 10, 27, PL, 'left'); for (let j = 0; j < 3; j++) at(c, x + 186 + j * 91, y, 0.74, D.stamp(s, j < n, P.COL[s])); }); };
+      U.text(c, W.skills[s], x + 16, y + 10, 27, PL, 'left'); for (let j = 0; j < 3; j++) at(c, x + 186 + j * 91, y, 0.74, D.stamp(s, j < n, P.COL[s])); });
+    U.text(c, W.skills.sky, 474, 450, 27, PL, 'left'); for (let j = 0; j < 8; j++) at(c, 626 + (j % 4) * 66, 418 + Math.floor(j / 4) * 46, 0.42,
+      D.stamp('sky', Game.sky.state(j + 1) === 2, P.COL.sky)); };
 
   // ภาพในหน้าจอ HTML: data-draw="ชื่อ:ค่า"
   const PIC = { gift: [84, 84, (c, k) => P.icon(c, k, 42, 42, 74)], mail: [54, 54, (c, k) => at(c, 27, 27, 0.4,

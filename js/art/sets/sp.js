@@ -54,5 +54,6 @@
     P(c, (d) => { d.beginPath(); d.rect(-46, -52, 92, 104); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { d.moveTo(-39 + i * 13 + 4, s * 52);
       d.arc(-39 + i * 13, s * 52, 4, 0, 7); } }, '#fffdf6', 5);
     P(c, B(-37, -43, 74, 86, 4), g(c, 0, -43, 0, 43, ...k), 0); if (name === 'all') { c.scale(0.72, 0.72); D.starDraw(c); return; }
+    if (name === 'sky') { c.scale(0.76, 0.76); D.topicStar(2)(c); return; }
     const f = Art.friend(name, 'awake'); c.save(); B(-37, -43, 74, 86, 4)(c); c.clip(); c.drawImage(f.img, -52, -56, 104, 104); c.restore(); };
 })();

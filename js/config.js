@@ -195,6 +195,7 @@
       sxz1: { count: 4, gap: 0.8 }, sxz2: { count: 5, gap: 0.8 }, sxz3: { count: 5, gap: 0.8, open: 0.6 },
       // find = เล่นคนเดียว เลือกคำแล้วกี่วินาทีจึงค้น  back = ค้นผิดแล้วกี่วินาทีจึงกลับไปคำเดิม
       sxz5: { count: 5, find: 0.5, back: 2.2 }, sxz6: { count: 4, gap: 0.8 }, sxz8: { count: 5 },
+      sxz4: { tasks: 4, teach: [0], next: 1.3 }, sxz7: { tasks: 4, teach: [0, 2], next: 1.9 }, // จอจำลอง next = ดูภาพที่ถ่ายได้กี่วินาที
       s7z1: { count: 4, gap: 0.8, order: 4, dark: 4 }, s7z2: { count: 3, pages: [2, 2, 3], order: 3, pic: 1 },
       s7z3: { count: 3, lost: 2.6, keep: 3.4, order: 4, memo: 4, look: 5 }, // look = เปิดป้ายที่อยู่ให้ดูกี่วินาที
         // lost = ไปเจอทะเลว่าง keep = ดูเกาะที่ไปถึง กี่วินาที

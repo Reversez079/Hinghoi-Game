@@ -19,6 +19,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   await end(p); };
 
   const STARS = [1, 2, 3, 5, 6, 8];
+  // ดาว 4 กับ 7 อยู่บนจอจำลอง ตรวจใน tools/test-sky2.js
   // 12 ชุดต้องไม่ซ้ำกันทั้งดาว ของอยู่ในเวที ไม่ทับกัน และทุกชิ้นมีช่องที่ถูก
   const sets = async () => { const p = await open(), bad = await g(p, () => { const G = window.Game, out = [];
     [1, 2, 3, 5, 6, 8].forEach((z) => { const id = 'sxz' + z, seen = new Set(); for (let set = 0; set < G.rounds.SETS; set++) { const sig = [];
@@ -42,19 +43,18 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     if (seen.has(sig.join())) out.push(`${id} ชุด ${set} ซ้ำ`); seen.add(sig.join()); } }); return out; });
   need(!bad.length, bad.slice(0, 5).join(' | ')); await end(p); };
 
-  // หน้าเลือกดาว: เข้าจากแผนที่ ดาวที่ยังไม่ทำบอกว่ากำลังสร้าง เล่นค้างแล้วกลับมาต่อได้ เลือกสองคนได้
+  // หน้าเลือกดาว: เข้าจากแผนที่ ทุกดวงเปิดเล่นได้ เล่นค้างแล้วกลับมาต่อได้ เลือกสองคนได้
   const page = async () => { const p = await open(); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map'); await press(p, 'sky');
     await onPage(p, 'sky');
-    need(await p.locator('.star8').count() === 8, 'ต้องมีดาว 8 ดวง'); await press(p, 'star:7'); need(await p.locator('.toast').isVisible(),
-      'ดาวที่ยังไม่ทำต้องบอก');
-    need(await g(p, () => window.Game.app.page) === 'sky', 'ดาวที่ยังไม่ทำต้องอยู่หน้าเดิม'); await press(p, 'star:3'); await onPage(p, 'play');
+    need(await p.locator('.star8').count() === 8, 'ต้องมีดาว 8 ดวง'); need(!await p.locator('.star8.later').count(),
+      'ทำครบ 8 ดวงแล้ว ต้องไม่มีดวงที่กำลังสร้าง'); await press(p, 'star:3'); await onPage(p, 'play');
       await upTo(p, 2);
     await p.keyboard.press('Escape'); await onPage(p, 'pause', 5000).catch(() => 0); await press(p, 'sky'); await onPage(p, 'sky');
     need(await g(p, () => window.Game.sky.state(3)) === 1 && !await g(p, () => window.Game.sky.count()), 'เล่นค้างต้องเป็นดาวที่ลองแล้ว');
       await press(p, 'mode:2');
     need(await g(p, () => window.Game.players.two()), 'เลือกสองคนได้'); await press(p, 'mode:1'); await press(p, 'star:3'); await onPage(p, 'play');
     need((await S(p)).n === 2, 'กลับมาต้องเล่นต่อที่เดิม'); await bot(p, 40000); await onPage(p, 'sky'); await press(p, 'map'); await onPage(p, 'map');
-    await g(p, () => { location.hash = '#sxd4'; }); await onPage(p, 'sky'); await end(p); };
+    await g(p, () => { location.hash = '#sxd4'; }); await onPage(p, 'play'); await end(p); };
 
   const drag = (p, a, b) => DO.drag(p, { x: a.x, y: a.y, to: [[b.x, b.y]] });
   const where = (p, fn) => g(p, (f) => { const s = window.Game.stage.now, k = s.kit, t = f.t ? [...s.targets, ...(k.extra || [])].find((q) => q.t === f.t)

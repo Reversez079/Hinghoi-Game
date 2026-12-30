@@ -23,10 +23,21 @@
     drag: rect(3, 5, 22, 20, 3, '#fff', edge()) + rect(6, 8, 16, 14, 1, '#8fd3f5') + line('M22 28l14 11M36 29v10H26', 4, RED),
     adult: '<circle cx="17" cy="15" r="8" fill="#ffd9b8" stroke="#5b2338" stroke-width="2"/><path d="M4 43c0-11 6-17 13-17s13 6 13 17z" fill="#2f7fa8"'
       + ' stroke="#5b2338" stroke-width="2"/>' + line('M33 12q5 6 0 12M38 8q9 10 0 20', 3, RED),
+    // หอดูดาว: ปุ่มหน้าต่าง หน้าต่างชนขอบครึ่งจอ กรอบถ่ายภาพ แบบถ่ายทั้งหน้าต่าง
+    win: rect(8, 10, 32, 32, 6, '#b99567') + rect(8, 7, 32, 30, 6, '#fff', edge('#b99567')) + [[15, 13], [25, 13], [15, 23], [25, 23]].map(([x, y]) =>
+      rect(x, y, 8, 8, 1, INK)).join(''),
+    halfr: rect(3, 7, 42, 32, 4, '#dfe8fb', edge()) + rect(24, 9, 19, 28, 2, '#ffd23f') + line('M9 23h22M25 16l7 7-7 7', 4, RED),
+    halfl: rect(3, 7, 42, 32, 4, '#dfe8fb', edge()) + rect(5, 9, 19, 28, 2, '#ffd23f') + line('M39 23H17M23 16l-7 7 7 7', 4, RED),
+    frame: rect(7, 10, 32, 26, 1, '#8fd3f5', edge('#2f7fe0')) + [[7, 10], [39, 10], [7, 36], [39, 36]].map(([x, y]) =>
+      `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#2f7fe0" stroke-width="2.4"/>`).join('') + line('M13 16l17 14M31 22v9h-9', 3.4, RED),
+    wmode: rect(5, 8, 38, 32, 4, '#cfe0fa') + rect(12, 13, 24, 21, 2, '#fff', edge('#1d2433')) + line('M12 20h24', 3, '#1d2433'),
+    pick: rect(4, 8, 40, 32, 4, '#ffd23f') + rect(8, 12, 32, 24, 2, '#fff', edge()) + rect(8, 12, 32, 7, 2, '#c9d8ee') + line('M25 24l9 9M25 31v-7h7', 3.4,
+      RED),
     inks: dots, ok: rect(4, 8, 40, 32, 7, '#0f6cbd') + line('M15 24l7 7 12-14', 5, '#fff'),
     friend: '<circle cx="24" cy="24" r="19" fill="#ffd86a" stroke="#5b2338" stroke-width="2.4"/><path d="M17 20h.01M31 20h.01" stroke="#5b2338"'
       + ' stroke-width="6" stroke-linecap="round"/>' + line('M16 29q8 8 16 0', 3)
   };
-  Art.stepPic = (p) => (typeof p === 'function' ? Art.stepPic(p()) : !p ? '' : p[0] === '<' ? p 
-    : p.startsWith('key:') ? S(key(p.slice(4))) : p.startsWith('ink:') ? S(`<circle cx="24" cy="24" r="17" fill="${p.slice(4)}" stroke="#3a3350" stroke-width="3"/>`) : STEP[p] ? S(STEP[p]) : I[p] || '');
+  Art.stepPic = (p) => (typeof p === 'function' ? Art.stepPic(p()) : !p ? '' : p[0] === '<' ? p
+    : p.startsWith('key:') ? S(key(p.slice(4)))
+    : p.startsWith('ink:') ? S(`<circle cx="24" cy="24" r="17" fill="${p.slice(4)}" stroke="#3a3350" stroke-width="3"/>`) : STEP[p] ? S(STEP[p]) : I[p] || '');
 })();

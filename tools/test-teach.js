@@ -14,6 +14,8 @@ module.exports = ({ open, onPage, until, press, clean, need, DO }) => {
     else if (need.low && step && step.k === 'roll') want = 'wheel'; else if (/:r:/.test(id)) want = 'link';
       else if (art && A.deskIcons[art]) want = art.replace(
       /^photo-.*/, 'photo');
+    const SNIP = { win: 'win', shift: 'key:Shift', s: 'key:S', window: 'wmode', pick: 'pick', a: 'frame', frame: 'key:Enter' };
+    if (/^snip:/.test(id)) want = SNIP[id.slice(5)];
     const bar = q('.task'), bub = q('.guide .gbub'), r = (n) => n.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right &&
       a.top < b.bottom
       && b.top < a.bottom, me = e && r(e), drag = t.to && t.to();
@@ -22,7 +24,7 @@ module.exports = ({ open, onPage, until, press, clean, need, DO }) => {
       open: all.map((c) => !c.classList.contains('no')), on, pic: typeof pic === 'string' ? pic : '', same: !want || !t.plan || html(want) === html(pic) ||
         drag,
       over: bar.scrollWidth - bar.clientWidth, lit: !!q('#desk .lit'),
-      hide: !!bub && !need.low && !/type|enter/.test(need.how) && hit(r(bub), { left: me.left + 4, right: me.right - 4, top: me.top + 4,
+      hide: !!bub && !need.low && !/type|enter/.test(need.how) && id !== 'snip:pick' && hit(r(bub), { left: me.left + 4, right: me.right - 4, top: me.top + 4,
         bottom: me.bottom - 4 }),
       out: !!bub && (r(bub).left < 0 || r(bub).right > 1280 || r(bub).bottom > 720) }; };
   // เดินทั้งโซนด้วยบอต ตรวจทุกขั้นที่เจอ
@@ -31,7 +33,7 @@ module.exports = ({ open, onPage, until, press, clean, need, DO }) => {
     await onPage(p, 'play'); const seen = new Set(), kinds = new Set(); let count = 0;
     for (const end = Date.now() + 70000; ;) { need(Date.now() < end, zone + ' เดินไม่จบ'); const now = await g(p, () => [window.Game.app.page,
       window.Game.stage.now && window.Game.stage.now.phase]);
-      if (now[0] === 'done' || now[1] === 'over') break;
+      if (/^(done|sky)$/.test(now[0]) || now[1] === 'over') break;
       if (now[0] === 'swap') { await p.keyboard.press('Space'); await press(p, 'ready:mouse'); await onPage(p, 'play'); continue; }
       let s = await g(p, look); if (!s) { if (o.two && await g(p, () => { const b = window.Game.stage.now && window.Game.stage.now.bot(); // ป้ายยังปิด
         return !!b && b[0].key === 'Space'; })) await p.keyboard.press('Space'); await p.waitForTimeout(50); continue; }
@@ -99,5 +101,7 @@ module.exports = ({ open, onPage, until, press, clean, need, DO }) => {
     teach2: many([walk('s5z5', [0], { min: 15 }), walk('s6z6', [0, 1, 2, 3, 4], { min: 15 })]),
     teach3: many([walk('s7z5', [0, 1], { min: 10 }), walk('s8z4', [0, 3]), walk('s2z4', [], { again: true, min: 15 })]),
     teachduo: many([walk('s6z6', [0, 1, 2, 3, 4], { two: true, min: 15 }), walk('s7z5', [0, 1], { two: true, min: 10 })]),
+    teachsky: many([walk('sxd4', [0]), walk('sxd4', [0], { two: true, min: 4 }), walk('sxd7', [0, 2], { min: 15 }), walk('sxd7', [0, 2], { two: true,
+      min: 15 })]),
     teachask: many([ask, menu]), teachcard: cards };
 };
