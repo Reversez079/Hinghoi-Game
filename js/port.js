@@ -21,6 +21,8 @@
   Port.keys = (c, st, on, hot, lang, say) => { const d = Math.max(0, Math.min(0.1, st.t - (st.kbAt || 0))), go = Scene.lite ? 1 : d * 3.4; st.kbAt = st.t;
     st.kb = Math.max(0, Math.min(1, (st.kb || 0) + (on ? go : -go))); if (!st.kb) return;
     Game.typing.keys(c, { hot: on ? hot : [], lang, t: st.t, slide: st.kb }); if (!on || !hot.length || !say || st.kb < 1) return;
+    if (hot[1] === 'Ctrl') { Art.hold.pair(c, hot, hot[0].toUpperCase(), (n, t) => { const [x, y, w] = U.keyBox(n);
+      U.putSign(c, Math.max(n === 'Ctrl' ? 190 : 250, Math.min(1030, x + w / 2)), y - 6, 'up', t, 'key'); }); return; }
     const [x, y, w] = U.keyBox(hot[0] === 'Win' ? 'Space' : hot[0]); U.putSign(c, Math.max(250, Math.min(1030, x + w / 2)), y - 6, 'up', say, 'key'); };
   // กรอบหน้าเว็บ: ที่อยู่อยู่แถบบน เนื้อหาอยู่ข้างใน
   Port.frame = (c, x, y, w, h, url) => { S.paste(c, ['frame', w, h].join(), w + 60, h + 60, (d) => { d.translate(-w / 2, -h / 2);

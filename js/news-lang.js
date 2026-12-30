@@ -46,7 +46,7 @@
     const warn = t >= K.nag && !(Math.floor((t - K.nag) / K.warn) % 2);
     return { f: warn ? 'warn' : beat ? 'down' : 'up', pulse: beat, lift: !lite && t < K.beat / 3 ? 10 : 0 }; };
   const press = (c, s) => { const v = frame(s), A = Art.hold; c.save(); c.translate(-DX, -DY);
-    const [fx, fy] = U.keyBox('f'); A.win(c, { turn: -48, pulse: v.pulse, lift: v.lift }); A.tap(c, v.f, T.type);
+    const [fx, fy] = U.keyBox('f'); A.win(c, { turn: 48, pulse: v.pulse, lift: v.lift }); A.tap(c, v.f, T.type);
     const [wx, wy, ww] = U.keyBox('Win'); A.tag(c, wx + ww / 2 + 56, wy - 36, T.type.keep); c.restore(); badge(c, fx - DX + 4, fy - DY + 2, 3, false); };
   const q = (n) => document.querySelector('#ui ' + n);
   const box = (s) => { const b = q('.pz'); if (!b) return; b.replaceChildren(pic(s));

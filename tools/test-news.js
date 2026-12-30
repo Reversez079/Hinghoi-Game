@@ -86,6 +86,27 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     const two = await now(p, () => { const U = window.Art.board, got = [], put = U.put; U.put = (c, k) => got.push(k);
       U.putSign(null, 640, 400, 'up', window.Game.text.type.win, 'key'); U.put = put; return got.join(); });
     need(/1 {2}กด/.test(two) && /2 {2}กด Spacebar/.test(two), 'ป้ายต้องแยกสองอัน ' + two); clean(p); await p.context().close(); };
+  // ปุ่มกดค้างอื่น (Shift Ctrl): กดค้างแล้วต้องมีมือกดปุ่มจมกับป้ายอย่าปล่อย ปล่อยแล้วกลับเหมือนเดิม  และการ์ด Caps Lock
+  const grip = async () => { const p = await open({ hash: '#s4z1', speed: 2 }); await onPage(p, 'play');
+    const say = () => now(p, () => [document.querySelector('.do p').textContent, document.querySelector('.pz b').hidden].join('|'));
+    for (const [k, code, key] of [['shift', 'ShiftRight', 'A'], ['shift', 'ShiftLeft', 'A'], ['copy', 'ControlLeft', 'C']]) { await show(p, k); await onPage(p, 'news');
+      const was = await say(); need(/ค้าง แล้วกด/.test(was) && was.endsWith('false'), k + ' ก่อนกด ' + was); await p.keyboard.down(code);
+      await until(p, () => /^ค้างไว้/.test(document.querySelector('.do p').textContent)); need((await say()) === `ค้างไว้ แล้วกด ${key} 1 ที|true`, await say());
+      await p.keyboard.up(code); await until(p, () => !document.querySelector('.pz b').hidden); need(await say() === was, 'ปล่อยแล้วต้องกลับ ' + await say());
+      await now(p, () => window.Game.app.go('newsoff')); await onPage(p, 'play'); }
+    // ไฟติดมาก่อนเปิดการ์ด: กดครั้งแรกเป็นการดับไฟ ยังไม่นับ
+    await now(p, () => { window.Game.input.caps = true; }); await show(p, 'caps'); await onPage(p, 'news'); const i = () => now(p, () => window.Game.news.now().i);
+    await p.keyboard.press('CapsLock'); need(await i() === 0, 'ดับไฟยังไม่นับ'); await p.keyboard.press('CapsLock'); need(await i() === 1, 'ไฟติดต้องนับ');
+    await now(p, () => window.Game.app.go('newsoff')); clean(p); await p.context().close();
+    // โซนพิมพ์: บอกทีละจังหวะ และบอกให้ปล่อยเมื่อพิมพ์ตัวใหญ่ได้แล้ว
+    const z = await open({ hash: '#sl-shift-en', speed: 2 }); await onPage(z, 'play'); await now(z, () => { const U = window.Art.board, H = window.Art.hold, f = U.putSign,
+      k = H.key; window.said = {}; U.putSign = (...a) => { window.said[a[4]] = performance.now(); f(...a); };
+      H.key = (c, n, o) => { window.said[n + (o.bare ? ' จม' : ' มือ')] = performance.now(); k(c, n, o); }; });
+    const said = async (...w) => { for (const one of w) await z.waitForFunction((s) => performance.now() - (window.said[s] || -999) < 200, one, { timeout: 6000 })
+      .catch(() => { throw new Error('ไม่เห็น ' + one); }); }, st = () => now(z, () => { const s = window.Game.stage.now; return { ch: s.w.ch[s.w.i], hold: s.hot()[1] }; });
+    const { ch, hold: h } = await st(), code = h === 'ShiftR' ? 'ShiftRight' : 'ShiftLeft'; await said('กด Shift ค้างไว้'); await z.keyboard.down(code);
+    await said('อย่าปล่อย', `กด ${ch} 1 ที`, h + ' มือ'); await z.keyboard.press('Key' + ch); await said('เก่งมาก! ปล่อยมือได้แล้ว', h + ' จม'); await z.keyboard.up(code);
+    clean(z); await z.context().close(); };
   // ลำดับปุ่มแบบเครื่องห้องคอม: เห็นปุ่มหน้าต่างแค่ตอนกด เห็น Space แค่ตอนปล่อย แล้ว Space ที่พิมพ์ต่อไปต้องไม่นับเป็นเปลี่ยนภาษา
   const lab = async () => { const p = await open({ hash: '#s4z1', speed: 2 }); await onPage(p, 'play');
     const send = (type, code, meta) => now(p, (a) => { window.dispatchEvent(new KeyboardEvent(a[0], { code: a[1], key: a[1], metaKey: a[2] }));
@@ -95,5 +116,5 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
     a = await send('keydown', 'KeyA', false); need(!/Meta/.test(a), 'ปุ่มถัดไปต้องลืมปุ่มหน้าต่าง ' + a); await send('keyup', 'KeyA', false);
     await now(p, () => { window.Game.input.guess = false; }); a = await send('keydown', 'Space', false); a = await send('keyup', 'Space', false);
     need(/^en\|false\|/.test(a), 'Space ธรรมดาต้องไม่นับเป็นเปลี่ยนภาษา ' + a); clean(p); await p.context().close(); };
-  return { newslab: lab, newshold: hold, newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
+  return { newslab: lab, newshold: hold, newsgrip: grip, newsgrab: grab, newslang: lang, news1: all(0), news2: all(1), news3: all(2), newsflow: async () => { await Promise.all([flow(), skip()]); } };
 };

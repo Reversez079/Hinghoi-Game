@@ -41,10 +41,12 @@
   // แผ่นปุ่มลัดสองแผ่น ปุ่มที่ต้องกดตอนนี้เด้งเป็นสีทอง และแผ่นที่คัดลอกไว้ตรงกลาง
   const hotKey = (st) => { const f = st.phase === 'play' && S.lit(st); return f && f.how === 'key' ? f.code[1] : ''; };
   // glow = วาดเฉพาะปุ่มที่กำลังเด้ง ปุ่มที่นิ่งวาดรวมกับฉากหลัง
-  const combo = (c, st, glow) => { const hot = hotKey(st); [['KeyC', T.copy, 411], ['KeyV', T.paste, 871]].filter(([k]) => glow === (hot === k)).forEach(([k,
+  const combo = (c, st, glow) => { const hot = hotKey(st), grip = glow && Game.input.keys.has('ControlLeft');
+    [['KeyC', T.copy, 411], ['KeyV', T.paste, 871]].filter(([k]) => glow === (hot === k)).forEach(([k,
     t, x]) => S.paste(c, 'combo' + k + (hot === k), 270, 170, (d) => { U.card(d, -109, -58, 218, 116, 'nav', 16); U.text(d, t, 0, -22, 27,
       '#ffe9a0'); const on = hot === k ? 'hot' : 'on'; U.key(d, -93, -12, 92, 60, 'Ctrl', null, on); U.text(d, '+', 10, 28, 32, '#ffe9a0');
-    U.key(d, 27, -12, 66, 60, k.slice(-1), null, on); }, x, 520, hot === k ? S.beat(st) : 1, 0, 0)); };
+    U.key(d, 27, -12, 66, 60, k.slice(-1), null, on); }, x, 520, hot === k && !grip ? S.beat(st) : 1, 0, 0));
+    if (grip && hot) Art.hold.ctrl(c, (hot === 'KeyC' ? 411 : 871) - 47, 538, 92, 60); };
   const board = (c, st, fn) => { S.card(c, 'clip3', 542, 462, 206, 116, 'cream', (d) => { P(d, B(70, -12, 66, 26, 9), '#ffcf4a', 4); U.text(d, TS.clip, 103, 38,
     25, RED); }); fn(c); };
   const clipText = (c, st) => board(c, st, () => Bay.fit(c, st.clip, 645, 552, 28, 180, st.old ? Bay.DIM : U.PLUM));

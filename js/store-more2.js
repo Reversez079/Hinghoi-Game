@@ -105,7 +105,8 @@
     'hot' + k
     + (hot === k), 872, 122 + i * 106, 210, 98, 'nav', (d) => { U.text(d, T[t], 105, 31, 25, '#ffe9a0'); const on = hot === k ? 'hot' : 'on'; U.key(d, 14, 39,
       86, 50, 'Ctrl', null, on);
-    U.text(d, '+', 114, 74, 28, '#ffe9a0'); U.key(d, 130, 39, 62, 50, k.slice(-1), null, on); })); };
+    U.text(d, '+', 114, 74, 28, '#ffe9a0'); U.key(d, 130, 39, 62, 50, k.slice(-1), null, on); }));
+    if (hot && Game.input.keys.has('ControlLeft')) Art.hold.ctrl(c, 929, 186 + HOT.findIndex(([k]) => k === hot) * 106, 86, 50); };
   const lack = (c, st) => { if (st.lack && st.t - st.lack < 1.6) Game.duo.cap(c, 'ControlLeft', 640, 390, st.t); };
 
   // ---- แท่นโคลน ต่อเป็นภาพ: คัดลอกแผ่นที่ปูแล้วไปวางช่องว่างให้ครบลาย  k = สี * 4 + มุม

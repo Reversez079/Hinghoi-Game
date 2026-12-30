@@ -917,6 +917,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .dim { position: absolute; inset: 0; background: rgba(20, 8, 48, .55); }
 .nw { position: absolute; left: 150px; top: 96px; width: 980px; height: 520px; }
 .nw h2 { margin: 0; font-size: 50px; line-height: 84px; text-align: center; }
+.nw[data-k='caps'] h2 { font-size: 42px; }
 .nw .new { position: absolute; left: 28px; top: 22px; padding: 2px 18px; font-size: 26px; line-height: 40px; color: #fff; border-radius: 14px; background: #d9493d; }
 .nw .whom { position: absolute; right: 28px; top: 22px; padding: 2px 18px; font-size: 26px; line-height: 40px; border-radius: 14px; background: #ffd86a; }
 .nw .whom.k { background: #9adcf4; }
@@ -1275,7 +1276,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     pickWay: { no: (n) => `แบบ ${n}`, main: 'เรื่องหลัก', real: 'เหมือนคอมจริง' },
     friend: 'เพื่อนมาแล้ว', alone: 'เล่นต่อคนเดียว', nowTwo: 'เล่นสองคนแล้ว', nowOne: 'เล่นคนเดียวแล้ว', mouse: 'เมาส์', keys: 'แป้น',
     // งานของคนแป้น who = ป้ายบอกว่าใครถืออะไร
-    duo: { wind: 'กดค้าง กันลม', porch: 'กดค้าง เปิดไฟหน้าบ้าน', gate: 'กดค้าง เปิดประตูลิฟต์', steady: 'กดค้าง พยุงของ', slip: 'เปิดใบสั่ง แล้วบอกเพื่อน',
+    duo: { isHold: (w) => /^กดค้าง/.test(w),
+      wind: 'กดค้าง กันลม', porch: 'กดค้าง เปิดไฟหน้าบ้าน', gate: 'กดค้าง เปิดประตูลิฟต์', steady: 'กดค้าง พยุงของ', slip: 'เปิดใบสั่ง แล้วบอกเพื่อน',
       beam: 'กดค้าง ส่องไฟ',
       belt: 'เลื่อนตะกร้ามารับ', haul: 'กดค้าง เลื่อนรถ', bar: 'กดค้าง ยกไม้กั้น',
       gear: 'เลือกของให้ช่างถือ', place: 'เลือกตะกร้า แล้ววาง', ship: 'เลื่อนรถ ครบแล้วกดส่ง', spin: 'หมุนชิ้นที่เพื่อนอุ้ม',
@@ -1534,8 +1536,9 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     type: { eat: 'กด ⌫ เรียกแบ็กมากิน', send: 'กด Enter ส่งคำ', enter: 'กด Enter', hop: 'กด Spacebar 1 ที กระโดด', num: 'กด Num ดูไฟ', row: 'กดปุ่มนี้แทน',
       first: (ch) => `กด ${ch} ก่อน`, now: 'ตอนนี้แป้นเป็น', swapped: 'กดเปลี่ยนภาษาแล้ว', to: 'เปลี่ยนเป็น', go: 'พิมพ์ต่อได้เลย',
       grave: 'กดปุ่มนี้ 1 ที', win: 'กด ⊞ ค้างไว้ แล้วกด Spacebar 1 ที', winBeats: ['1  กด ⊞ ค้างไว้', '2  กด Spacebar 1 ที'],
-      keep: 'อย่าปล่อย', once: 'กด 1 ที', tap: 'กด Spacebar 1 ที', lift: 'ยกนิ้วขึ้นจาก Spacebar!', caps: 'ไฟติดอยู่ กดปิด', shift: 'กด Shift ค้างด้วย',
-      hold: 'กด Shift ค้าง แล้วกด ', capsOn: 'กด 1 ที ให้ไฟติด', space: 'กด Spacebar 1 ที เว้นวรรค', held: ['กด Shift อยู่', 'แป้นเป็นตัวบน'],
+      keep: 'อย่าปล่อย', once: 'กด 1 ที', tap: 'กด Spacebar 1 ที', lift: 'ยกนิ้วขึ้นจาก Spacebar!', caps: 'Caps Lock ติดอยู่ กด 1 ที ให้ไฟดับ',
+      holdOn: (k) => `กด ${k} ค้างไว้`, press1: (ch) => `กด ${ch} 1 ที`, free: 'เก่งมาก! ปล่อยมือได้แล้ว',
+      capsOn: 'กด 1 ที ให้ไฟติด', space: 'กด Spacebar 1 ที เว้นวรรค', held: ['กด Shift อยู่', 'แป้นเป็นตัวบน'],
       allCaps: ['ตัวใหญ่ทั้งคำ', 'ใช้ Caps Lock'], capsHeld: ['ไฟติดค้าง', 'ใหญ่ทุกตัวเลย'], big: 'ตัวใหญ่', small: 'ตัวเล็ก', noShift: 'ปล่อย Shift ก่อน',
         then: 'แล้วพิมพ์ ', press: 'กดปุ่ม ', slip: 'ใบสั่ง', turn: 'ตา', word:
         (w) => `พิมพ์คำว่า ${w}` },
@@ -1939,7 +1942,9 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     hold: ['กดค้าง แล้วลาก', 'ปุ่มซ้าย', 'กดไว้ ไม่ปล่อย แล้วเลื่อนเมาส์'],
     home: ['วางนิ้วชี้ตรงปุ่มนูน', 'คลำเจอขีดนูน', ['นิ้วชี้ซ้าย กด F', 'นิ้วชี้ขวา กด J']], enter: ['ปุ่ม Enter', 'อยู่ขวามือ', 'กด 1 ที เพื่อส่งคำ'],
     del: ['ปุ่มลบ', 'มุมขวาบน', 'กด 1 ที ลบ 1 ตัว'], space: ['ปุ่ม Spacebar', 'ปุ่มยาวที่สุด', 'กด 1 ที แล้วปล่อย'],
-    shift: ['ปุ่ม Shift', 'ค้างปุ่มนี้ไว้', 'กด Shift ค้าง แล้วกด A'], caps: ['ปุ่ม Caps Lock', 'อยู่ซ้ายมือ', ['กด 1 ที ไฟติด ได้ตัวใหญ่', 'กดอีกที ไฟดับ']],
+    shift: ['ปุ่ม Shift', 'ค้างปุ่มนี้ไว้', 'กด Shift ค้าง แล้วกด A'], heldTo: (ch) => `ค้างไว้ แล้วกด ${ch} 1 ที`,
+    caps: ['Caps Lock คือปุ่มล็อกตัวใหญ่', 'ไม่ต้องกดค้าง', ['กด 1 ที แล้วปล่อย ไฟจะติด', 'พิมพ์ดู 1 ตัว ได้ตัวใหญ่', 'กดอีก 1 ที ไฟจะดับ',
+      'พิมพ์ดู ได้ตัวเล็กเหมือนเดิม']], capsBox: [['ไฟดับ', 'abc'], ['ไฟติด', 'ABC']],
     lang: ['ปุ่มเปลี่ยนภาษา'],
     winNote: '⊞ คือปุ่มรูปหน้าต่าง บางแป้นเขียนว่า Win',
     ways: { of: (n, all) => `${n} จาก ${all}`, title: (n) => `เปลี่ยนภาษา แบบที่ ${n}`, first: 'กดปุ่ม ด ดูก่อน ได้ภาษาอะไร', wait: 'รอดู', name: { th: 'ไทย', en: 'อังกฤษ' },
@@ -3273,18 +3278,42 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 })();
 </script>
 <script>
-// ปุ่มหน้าต่างถูกกดค้าง จังหวะกด Spacebar 1 ที และมือกดปุ่มตัวหนอน  พิกัดเดียวกับ U.keyBox ใช้ทั้งการ์ดสอนและแป้นในโซนพิมพ์ (ร่าง drafts/spacetap/)
+// ปุ่มที่ถูกกดค้าง (หน้าต่าง Shift Ctrl) จังหวะกด Spacebar 1 ที และมือกดปุ่มตัวหนอน
+// พิกัดเดียวกับ U.keyBox ใช้ทั้งการ์ดสอนและแป้นในโซนพิมพ์ (ร่าง drafts/spacetap/ shifthold/)
 (function () {
   const Art = window.Art, H = (Art.hold = {});
   const box = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
-  // ปุ่มจมในช่อง มีวงแสง และนิ้วชี้กดอยู่ วาดเก็บไว้ครั้งเดียวต่อหน้าตา  o: { turn: เอียงมือ, pulse: 0|1, lift: นิ้วยังลอยอยู่กี่พิกเซล }
-  H.win = (c, o) => { const U = Art.board, [x, y, w, h] = U.keyBox('Win'), turn = o.turn, pulse = o.pulse || 0, lift = o.lift || 0;
-    U.put(c, ['hold', turn, pulse, lift].join(), 360, 340, x + (w - 5) / 2, y + h / 2, 1, (d) => { const lx = -(w - 5) / 2, ly = -h / 2;
-      (pulse ? [[17, 0.2], [10, 0.45]] : [[13, 0.28], [7, 0.6]]).forEach(([r, a]) => { box(d, lx - r, ly - r + 3, w - 5 + 2 * r, h - 5 + 2 * r, 12 + r);
-        d.lineWidth = 4; d.strokeStyle = `rgba(255,214,90,${a})`; d.stroke(); });
-      box(d, lx - 1, ly + 1, w - 3, h - 2, 10); d.fillStyle = '#1f1340'; d.fill(); box(d, lx + 3, ly + 10, w - 11, h - 14, 7); d.fillStyle = '#d9771a';
-      d.fill(); U.winKey(d, 0, ly + 23, 18, '#fff3da');
-      Art.hand(d, -8, ly + 16 - lift, 0.66, { pose: 'point', act: ['index'], tip: 'index', flip: true, turn }); }); };
+  // ปุ่มจมในช่อง มีวงแสง x, y = มุมซ้ายบนของปุ่ม  name 'Win' = รูปสี่ช่อง  side = เลื่อนชื่อหลบนิ้ว
+  H.sunk = (d, x, y, w, h, name, pulse, side) => { const U = Art.board;
+    (pulse ? [[17, 0.2], [10, 0.45]] : [[13, 0.28], [7, 0.6]]).forEach(([r, a]) => { box(d, x - r, y - r + 3, w - 5 + 2 * r, h - 5 + 2 * r, 12 + r);
+      d.lineWidth = 4; d.strokeStyle = `rgba(255,214,90,${a})`; d.stroke(); });
+    box(d, x - 1, y + 1, w - 3, h - 2, 10); d.fillStyle = '#1f1340'; d.fill(); box(d, x + 3, y + 10, w - 11, h - 14, 7); d.fillStyle = '#d9771a'; d.fill();
+    if (name === 'Win') U.winKey(d, x + (w - 5) / 2, y + 23, 18, '#fff3da');
+    else U.text(d, name, x + (w - 5) / 2 + (side || 0), y + h * 0.5 + 13, Math.min(23, h * 0.46), '#fff3da'); };
+  // นิ้วชี้แตะที่ x, y  right = มือขวา  lift = นิ้วลอยอยู่กี่พิกเซล
+  H.finger = (c, x, y, turn, right, lift, s) => Art.board.put(c, ['finger', turn, !!right].join(), 380, 380, x, y - (lift || 0), s || 1,
+    (d) => Art.hand(d, 0, 0, 0.66, { pose: 'point', act: ['index'], tip: 'index', flip: !right, turn }));
+  // ปุ่มบนแป้นที่ถูกกดค้างอยู่ใต้นิ้ว  n: Win Shift ShiftR Ctrl  o: { turn: เอียงมือ, pulse: 0|1, lift, bare: ไม่มีมือ }
+  H.key = (c, n, o) => { const U = Art.board, [x, y, w, h, name] = U.keyBox(n), right = n === 'ShiftR', out = n === 'Win' ? 8 : w * 0.3, k = right ? 1 : -1;
+    U.put(c, ['sunk', n, o.pulse || 0, !!o.bare].join(), w + 60, h + 60, x + w / 2, y + h / 2, 1,
+      (d) => H.sunk(d, -w / 2, -h / 2, w, h, name, o.pulse, n === 'Win' || o.bare ? 0 : -k * w * 0.13));
+    if (!o.bare) H.finger(c, x + (w - 5) / 2 + k * out, y + 16, -o.turn, right, o.lift); };
+  // ปุ่ม Ctrl ลอยบนเวทีหรือในแผ่นปุ่มลัดที่กดค้างอยู่ x, y = กลางปุ่ม
+  H.ctrl = (c, x, y, w, h, s) => { Art.board.put(c, ['ctrl', w, h].join(), w + 60, h + 60, x, y, s || 1, (d) => H.sunk(d, -w / 2, -h / 2, w, h, 'Ctrl', 0, 10));
+    H.finger(c, x - w * 0.36, y + 4, -48); H.tag(c, x, y - h / 2 - 34, window.Game.text.type.keep); };
+  H.win = (c, o) => H.key(c, 'Win', o);
+  // ปุ่มที่กดค้างอยู่ตอนนี้ ในชื่อเดียวกับ U.keyBox
+  H.now = () => { const In = window.Game.input, k = In.keys; return In.holding() ? 'Win' : k.has('ShiftLeft') ? 'Shift' : k.has('ShiftRight') ? 'ShiftR'
+    : k.has('ControlLeft') ? 'Ctrl' : ''; };
+  // กดปุ่มค้าง want (Shift Ctrl) อยู่ไหม คืนข้างที่กด
+  H.grip = (want) => { const n = want ? H.now() : ''; return n.replace('R', '') === want ? n : ''; };
+  // ลำดับสองจังหวะของปุ่มกดค้าง + อีกปุ่ม  hot = [ปุ่มที่สอง, ปุ่มกดค้าง]  say(ปุ่ม, คำ) = ป้ายชี้ปุ่ม
+  H.pair = (c, [key, hold], ch, say) => { const T = window.Game.text.type, now = H.now(), on = now.replace('R', '') === hold.replace('R', '');
+    if (on) { say(now, T.keep); say(key, T.press1(ch)); return; } say(hold, T.holdOn(hold.replace('R', ''))); H.badge(c, hold, 1, true); H.badge(c, key, 2); };
+  H.badge = (c, n, i, on) => { const U = Art.board, [x, y, w] = U.keyBox(n);
+    U.put(c, ['hbadge', i, !!on].join(), 50, 50, x + w - 10, y + 2, 1, (d) => { d.beginPath();
+    d.arc(0, 0, 17, 0, 7); d.fillStyle = on ? '#ffd23c' : '#fff6e0'; d.fill(); d.lineWidth = 4; d.strokeStyle = '#5a1f3c'; d.stroke();
+    U.text(d, String(i), 0, 9, 25, '#5a1f3c'); }); };
   const arrow = (c, x, y, up) => { c.beginPath(); [[0, 0], [30, -30], [13, -30], [13, -58], [-13, -58], [-13, -30], [-30, -30]]
     .forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a, up ? y - 58 - b : y + b)); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 8;
     c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#d9493d'; c.fill(); };
@@ -4964,7 +4993,9 @@ window.Game.voices = {
 
   // ---- ของที่ใช้ร่วม
   // ปุ่มใหญ่บนเวที เด้งบอกว่าต้องกดอะไร
-  Duo.cap = (c, code, x, y, t) => { const [s, w] = KEY[code]; U.put(c, 'cap' + code, w + 40, 100, x, y - Math.abs(Math.sin(t * 5)) * 9, 1.12,
+  // Ctrl ที่กดค้างอยู่จมใต้นิ้ว (js/art/hold.js)
+  Duo.cap = (c, code, x, y, t) => { const [s, w] = KEY[code], ctrl = code === 'ControlLeft';
+    if (ctrl && held(code)) { Art.hold.ctrl(c, x, y, w, 58, 1.12); return; } U.put(c, 'cap' + code, w + 40, 100, x, y - Math.abs(Math.sin(t * 5)) * 9, 1.12,
     (d) => U.key(d, -w / 2, -29, w, 58, s, null, 'hot')); };
   Duo.tag = (c, x, who, what, col) => { const s = T.duo.who(who, what); U.put(c, 'tag' + s, 260, 80, x, 675, 1, (d) => { const w = U.width(d, s, 27) + 32;
     V.piece(d, V.box2(-w / 2, -25, w, 50, 14), col, 6); U.text(d, s, 0, 10, 27); }); };
@@ -4980,7 +5011,7 @@ window.Game.voices = {
     j.actor = (c, s) => { const happy = s.fin || s.clear || j.away, mood = happy ? 'happy' : j.nagged() ? 'oops' : 'normal';
       if (!j.away) { Scene.actor(c, 'wab', mood, 108, 262, 1.16, s.hop(1)); return; } Duo.fly(c, pos[0], pos[1], pos[2] > 80 ? 108 : 60, mood, st.t); };
     j.bar = (c) => { // ปุ่มที่กดอยู่ยุบลง ปุ่มที่ต้องกดสว่าง
-      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : [];
+      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : [], H = Art.hold, long = T.duo.isHold(j.word), on1 = (k) => hot.includes(k);
       if (j.quiet && j.quiet()) { Duo.tag(c, 104, who.keys, T.keys, '#9adcf4'); return; }
       const keys = j.keys; // quiet = แป้นพิมพ์ใหญ่ขึ้นมาแทนแถบปุ่ม
         if (wide.n !== keys.length) wide = { n: keys.length, w: keys.reduce((n, k) => n + KEY[k][1], 0) + U.width(c, j.word,
@@ -4989,7 +5020,11 @@ window.Game.voices = {
         w0 / 2 - 20, 10, 27, '#fff', 'right'); });
       let x = 230; keys.forEach((k) => { const [s, w] = KEY[k], on = hot.includes(k), 
         y = 677 + (held(k) ? 4 : on && j.nagged() ? -Math.abs(Math.sin(st.t * 14)) * 9 : 0);
-        U.put(c, 'key' + k + on + held(k), w + 20, 80, x + w / 2, y, 1, (d) => U.key(d, -w / 2, -29, w, 58, s, null, on || held(k) ? 'hot' : 'on')); x += w; });
+        U.put(c, 'key' + k + on + held(k), w + 40, 100, x + w / 2, y, 1, (d) => (held(k) ? H.sunk(d, -w / 2, -29, w, 58, s)
+          : U.key(d, -w / 2, -29, w, 58, s, null, on ? 'hot' : 'on'))); x += w; });
+      // งานกดค้าง: นิ้วกดปุ่มอยู่ในแถบ บอกว่าอย่าเพิ่งปล่อย
+      const grip = long && keys.find((k) => held(k) && (on1(k) || j.at && j.at())); if (grip) { const i = keys.indexOf(grip), gx = 230 + keys.slice(0, i)
+        .reduce((n, k) => n + KEY[k][1], 0) + KEY[grip][1] / 2; H.finger(c, gx + 8, 676, 38, false, 0, 0.8); H.tag(c, gx, 616, T.type.keep); }
       Duo.tag(c, 116, who.keys, T.keys, '#9adcf4'); Duo.tag(c, 1042, who.mouse, T.mouse, '#ffd86a'); };
     return j;
   };
@@ -8399,15 +8434,19 @@ window.Game.voices = {
     const held = In.keys.has('ShiftLeft') || In.keys.has('ShiftRight'), up = o.lang === 'th' && held !== !!In.caps;
     U.put(c, ['kb', o.lang, !!o.dim, !!f, up].join(), 900, 300, 640, 570, 1, (d) => { d.translate(-640, -570); U.keyboard(d, { lang: o.lang, dim: o.dim, up,
       fingers: f }); });
+    // ปุ่มกดค้างที่ต้องใช้ตอนนี้: จมใต้นิ้ว ไม่เด้งชวนกดอีก  กดค้างโดยไม่ต้องใช้ = จมเฉยๆ
+    const grip = Art.hold.now(), base = (n) => n.replace(/R$/, ''), need = grip === 'Win' || (!!grip && o.hot.some((n) => base(n) === base(grip))),
+      hots = need ? o.hot.filter((n) => base(n) !== base(grip)) : o.hot;
     if (f) { const at = {}; o.hot.forEach((n) => { const g = n === 'Shift' ? [-1, 0] : n === 'ShiftR' ? [1, 0] : U.finger(n);
-      if (g) at[g[0]] = g[1]; }); [-1, 1].forEach((s) => { const use = s in at ? at[s] : -1; U.put(c, 'hand' + s + use, 170,
+      if (g) at[g[0]] = g[1]; });
+      [-1, 1].filter((s) => !need || s !== (grip === 'ShiftR' ? 1 : -1)).forEach((s) => { const use = s in at ? at[s] : -1; U.put(c, 'hand' + s + use, 170,
       240,
       640 + s * 528, 580, 1, (d) => { d.scale(1.15, 1.15); D.hand(s, use)(d); }); }); }
-    o.hot.forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
-    In.keys.forEach((code) => { const n = keyName(code); if (n && n !== 'Win' && box(n)) Ty.cap( // ปุ่มหน้าต่างมีหน้าตาของมันเอง (ข้างล่าง)
+    hots.forEach((n) => Ty.cap(c, n, 'hot', o.lang, Scene.lite ? 0 : -Math.abs(Math.sin(o.t * 4)) * 5, up || (o.lang === 'th' && o.shift)));
+    In.keys.forEach((code) => { const n = keyName(code); if (n && !/^(Win|Shift|ShiftR)$/.test(n) && box(n)) Ty.cap( // ปุ่มหน้าต่างมีหน้าตาของมันเอง (ข้างล่าง)
       c, n, o.hot.includes(n) ? 'hot' : 'on', o.lang, 4, up); });
     // ค้างปุ่มหน้าต่างอยู่: ปุ่มจมใต้นิ้ว (มือเอียงมากกว่าบนการ์ด ไม่ให้ตกขอบจอ)
-    if (In.holding()) Art.hold.win(c, { turn: -80, pulse: Scene.lite ? 0 : Math.floor(o.t / C.news.tap.beat) % 2 });
+    if (grip) Art.hold.key(c, grip, { turn: 80, bare: !need, pulse: Scene.lite || !need ? 0 : Math.floor(o.t / C.news.tap.beat) % 2 });
     // ชี้ตัวหนอน: มือสาธิตกดครั้งเดียวต่อรอบ แล้วยกค้างไว้ (กดตามสองทีภาษาจะกลับที่เดิม)
     if (o.worm) { Art.hold.poke(c, '`', o.worm === 'press'); Art.hold.say(c, '`', T.type.once); }
     if (In.caps) { const [x, y, w] = box('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + w - 16, y + 11, 5.5, 0, 7); c.fill(); } c.restore();
@@ -8523,7 +8562,10 @@ window.Game.voices = {
     const signs = (c) => { const w = st.w, say = (n, t) => { if (pad()) { Ty.padSign(c, n, t); return; } const [x, y, wide] = box(n);
       U.putSign(c, Math.max(250, Math.min(1030, x + wide / 2)), y - 6,
       'up', t, 'key'); };
-      if (st.phase !== 'play' || locked()) return; const h = hot()[0], ch = w.ch[w.i];
+      const h = hot()[0], ch = w.ch[w.i], up = /^Shift/.test(Art.hold.now()), pair = /^Shift/.test(hot()[1]), hint = teach() || Hint.state().trail;
+      // พิมพ์ตัวบนได้แล้ว ยังค้าง Shift อยู่ บอกให้ปล่อย
+      if (up && !pair && w.why !== 'shift' && o.teach > st.k - 1 && /play|clear/.test(st.phase)) { say(Art.hold.now(), T.type.free); return; }
+      if (st.phase !== 'play' || locked()) return;
       if (w.stuck) say(h, o.eatSay || T.type.eat); else if (h === 'Num') say(h, st.numSeen || w.why === 'num' ? T.type.capsOn : T.type.num);
       else if (Ty.tail(w)) { if (st.k < 2 || w.why || Hint.state().trail) say(h, ch === ' ' ? T.type.hop : pad() ? T.type.enter : T.type.send); }
       else if (w.why === 'row' && h) say(h, T.type.row);
@@ -8532,10 +8574,9 @@ window.Game.voices = {
         else { const k = C.news.tap, t = st.t - st.holdAt; say('Win', T.type.keep);
           say('Space', t >= k.nag && !(Math.floor((t - k.nag) / k.warn) % 2) ? T.type.lift : T.type.tap); } }
       else if (caps()) say('Caps', caps() === 'on' ? T.type.capsOn : T.type.caps);
-      else if (w.why === 'shift') { const need = In.find(ch).shift && !(w.caps && In.caps); say(need && hot()[1] ? hot()[1] : 'Shift', need ? T.type.shift :
-        T.type.noShift); }
+      else if (pair && (w.why === 'shift' || hint || up)) Art.hold.pair(c, hot(), Art.lone(ch), say);
+      else if (w.why === 'shift' && !In.find(ch).shift) say(up ? Art.hold.now() : 'Shift', T.type.noShift);
       else if (h === 'Space' && (teach() || Hint.state().trail)) say(h, T.type.space);
-      else if (hot()[1] && (teach() || Hint.state().trail)) say(h, (held() ? T.type.then : T.type.hold) + Art.lone(ch));
       else if (h && (w.tried || wrongLang() || Hint.state().trail || (o.first && st.k === 0)))
         say(h, (w.tried || wrongLang() ? T.type.then : T.type.press) + Art.lone(ch)); };
     const wormAt = () => { if (st.phase !== 'play' || locked() || st.w.stuck || !asking() || Ty.way(st) !== 'grave') return null; const K = C.news.worm,
@@ -10278,7 +10319,8 @@ window.Game.voices = {
     'hot' + k
     + (hot === k), 872, 122 + i * 106, 210, 98, 'nav', (d) => { U.text(d, T[t], 105, 31, 25, '#ffe9a0'); const on = hot === k ? 'hot' : 'on'; U.key(d, 14, 39,
       86, 50, 'Ctrl', null, on);
-    U.text(d, '+', 114, 74, 28, '#ffe9a0'); U.key(d, 130, 39, 62, 50, k.slice(-1), null, on); })); };
+    U.text(d, '+', 114, 74, 28, '#ffe9a0'); U.key(d, 130, 39, 62, 50, k.slice(-1), null, on); }));
+    if (hot && Game.input.keys.has('ControlLeft')) Art.hold.ctrl(c, 929, 186 + HOT.findIndex(([k]) => k === hot) * 106, 86, 50); };
   const lack = (c, st) => { if (st.lack && st.t - st.lack < 1.6) Game.duo.cap(c, 'ControlLeft', 640, 390, st.t); };
 
   // ---- แท่นโคลน ต่อเป็นภาพ: คัดลอกแผ่นที่ปูแล้วไปวางช่องว่างให้ครบลาย  k = สี * 4 + มุม
@@ -10547,6 +10589,8 @@ window.Game.voices = {
   Port.keys = (c, st, on, hot, lang, say) => { const d = Math.max(0, Math.min(0.1, st.t - (st.kbAt || 0))), go = Scene.lite ? 1 : d * 3.4; st.kbAt = st.t;
     st.kb = Math.max(0, Math.min(1, (st.kb || 0) + (on ? go : -go))); if (!st.kb) return;
     Game.typing.keys(c, { hot: on ? hot : [], lang, t: st.t, slide: st.kb }); if (!on || !hot.length || !say || st.kb < 1) return;
+    if (hot[1] === 'Ctrl') { Art.hold.pair(c, hot, hot[0].toUpperCase(), (n, t) => { const [x, y, w] = U.keyBox(n);
+      U.putSign(c, Math.max(n === 'Ctrl' ? 190 : 250, Math.min(1030, x + w / 2)), y - 6, 'up', t, 'key'); }); return; }
     const [x, y, w] = U.keyBox(hot[0] === 'Win' ? 'Space' : hot[0]); U.putSign(c, Math.max(250, Math.min(1030, x + w / 2)), y - 6, 'up', say, 'key'); };
   // กรอบหน้าเว็บ: ที่อยู่อยู่แถบบน เนื้อหาอยู่ข้างใน
   Port.frame = (c, x, y, w, h, url) => { S.paste(c, ['frame', w, h].join(), w + 60, h + 60, (d) => { d.translate(-w / 2, -h / 2);
@@ -11621,10 +11665,12 @@ window.Game.voices = {
   // แผ่นปุ่มลัดสองแผ่น ปุ่มที่ต้องกดตอนนี้เด้งเป็นสีทอง และแผ่นที่คัดลอกไว้ตรงกลาง
   const hotKey = (st) => { const f = st.phase === 'play' && S.lit(st); return f && f.how === 'key' ? f.code[1] : ''; };
   // glow = วาดเฉพาะปุ่มที่กำลังเด้ง ปุ่มที่นิ่งวาดรวมกับฉากหลัง
-  const combo = (c, st, glow) => { const hot = hotKey(st); [['KeyC', T.copy, 411], ['KeyV', T.paste, 871]].filter(([k]) => glow === (hot === k)).forEach(([k,
+  const combo = (c, st, glow) => { const hot = hotKey(st), grip = glow && Game.input.keys.has('ControlLeft');
+    [['KeyC', T.copy, 411], ['KeyV', T.paste, 871]].filter(([k]) => glow === (hot === k)).forEach(([k,
     t, x]) => S.paste(c, 'combo' + k + (hot === k), 270, 170, (d) => { U.card(d, -109, -58, 218, 116, 'nav', 16); U.text(d, t, 0, -22, 27,
       '#ffe9a0'); const on = hot === k ? 'hot' : 'on'; U.key(d, -93, -12, 92, 60, 'Ctrl', null, on); U.text(d, '+', 10, 28, 32, '#ffe9a0');
-    U.key(d, 27, -12, 66, 60, k.slice(-1), null, on); }, x, 520, hot === k ? S.beat(st) : 1, 0, 0)); };
+    U.key(d, 27, -12, 66, 60, k.slice(-1), null, on); }, x, 520, hot === k && !grip ? S.beat(st) : 1, 0, 0));
+    if (grip && hot) Art.hold.ctrl(c, (hot === 'KeyC' ? 411 : 871) - 47, 538, 92, 60); };
   const board = (c, st, fn) => { S.card(c, 'clip3', 542, 462, 206, 116, 'cream', (d) => { P(d, B(70, -12, 66, 26, 9), '#ffcf4a', 4); U.text(d, TS.clip, 103, 38,
     25, RED); }); fn(c); };
   const clipText = (c, st) => board(c, st, () => Bay.fit(c, st.clip, 645, 552, 28, 180, st.old ? Bay.DIM : U.PLUM));
@@ -12176,15 +12222,13 @@ window.Game.voices = {
   }
   Pr.decor = (c) => D.lampRow(c, 3, 10);
 
-  const one = (k, cls) => `<button class="btn way kind${cls}" data-go="yard:${k}"><span data-pic="yard${k}"></span><b>${Y[k]}</b></button>`;
+  const one = (k) => `<button class="btn way kind" data-go="yard:${k}"><span data-pic="yard${k}"></span><b>${Y[k]}</b></button>`;
   // เลือกฝึก  Shift กับประโยคต้องเลือกภาษาต่อ (grp)
-  const pick = (grp) => `<div class="ways yard langs">${['th', 'en'].map((l) => `<button class="btn way kind${l === 'th' ? ' go' :
-    ''}" data-go="yard:${grp}-${l}">
+  const pick = (grp) => `<div class="ways yard langs">${['th', 'en'].map((l) => `<button class="btn way kind" data-go="yard:${grp}-${l}">
     <span data-pic="yard${l}"></span><b>${Y.lang[l]}</b><em>${Y.eg[grp][l]}</em></button>`).join('')}</div>
     <div class="ways yard low1"><button class="btn" data-go="yard">${Y.other}</button></div>`;
   H.yard = (grp) => `${S.bar('home', 'home', T.home)}<div class="hang card goal">${grp ? Y.pick[grp] : Y.which}</div>${grp ? pick(grp) : `
-    <div class="ways yard eight">${Pr.KINDS.map((k, i) => one(k, i ? '' :
-      ' go')).join('')}<button class="btn way kind nav" data-go="mode:${P.two() ? 1 : 2}"><span data-duo></span><b>${P.two() ? T.alone : Y.two}</b></button>
+    <div class="ways yard eight">${Pr.KINDS.map(one).join('')}<button class="btn way kind nav" data-go="mode:${P.two() ? 1 : 2}"><span data-duo></span><b>${P.two() ? T.alone : Y.two}</b></button>
     </div>`}`;
   H.yardDone = (st) => { const s = st.score, w = s.was, fast = s.acc >= C.typing.fastAt || st.yard === 'check';
     return `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card goal">${st.yard === 'check' ? Y.checked : Y.done}</div>
@@ -13727,9 +13771,15 @@ window.Game.voices = {
       d.fillRect(0, h - 46, w, 46);
     c.drawImage(v, 0, 0, w, h); };
   // hands: [ปุ่ม, มือซ้ายไหม, เอียง, เยื้อง x, เยื้อง y]
-  const kb = (hot, tag, steps, hands, more) => ({ w: 936, h: 318, tag, steps, wide: true, pic: (c) => { c.save(); c.translate(-DX, -DY);
-    U.keyboard(c, { hot, lang: 'en', dim: 1 }); c.restore(); (hands || []).forEach(([n, flip, turn = -16, dx = 0, dy = 6]) => { const [x, y] = mid(n);
-      layer(c, 936, 318, (d) => hand(d, x + dx, y + dy, 0.92, { pose: 'point', act: ['index'], tip: 'index', flip, turn })); }); if (more) more(c); } });
+  // hold = ปุ่มที่ต้องกดค้าง: กดอยู่แล้วปุ่มจมใต้นิ้ว เหมือนปุ่มหน้าต่าง (สูงขึ้นเพราะข้อมือยื่นลงมา)
+  const kb = (hot, tag, steps, hands, more, hold) => ({ w: 936, h: hold ? 400 : 318, tag, steps, wide: true, hold, key: hot[1], live: !!(more || hold),
+    pic: (c, i, t) => { const H = Art.hold, on = H.grip(hold); c.save(); c.translate(-DX, -DY);
+    U.keyboard(c, { hot: on ? hot.slice(1) : hot, lang: 'en', dim: 1 }); if (on) H.key(c, on, { turn: 48 });
+    if (hold) { if (!on) H.badge(c, hands[0][0], 1, true); H.badge(c, hot[1], 2, !!on); }
+    if (on) { const [x, y, w] = U.keyBox(on); near = on === 'Shift'; // ปุ่ม A อยู่ติด Shift ซ้าย ป้ายจึงลงข้างล่างและไม่วาดมือที่สอง
+      H.tag(c, near ? x + w + 74 : x + w / 2 + (on === 'ShiftR' ? -30 : 30), near ? y + 70 : y - 34, Game.text.type.keep); } c.restore();
+    (hands || []).slice(on === 'Shift' ? 2 : on ? 1 : 0).forEach(([n, flip, turn = -16, dx = 0, dy = 6]) => { const [x, y] = mid(n);
+      layer(c, 936, 318, (d) => hand(d, x + dx, y + dy, 0.92, { pose: 'point', act: ['index'], tip: 'index', flip, turn })); }); if (more) more(c, i, t); } });
   const over = (n, dx, dy) => { const [x, y] = mid(n); return [x + dx, y + dy]; };
   N.home = kb(['f', 'j'], [318, 48, 'D'], ['key:KeyF', 'key:KeyJ'], [], (c) => layer(c, 936, 318, (d) => ['f', 'j'].forEach((n, i) => hand(d, mid(n)[0], 160,
     1.72,
@@ -13737,11 +13787,19 @@ window.Game.voices = {
   N.enter = kb(['Enter'], [...over('Enter', -96, -92), 'D'], rep('key:Enter', 3), [['Enter']]);
   N.del = kb(['⌫'], [...over('⌫', -236, -24), 'R'], rep('key:Backspace', 3), [['⌫']]);
   N.space = kb(['Space'], [...over('Space', -106, -94), 'D'], rep('key:Space', 3), [['Space', 0, -10, 70]]);
-  N.shift = kb(['Shift', 'a'], [...over('ShiftR', -120, -92), 'D'], rep('shift:KeyA', 3), [['ShiftR', 0, -16, 14], ['a', 1]]);
-  N.caps = kb(['Caps'], [...over('Caps', 70, -24), 'L'], rep('key:CapsLock', 2), [['Caps', 1]]);
+  N.shift = kb(['Shift', 'a'], [...over('ShiftR', -120, -92), 'D'], rep('shift:KeyA', 3), [['ShiftR', 0, -16, 14], ['a', 1]], 0, 'Shift');
+  const capsOn = (i) => { const now = Game.input.caps; return typeof now === 'boolean' ? now : i === 1 || i === 2; };
+  // Caps Lock คืออะไร: จอซ้ายไฟดับได้ตัวเล็ก จอขวาไฟติดได้ตัวใหญ่ จอที่เป็นอยู่ตอนนี้สว่าง
+  N.caps = kb(['Caps'], [...over('Caps', 70, -24), 'L'], ['key:CapsLock', 'char', 'key:CapsLock', 'char'], [['Caps', 1]], (c, i, t) => { const on = capsOn(i);
+    if (on) { const [x, y] = mid('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + 33, y - 12, 6, 0, 7); c.fill(); }
+    T.capsBox.forEach(([say, abc], k) => { const x = 396 + k * 252, now = !!on === !!k, got = (t || '')[1 - k];
+      U.card(c, x, 8, 226, 206, now ? 'go' : 'cream', 16);
+      c.fillStyle = k ? '#2fc45a' : '#8d7d92'; c.beginPath(); c.arc(x + 44, 44, 11, 0, 7); c.fill(); c.strokeStyle = '#5a1f3c'; c.lineWidth = 3; c.stroke();
+      U.text(c, say, x + 66, 55, 32, U.PLUM, 'left'); if (/^[a-z]$/i.test(got || '')) U.text(c, got, x + 113, 176, 108, U.PLUM);
+      else U.text(c, [...abc].join(' '), x + 113, 158, 64, U.PLUM); }); });
   N.lang = { w: 936, h: 318, steps: ['lang'] }; // ทั้งใบอยู่ js/news-lang.js
   [['copy', 'c'], ['paste', 'v'], ['undo', 'z']].forEach(([k, n]) => { const dx = { c: 34, v: 34, z: 26 }[n]; N[k] = kb(['Ctrl', n], [60, 131, 'D'],
-    rep('ctrl:Key' + n.toUpperCase(), 2), [['Ctrl', 1, 4, -8], [n, 0, -16, dx - 34]]); });
+    rep('ctrl:Key' + n.toUpperCase(), 2), [['Ctrl', 1, 4, -8], [n, 0, -16, dx - 34]], 0, 'Ctrl'); });
   const num = (hot, act, tag, steps, off) => ({ w: 840, h: 316, tag, steps, pic: (c) => { c.save(); c.translate(-112, 66); c.scale(0.6, 0.6);
     U.keyboard(c, { hot: [], lang: 'en', dim: 1, y: 30 }); c.restore(); c.save(); c.translate(566, 6); c.scale(0.7, 0.7);
       U.numpad(c, { x: 16, y: 46, hot, off });
@@ -13905,7 +13963,7 @@ window.Game.voices = {
     const warn = t >= K.nag && !(Math.floor((t - K.nag) / K.warn) % 2);
     return { f: warn ? 'warn' : beat ? 'down' : 'up', pulse: beat, lift: !lite && t < K.beat / 3 ? 10 : 0 }; };
   const press = (c, s) => { const v = frame(s), A = Art.hold; c.save(); c.translate(-DX, -DY);
-    const [fx, fy] = U.keyBox('f'); A.win(c, { turn: -48, pulse: v.pulse, lift: v.lift }); A.tap(c, v.f, T.type);
+    const [fx, fy] = U.keyBox('f'); A.win(c, { turn: 48, pulse: v.pulse, lift: v.lift }); A.tap(c, v.f, T.type);
     const [wx, wy, ww] = U.keyBox('Win'); A.tag(c, wx + ww / 2 + 56, wy - 36, T.type.keep); c.restore(); badge(c, fx - DX + 4, fy - DY + 2, 3, false); };
   const q = (n) => document.querySelector('#ui ' + n);
   const box = (s) => { const b = q('.pz'); if (!b) return; b.replaceChildren(pic(s));
@@ -13992,7 +14050,7 @@ window.Game.voices = {
 
   const SAME = { rename1: ['right'], del1: ['right'], mark1: ['hold'], shift: [] }; // ใบนี้สอนอีกเรื่องไปด้วยแล้ว
   N.open = (k, view) => { const a = document.activeElement; now = { k, i: 0, t: '', view, end: 0, idle: 0, a: null, d: null, box: a &&
-    /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null };
+    /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null, lit: In.caps === true };
     if (k === 'lang') L.open(now); if (now.box) a.blur(); N.last = k; };
   S.html.news = () => { if (now.k === 'lang') return L.html(now); const { k, i, view } = now, p = P[k], [h, tag, say] = W[k], [x, y, d] = p.tag || [], two = Duo.two();
     return `<div class="dim"></div><div class="card nw${p.wide ? ' wide' : ''}${p.on ? ' on' : ''}" data-k="${k}"><span class="new">${W.badge}</span>${two &&
@@ -14015,8 +14073,9 @@ window.Game.voices = {
       s[0] === 'touch' ? ';border-radius:50%' : ''}`;
     if (!hot.hidden && p.pull) { const [dx, dy] = p.pull(now.pull); hot.style.transform = `translate(${dx}px,${dy}px)`;
       hot.classList.toggle('held', !!now.pull); }
-    const tag = z.querySelector('b'); if (tag) tag.hidden = !!p.live && now.i > 0 || !!now.pull;
-    if (Array.isArray(say) && say[now.i]) q('.do p').textContent = say[now.i]; if (!s) q('.do small').textContent = W.well;
+    const tag = z.querySelector('b'); if (tag) tag.hidden = p.hold ? !!Art.hold.grip(p.hold) : (!!p.live && now.i > 0) || !!now.pull;
+    if (Array.isArray(say) && say[now.i]) q('.do p').textContent = say[now.i];
+    if (p.hold) q('.do p').textContent = Art.hold.grip(p.hold) && s ? W.heldTo(p.key.toUpperCase()) : say; if (!s) q('.do small').textContent = W.well;
     q('.lights').querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < now.i)); const b = q('.nskip');
       b.hidden = !now.view && now.idle < C.skip; };
   const Art = window.Art, origin = () => [150 + (980 - P[now.k].w) / 2, 96 + 88];
@@ -14033,7 +14092,8 @@ window.Game.voices = {
       e.code === 'NumpadEnter');
       if (how === 'key' ? same : how === 'shift' ? same && e.shift : how === 'ctrl' ? same &&
         e.mod : k === 'pad' ? /^Numpad[456]$/.test(e.code) : k === 'char' ? [...e.key].length === 1
-        && !e.mod : false) { if (k === 'char') now.t = [...now.t, e.key].join('').slice(0, 8); if (now.k === 'caps' && now.i === 1 && In.caps) return; hit(); }
+        && !e.mod : false) { if (k === 'char') now.t = [...now.t, e.key].join('').slice(0, 8); 
+        if (now.k === 'caps' && code && (now.lit || (now.i === 2 && In.caps))) { now.lit = false; N.paint(); return; } hit(); }
       else if (!/^(Shift|Control|Meta|Alt|Backquote|CapsLock|Escape)/.test(e.code)) shy(); return; }
     if (/^key|^shift|^ctrl|^char$|^pad$/.test(k)) return;
     if (k === 'touch') { if (kind === 'move' && inside(s, e)) hit(); else if (kind === 'down') shy(); return; }
@@ -14055,6 +14115,7 @@ window.Game.voices = {
       else { now.pull = null; if (k === 'drag') N.paint(); shy(k === 'drag'); } } };
   // คืน true = จบการ์ดนี้ กลับไปเล่น
   N.tick = (dt) => { if (!now) return false; if (now.k === 'lang') return L.tick(now, dt);
+    const g = Art.hold.grip(P[now.k].hold); if (g !== (now.g || '')) { now.g = g; now.redo = true; }
     if (now.redo) { now.redo = false; N.paint(); } if (now.end) { now.end -= dt; return now.end <= 0; } const was = now.idle; now.idle += dt;
     if (was < C.skip && now.idle >= C.skip) N.paint();
     return false; };

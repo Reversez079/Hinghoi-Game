@@ -42,7 +42,7 @@
 
   const SAME = { rename1: ['right'], del1: ['right'], mark1: ['hold'], shift: [] }; // ใบนี้สอนอีกเรื่องไปด้วยแล้ว
   N.open = (k, view) => { const a = document.activeElement; now = { k, i: 0, t: '', view, end: 0, idle: 0, a: null, d: null, box: a &&
-    /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null };
+    /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null, lit: In.caps === true };
     if (k === 'lang') L.open(now); if (now.box) a.blur(); N.last = k; };
   S.html.news = () => { if (now.k === 'lang') return L.html(now); const { k, i, view } = now, p = P[k], [h, tag, say] = W[k], [x, y, d] = p.tag || [], two = Duo.two();
     return `<div class="dim"></div><div class="card nw${p.wide ? ' wide' : ''}${p.on ? ' on' : ''}" data-k="${k}"><span class="new">${W.badge}</span>${two &&
@@ -65,8 +65,9 @@
       s[0] === 'touch' ? ';border-radius:50%' : ''}`;
     if (!hot.hidden && p.pull) { const [dx, dy] = p.pull(now.pull); hot.style.transform = `translate(${dx}px,${dy}px)`;
       hot.classList.toggle('held', !!now.pull); }
-    const tag = z.querySelector('b'); if (tag) tag.hidden = !!p.live && now.i > 0 || !!now.pull;
-    if (Array.isArray(say) && say[now.i]) q('.do p').textContent = say[now.i]; if (!s) q('.do small').textContent = W.well;
+    const tag = z.querySelector('b'); if (tag) tag.hidden = p.hold ? !!Art.hold.grip(p.hold) : (!!p.live && now.i > 0) || !!now.pull;
+    if (Array.isArray(say) && say[now.i]) q('.do p').textContent = say[now.i];
+    if (p.hold) q('.do p').textContent = Art.hold.grip(p.hold) && s ? W.heldTo(p.key.toUpperCase()) : say; if (!s) q('.do small').textContent = W.well;
     q('.lights').querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < now.i)); const b = q('.nskip');
       b.hidden = !now.view && now.idle < C.skip; };
   const Art = window.Art, origin = () => [150 + (980 - P[now.k].w) / 2, 96 + 88];
@@ -83,7 +84,8 @@
       e.code === 'NumpadEnter');
       if (how === 'key' ? same : how === 'shift' ? same && e.shift : how === 'ctrl' ? same &&
         e.mod : k === 'pad' ? /^Numpad[456]$/.test(e.code) : k === 'char' ? [...e.key].length === 1
-        && !e.mod : false) { if (k === 'char') now.t = [...now.t, e.key].join('').slice(0, 8); if (now.k === 'caps' && now.i === 1 && In.caps) return; hit(); }
+        && !e.mod : false) { if (k === 'char') now.t = [...now.t, e.key].join('').slice(0, 8); 
+        if (now.k === 'caps' && code && (now.lit || (now.i === 2 && In.caps))) { now.lit = false; N.paint(); return; } hit(); }
       else if (!/^(Shift|Control|Meta|Alt|Backquote|CapsLock|Escape)/.test(e.code)) shy(); return; }
     if (/^key|^shift|^ctrl|^char$|^pad$/.test(k)) return;
     if (k === 'touch') { if (kind === 'move' && inside(s, e)) hit(); else if (kind === 'down') shy(); return; }
@@ -105,6 +107,7 @@
       else { now.pull = null; if (k === 'drag') N.paint(); shy(k === 'drag'); } } };
   // คืน true = จบการ์ดนี้ กลับไปเล่น
   N.tick = (dt) => { if (!now) return false; if (now.k === 'lang') return L.tick(now, dt);
+    const g = Art.hold.grip(P[now.k].hold); if (g !== (now.g || '')) { now.g = g; now.redo = true; }
     if (now.redo) { now.redo = false; N.paint(); } if (now.end) { now.end -= dt; return now.end <= 0; } const was = now.idle; now.idle += dt;
     if (was < C.skip && now.idle >= C.skip) N.paint();
     return false; };

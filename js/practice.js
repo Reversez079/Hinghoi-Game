@@ -48,15 +48,13 @@
   }
   Pr.decor = (c) => D.lampRow(c, 3, 10);
 
-  const one = (k, cls) => `<button class="btn way kind${cls}" data-go="yard:${k}"><span data-pic="yard${k}"></span><b>${Y[k]}</b></button>`;
+  const one = (k) => `<button class="btn way kind" data-go="yard:${k}"><span data-pic="yard${k}"></span><b>${Y[k]}</b></button>`;
   // เลือกฝึก  Shift กับประโยคต้องเลือกภาษาต่อ (grp)
-  const pick = (grp) => `<div class="ways yard langs">${['th', 'en'].map((l) => `<button class="btn way kind${l === 'th' ? ' go' :
-    ''}" data-go="yard:${grp}-${l}">
+  const pick = (grp) => `<div class="ways yard langs">${['th', 'en'].map((l) => `<button class="btn way kind" data-go="yard:${grp}-${l}">
     <span data-pic="yard${l}"></span><b>${Y.lang[l]}</b><em>${Y.eg[grp][l]}</em></button>`).join('')}</div>
     <div class="ways yard low1"><button class="btn" data-go="yard">${Y.other}</button></div>`;
   H.yard = (grp) => `${S.bar('home', 'home', T.home)}<div class="hang card goal">${grp ? Y.pick[grp] : Y.which}</div>${grp ? pick(grp) : `
-    <div class="ways yard eight">${Pr.KINDS.map((k, i) => one(k, i ? '' :
-      ' go')).join('')}<button class="btn way kind nav" data-go="mode:${P.two() ? 1 : 2}"><span data-duo></span><b>${P.two() ? T.alone : Y.two}</b></button>
+    <div class="ways yard eight">${Pr.KINDS.map(one).join('')}<button class="btn way kind nav" data-go="mode:${P.two() ? 1 : 2}"><span data-duo></span><b>${P.two() ? T.alone : Y.two}</b></button>
     </div>`}`;
   H.yardDone = (st) => { const s = st.score, w = s.was, fast = s.acc >= C.typing.fastAt || st.yard === 'check';
     return `${S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card goal">${st.yard === 'check' ? Y.checked : Y.done}</div>

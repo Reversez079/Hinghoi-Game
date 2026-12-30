@@ -39,9 +39,15 @@
       d.fillRect(0, h - 46, w, 46);
     c.drawImage(v, 0, 0, w, h); };
   // hands: [ปุ่ม, มือซ้ายไหม, เอียง, เยื้อง x, เยื้อง y]
-  const kb = (hot, tag, steps, hands, more) => ({ w: 936, h: 318, tag, steps, wide: true, pic: (c) => { c.save(); c.translate(-DX, -DY);
-    U.keyboard(c, { hot, lang: 'en', dim: 1 }); c.restore(); (hands || []).forEach(([n, flip, turn = -16, dx = 0, dy = 6]) => { const [x, y] = mid(n);
-      layer(c, 936, 318, (d) => hand(d, x + dx, y + dy, 0.92, { pose: 'point', act: ['index'], tip: 'index', flip, turn })); }); if (more) more(c); } });
+  // hold = ปุ่มที่ต้องกดค้าง: กดอยู่แล้วปุ่มจมใต้นิ้ว เหมือนปุ่มหน้าต่าง (สูงขึ้นเพราะข้อมือยื่นลงมา)
+  const kb = (hot, tag, steps, hands, more, hold) => ({ w: 936, h: hold ? 400 : 318, tag, steps, wide: true, hold, key: hot[1], live: !!(more || hold),
+    pic: (c, i, t) => { const H = Art.hold, on = H.grip(hold); c.save(); c.translate(-DX, -DY);
+    U.keyboard(c, { hot: on ? hot.slice(1) : hot, lang: 'en', dim: 1 }); if (on) H.key(c, on, { turn: 48 });
+    if (hold) { if (!on) H.badge(c, hands[0][0], 1, true); H.badge(c, hot[1], 2, !!on); }
+    if (on) { const [x, y, w] = U.keyBox(on); near = on === 'Shift'; // ปุ่ม A อยู่ติด Shift ซ้าย ป้ายจึงลงข้างล่างและไม่วาดมือที่สอง
+      H.tag(c, near ? x + w + 74 : x + w / 2 + (on === 'ShiftR' ? -30 : 30), near ? y + 70 : y - 34, Game.text.type.keep); } c.restore();
+    (hands || []).slice(on === 'Shift' ? 2 : on ? 1 : 0).forEach(([n, flip, turn = -16, dx = 0, dy = 6]) => { const [x, y] = mid(n);
+      layer(c, 936, 318, (d) => hand(d, x + dx, y + dy, 0.92, { pose: 'point', act: ['index'], tip: 'index', flip, turn })); }); if (more) more(c, i, t); } });
   const over = (n, dx, dy) => { const [x, y] = mid(n); return [x + dx, y + dy]; };
   N.home = kb(['f', 'j'], [318, 48, 'D'], ['key:KeyF', 'key:KeyJ'], [], (c) => layer(c, 936, 318, (d) => ['f', 'j'].forEach((n, i) => hand(d, mid(n)[0], 160,
     1.72,
@@ -49,11 +55,19 @@
   N.enter = kb(['Enter'], [...over('Enter', -96, -92), 'D'], rep('key:Enter', 3), [['Enter']]);
   N.del = kb(['⌫'], [...over('⌫', -236, -24), 'R'], rep('key:Backspace', 3), [['⌫']]);
   N.space = kb(['Space'], [...over('Space', -106, -94), 'D'], rep('key:Space', 3), [['Space', 0, -10, 70]]);
-  N.shift = kb(['Shift', 'a'], [...over('ShiftR', -120, -92), 'D'], rep('shift:KeyA', 3), [['ShiftR', 0, -16, 14], ['a', 1]]);
-  N.caps = kb(['Caps'], [...over('Caps', 70, -24), 'L'], rep('key:CapsLock', 2), [['Caps', 1]]);
+  N.shift = kb(['Shift', 'a'], [...over('ShiftR', -120, -92), 'D'], rep('shift:KeyA', 3), [['ShiftR', 0, -16, 14], ['a', 1]], 0, 'Shift');
+  const capsOn = (i) => { const now = Game.input.caps; return typeof now === 'boolean' ? now : i === 1 || i === 2; };
+  // Caps Lock คืออะไร: จอซ้ายไฟดับได้ตัวเล็ก จอขวาไฟติดได้ตัวใหญ่ จอที่เป็นอยู่ตอนนี้สว่าง
+  N.caps = kb(['Caps'], [...over('Caps', 70, -24), 'L'], ['key:CapsLock', 'char', 'key:CapsLock', 'char'], [['Caps', 1]], (c, i, t) => { const on = capsOn(i);
+    if (on) { const [x, y] = mid('Caps'); c.fillStyle = '#3fdc6a'; c.beginPath(); c.arc(x + 33, y - 12, 6, 0, 7); c.fill(); }
+    T.capsBox.forEach(([say, abc], k) => { const x = 396 + k * 252, now = !!on === !!k, got = (t || '')[1 - k];
+      U.card(c, x, 8, 226, 206, now ? 'go' : 'cream', 16);
+      c.fillStyle = k ? '#2fc45a' : '#8d7d92'; c.beginPath(); c.arc(x + 44, 44, 11, 0, 7); c.fill(); c.strokeStyle = '#5a1f3c'; c.lineWidth = 3; c.stroke();
+      U.text(c, say, x + 66, 55, 32, U.PLUM, 'left'); if (/^[a-z]$/i.test(got || '')) U.text(c, got, x + 113, 176, 108, U.PLUM);
+      else U.text(c, [...abc].join(' '), x + 113, 158, 64, U.PLUM); }); });
   N.lang = { w: 936, h: 318, steps: ['lang'] }; // ทั้งใบอยู่ js/news-lang.js
   [['copy', 'c'], ['paste', 'v'], ['undo', 'z']].forEach(([k, n]) => { const dx = { c: 34, v: 34, z: 26 }[n]; N[k] = kb(['Ctrl', n], [60, 131, 'D'],
-    rep('ctrl:Key' + n.toUpperCase(), 2), [['Ctrl', 1, 4, -8], [n, 0, -16, dx - 34]]); });
+    rep('ctrl:Key' + n.toUpperCase(), 2), [['Ctrl', 1, 4, -8], [n, 0, -16, dx - 34]], 0, 'Ctrl'); });
   const num = (hot, act, tag, steps, off) => ({ w: 840, h: 316, tag, steps, pic: (c) => { c.save(); c.translate(-112, 66); c.scale(0.6, 0.6);
     U.keyboard(c, { hot: [], lang: 'en', dim: 1, y: 30 }); c.restore(); c.save(); c.translate(566, 6); c.scale(0.7, 0.7);
       U.numpad(c, { x: 16, y: 46, hot, off });

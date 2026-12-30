@@ -2,6 +2,7 @@
 .dim { position: absolute; inset: 0; background: rgba(20, 8, 48, .55); }
 .nw { position: absolute; left: 150px; top: 96px; width: 980px; height: 520px; }
 .nw h2 { margin: 0; font-size: 50px; line-height: 84px; text-align: center; }
+.nw[data-k='caps'] h2 { font-size: 42px; }
 .nw .new { position: absolute; left: 28px; top: 22px; padding: 2px 18px; font-size: 26px; line-height: 40px; color: #fff; border-radius: 14px; background: #d9493d; }
 .nw .whom { position: absolute; right: 28px; top: 22px; padding: 2px 18px; font-size: 26px; line-height: 40px; border-radius: 14px; background: #ffd86a; }
 .nw .whom.k { background: #9adcf4; }
