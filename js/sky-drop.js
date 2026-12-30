@@ -1,6 +1,7 @@
 // กติกาหอดูดาวที่ลากไปวาง: skydrop ใช้ในดาว 1 (ผ่าที่อยู่เว็บ) และดาว 3 (นามสกุลไฟล์)  ช่องของกติกาดูหัวไฟล์ js/store.js
 // เป้า: { x, y, w, h, bin ช่องที่ถูก, skin, ... }  kit: { bins [{ x, y, w, h, k }], extra ของหลอกที่ลากได้แต่วางไม่ได้, gate คนแป้นเปิดช่องก่อน (สองคน),
-//   type คำที่ต้องพิมพ์ต่อเมื่อลากครบ (ช่องที่ type.bin), goal, word }  why(st, ของ, ช่อง) = ป้ายบอกเหตุผลเมื่อวางผิด
+//   type คำที่ต้องพิมพ์ต่อเมื่อลากครบ (ช่องที่ type.bin),
+//   build ต่อที่อยู่ไฟล์ (ดาว 6 ช่องว่างแบบเดียวกับ type แต่ไม่พิมพ์), goal, word }  why(st, ของ, ช่อง) = ป้ายบอกเหตุผลเมื่อวางผิด
 (function () {
   const Game = window.Game, Art = window.Art, S = Game.store, Port = S.port, T = Game.text.sky, C = Game.config, D = Art.paperProps, V = Art.view,
     U = Art.board, Hint = Game.hint, Scene = Game.scene, R = Game.rounds, Ty = Game.typing, P = V.piece, B = V.box2, LR = Game.duo.kit.LR,
@@ -10,7 +11,8 @@
   const split = (t) => t.split('|'), flat = (t) => t.replace('|', '');
 
   // ---- ชิ้นของที่อยู่เว็บ และป้ายสองบรรทัด
-  const COL = { lock: '#e4dcff', name: '#ffe0a0', end: '#c8f0c0', page: '#c8e4ff' };
+  const COL = { lock: '#e4dcff', name: '#ffe0a0', end: '#c8f0c0', page: '#c8e4ff', drive: '#e4dcff', users: '#c8f0c0', me: '#ffe0a0', fold: '#ffd0b0',
+    file: '#c8e4ff' };
   const lat = (c, t, x, y, px, w, col) => { c.font = `700 ${px}px ${LAT}`; const k = Math.min(1, w / c.measureText(t).width); c.save(); c.translate(x, y);
     c.scale(k, 1);
     c.textAlign = 'center'; c.fillStyle = col || U.PLUM; c.fillText(t, 0, 0); c.restore(); };
@@ -33,6 +35,11 @@
   const line = (list, y, gap) => { const w = list.map((p) => p.w), all = w.reduce((a, b) => a + b, 0) + gap * (list.length - 1); let x = 640 - all / 2;
     list.forEach((p, i) => { p.x = x + w[i] / 2; p.y = y; x += w[i] + gap; }); return list; };
   const piece = (k, t) => ({ s: 90, need: t, k, t, bin: k, w: wide(t, 38) + 34, h: 72, skin: 'chip' });
+  S.sky = { chip, lat, words, wide, file, line, piece }; // ดาว 5 6 8 ใช้ต่อ
+  // ของนิ่งวาดรวมกับฉากหลังตอนเล่น (เครื่องช้า) moving = กำลังขยับ วาดทุกเฟรม  จบข้อแล้วย้ายออกจากฉากหลัง (loose) ฉากหลังจึงไม่ต้องวาดใหม่ตอนเลื่อนขึ้น
+  // ตอนทำข้อสำเร็จต้องตั้ง st.live = true เพราะ sig ไม่ถูกถามหลังจบข้อ
+  S.sky.calm = (sig, paint, over, moving) => { const go = (st) => st.phase !== 'play' || (!Scene.lite && moving(st)); return { loose: true,
+    sig: (st) => [go(st), ...sig(st)], still: (c, st) => { if (!go(st)) paint(c, st); }, draw: (c, st) => { if (go(st)) paint(c, st); over(c, st); } }; };
   S.sky1 = (n, rnd, st) => { const name = site(st, n), e = T.ends[end(st, n)], page = T.pages[(st.set + n) % 4];
     if (n < 2) { const list = line([...(n ? [piece('lock', HTTPS)] : []), piece('name', name), piece('end', e[0]), piece('page', page[0])], 184, 10),
       keys = R.shuffle(list.map((p) => p.k), rnd), xs = row(keys.length, n ? 220 : 260);
@@ -107,7 +114,7 @@
       b = k.bins[i]; if (!b || !e) return null;
       const top = b.y - b.h / 2 - 4; if (gated(st) && st.open !== i) { S.note(st, b.x, top, T.shut); b.no = st.t; Hint.busy(); return null; }
       const dud = !st.targets.includes(t) && !(t.fit && t.bin === b.k); if (t.bin !== b.k || dud) { b.no = t.no = st.t;
-        S.note(st, b.x, top, t.bin !== b.k ? why(st, t, b) : t.skin === 'file' ? T.is(t.ext, T.kinds[t.ext]) : T.is(t.t,
+        S.note(st, b.x, top, t.bin !== b.k ? why(st, t, b) : t.skin === 'file' ? T.is(t.ext, T.kinds[t.ext]) : t.why || T.is(t.t,
           t.k === 'end' ? T.ends.find((q) => q[0] === t.t)[1]
           : 'หน้า' + T.pages.find((q) => q[0] === t.t)[1])); return 'miss'; }
       if (k.open) { st.load = { t, b: i, at: st.t }; Hint.hit(); return null; }
@@ -132,14 +139,15 @@
   const slot = (c, st, b, i, draw) => { const on = gated(st) && st.open === i && st.phase === 'play'; draw(b.x + S.wag(st, b.no), b.y);
     if (on) S.ring(c, b.x, b.y, b.w + 14, b.h + 14); };
   const lit = (st, t) => !st.held && st.phase === 'play' && st.targets[st.next] === t && !last(st);
-  const urls = (c, st) => { const k = st.kit, all = st.phase !== 'play';
-    if (k.type) S.card(c, 'ask' + k.ask.join(), 330, 104, 620, 108, 'cream', (d) => k.ask.forEach((t, i) => U.text(d, t, 310, 44 + i * 42, 32)));
+  const urls = (c, st) => { const k = st.kit, all = st.phase !== 'play', gap = k.type || k.build;
+    if (gap) S.card(c, 'ask' + k.ask.join(), 330, 104, 620, 108, 'cream', (d) => k.ask.forEach((t, i) => U.text(d, t, 310, 44 + i * 42, 32)));
     if (k.legend) T.ends.forEach(([t, g], i) => S.card(c, 'leg' + t, 214 + i * 290, 108, 272, 92, 'nav', (d) => { lat(d, t, 136, 42, 36, 200, '#ffe9a0');
       U.text(d, g, 136, 78, 27, '#fff'); }));
-    if (!k.type && !k.legend) S.card(c, 'url' + st.n, 640 - 424, 130, 848, 108, 'cream');
+    if (!gap && !k.legend) S.card(c, 'url' + st.n, 640 - 424, 130, 848, 108, 'cream');
     k.bins.forEach((b, i) => slot(c, st, b, i, (x, y) => { const got = st.shown[b.k];
-      if (k.type) { S.card(c, 'gap' + b.k, x - b.w / 2, y - b.h / 2, b.w, b.h, 'cream'); if (got) { chip(c, got.t, b.k, x, y, b.w - 14, 68); return; }
-        if (b.k !== 'name') { U.text(c, T.part[b.k].split('|').pop(), x, y + 10, 25, 'rgba(107,47,60,.55)'); return; }
+      if (gap) { if (k.build && i) lat(c, '\\', x - b.w / 2 - 13, y + 14, 38, 30, '#ffe9a0');
+        S.card(c, 'gap' + b.k, x - b.w / 2, y - b.h / 2, b.w, b.h, 'cream'); if (got) { chip(c, got.t, b.k, x, y, b.w - 14, 68); return; }
+        if (b.k !== 'name' || k.build) { U.text(c, T.part[b.k].split('|').pop(), x, y + 10, 25, 'rgba(107,47,60,.55)'); return; }
         const on = typing(st); if (!on) { U.text(c, T.slot, x, y + 10, 27, 'rgba(107,47,60,.55)'); return; } c.font = `700 38px ${LAT}`; c.textAlign = 'left';
         const w = c.measureText(k.type).width, a = k.type.slice(0, st.w.i), q = x - w / 2; c.fillStyle = 'rgba(107,47,60,.28)';
           c.fillText(k.type, q, y + 13); c.fillStyle = U.PLUM;
@@ -152,7 +160,7 @@
       else { chip(c, t.t, t.k, x, t.y, t.w, 64); }
       if (lit(st, t)) S.ring(c, t.x, t.y, t.w + 12, t.h + 8, '#ffb03a'); });
     if (k.bins.length === 4 && !k.type && st.shown.lock) S.say(c, T.lock, 640, 592, 27);
-    if (k.type && all) S.say(c, T.go, 640, 440, 40); const h = st.held; if (h) { if (h.skin === 'web') web(c, h, st.hand.x, st.hand.y);
+    if (gap && all) S.say(c, k.build ? T.path.go : T.go, 640, 440, 40); const h = st.held; if (h) { if (h.skin === 'web') web(c, h, st.hand.x, st.hand.y);
       else chip(c, h.t, h.k, st.hand.x, st.hand.y, h.w, 64); } };
   const TINT = { pic: ['#ff936a', '#cf4038'], song: ['#a898f4', '#6a48c0'], doc: ['#7cc8ff', '#2f78b8'] };
   const files = (c, st) => { const k = st.kit, h = st.held; k.bins.forEach((b) => { S.paste(c, 'app' + b.k, 300, 210, (d) => { d.translate(0, 82);

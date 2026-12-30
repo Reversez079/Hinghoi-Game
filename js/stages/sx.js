@@ -1,4 +1,4 @@
-// หอดูดาว (sx) ดาว 1-3: ผ่าที่อยู่เว็บ ปุ่มลัดมือไว นามสกุลไฟล์  หน้าเลือกดาวอยู่ js/sky.js กติกาอยู่ js/sky-drop.js js/sky-keys.js
+// หอดูดาว (sx) ดาว 1 2 3 5 6 8  หน้าเลือกดาวอยู่ js/sky.js กติกาอยู่ js/sky-*.js
 (function () {
   const Game = window.Game, Art = window.Art, D = Art.paperProps, S = Game.store;
   const icon = (c, on) => { if (!on) c.globalAlpha *= 0.45; c.translate(0, 2); c.scale(0.62, 0.62); D.topicStar(2)(c); };
@@ -10,6 +10,9 @@
   Object.assign(Game.stage.all.sx.zones, {
     z1: zone({ layout: S.sky1, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) }),
     z2: zone({ layout: S.sky2, cast: cast([120, 1.1, 130], [1150, 1.1, 88]) }),
-    z3: zone({ layout: S.sky3, cast: cast([132, 1.1, 140], [1156, 1.1, 92]) })
+    z3: zone({ layout: S.sky3, cast: cast([132, 1.1, 140], [1156, 1.1, 92]) }),
+    z5: zone({ layout: S.sky5, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) }),
+    z6: zone({ layout: S.sky6, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) }),
+    z8: zone({ layout: S.sky8, cast: cast([132, 1.1, 130], [1156, 1.1, 88]) })
   });
 })();

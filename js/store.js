@@ -105,7 +105,7 @@
     : f.path ? [{ do: 'drag', x: f.path[0][0], y: f.path[0][1], to: f.path.slice(1) }] : [{ do: f.how === 'double' ? 'dblclick' : 'click', x: f.x, y: f.y }]);
   A.store = {
     how: (t, st) => { look(st); return st.held ? 'hold' : !st.at || st.at.how === 'key' ? '' : st.at.how || 'left'; },
-    begin: (st) => { st.at = st.held = st.memo = st.tapped = null; st.kb = 0; st.ask = ''; if (rule(st).begin) rule(st).begin(st); look(st); },
+    begin: (st) => { st.at = st.held = st.memo = st.tapped = null; st.loose = !!rule(st).loose; st.kb = 0; st.ask = ''; if (rule(st).begin) rule(st).begin(st); look(st); },
     down: (e, st) => (left(e) ? rule(st).down(st, e) : null),
     move: (e, st) => (rule(st).move ? rule(st).move(st, e) : null), up: (e, st) => (rule(st).up ? rule(st).up(st, e) : null),
     key: (e, st) => { Hint.touch(); return rule(st).key ? rule(st).key(st, e) : null; },
