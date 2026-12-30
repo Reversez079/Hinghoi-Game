@@ -11,6 +11,7 @@
 //   config.zones[โซน].teach = [ข้อที่สอน] ข้ออื่นและรอบเล่นซ้ำเป็น "ลองเอง" ติดเกิน config.desk จึงมีปุ่มขอคำใบ้  ไม่มี teach = แบบเดิม
 //   quiet = ไม่มีคำใบ้เอง ติดเกิน config.sign.clue วินาทีขึ้นปุ่มขอคำใบ้ กดแล้วชี้ขั้นต่อไปขั้นเดียว
 //     งานใน quiet ใช้ step() ทำไปกี่ขั้น และ met() ครบหรือยัง แทน ok
+//   keys() ของงาน = ขั้นนี้เป็นตาคนแป้น  key(st, e) ของโซน = รับปุ่มเอง คืน true เมื่อใช้ปุ่มนั้นแล้ว
 //   pair(st) = งานของสองคนเอง (ไม่ใช้ป้าย Space)  tick(st, dt) เรียกทุกเฟรม  end = ชื่นชมผลงานกี่วินาที  turn = สลับที่ก่อนเริ่ม
 //   tasks ได้ { way, key, at } เป็นตัวสุดท้าย (แบบไหน และเล่นค้างไว้ที่ข้อไหน)
 //     begin() จัดจอก่อนเริ่มข้อนี้, to() id ของที่ต้องลากไปหา หรือ 'end' = สุดบรรทัด วาดเส้นประนำทาง }
@@ -105,7 +106,8 @@
     tasks.slice(0, st.n).forEach((t) => { t.done = true; }); Hint.reset(); Desk.open(desk); Desk.on = act;
     const begin = () => { if (task().begin) task().begin(); }; begin();
     // ปุ่มที่คลิกค้างไว้ต้องไม่ทำงานเมื่อกด Space
-    st.event = (kind, e) => { if (kind !== 'key' || e.code !== 'Space' || e.repeat || !shut() || !Desk.full()) return; const a = document.activeElement;
+    st.event = (kind, e) => { if (def.key && kind === 'key' && st.phase === 'play' && Desk.full() && def.key(st, e)) return;
+      if (kind !== 'key' || e.code !== 'Space' || e.repeat || !shut() || !Desk.full()) return; const a = document.activeElement;
       if (a && a.blur) a.blur(); st.opened = st.fresh = true; Hint.reset(); };
     st.update = (dt) => {
       st.t += dt; const fin = st.phase === 'end' || st.phase === 'over'; st.mood = fin ? 'happy' : 'normal';
@@ -157,7 +159,8 @@
       if (part) spell(say, ...part); const tip = (st.phase === 'play' && !hide && t.note && t.note()) || '', scr = ui.querySelector('.scr');
         let e = scr.querySelector('.dtip');
       if (tip && !e) { e = document.createElement('div'); e.className = 'card dtip'; scr.append(e); } if (e) { e.hidden = !tip; e.textContent = tip; }
-      if (!role.hidden) { role.classList.toggle('keys', hide); role.innerHTML = `<b>${hide ? T.duo.who(duo.who().keys, T.keys) : T.duo.who(duo.who().mouse,
+      if (!role.hidden) { const kb = hide || !!(t.keys && t.keys()); role.classList.toggle('keys', kb);
+        role.innerHTML = `<b>${kb ? T.duo.who(duo.who().keys, T.keys) : T.duo.who(duo.who().mouse,
         T.mouse)}</b>${hide ? `<span class="open"><kbd>Space</kbd>${T.duo.sign}</span>` : ''}`; }
       pic.innerHTML = Art.stepPic(t.pic);
       pic.setAttribute('aria-label', typeof t.pic === 'string' ? T.desk.name[t.pic] || T.desk.start : '');

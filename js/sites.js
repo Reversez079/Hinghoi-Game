@@ -77,7 +77,8 @@
     return [['ขนมรูป' + w, `cake.test/${k}`, 'วิธีทำขนม'], [Web.name(k), Web.url(k), Web.sites[k].d], ['ตุ๊กตา' + w, `toy.test/${k}`, 'ร้านขายของเล่น']]
       .filter(([, u]) => u !== 'cake.test/cake'); };
   // หน้าเว็บของที่อยู่ { title, body, pics, links [[ชื่อ, ที่อยู่]] } ไม่มีเว็บนี้คืน null
-  Web.page = (u) => { const at = split(u); if (!at) return null; const [k, p] = at, s = Web.sites[k], tail = Web.sites[p];
+  Web.extra = {}; // หน้าที่โซนวาดเอง [ที่อยู่] = { title, paint(กล่องของหน้า) } ใช้ในหอดูดาว ดาว 4 กับ 7
+  Web.page = (u) => { if (Web.extra[u]) return Web.extra[u]; const at = split(u); if (!at) return null; const [k, p] = at, s = Web.sites[k], tail = Web.sites[p];
     if (tail && (k === 'cake' || k === 'toy')) return { title: (k === 'cake' ? 'ขนมรูป' : 'ตุ๊กตา') + tail.w, pics: k === 'cake' ? ['ขนม', 'ไข่'] : ['ว่าว',
       'รถ'],
       body: k === 'cake' ? 'วันนี้สอนทำขนม' : 'ร้านนี้ขายของเล่น', links: [] };

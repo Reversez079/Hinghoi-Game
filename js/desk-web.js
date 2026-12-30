@@ -24,7 +24,8 @@
       list.forEach(([t, u, d]) => { const a = el(p, 'button', 'res'); el(a, 'b', '', t); el(a, 'i', '', u); el(a, 'span', '', d); a.dataset.id = id(w,
         'r:' + u);
         a.onclick = () => go(w, u, 'link'); }); },
-    site(w, p, s) { const m = Game.web.page(s.url), S = Game.store; el(p, 'h2', 'wname', m.title); el(p, 'p', '', m.body); const pics = el(p, 'div', 'wpics');
+    site(w, p, s) { const m = Game.web.page(s.url), S = Game.store; if (m.paint) { m.paint(p); return; } el(p, 'h2', 'wname', m.title);
+      el(p, 'p', '', m.body); const pics = el(p, 'div', 'wpics');
       if (m.art) cell(pics, 300, 210, (c) => Game.web.isle(c, m.art, 150, 204, 0.82)); m.pics.forEach((k) => cell(pics, 150, 140, (c) => S.pic(c, k, 75, 72,
         124)));
       const nav = el(p, 'nav'); m.links.forEach(([t, u]) => { const a = el(nav, 'button', u === s.url ? 'on' : '', t); a.dataset.id = id(w, 'l:' + u);

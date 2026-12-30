@@ -163,6 +163,12 @@
   };
   const hide = (k) => { wins[k].classList.add('min'); Desk.front(null); tell('min', k); };
   Desk.hide = hide;
+  // ดูและจัดหน้าต่างจากในโซน: box คืน { el, at: [x, y, กว้าง, สูง], min, max } ไม่ได้เปิดคืน null  covered = แถบบนของหน้าต่างนี้ถูกบานอื่นบังกลางแถบ
+  Desk.box = (k) => { const w = wins[k]; return w ? { el: w, at: w.box, min: w.classList.contains('min'), max: w.classList.contains('max') } : null; };
+  Desk.place = (k, at) => { const w = wins[k]; if (!w) return; w.classList.remove('min', 'max'); place(w, ...at); };
+  Desk.covered = (k) => { const w = wins[k], x = w.box[0] + w.box[2] / 2, y = w.box[1] + 26; return Object.keys(wins).some((n) => { const o = wins[n],
+    [a, b, c, d] = o.box; return n !== k && !o.classList.contains('min') && +o.style.zIndex > +w.style.zIndex && x > a && x < a + c && y > b && y < b + d;
+      }); };
   const place = (w, x, y, a, b) => { w.box = [x, y, a, b]; Object.assign(w.style, { left: x + 'px', top: y + 'px', width: a + 'px', height: b + 'px' }); };
   function shut(k) { wins[k].remove(); delete wins[k]; if (!(opt.pins || []).includes(k)) { apps[k].remove(); delete apps[k]; } Desk.front(null); }
   // เปิดโปรแกรม k หน้าตาข้างในมาจาก Desk.apps[k](หน้าต่าง, arg) ด่านเพิ่มเองได้ คืน element ของหน้าต่าง
