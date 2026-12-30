@@ -172,7 +172,9 @@
 
   // ---- ของที่ใช้ร่วม
   // ปุ่มใหญ่บนเวที เด้งบอกว่าต้องกดอะไร
-  Duo.cap = (c, code, x, y, t) => { const [s, w] = KEY[code]; U.put(c, 'cap' + code, w + 40, 100, x, y - Math.abs(Math.sin(t * 5)) * 9, 1.12,
+  // Ctrl ที่กดค้างอยู่จมใต้นิ้ว (js/art/hold.js)
+  Duo.cap = (c, code, x, y, t) => { const [s, w] = KEY[code], ctrl = code === 'ControlLeft';
+    if (ctrl && held(code)) { Art.hold.ctrl(c, x, y, w, 58, 1.12); return; } U.put(c, 'cap' + code, w + 40, 100, x, y - Math.abs(Math.sin(t * 5)) * 9, 1.12,
     (d) => U.key(d, -w / 2, -29, w, 58, s, null, 'hot')); };
   Duo.tag = (c, x, who, what, col) => { const s = T.duo.who(who, what); U.put(c, 'tag' + s, 260, 80, x, 675, 1, (d) => { const w = U.width(d, s, 27) + 32;
     V.piece(d, V.box2(-w / 2, -25, w, 50, 14), col, 6); U.text(d, s, 0, 10, 27); }); };
@@ -188,7 +190,7 @@
     j.actor = (c, s) => { const happy = s.fin || s.clear || j.away, mood = happy ? 'happy' : j.nagged() ? 'oops' : 'normal';
       if (!j.away) { Scene.actor(c, 'wab', mood, 108, 262, 1.16, s.hop(1)); return; } Duo.fly(c, pos[0], pos[1], pos[2] > 80 ? 108 : 60, mood, st.t); };
     j.bar = (c) => { // ปุ่มที่กดอยู่ยุบลง ปุ่มที่ต้องกดสว่าง
-      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : [];
+      const who = Game.players.who(), hot = st.phase === 'play' ? j.hot() : [], H = Art.hold, long = T.duo.isHold(j.word), on1 = (k) => hot.includes(k);
       if (j.quiet && j.quiet()) { Duo.tag(c, 104, who.keys, T.keys, '#9adcf4'); return; }
       const keys = j.keys; // quiet = แป้นพิมพ์ใหญ่ขึ้นมาแทนแถบปุ่ม
         if (wide.n !== keys.length) wide = { n: keys.length, w: keys.reduce((n, k) => n + KEY[k][1], 0) + U.width(c, j.word,
@@ -197,7 +199,11 @@
         w0 / 2 - 20, 10, 27, '#fff', 'right'); });
       let x = 230; keys.forEach((k) => { const [s, w] = KEY[k], on = hot.includes(k), 
         y = 677 + (held(k) ? 4 : on && j.nagged() ? -Math.abs(Math.sin(st.t * 14)) * 9 : 0);
-        U.put(c, 'key' + k + on + held(k), w + 20, 80, x + w / 2, y, 1, (d) => U.key(d, -w / 2, -29, w, 58, s, null, on || held(k) ? 'hot' : 'on')); x += w; });
+        U.put(c, 'key' + k + on + held(k), w + 40, 100, x + w / 2, y, 1, (d) => (held(k) ? H.sunk(d, -w / 2, -29, w, 58, s)
+          : U.key(d, -w / 2, -29, w, 58, s, null, on ? 'hot' : 'on'))); x += w; });
+      // งานกดค้าง: นิ้วกดปุ่มอยู่ในแถบ บอกว่าอย่าเพิ่งปล่อย
+      const grip = long && keys.find((k) => held(k) && (on1(k) || j.at && j.at())); if (grip) { const i = keys.indexOf(grip), gx = 230 + keys.slice(0, i)
+        .reduce((n, k) => n + KEY[k][1], 0) + KEY[grip][1] / 2; H.finger(c, gx + 8, 676, 38, false, 0, 0.8); H.tag(c, gx, 616, T.type.keep); }
       Duo.tag(c, 116, who.keys, T.keys, '#9adcf4'); Duo.tag(c, 1042, who.mouse, T.mouse, '#ffd86a'); };
     return j;
   };
