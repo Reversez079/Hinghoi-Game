@@ -3,7 +3,7 @@
 #   python3 tools/voice-make.py --only ko01,s1z1-pic  ทำเฉพาะตัวนี้    --redo ko01  ทำใหม่ด้วยเสียงสุ่มชุดอื่น
 #   --result ผล.txt  รับข้อความที่ผู้ใช้คัดลอกจากหน้าฟัง: จดตัวที่ผ่าน เก็บแบบที่เลือก แล้วบอกคำสั่งทำใหม่
 #   แต่ละเสียงเก็บ 3 แบบ: <รหัส>.flac คือแบบที่เครื่องว่าดีสุด  .2.ogg .3.ogg คือตัวเลือก
-#   --ship  บีบเสียงคำสั่งโซนและการ์ดสอนที่ทำแล้วเป็น mp3 24k ใส่ voice/ และรวมเข้าเกม
+#   --ship  บีบทุกประโยคใน docs/voice-lines.md ที่ทำแล้ว (ไม่รวมชื่อตัวอักษร) เป็น mp3 24k ใส่ voice/ และรวมเข้าเกม
 #   --push 25  commit และ push ทุก 25 เสียง   --seeds 5  สุ่มกี่แบบต่อประโยค  --good 1  ได้แบบที่ชัดครบกี่แบบแล้วหยุดสุ่ม   --skip 'คำ|คำ'  เว้นประโยคที่มีคำนี้   --list  แค่บอกว่ายังขาดอะไร
 # วิธีลงโปรแกรมอยู่ drafts/voice/README.md
 import argparse, difflib, json, os, re, subprocess, sys, time
@@ -44,8 +44,8 @@ if a.result:
         v = index[i]
         if not v.get('ok'): drop(i, int(other.get(i, 1))); v.update(ok=True, alts=1)
     save(); print(f"ผ่านรวม {sum(bool(v.get('ok')) for v in index.values())}\nทำใหม่: --redo {','.join(sorted(bad))}"); sys.exit()
-if a.ship:  # เอาเสียงคำสั่งโซนและการ์ดสอนใส่เกม
-    got = [i for i, v in index.items() if GAME(v['group'])]
+if a.ship:  # เอาเสียงทุกประโยคที่เกมเรียกใช้ใส่เกม
+    got = [e[0] for e in lines() if index.get(e[0], {}).get('say') == e[3]]
     for i in got: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{OUT}/{i}.flac', *MP3, f'voice/{i}.mp3'], check=True)
     print(f'ใส่ voice/ แล้ว {len(got)}'); sys.exit(subprocess.run(['node', 'tools/voice.js']).returncode)
 done = lambda e: e[0] in index and index[e[0]]['say'] == e[3] and os.path.exists(f'{OUT}/{e[0]}.flac')
