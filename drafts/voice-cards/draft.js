@@ -3,7 +3,7 @@
   const G = window.Game, D = window.DRAFT, C = G.config.news, W = G.text.news, $ = (s) => document.querySelector(s);
   const GAP = 0.35, IDLE = 7; // เว้นระหว่างประโยค และนิ่งกี่วินาทีจึงพูดซ้ำ
   let style = 'full', s = null, playing = '', ends = 0;
-  Object.assign(G.voices, D.clips); C.on = false; C.end = 1.7; G.share.need = () => false;
+  Object.assign(G.voices, D.clips); C.on = false; C.end = 1.7; G.share.need = () => false; G.sound.zone = () => 0; // ร่างไม่พูดคำสั่งของโซน
   Object.assign(G.save.data.opt, { sound: 1, voice: 5 });
   const say = (slot) => { const id = D.plan[s.k][slot]; if (!D.clips[id]) return; playing = id; ends = G.sound.heard['พูดจบ ' + id] || 0; s.slot = slot; s.idle = 0; G.sound.say(id); };
   const step = (n) => (D.plan[n.k][n.i + 1] ? String(n.i + 1) : '1'); // ทำท่าเดิมซ้ำหลายไฟ (Enter 3 ที) ใช้ประโยคเดียว
