@@ -39,3 +39,10 @@ def hear(w):  # คืน (ที่ได้ยินเป็นตัวห�
     x = proc(librosa.resample(w, orig_sr=SR, target_sr=16000), sampling_rate=16000, return_tensors='pt').input_features
     enc = listen(x.to(ear.dtype)); g = ear.generate(encoder_outputs=enc, language='th', task='transcribe', max_new_tokens=48)
     return proc.batch_decode(g, skip_special_tokens=True)[0].strip(), enc
+
+LEAD, SAID = 'พูดตามนะ... ', 'พูดตามนะ'  # ชื่อสั้น ๆ พูดเดี่ยวแล้วเพี้ยน (กอ ไก่ เป็น กะกาย) ให้พูดทั้งประโยคแล้วตัดเอาท้าย
+def cut(w):  # ช่วงเงียบแรกหลังคำว่า พูดตามนะ คืน (หน้า, ชื่อ) หรือ None ถ้าไม่มีช่วงเงียบชัด ๆ
+    part = librosa.effects.split(w, top_db=34, frame_length=1024, hop_length=256)
+    for (_, a1), (b0, _) in zip(part, part[1:]):
+        if a1 > part[0][0] + .45 * SR and b0 - a1 > .14 * SR: return w[:a1 + int(.05 * SR)], w[max(a1, b0 - int(.06 * SR)):]
+    return None

@@ -15,22 +15,25 @@ if '--page' in sys.argv:
     items = [dict(id=i, v=1, odd=False, say=LINE[i][0], show=f'คำว่า {w}', who=LINE[i][1], group='วิบ' if LINE[i][1] == 'wib' else 'วับ',
                   src=[mp3(f'{OUT}/{i}.{n}.flac') for n in range(3)]) for i, w, _ in WORDS if f'{i}.2' in note]
     data = json.dumps(dict(items=items, groups=['วับ', 'วิบ'], done=0), ensure_ascii=False).replace('</', '<\\/')
-    page = open('tools/voice-page.html', encoding='utf8').read().replace('/*DATA*/null', data).replace('hinghoi-voice-2', 'hinghoi-words-1')
+    page = open('tools/voice-page.html', encoding='utf8').read().replace('/*DATA*/null', data).replace('hinghoi-voice-2', 'hinghoi-words-2')
     open('drafts/voice/words.html', 'w', encoding='utf8').write(page); sys.exit(print(f'{len(items)} ประโยค {len(page) / 1e6:.2f} MB'))
 
-from voice_kit import SR, doubt, flat, hear, librosa, np, sf, torch, trim, tts
+from voice_kit import LEAD, SAID, SR, cut, doubt, flat, hear, librosa, np, sf, torch, trim, tts
 @torch.inference_mode()
 def one(text, want, seed, who):
-    torch.manual_seed(seed); w = np.asarray(tts.generate(text=text, reference_wav_path=f'drafts/voice/{who}.flac', cfg_value=2.0, inference_timesteps=10,
-        max_len=80, retry_badcase=False), dtype=np.float32).squeeze()
-    w = trim(w); heard, enc = hear(w); return max(difflib.SequenceMatcher(None, flat(heard), flat(t)).ratio() for t in want), -min(doubt(enc, t) for t in want), heard, w
+    torch.manual_seed(seed); w = np.asarray(tts.generate(text=LEAD + text, reference_wav_path=f'drafts/voice/{who}.flac', cfg_value=2.0, inference_timesteps=10,
+        max_len=100, retry_badcase=False), dtype=np.float32).squeeze(); two = cut(w)  # พูดประโยคนำก่อน แล้วตัดเอาท้าย
+    if not two: return 0, -9, '', w
+    heard, enc = hear(w); return max(difflib.SequenceMatcher(None, flat(heard), flat(SAID + t)).ratio() for t in want), -min(doubt(enc, SAID + t) for t in want), heard, trim(two[1])
 
 for k, (i, word, ways) in enumerate(WORDS):
     say, who = LINE[i]; want = list(dict.fromkeys([say] + [say.replace(word, x) for x in ways]))
     for n, x in enumerate(ways):
         if f'{i}.{n}' in note: continue
-        r = one(say.replace(word, x), want, k * 100 + n * 10 + 1, who)
-        if r[0] < .9: r = max(r, one(say.replace(word, x), want, k * 100 + n * 10 + 2, who), key=lambda t: t[:2])
+        r = (-1, 0)
+        for seed in range(4):
+            r = max(r, one(say.replace(word, x), want, 5000 + k * 100 + n * 10 + seed, who), key=lambda t: t[:2])
+            if r[0] >= .99 and r[1] > -.3: break
         sf.write(f'{OUT}/{i}.{n}.flac', librosa.resample(r[3], orig_sr=SR, target_sr=24000), 24000, subtype='PCM_16')
         note[f'{i}.{n}'] = dict(way=x, heard=r[2], same=round(r[0], 2), nll=round(-r[1], 2)); json.dump(note, open(NOTE, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
         print(f'{i}.{n}', note[f'{i}.{n}'], flush=True)

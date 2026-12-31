@@ -4,7 +4,7 @@
 #   --result ผล.txt  รับข้อความที่ผู้ใช้คัดลอกจากหน้าฟัง: จดตัวที่ผ่าน เก็บแบบที่เลือก แล้วบอกคำสั่งทำใหม่
 #   แต่ละเสียงเก็บ 3 แบบ: <รหัส>.flac คือแบบที่เครื่องว่าดีสุด  .2.ogg .3.ogg คือตัวเลือก
 #   --ship  บีบเสียงคำสั่งโซนและการ์ดสอนที่ทำแล้วเป็น mp3 24k ใส่ voice/ และรวมเข้าเกม
-#   --push 25  commit และ push ทุก 25 เสียง   --seeds 5  สุ่มกี่แบบต่อประโยค  --good 1  ได้แบบที่ชัดครบกี่แบบแล้วหยุดสุ่ม   --list  แค่บอกว่ายังขาดอะไร
+#   --push 25  commit และ push ทุก 25 เสียง   --seeds 5  สุ่มกี่แบบต่อประโยค  --good 1  ได้แบบที่ชัดครบกี่แบบแล้วหยุดสุ่ม   --skip 'คำ|คำ'  เว้นประโยคที่มีคำนี้   --list  แค่บอกว่ายังขาดอะไร
 # วิธีลงโปรแกรมอยู่ drafts/voice/README.md
 import argparse, difflib, json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.dont_write_bytecode = True; sys.path[:0] = ['drafts/voice', 'tools']
@@ -12,7 +12,7 @@ from names import NAMES
 OUT, INDEX, RATE = 'drafts/voice/ready', 'drafts/voice/ready/index.json', 24000
 MP3 = '-ac 1 -map_metadata -1 -c:a libmp3lame -b:a 24k -ar 24000 -write_xing 0 -id3v2_version 0'.split()  # แบบบีบที่ผู้ใช้เลือก
 ap = argparse.ArgumentParser()
-for k in ('only', 'redo', 'result'): ap.add_argument('--' + k, default='')
+for k in ('only', 'redo', 'result', 'skip'): ap.add_argument('--' + k, default='')
 for k, v in (('push', 0), ('seeds', 5), ('good', 3)): ap.add_argument('--' + k, type=int, default=v)
 [ap.add_argument('--' + k, action='store_true') for k in ('list', 'ship')]; a = ap.parse_args()
 
@@ -49,21 +49,14 @@ if a.ship:  # เอาเสียงคำสั่งโซนและกา
     for i in got: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{OUT}/{i}.flac', *MP3, f'voice/{i}.mp3'], check=True)
     print(f'ใส่ voice/ แล้ว {len(got)}'); sys.exit(subprocess.run(['node', 'tools/voice.js']).returncode)
 done = lambda e: e[0] in index and index[e[0]]['say'] == e[3] and os.path.exists(f'{OUT}/{e[0]}.flac')
-todo = [e for e in ALL if e[0] in redo or (not redo and (not only or e[0] in only) and not done(e))]
+todo = [e for e in ALL if e[0] in redo or (not redo and (not only or e[0] in only) and not done(e)) and not (a.skip and re.search(a.skip, e[3]))]
 print(f'ทั้งหมด {len(ALL)} ทำแล้ว {sum(map(done, ALL))} จะทำ {len(todo)}', flush=True)
 if a.list or not todo: sys.exit()
 
-from voice_kit import SR, doubt, flat, hear, librosa, np, pitch, sf, torch, trim, tts
+from voice_kit import LEAD, SAID, SR, cut, doubt, flat, hear, librosa, np, pitch, sf, torch, trim, tts
 PITCH = {v: pitch(*librosa.load(f'drafts/voice/{v}.flac', sr=16000)) for v in ('wib', 'wab')}
 
-LEAD, SAID = 'พูดตามนะ... ', 'พูดตามนะ'  # ชื่อสั้น ๆ พูดเดี่ยวแล้วเพี้ยน (กอ ไก่ เป็น กะกาย) ให้พูดทั้งประโยคแล้วตัดเอาท้าย
-SHORT = {n[0] for n in NAMES} | {e[0] for e in ALL if e[0].startswith('c-') and len(e[3]) < 15}
-def cut(w):  # ช่วงเงียบแรกหลังคำว่า พูดตามนะ คืน (หน้า, ชื่อ) หรือ None ถ้าไม่มีช่วงเงียบชัด ๆ
-    part = librosa.effects.split(w, top_db=34, frame_length=1024, hop_length=256)
-    for (_, a1), (b0, _) in zip(part, part[1:]):
-        if a1 > part[0][0] + .45 * SR and b0 - a1 > .14 * SR: return w[:a1 + int(.05 * SR)], w[max(a1, b0 - int(.06 * SR)):]
-    return None
-
+SHORT = {n[0] for n in NAMES} | {e[0] for e in ALL if len(e[3]) < 20}
 def spell(e):  # เขียนได้หลายแบบแต่ออกเสียงเดียวกัน
     t = [e[3]]
     if e[0].startswith('ko'): t += [e[3].replace('อ ', ' ', 1), e[3].replace(' ', '')]
@@ -80,9 +73,11 @@ def judge(w, e, whole=None):  # หูฟัง Whisper: ได้ยินว�
     return dict(heard=heard, same=round(same, 2), nll=round(nll, 2), off=round(float(off), 1), sec=round(len(w) / SR, 2))
 
 # ชื่อสระพลาดบ่อยสุด (ได้ดีราว 1 ใน 5) จึงสุ่ม 14 แบบ
-SAY = {'ชิฟต์': ['ชิฟต์', 'ชิ้ฟ', 'ชิฟ'], 'แท็บ': ['แท็บ', 'แท๊บ'], 'ดับเบิลยู': ['ดับเบิ้ลยู', 'ดับเบิลยู'], 'สระ อ': ['สระ อ', 'สระอ'], 'แล้ว ': ['แล้ว... ', 'แล้ว, '],
+# ชิฟต์ ถึง แท็บ ผู้ใช้ฟังแล้วเลือกวิธีเขียน (31 ธ.ค. 2569)
+SAY = {'ชิฟต์': ['Shift'], 'คอนโทรล': ['ค็อนโทรน'], 'กด เอฟ': ['กด F'], 'หมุนล้อ': ['หมุนล๊อ', 'หมุนล้อ'], 'แฟ้ม': ['แฟ๊ม'], 'แท็บ': ['แท็บ'],
+       'ดับเบิลยู': ['ดับเบิ้ลยู', 'ดับเบิลยู'], 'สระ อ': ['สระ อ', 'สระอ'], 'แล้ว ': ['แล้ว... ', 'แล้ว, '],
        'มณโฑ': ['มนโท'], 'ฤๅษี': ['รือสี'], 'ปฏัก': ['ปะตัก'], 'เณร': ['เนน'], 'Numpad': ['นัมแพด'], 'วรรณยุกต์': ['วันนะยุก', 'วรรณยุกต์'],
-       'ฌอ เฌอ': ['ชอ เชอ'], 'ผู้เฒ่า': ['ผู้เถ้า'], 'ฎอ ชฎา': ['ดอ ชะดา'], 'จุฬา': ['จุลา'], 'ประภาคาร': ['ประพาคาน']}
+       'ฌอ เฌอ': ['ชอ เชอ'], 'ผู้เฒ่า': ['ผู้เถ้า'], 'ฎอ ชฎา': ['ดอ ชะดา'], 'จุฬา': ['จุลา']}
 def write(e, n):  # คำที่โมเดลอ่านเพี้ยน สลับวิธีเขียนไปตามรอบสุ่ม
     t = e[3]
     for k, v in SAY.items(): t = t.replace(k, v[n % len(v)])
