@@ -67,7 +67,24 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
       if (s.acts) for (const a of [].concat(s.acts)) await DO[a.do](p, a).catch(() => 0); await p.waitForTimeout(60); } while (!s.end && s.pg !== 'done' && Date.now() < stop);
     need(s.end, id + ' คำสั่งพูดไม่จบ ' + JSON.stringify(await get(p))); if (id === 's1z3') { await until(p, () => window.Game.app.page === 'play'); await press(p, 'hear');
       await until(p, () => window.Game.sound.heard['พูดจบ s1z3'] > 1, null, 9000).catch(() => need(false, 'ปุ่มบนป้ายต้องพูดซ้ำ')); } await bye(p); };
-  await Promise.all([off(), zone(), type(), hand(), desk(), voice(), kept()]);
+  // iPad กับ iPhone: เปิดเสียงได้เฉพาะระหว่างแตะหรือกด (จำลองกติกาของ Safari) นิ้วเพิ่งแตะยังไม่นับ และเสียงถูกพักกลางทางแล้วแตะให้กลับมา
+  const safari = () => { const A = window.AudioContext, kind = Object.getOwnPropertyDescriptor(window.BaseAudioContext.prototype, 'state').get;
+    const ok = () => { const e = window.event; return !!e && (/^(touchend|click|pointerup|keydown)$/.test(e.type) || (e.type === 'pointerdown' && e.pointerType === 'mouse')); };
+    window.made = []; Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
+    window.AudioContext = class extends A { constructor() { super(); this.block = ok() ? '' : 'suspended'; window.made.push(this); }
+      get state() { return this.block || kind.call(this); }
+      resume() { if (!this.block || ok()) { this.block = ''; return super.resume(); } return Promise.reject(new Error('NotAllowedError')); } }; };
+  const tablet = async (name) => { const { defaultBrowserType, ...d } = require('playwright').devices[name], p = await open({ ctx: d, init: safari });
+    const runs = (why) => until(p, () => window.made.length === 1 && window.made[0].state === 'running', null, 5000).catch(async () => need(false, `${name} ${why} ${
+      JSON.stringify(await get(p))}`));
+    await p.tap('[data-share="skip"]'); await onPage(p, 'home'); need(!(await get(p)).ctx, 'ยังไม่เปิดเสียง ต้องไม่สร้างเครื่องเสียง');
+    await p.tap('[data-go="sound"]'); await runs('แตะปุ่มลำโพงแล้วต้องมีเสียง'); await mode(p, 'full', name);
+    need(await p.evaluate(() => navigator.audioSession.type) === 'playback', 'ต้องดังแม้สวิตช์ปิดเสียงเรียกเข้าอยู่');
+    await p.evaluate(() => { window.made[0].block = 'interrupted'; }); await p.waitForTimeout(700); await p.tap('[data-go="map"]'); await runs('เสียงถูกพักแล้วแตะต้องกลับมา');
+    // เปิดเกมใหม่ทั้งที่เสียงเปิดค้างไว้จากคราวก่อน: แตะทีแรกต้องดังเลย (เคยเงียบตลอดบน iPad)
+    await p.reload(); await p.tap('[data-share="skip"]'); await runs('เปิดเกมใหม่ แตะแล้วต้องมีเสียง');
+    await bye(p); };
+  await Promise.all([off(), zone(), type(), hand(), desk(), voice(), kept(), tablet('iPad (gen 7) landscape'), tablet('iPhone 13 landscape')]);
   try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'voice.js'), '--check'], { stdio: 'pipe' }); }
   catch (e) { need(false, String(e.stderr || e)); }
   const Q = ['s1z1', 's1z3', 's2z1', 's2z4', 's5z2', 's6z4']; await Promise.all([0, 1, 2].map(async (i) => { await whole(Q[i]); await whole(Q[i + 3]); }));
