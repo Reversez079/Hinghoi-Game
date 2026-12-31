@@ -3,3 +3,6 @@ test-results/
 
 # ไฟล์ลองร่าง สร้างใหม่ด้วย python3 drafts/s19/make.py drafts/s19/try.html
 drafts/s19/try.html
+
+# หน้าฟังเสียง สร้างใหม่ด้วย python3 tools/voice-page.py
+drafts/voice/listen.html

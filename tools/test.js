@@ -1,5 +1,5 @@
 // ชุดทดสอบกลาง เปิดไฟล์ที่ build แล้วด้วย file:// แล้วเล่นด้วยเมาส์และปุ่มจริง
-//   node tools/test.js            ครบทุกชุดแบบขนาน
+//   node tools/test.js            ครบทุกชุดแบบขนาน  --no-slow ข้ามชุดวัดความลื่น (ราว 25 นาที)
 //   node tools/test.js s1         ทุกโซนของด่าน 1      node tools/test.js s1z3   โซนเดียว
 //   node tools/test.js text loop  เฉพาะชุดที่ระบุ      node tools/test.js s1 --sheet   รวมภาพเป็นแผ่นเดียว (test-results/)
 const LOOK = require('./look.js'), { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
@@ -571,7 +571,8 @@ async function paste(shots, file) { // รวมภาพทุกจอเป�
     zones = await first.evaluate(() => Object.entries(window.Game.stage.all).flatMap(([s, d]) => Object.entries(d.zones).flatMap(([z, def]) =>
       Object.keys(def.ways).flatMap((w) => ['', '-2p'].map((n) => s + z + (w === 'main' ? '' : '-' + w) + n)))));
       await first.context().close();
-  const suites = Object.keys(SUITES).filter((k) => k !== 'words'), jobs = picks.length ? [] : [...suites, ...zones];
+  const suites = Object.keys(SUITES).filter((k) => k !== 'words' && !(k === 'slow' && args.includes('--no-slow')));
+  const jobs = picks.length ? [] : [...suites, ...zones];
     picks.forEach((k) => { const z = zones.filter((id) => id === k || id.startsWith(k + 'z') || id.startsWith(k + '-'));
     if (SUITES[k]) jobs.push(k); else if (z.length) jobs.push(...z); else {
       console.log(`ไม่รู้จัก ${k} มี: ${[...suites, ...zones].join(' ')}`); process.exitCode = 1; } });

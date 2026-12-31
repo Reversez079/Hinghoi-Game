@@ -4454,13 +4454,17 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   let ctx = null, syn = null, woke = false, run = null, last = {}, wakes = 0, typed = -99, talk = null, old = {};
   const now = () => performance.now() / 1000, on = () => !!Save.data.opt.sound,
     vol = (k) => N()[k] * N().steps[Save.data.opt[k]]; // ความดังตามระดับในหน้าตั้งค่า
-  // เบราว์เซอร์ให้เริ่มเสียงหลังคลิกหรือกดปุ่มครั้งแรก  ไม่เปิดเสียงก็ไม่สร้างเครื่องเสียงเลย
-  ['pointerdown', 'keydown'].forEach((n) => window.addEventListener(n, () => { woke = true; }, true));
-  function ready() {
+  // เบราว์เซอร์ให้เริ่มเสียงหลังคลิกหรือกดปุ่มครั้งแรก  iPhone กับ iPad ให้เปิดเฉพาะระหว่างที่กำลังแตะหรือกดอยู่ สั่งทีหลังใน tick ไม่ได้
+  // จึงเปิดในตัวรับเหตุการณ์เลย ทั้งก่อนปุ่มทำงาน (true) และหลังปุ่มทำงาน (เพิ่งกดปุ่มลำโพง)  ไม่เปิดเสียงก็ไม่สร้างเครื่องเสียง
+  const press = (e) => { if (e.type === 'pointerdown' && e.pointerType === 'touch') return; woke = true; ready(true); }; // นิ้วแตะนับตอนยกนิ้ว
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((n) => [true, false].forEach((c) => window.addEventListener(n, press, c)));
+  function ready(hand) { // hand = เรียกจากการแตะหรือกดจริง
     if (!on() || !woke || document.hidden) return false;
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { woke = false; return false; }
+      try { navigator.audioSession.type = 'playback'; } catch (e) { /* มีแค่ Safari: ให้ดังแม้สวิตช์ข้างเครื่องปิดเสียงเรียกเข้าอยู่ */ }
       syn = Game.synth(ctx); syn.music.gain.value = vol('music'); syn.fx.gain.value = vol('fx'); }
-    if (ctx.state === 'suspended' && now() - (last.resume || -9) > 0.5) { last.resume = now(); ctx.resume().catch(() => 0); }
+    // interrupted = iPhone กับ iPad พักเสียงให้สายเรียกเข้าหรือแอปอื่น
+    if (/^(suspended|interrupted)$/.test(ctx.state) && (hand || now() - (last.resume || -9) > 0.5)) { last.resume = now(); ctx.resume().catch(() => 0); }
     return ctx.state === 'running' || (ctx.state === 'suspended' && ctx.currentTime < 0.1); // เพิ่งเปิด เสียงที่จองไว้จะดังเมื่อเครื่องพร้อม
   }
   const just = (k, s) => now() - (last[k] || -9) < s;
