@@ -46,7 +46,7 @@ const show = (it) => { const r = rows[it.id], s = of(it), set = (b, v) => b.setA
 const tally = () => { const by = (v) => D.items.filter((i) => of(i).v === v), ok = by('ok'), bad = by('bad'), none = by('');
   const ids = (l) => l.map((i) => i.id).join(',') || 'ไม่มี';
   sum.textContent = `ผ่าน ${ok.length}  ทำใหม่ ${bad.length}  ยังไม่เลือก ${none.length}`;
-  out.value = `ผลฟังเสียง\nผ่าน ${ok.length} จาก ${D.items.length}\nแบบอื่น: ${ok.filter((i) => of(i).n)
+  out.value = `ผลฟังเสียง\nผ่าน ${ok.length} จาก ${D.items.length}\nตัวที่ผ่าน: ${ids(ok)}\nแบบอื่น: ${ok.filter((i) => of(i).n)
     .map((i) => `${i.id}=${of(i).n + 1}`).join(',') || 'ไม่มี'}\n`
     + `ทำใหม่: ${ids(bad)}\nเพราะ: ${bad.filter((i) => of(i).why.length).map((i) => `${i.say} (${of(i).why.join(' ')})`).join(' / ') || 'ไม่ได้บอก'}\n`
     + `ยังไม่เลือก: ${ids(none)}`; };

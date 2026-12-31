@@ -35,9 +35,11 @@ def drop(i, keep=1):  # ลบตัวเลือก ถ้าเลือก�
         if os.path.exists(f'{OUT}/{i}.{n}.ogg'): os.remove(f'{OUT}/{i}.{n}.ogg')
 if a.result:
     text = open(a.result, encoding='utf8').read(); part = lambda k: re.findall(r'[\w-]+(?:=\d)?', (re.search(k + r': *(.*)', text) or ['', ''])[1])
-    bad, wait = [{i for i in part(k) if i in index} for k in ('ทำใหม่', 'ยังไม่เลือก')]; other = dict(v.split('=') for v in part('แบบอื่น') if '=' in v)
-    for i, v in index.items():
-        if not v.get('ok') and i not in bad | wait: drop(i, int(other.get(i, 1))); v.update(ok=True, alts=1)
+    bad, good = [{i for i in part(k) if i in index} for k in ('ทำใหม่', 'ตัวที่ผ่าน')]; other = dict(v.split('=') for v in part('แบบอื่น') if '=' in v)
+    if not good and not bad: sys.exit('ไม่เจอรายการในข้อความผล')
+    for i in good:  # เฉพาะตัวที่ผู้ใช้ฟังจริง ตัวที่เพิ่งทำเสร็จทีหลังไม่นับ
+        v = index[i]
+        if not v.get('ok'): drop(i, int(other.get(i, 1))); v.update(ok=True, alts=1)
     save(); print(f"ผ่านรวม {sum(bool(v.get('ok')) for v in index.values())}\nทำใหม่: --redo {','.join(sorted(bad))}"); sys.exit()
 done = lambda e: e[0] in index and index[e[0]]['say'] == e[3] and os.path.exists(f'{OUT}/{e[0]}.flac')
 todo = [e for e in ALL if e[0] in redo or (not redo and (not only or e[0] in only) and not done(e))]
