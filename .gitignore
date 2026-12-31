@@ -6,3 +6,6 @@ drafts/s19/try.html
 
 # หน้าฟังเสียง สร้างใหม่ด้วย python3 tools/voice-page.py
 drafts/voice/listen.html
+
+# ร่างการ์ดพูดได้ สร้างใหม่ด้วย python3 drafts/voice-cards/make.py
+drafts/voice-cards/index.html

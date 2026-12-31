@@ -74,7 +74,7 @@
       if (e.code === 'Space' && !e.mod && !held()) { s.early = true; s.saw = false; L.paint(now); return; } }
     if (e.mod) return; const g = In.side(e.code, e.key); if (!g || e.code === 'Backquote') return;
     if (!s.from) { s.from = g; s.ch = e.key; L.paint(now); return; }
-    if (g !== s.from) { s.to = g; s.got = e.key; s.wait = C.pass; now.idle = 0; Game.sound.hit(); L.paint(now); return; }
+    if (g !== s.from) { s.to = g; s.got = e.key; s.wait = C.pass; now.idle = 0; Game.sound.right(s.i); L.paint(now); return; }
     s.ch = e.key; s.bad++; s.miss = (s.miss || 0) + 1; if (s.by === 'grave' && s.saw && s.miss > 1) Game.typing.grave(false); // กดแล้วแต่ภาษาไม่เปลี่ยน
     s.saw = false; if (s.miss >= C.tries) { if (s.i < s.ways.length - 1) { next(now, g, e.key); return; } s.stuck = true; } L.paint(now); };
   const next = (now, g, ch) => { const { ways, i } = now.s; now.s = { ways, i: i + 1, from: g, ch, to: null, bad: 0, saw: false, wait: 0 }; now.fresh = true; };

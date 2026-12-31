@@ -3,12 +3,12 @@
 import base64, concurrent.futures as cf, json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 READY, OUT = 'drafts/voice/ready', sys.argv[1] if len(sys.argv) > 1 else 'drafts/voice/listen.html'
-OPUS = '-ac 1 -map_metadata -1 -c:a libopus -b:a 16k -ar 24000 -application voip -f webm pipe:1'  # แบบที่ผู้ใช้เลือก (31 ธ.ค. 2569)
+MP3 = '-ac 1 -map_metadata -1 -c:a libmp3lame -b:a 24k -ar 24000 -write_xing 0 -id3v2_version 0 -f mp3 pipe:1'  # แบบที่ผู้ใช้เลือก (31 ธ.ค. 2569)
 
 def squeeze(src):
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, *OPUS.split()], capture_output=True)
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, *MP3.split()], capture_output=True)
     if r.returncode or not r.stdout: sys.exit(f'บีบ {src} ไม่ได้: ' + r.stderr.decode()[-300:])
-    return 'data:audio/webm;base64,' + base64.b64encode(r.stdout).decode()
+    return 'data:audio/mpeg;base64,' + base64.b64encode(r.stdout).decode()
 
 index = json.load(open(f'{READY}/index.json', encoding='utf8')); ids = [i for i in index if not index[i].get('ok')]
 odd = lambda e: e['same'] < .75 or e['off'] > 4   # เครื่องฟังแล้วไม่แน่ใจ ให้คนฟังก่อน

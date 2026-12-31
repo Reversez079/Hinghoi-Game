@@ -8,6 +8,7 @@
 import argparse, difflib, json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.dont_write_bytecode = True; sys.path.insert(0, 'drafts/voice')
 from names import NAMES
+from cards import CARDS
 OUT, INDEX, RATE = 'drafts/voice/ready', 'drafts/voice/ready/index.json', 24000
 ap = argparse.ArgumentParser()
 for k in ('only', 'redo', 'result'): ap.add_argument('--' + k, default='')
@@ -21,7 +22,7 @@ def lines():  # ประโยคชุดที่ 2 และ 3 จากต�
         m = re.match(r'\| ([\w-]+) \| (วิบ|วับ) \| (.+?) \| (.+?) \|', s)
         if m and re.match('ชุดที่ [23]', group): got.append((m[1], group, m[4], m[3], 'wib' if m[2] == 'วิบ' else 'wab'))
     return got
-ALL = lines() + [(*n, 'wab') for n in NAMES]
+ALL = lines() + [(*n, 'wab') for n in NAMES] + CARDS
 index = json.load(open(INDEX, encoding='utf8')) if os.path.exists(INDEX) else {}
 redo, only = [set(filter(None, v.split(','))) for v in (a.redo, a.only)]
 unknown = (redo | only) - {e[0] for e in ALL}
@@ -56,7 +57,8 @@ W = 'openai/whisper-large-v3-turbo'; ear = WhisperForConditionalGeneration.from_
 proc = WhisperProcessor.from_pretrained(W)
 START = [ear.config.decoder_start_token_id] + [t for _, t in proc.get_decoder_prompt_ids(language='th', task='transcribe')]
 logging.set_verbosity_error()
-flat = lambda t: re.sub(r'[\s.,!?ๆ]', '', t).lower()
+NUM = {'1': 'หนึ่ง', '2': 'สอง', '4': 'สี่', '5': 'ห้า', '6': 'หก'}  # Whisper เขียนเลขหรือคำก็ได้
+flat = lambda t: re.sub('[12456]', lambda m: NUM[m[0]], re.sub(r'[\s.,!?ๆ]', '', t).lower())
 
 def pitch(w, sr):  # praat วัดคำสั้น ๆ ได้แม่นกว่า librosa.pyin
     f = parselmouth.Sound(w.astype(np.float64), sr).to_pitch_ac(.02, 130, voicing_threshold=.3, pitch_ceiling=600).selected_array['frequency']
@@ -64,7 +66,7 @@ def pitch(w, sr):  # praat วัดคำสั้น ๆ ได้แม่น
 PITCH = {v: pitch(*librosa.load(f'drafts/voice/{v}.flac', sr=16000)) for v in ('wib', 'wab')}
 
 LEAD, SAID = 'พูดตามนะ... ', 'พูดตามนะ'  # ชื่อสั้น ๆ พูดเดี่ยวแล้วเพี้ยน (กอ ไก่ เป็น กะกาย) ให้พูดทั้งประโยคแล้วตัดเอาท้าย
-SHORT = {n[0] for n in NAMES}
+SHORT = {n[0] for n in NAMES} | {c[0] for c in CARDS if len(c[3]) < 15}
 def cut(w):  # ช่วงเงียบแรกหลังคำว่า พูดตามนะ คืน (หน้า, ชื่อ) หรือ None ถ้าไม่มีช่วงเงียบชัด ๆ
     part = librosa.effects.split(w, top_db=34, frame_length=1024, hop_length=256)
     for (_, a1), (b0, _) in zip(part, part[1:]):
@@ -91,7 +93,7 @@ def doubt(enc, text):  # Whisper แปลกใจแค่ไหนถ้า�
 def spell(e):  # เขียนได้หลายแบบแต่ออกเสียงเดียวกัน
     t = [e[3]]
     if e[0].startswith('ko'): t += [e[3].replace('อ ', ' ', 1), e[3].replace(' ', '')]
-    if e[0].startswith(('n', 'en-', 'key-')): t.append(('ปุ่ม ' if e[3].startswith('ปุ่ม') else '') + e[2])
+    if e[0].startswith(('n', 'en-', 'key-', 'c-')): t.append(('ปุ่ม ' if e[3].startswith('ปุ่ม') else '') + e[2])
     return t
 
 @torch.inference_mode()

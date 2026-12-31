@@ -73,7 +73,7 @@
   const Art = window.Art, origin = () => [150 + (980 - P[now.k].w) / 2, 96 + 88];
   const inside = (s, e) => { if (!Array.isArray(s)) return true; const [x, y] = origin(), m = s[0] === 'drag' ? C.grab : 8;
     return e.x > x + s[1] - m && e.x < x + s[1] + s[3] + m && e.y > y + s[2] - m && e.y < y + s[2] + s[4] + m; };
-  const hit = () => { now.i++; now.redo = false; now.idle = 0; now.roll = 0; Game.sound.hit(); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
+  const hit = () => { now.i++; now.redo = false; now.idle = 0; now.roll = 0; Game.sound.right(now.i - 1); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
   // ยังไม่ใช่: ป้ายที่ชี้เด้งให้ดู ไม่นับว่าผิด
   const shy = (say) => { const b = !say && q('.pz b') && !q('.pz b').hidden ? q('.pz b') : q('.do p'); b.classList.remove('hop'); void b.offsetWidth;
     b.classList.add('hop'); };

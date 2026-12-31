@@ -35,6 +35,11 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     need(h.off === 1 && !h.near, 'พิมพ์ผิดต้องมีเสียงทึบอย่างเดียว ' + JSON.stringify(h)); await bot(p); h = await get(p);
     // บอตกดถี่กว่า 45 มิลลิวินาที เสียงซ้ำจึงรวมเป็นครั้งเดียว จำนวนที่ได้น้อยกว่าจำนวนตัวอักษร
     need(h.key >= 3 && h.word >= 4 && h.star === 1 && !h.wake, 'เสียงพิมพ์ไม่ครบ ' + JSON.stringify(h)); await bye(p); };
+  // การ์ดสอนที่ขึ้นในโซนพิมพ์: ทำถูกต้องดังติ๊งเหมือนโซนอื่น
+  const card = async () => { const p = await loud('#s4z1'); await onPage(p, 'play'); await p.evaluate(() => { const G = window.Game; G.news.open('home');
+      G.app.go('news:home'); G.news.now().view = false; }); await onPage(p, 'news'); await p.keyboard.press('KeyF'); await p.waitForTimeout(150);
+    await p.keyboard.press('KeyJ'); await p.waitForTimeout(150); const h = await get(p);
+    need(h.wake === 2 && h.star === 1, 'การ์ดในโซนพิมพ์ต้องมีเสียงติ๊ง ' + JSON.stringify(h)); await bye(p); };
   // หยิบ วาง และจอคอมจำลอง
   const hand = async () => { const p = await loud('#s3z2', 4); await onPage(p, 'play'); await bot(p); const h = await get(p);
     need(h.grab >= 4 && h.drop >= 4 && h.wake >= 4, 'ลากต้องมีเสียงหยิบและวาง ' + JSON.stringify(h)); await bye(p); };
@@ -84,7 +89,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     // เปิดเกมใหม่ทั้งที่เสียงเปิดค้างไว้จากคราวก่อน: แตะทีแรกต้องดังเลย (เคยเงียบตลอดบน iPad)
     await p.reload(); await p.tap('[data-share="skip"]'); await runs('เปิดเกมใหม่ แตะแล้วต้องมีเสียง');
     await bye(p); };
-  await Promise.all([off(), zone(), type(), hand(), desk(), voice(), kept(), tablet('iPad (gen 7) landscape'), tablet('iPhone 13 landscape')]);
+  await Promise.all([off(), zone(), type(), card(), hand(), desk(), voice(), kept(), tablet('iPad (gen 7) landscape'), tablet('iPhone 13 landscape')]);
   try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'voice.js'), '--check'], { stdio: 'pipe' }); }
   catch (e) { need(false, String(e.stderr || e)); }
   const Q = ['s1z1', 's1z3', 's2z1', 's2z4', 's5z2', 's6z4']; await Promise.all([0, 1, 2].map(async (i) => { await whole(Q[i]); await whole(Q[i + 3]); }));

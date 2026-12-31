@@ -24,6 +24,7 @@
     syn.sfx[k](ctx.currentTime + 0.01 + (wait || 0), n); };
   // ---- เรียกจากระบบกลาง
   S.hit = () => { const st = Game.stage.now; if ((st && st.type) || now() - typed < 0.08) return; S.fx('wake', Math.min(wakes++, 9)); };
+  S.right = (i) => S.fx('wake', Math.min(i, 9)); // ทำถูกบนการ์ดสอน ต้องดังทุกโซนรวมทั้งโซนพิมพ์ (S.hit ข้ามโซนพิมพ์)
   S.miss = () => { if (!just('off', 0.08)) S.fx('near'); };
   S.typed = (r, i) => { typed = now(); if (r === 'word') S.fx('word'); else if (r === 'hit' || r === 'eat') S.fx('key', i); else S.fx('off'); };
 
