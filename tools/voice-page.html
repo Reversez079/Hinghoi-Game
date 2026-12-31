@@ -2,71 +2,72 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ฟังเสียงวิบกับวับ</title>
 <style>
-:root{--bg:#f6efe0;--card:#fffaf0;--ink:#33283f;--soft:#6d6078;--line:#ddcfb4;--go:#2f6f5e;--no:#a8442f;--amber:#f0a93a;--wab:#2e7fa8}
+:root{--bg:#f6efe0;--card:#fffaf0;--ink:#33283f;--soft:#6d6078;--line:#ddcfb4;--go:#2f6f5e;--no:#a8442f;
+  --amber:#f0a93a;--wab:#2e7fa8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,"Noto Sans Thai",sans-serif}
 main{max-width:860px;margin:0 auto;padding:20px 16px 130px}h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:0}p{margin:4px 0 12px;color:var(--soft)}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0}
 .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
 button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:6px 14px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
-.row .play{display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border-color:transparent;padding:6px 4px;min-width:0}
-.dot{flex:none;width:36px;height:36px;border-radius:50%;background:var(--amber);display:grid;place-items:center;font-size:14px}.wab .dot{background:var(--wab);color:#fff}
-.row.on{background:#fdeecb;border-radius:10px}.key{color:var(--soft);font-size:15px}.odd{color:var(--no);font-size:14px;white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:8px 16px;align-items:center;padding:8px 6px;border-top:1px solid var(--line)}
+.row.on{background:#fdeecb;border-radius:10px}.say{min-width:0}.alts,.why{display:flex;flex-wrap:wrap;gap:6px}.why{grid-column:1/-1}.why[hidden]{display:none}
+.key{color:var(--soft);font-size:15px}.odd{color:var(--no);font-size:14px;white-space:nowrap}
+.alt[aria-pressed=true]{background:var(--amber);border-color:var(--amber)}.wab .alt[aria-pressed=true]{background:var(--wab);border-color:var(--wab);color:#fff}
 [aria-pressed=true].ok{background:var(--go);border-color:var(--go);color:#fff}[aria-pressed=true].bad{background:var(--no);border-color:var(--no);color:#fff}
-.cmp{display:grid;grid-template-columns:1fr repeat(3,minmax(76px,auto));gap:8px;align-items:center}.cmp>*{min-width:0}.cmp button{padding:6px}
-.cmp b{text-align:center;font-size:15px;font-weight:600}.pick[aria-pressed=true]{background:var(--ink);color:#fff}
-.speed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
-footer{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:10px 16px}footer div{max-width:860px;margin:auto;display:flex;gap:12px;align-items:center;
+.pick[aria-pressed=true]{background:var(--ink);color:#fff}
+footer{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:10px 16px}
+footer div{max-width:860px;margin:auto;display:flex;gap:12px;align-items:center;
 justify-content:space-between}textarea{width:100%;height:110px;font:inherit;margin-top:8px;border-radius:10px;padding:8px}
-@media(max-width:520px){.row{grid-template-columns:1fr 1fr}.row .play{grid-column:1/-1}}
+@media(max-width:620px){.row{grid-template-columns:1fr auto}.say{grid-column:1/-1}.alts button{padding:6px 10px}}
 </style></head><body><main>
 <h1>ฟังเสียงวิบกับวับ</h1>
-<p>กดชื่อเพื่อฟัง แล้วเลือกผ่านหรือทำใหม่ เสร็จแล้วกดคัดลอกผลด้านล่าง วางส่งในแชท ถ้าเห็น "ฟังดี ๆ" คือเครื่องไม่แน่ใจว่าพูดชัด</p>
-<section id="cmp"></section><div id="list"></div></main>
-<footer><div><span id="sum" role="status"></span><button id="copy">คัดลอกผล</button></div><div><textarea id="out" hidden readonly aria-label="ผลที่เลือก"></textarea></div></footer>
+<p id="lead"></p><div id="list"></div></main>
+<footer><div><span id="sum" role="status"></span><button id="copy">คัดลอกผล</button></div>
+<div><textarea id="out" hidden readonly aria-label="ผลที่เลือก"></textarea></div></footer>
 <script>
 const D = /*DATA*/null, $ = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
-const KEY = 'hinghoi-voice', S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-S.v = S.v || {}; const au = new Audio(), rows = {}; let queue = [], on = null;
+const KEY = 'hinghoi-voice-2';
+const S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+const NAME = ['ก', 'ข', 'ค'], WHY = ['ไม่ชัด', 'เสียงสูงต่ำผิด', 'เร็วไป', 'ช้าไป', 'เหมือนหุ่นยนต์', 'ไม่เหมือนวิบวับ'];
+const sum = document.getElementById('sum'), out = document.getElementById('out'), au = new Audio(), rows = {}; let queue = [], on = null;
+// S[รหัส:รอบ] = { n แบบที่เลือก, v 'ok' หรือ 'bad', why: [เหตุผล] }
+const of = (it) => S[it.id + ':' + it.v] || (S[it.id + ':' + it.v] = { n: 0, v: '', why: [] });
+document.getElementById('lead').textContent = `กด ก ข ค เพื่อฟังแต่ละแบบ แบบที่ฟังล่าสุดคือแบบที่เลือก แล้วกดผ่าน ถ้าไม่ดีสักแบบ กดทำใหม่และบอกว่าเพราะอะไร`
+  + (D.done ? `  (ผ่านไปแล้ว ${D.done} เสียง ไม่อยู่ในหน้านี้)` : '');
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} tally(); };
 const light = (r) => { if (on) on.classList.remove('on'); on = r; if (r) r.classList.add('on'); };
-const play = (src, row, fail) => { light(row); au.src = src; au.playbackRate = S.fast || 1; au.play().catch((e) => { if (e.name !== 'AbortError' && fail) fail(); }); };
-const step = () => { const it = queue.shift(); if (!it) return light(null); play(it.src, rows[it.id].row); rows[it.id].row.scrollIntoView({ block: 'nearest' }); };
+const play = (it) => { light(rows[it.id].row); au.src = it.src[of(it).n]; au.play().catch((e) => { if (e.name !== 'AbortError')
+  document.getElementById('lead').textContent = 'เครื่องนี้เล่นเสียงแบบ opus ไม่ได้ ลองเปิดด้วย Chrome หรือ Edge'; }); };
+const step = () => { const it = queue.shift(); if (!it) return light(null); play(it); rows[it.id].row.scrollIntoView({ block: 'nearest' }); };
 au.onended = () => (queue.length ? setTimeout(step, 350) : light(null));
-const mark = (it, v) => { if (v) S.v[it.id] = v; else delete S.v[it.id]; const r = rows[it.id];
-  r.ok.setAttribute('aria-pressed', v === 'ok'); r.bad.setAttribute('aria-pressed', v === 'bad'); };
-const tally = () => { const n = Object.keys(S.v).filter((k) => rows[k]), bad = n.filter((k) => S.v[k] === 'bad');
-  sum.textContent = `ผ่าน ${n.length - bad.length}  ทำใหม่ ${bad.length}  ยังไม่เลือก ${D.items.length - n.length}`;
-  out.value = `ผลฟังเสียง\nแบบบีบ: ${S.form || 'ยังไม่เลือก'}\nความเร็ว: ${S.fast || 1} เท่า\nผ่าน ${n.length - bad.length} จาก ${D.items.length}\nทำใหม่: ${bad.join(',') || 'ไม่มี'}\n`
-    + `ยังไม่เลือก: ${D.items.filter((i) => !S.v[i.id]).map((i) => i.id).join(',') || 'ไม่มี'}`; };
-const sum = document.getElementById('sum'), out = document.getElementById('out');
-// เทียบแบบบีบ
-const box = $('div', { className: 'cmp' }), picks = [];
-box.append($('span'), ...D.forms.map((f) => $('b', { textContent: `${f.name}` })));
-D.compare.forEach((c) => box.append($('span', { textContent: c.say }), ...c.src.map((s, i) => { const b = $('button', { textContent: '▶ ฟัง' });
-  b.setAttribute('aria-label', `ฟัง ${c.say} แบบ ${D.forms[i].name}`);
-  b.onclick = () => { queue = []; play(s, null, () => { b.textContent = 'เล่นไม่ได้'; }); }; return b; })));
-box.append($('span', { textContent: 'ใช้แบบนี้' }), ...D.forms.map((f) => { const b = $('button', { className: 'pick', textContent: `${f.kb} KB` }); picks.push(b);
-  b.setAttribute('aria-pressed', S.form === f.name); b.setAttribute('aria-label', `ใช้ ${f.name}`);
-  b.onclick = () => { S.form = f.name; picks.forEach((p) => p.setAttribute('aria-pressed', p === b)); keep(); }; return b; }));
-document.getElementById('cmp').append($('div', { className: 'head' }, $('h2', { textContent: 'บีบแบบไหนดี' })),
-  $('p', { textContent: `ยิ่งเล็กเกมยิ่งเปิดเร็ว ขนาดคือทั้ง ${D.items.length} เสียงในหน้านี้` }), box);
-// ความเร็ว: เกมเปิดช้าลงได้เองโดยไม่ต้องทำเสียงใหม่
-const slow = [[1, 'ปกติ'], [0.9, 'ช้าลงนิด'], [0.8, 'ช้า']].map(([v, n]) => { const b = $('button', { className: 'pick', textContent: n });
-  b.setAttribute('aria-pressed', (S.fast || 1) === v); b.onclick = () => { S.fast = v; slow.forEach((p) => p.setAttribute('aria-pressed', p === b)); keep(); }; return b; });
-document.getElementById('cmp').append($('div', { className: 'speed' }, $('b', { textContent: 'ความเร็ว' }), ...slow));
-// ทุกเสียง
-D.groups.forEach((g) => { const its = D.items.filter((i) => i.group === g), all = $('button', { textContent: '▶ ฟังต่อกัน' }), rest = $('button', { textContent: 'ที่เหลือผ่าน' });
+const show = (it) => { const r = rows[it.id], s = of(it), set = (b, v) => b.setAttribute('aria-pressed', v); set(r.ok, s.v === 'ok'); set(r.bad, s.v === 'bad');
+  r.alts.forEach((b, i) => set(b, s.n === i)); r.why.hidden = s.v !== 'bad'; r.whys.forEach((b, i) => set(b, s.why.includes(WHY[i]))); };
+const tally = () => { const by = (v) => D.items.filter((i) => of(i).v === v), ok = by('ok'), bad = by('bad'), none = by('');
+  const ids = (l) => l.map((i) => i.id).join(',') || 'ไม่มี';
+  sum.textContent = `ผ่าน ${ok.length}  ทำใหม่ ${bad.length}  ยังไม่เลือก ${none.length}`;
+  out.value = `ผลฟังเสียง\nผ่าน ${ok.length} จาก ${D.items.length}\nแบบอื่น: ${ok.filter((i) => of(i).n)
+    .map((i) => `${i.id}=${of(i).n + 1}`).join(',') || 'ไม่มี'}\n`
+    + `ทำใหม่: ${ids(bad)}\nเพราะ: ${bad.filter((i) => of(i).why.length).map((i) => `${i.say} (${of(i).why.join(' ')})`).join(' / ') || 'ไม่ได้บอก'}\n`
+    + `ยังไม่เลือก: ${ids(none)}`; };
+D.groups.forEach((g) => { const its = D.items.filter((i) => i.group === g), all = $('button', { textContent: '▶ ฟังต่อกัน' }),
+    rest = $('button', { textContent: 'ที่เหลือผ่าน' });
   all.onclick = () => { if (queue.length || !au.paused) { queue = []; au.pause(); light(null); } else { queue = [...its]; step(); } };
-  rest.onclick = () => { its.forEach((i) => S.v[i.id] || mark(i, 'ok')); keep(); };
+  rest.onclick = () => { its.forEach((i) => { if (!of(i).v) { of(i).v = 'ok'; show(i); } }); keep(); };
   const sec = $('section', {}, $('div', { className: 'head' }, $('h2', { textContent: `${g} (${its.length})` }), $('div', {}, all, ' ', rest)));
-  its.forEach((it) => { const p = $('button', { className: 'play' }, $('span', { className: 'dot', textContent: '▶' }),
-      $('span', {}, it.say + ' ', $('span', { className: 'key', textContent: it.show + ' ' }), it.odd ? $('span', { className: 'odd', textContent: 'ฟังดี ๆ' }) : '')),
-      ok = $('button', { className: 'ok', textContent: 'ผ่าน' }), bad = $('button', { className: 'bad', textContent: 'ทำใหม่' }),
-      row = $('div', { className: `row ${it.who}` }, p, ok, bad); rows[it.id] = { row, ok, bad };
-    p.onclick = () => { queue = []; play(it.src, row); }; const flip = (v) => () => { mark(it, S.v[it.id] === v ? null : v); keep(); };
-    ok.onclick = flip('ok'); bad.onclick = flip('bad'); mark(it, S.v[it.id]); sec.append(row); });
+  its.forEach((it) => { const flip = (v) => () => { const s = of(it); s.v = s.v === v ? '' : v; show(it); keep(); };
+    const alts = it.src.map((_, i) => { const b = $('button', { className: 'alt', textContent: '▶ ' + NAME[i] });
+      b.setAttribute('aria-label', `ฟัง ${it.say} แบบ ${NAME[i]}`);
+      b.onclick = () => { queue = []; of(it).n = i; show(it); keep(); play(it); }; return b; });
+    const ok = $('button', { className: 'ok', textContent: 'ผ่าน' }), bad = $('button', { className: 'bad', textContent: 'ทำใหม่' });
+    const whys = WHY.map((w) => { const b = $('button', { className: 'pick', textContent: w }); b.onclick = () => { const s = of(it);
+      s.why = s.why.includes(w) ? s.why.filter((x) => x !== w) : [...s.why, w]; show(it); keep(); }; return b; });
+    const why = $('div', { className: 'why' }, ...whys);
+    const row = $('div', { className: `row ${it.who}` }, $('div', { className: 'say' }, it.say + ' ',
+      $('span', { className: 'key', textContent: it.show.replace(/^(?=[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])/, '◌') + ' ' }),
+      it.odd ? $('span', { className: 'odd', textContent: 'ฟังดี ๆ' }) : ''),
+      $('div', { className: 'alts' }, ...alts), $('div', { className: 'alts' }, ok, bad), why);
+    rows[it.id] = { row, ok, bad, alts, why, whys }; ok.onclick = flip('ok'); bad.onclick = flip('bad'); show(it); sec.append(row); });
   document.getElementById('list').append(sec); });
 document.getElementById('copy').onclick = async (e) => { out.hidden = false; out.select(); let ok = false;
   try { await navigator.clipboard.writeText(out.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch {} }

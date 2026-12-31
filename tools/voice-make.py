@@ -1,6 +1,8 @@
 # ทำเสียงพูด AI ของวิบกับวับ เก็บต้นฉบับใน drafts/voice/ready/ (ยังไม่ใส่ในเกม)  ทำต่อจากที่ค้างได้ ข้ามตัวที่ทำแล้วและข้อความยังตรง
 #   python3 tools/voice-make.py                     ทำทุกเสียงที่ยังขาด
 #   python3 tools/voice-make.py --only ko01,s1z1-pic  ทำเฉพาะตัวนี้    --redo ko01  ทำใหม่ด้วยเสียงสุ่มชุดอื่น
+#   --result ผล.txt  รับข้อความที่ผู้ใช้คัดลอกจากหน้าฟัง: จดตัวที่ผ่าน เก็บแบบที่เลือก แล้วบอกคำสั่งทำใหม่
+#   แต่ละเสียงเก็บ 3 แบบ: <รหัส>.flac คือแบบที่เครื่องว่าดีสุด  .2.ogg .3.ogg คือตัวเลือก
 #   --push 25  commit และ push ทุก 25 เสียง   --seeds 5  สุ่มกี่แบบต่อประโยค   --list  แค่บอกว่ายังขาดอะไร
 # วิธีลงโปรแกรมอยู่ drafts/voice/README.md
 import argparse, difflib, json, os, re, subprocess, sys, time
@@ -8,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROO
 from names import NAMES
 OUT, INDEX, RATE = 'drafts/voice/ready', 'drafts/voice/ready/index.json', 24000
 ap = argparse.ArgumentParser()
-for k in ('only', 'redo'): ap.add_argument('--' + k, default='')
+for k in ('only', 'redo', 'result'): ap.add_argument('--' + k, default='')
 for k, v in (('push', 0), ('seeds', 5)): ap.add_argument('--' + k, type=int, default=v)
 ap.add_argument('--list', action='store_true'); a = ap.parse_args()
 
@@ -24,6 +26,19 @@ index = json.load(open(INDEX, encoding='utf8')) if os.path.exists(INDEX) else {}
 redo, only = [set(filter(None, v.split(','))) for v in (a.redo, a.only)]
 unknown = (redo | only) - {e[0] for e in ALL}
 if unknown: sys.exit('ไม่มีรหัสนี้: ' + ' '.join(sorted(unknown)))
+def save():
+    with open(INDEX + '.tmp', 'w', encoding='utf8') as f: json.dump(index, f, ensure_ascii=False, indent=0)
+    os.replace(INDEX + '.tmp', INDEX)
+def drop(i, keep=1):  # ลบตัวเลือก ถ้าเลือกแบบอื่นให้ขึ้นมาแทนตัวหลัก
+    if keep > 1: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{OUT}/{i}.{keep}.ogg', '-ar', str(RATE), f'{OUT}/{i}.flac'], check=True)
+    for n in (2, 3):
+        if os.path.exists(f'{OUT}/{i}.{n}.ogg'): os.remove(f'{OUT}/{i}.{n}.ogg')
+if a.result:
+    text = open(a.result, encoding='utf8').read(); part = lambda k: re.findall(r'[\w-]+(?:=\d)?', (re.search(k + r': *(.*)', text) or ['', ''])[1])
+    bad, wait = [{i for i in part(k) if i in index} for k in ('ทำใหม่', 'ยังไม่เลือก')]; other = dict(v.split('=') for v in part('แบบอื่น') if '=' in v)
+    for i, v in index.items():
+        if not v.get('ok') and i not in bad | wait: drop(i, int(other.get(i, 1))); v.update(ok=True, alts=1)
+    save(); print(f"ผ่านรวม {sum(bool(v.get('ok')) for v in index.values())}\nทำใหม่: --redo {','.join(sorted(bad))}"); sys.exit()
 done = lambda e: e[0] in index and index[e[0]]['say'] == e[3] and os.path.exists(f'{OUT}/{e[0]}.flac')
 todo = [e for e in ALL if e[0] in redo or (not redo and (not only or e[0] in only) and not done(e))]
 print(f'ทั้งหมด {len(ALL)} ทำแล้ว {sum(map(done, ALL))} จะทำ {len(todo)}', flush=True)
@@ -89,6 +104,13 @@ def judge(w, e, whole=None):  # หูฟัง Whisper: ได้ยินว�
     p = pitch(librosa.resample(w, orig_sr=SR, target_sr=16000), 16000); off = abs(12 * np.log2(p / PITCH[e[4]])) if p else 3
     return dict(heard=heard, same=round(same, 2), nll=round(nll, 2), off=round(float(off), 1), sec=round(len(w) / SR, 2))
 
+# ชื่อสระพลาดบ่อยสุด (ได้ดีราว 1 ใน 5) จึงสุ่ม 14 แบบ
+SAY = {'แท็บ': ['แท็บ', 'แท๊บ'], 'ดับเบิลยู': ['ดับเบิ้ลยู', 'ดับเบิลยู'], 'สระ อ': ['สระ อ', 'สระอ'], 'แล้ว ': ['แล้ว... ', 'แล้ว, ']}
+def write(e, n):  # คำที่โมเดลอ่านเพี้ยน สลับวิธีเขียนไปตามรอบสุ่ม
+    t = e[3]
+    for k, v in SAY.items(): t = t.replace(k, v[n % len(v)])
+    return (LEAD if e[0] in SHORT else '') + t
+
 def rank(r, mid):  # ตรงคำก่อน แล้วค่อยดูเสียงสูงต่ำเหมือนต้นแบบ พูดเร็วกว่าแบบอื่นโดนหักมากกว่าพูดช้า
     long = np.log2(r['sec'] / mid); return r['same'] - .25 * min(r['nll'], 4) - .06 * max(0, r['off'] - 2) - .5 * max(0, long - .8, -long - .1)
 
@@ -105,9 +127,9 @@ def push(n):
 os.makedirs(OUT, exist_ok=True)
 for i, e in enumerate(todo):
     t0, old = time.time(), index.get(e[0], {}); first = old.get('next', 1) if e[0] in redo else 1; tries = []
-    for s in range(first, first + a.seeds):
+    for s in range(first, first + (max(a.seeds, 14) if e[3].startswith('สระ') else a.seeds)):
         torch.manual_seed(s * 7919 + sum(map(ord, e[0])))
-        w = tts.generate(text=(LEAD if e[0] in SHORT else '') + e[3], reference_wav_path=f'drafts/voice/{e[4]}.flac', cfg_value=2.0,
+        w = tts.generate(text=write(e, s), reference_wav_path=f'drafts/voice/{e[4]}.flac', cfg_value=2.0,
             inference_timesteps=10, max_len=80, retry_badcase=False)  # เลือกแบบที่ดีเองข้างล่าง ไม่ให้มันวนทำซ้ำเอง
         if len(np.ravel(w)) < .15 * SR: continue
         w = np.asarray(w, dtype=np.float32).squeeze(); whole = None
@@ -117,15 +139,19 @@ for i, e in enumerate(todo):
             whole, w = w, two[1]
         w = trim(w); tries.append((judge(w, e, whole), w))
         good = [t for t, _ in tries if t['same'] == 1 and t['nll'] < .5 and t['off'] < 2]
-        if len(good) > 1 and len(tries) > 2: break  # ได้แบบที่ชัดสองแบบแล้ว ไม่ต้องสุ่มต่อ
+        if len(good) > 2: break  # ได้แบบที่ชัดครบสามแบบแล้ว ไม่ต้องสุ่มต่อ
     if not tries: print(f'{i + 1}/{len(todo)} {e[0]} ไม่ได้เสียงเลย ลอง --redo', flush=True); continue
     mid = float(np.median([r['sec'] for r, _ in tries]))
-    r, w = max(tries, key=lambda t: rank(t[0], mid))
-    sf.write(f'{OUT}/{e[0]}.flac', librosa.resample(w, orig_sr=SR, target_sr=RATE), RATE, subtype='PCM_16')
-    index[e[0]] = dict(group=e[1], show=e[2], say=e[3], who=e[4], next=s + 1, **r)
-    with open(INDEX + '.tmp', 'w', encoding='utf8') as f: json.dump(index, f, ensure_ascii=False, indent=0)
-    os.replace(INDEX + '.tmp', INDEX)
-    note = ' '.join(str(r[k]) for k in ('same', 'nll', 'off', 'sec'))
+    best = sorted(tries, key=lambda t: -rank(t[0], mid)); r = best[0][0]
+    best = best[:1] + [t for t in best[1:3] if t[0]['same'] >= r['same'] - .2]; drop(e[0])
+    for n, (_, w) in enumerate(best, 1):
+        w = librosa.resample(w, orig_sr=SR, target_sr=RATE); f = f'{OUT}/{e[0]}.flac'
+        if n == 1: sf.write(f, w, RATE, subtype='PCM_16'); continue
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-i', 'pipe:0', '-c:a', 'libopus', '-b:a', '64k',
+            f'{OUT}/{e[0]}.{n}.ogg'], input=w.astype('<f4').tobytes(), check=True)
+    if os.path.exists(INDEX): index = json.load(open(INDEX, encoding='utf8'))  # ระหว่างทำ ผู้ใช้อาจส่งผลฟังมาจดไว้แล้ว
+    index[e[0]] = dict(alts=len(best), group=e[1], show=e[2], say=e[3], who=e[4], next=s + 1, **r)
+    save(); note = ' '.join(str(r[k]) for k in ('same', 'nll', 'off', 'sec'))
     print(f"{i + 1}/{len(todo)} {e[0]} {e[3]} -> {r['heard']}  ตรง เดายาก เพี้ยน(ครึ่งเสียง) วินาที: {note}  ใช้ {time.time() - t0:.0f}s", flush=True)
     if a.push and (i + 1) % a.push == 0: push(len(index))
 if a.push: push(len(index))
