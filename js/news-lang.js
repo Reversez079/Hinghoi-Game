@@ -14,7 +14,7 @@
   const tv = (g, ch, on) => `<span class="tv${on ? ' on' : ''}${g ? '' : ' wait'}"><b>${g ? ch : '?'}</b><small>${g ? W.name[g] : W.wait}</small></span>`;
   L.html = (now, close) => { const s = now.s, n = s.ways.length; return `<div class="dim"></div><div class="card nw wide lg" data-k="lang">${n > 1 ? `<span
     class="new">${W.of(s.i + 1, n)}</span>` : ''}<h2>${n > 1 ? W.title(s.i + 1) : T.news.lang[0]}</h2><div class="pz"></div><div class="ab"></div><p
-    class="sy"></p><p class="wk" hidden></p><div class="beats" hidden></div></div>${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
+    class="sy"></p><p class="wk" hidden></p><div class="beats" hidden></div></div>${Game.screens.hearCard('lang')}${Game.screens.btn('newsoff', now.view ? T.news.close : T.news.skip, now.view ? 'play' : '', 'nskip')}`; };
   const badge = (c, x, y, n, on) => { c.beginPath(); c.arc(x, y, 25, 0, 7); c.fillStyle = '#5a1f3c'; c.fill(); c.beginPath(); c.arc(x, y, 21, 0, 7);
     c.fillStyle = on ? '#ffcf4a' : '#fff3da'; c.fill(); U.text(c, String(n), x, y + 11, 32, '#5a1f3c'); };
   const hot = (s, keys) => (s.to ? [] : [...keys, 'f']);
@@ -81,7 +81,7 @@
   L.tick = (now, dt) => { const s = now.s; now.idle += dt; if (combo(s) && !!s.held !== held()) { s.held = held(); L.paint(now); }
     if (holding(s)) { s.t = (s.t || 0) + dt; const v = JSON.stringify(frame(s)); if (v !== s.shown) { s.shown = v; box(s); } }
     else if (worm(s)) { s.t = (s.t || 0) + dt; const v = wormAt(s); if (v !== s.shown) { s.shown = v; L.paint(now); } } else s.t = 0;
-    if (s.to && (s.wait -= dt) <= 0) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
+    if (s.to && (s.wait -= dt) <= 0 && !Game.newsTalk.busy(dt)) { if (s.i < s.ways.length - 1) next(now, s.to, s.got);
     else return true; } if (now.fresh) { now.fresh = false; q('.nw .new').textContent = W.of(now.s.i + 1, now.s.ways.length);
     q('.nw h2').textContent = W.title(now.s.i + 1); L.paint(now); } skip(now); return false; };
   L.bot = (now) => { const s = now.s; if (s.to) return null; if (!s.from) return [{ do: 'char', code: 'KeyF', key: 'ด' }];

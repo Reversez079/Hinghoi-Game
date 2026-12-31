@@ -62,25 +62,27 @@
   const hush = () => { if (!talk) return; talk.off = true; if (talk.st) owed = talk.st; if (talk.src) { talk.src.onended = null; talk.src.stop(); } talk = null;
     syn.music.gain.setTargetAtTime(vol('music'), ctx.currentTime, 0.2); };
   S.has = (id) => !!(Game.voices && Game.voices[id]);
-  S.say = (id, wait) => { if (!S.has(id) || !vol('voice') || !ready()) return; hush(); const me = (talk = { id, off: false }), raw = atob(Game.voices[id].split(',')[1]),
+  S.able = () => !!vol('voice') && ready(); S.talking = () => !!talk; // เปิดเสียงพูดอยู่ไหม และกำลังพูดอยู่ไหม
+  S.say = (id, wait, then) => { if (!S.has(id) || !vol('voice') || !ready()) return; hush(); const me = (talk = { id, off: false }), raw = atob(Game.voices[id].split(',')[1]),
       b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i);
     // ถอดรหัสทีละไฟล์ตอนใช้ แล้วทิ้ง ไม่เก็บค้างในหน่วยความจำ
     ctx.decodeAudioData(b.buffer).then((buf) => { if (me.off) return; const g = ctx.createGain(); g.gain.value = vol('voice'); g.connect(ctx.destination);
       me.src = ctx.createBufferSource(); me.src.buffer = buf; me.src.connect(g); me.src.start(ctx.currentTime + (wait || 0));
       S.heard['พูด ' + id] = (S.heard['พูด ' + id] || 0) + 1; syn.music.gain.setTargetAtTime(vol('music') * N().duck, ctx.currentTime + (wait || 0), 0.1);
-      me.src.onended = () => { me.st = null; hush(); S.heard['พูดจบ ' + id] = (S.heard['พูดจบ ' + id] || 0) + 1; }; }).catch(() => { if (talk === me) talk = null; }); };
+      me.src.onended = () => { me.st = null; hush(); S.heard['พูดจบ ' + id] = (S.heard['พูดจบ ' + id] || 0) + 1; if (then) then(); }; }).catch(() => { if (talk === me) talk = null; }); };
   // เริ่มโซน: พูดคำสั่งเดียวกับที่อยู่บนป้าย
   S.line = (st) => { if (!st || !st.id) return ''; const own = st.way && st.way !== 'main' && (Game.text.play[st.id] || {})[st.way],
     id = own ? `${st.id}-${st.way}` : st.id; return S.has(id) ? id : ''; };
   S.zone = (st, wait) => { const id = S.line(st); owed = null; if (!id) return; if (!vol('voice') || !ready()) { owed = st; return; }
     S.say(id, wait === undefined ? 0.8 : wait); if (talk) talk.st = st; owed = null; };
   // ปุ่มลำโพงบนป้าย: ปิดเสียงอยู่ก็เปิดให้
-  S.hear = (st) => { if (!Save.data.opt.voice) Save.data.opt.voice = 3; Save.data.opt.sound = 1; Save.write(); S.zone(st, 0); };
+  S.wake = () => { if (!Save.data.opt.voice) Save.data.opt.voice = 3; Save.data.opt.sound = 1; Save.write(); };
+  S.hear = (st) => { S.wake(); S.zone(st, 0); };
   // ทำเสร็จก่อนพูดจบ: รอให้พูดจบก่อนเปลี่ยนฉาก แต่ไม่เกิน hold วินาทีต่อหนึ่งครั้งที่พูด  app.js ถามทุกเฟรม
   S.hold = (st, dt) => { if (!talk || talk.st !== st || talk.off || !/^(clear|end)$/.test(st.phase)) return false; talk.held = (talk.held || 0) + dt;
     return talk.held < N().hold; };
   const again = (st, page) => { if (st !== owed || st.phase === 'over') owed = null; else if (page === 'play' && vol('voice')) S.zone(st, 0.4); };
-  const mark = () => { const b = document.querySelector('.spk'); if (b) b.classList.toggle('on', !!(talk && talk.st && talk.src)); };
+  const mark = () => { const b = document.querySelector('.spk'); if (b) b.classList.toggle('on', !!(talk && talk.src && (talk.st || b.dataset.go === 'newsay'))); };
   S.hush = () => hush();
   // หน้าตั้งค่า: ปรับระดับ (ปรับแล้วเปิดเสียงให้เลย) และให้ฟังตัวอย่าง  k = music fx voice ไม่ใส่ = ลองฟังทุกอย่าง
   S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); o.sound = 1; Save.write();
