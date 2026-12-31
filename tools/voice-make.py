@@ -52,6 +52,8 @@ import librosa, numpy as np, parselmouth, soundfile as sf, torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor, logging
 from transformers.modeling_outputs import BaseModelOutput
 from voxcpm import VoxCPM
+if not re.search('avx512_bf16|amx_bf16', open('/proc/cpuinfo').read()):  # ซีพียูที่คำนวณ bfloat16 เองไม่ได้ ช้ากว่า float32 เกิน 5 เท่า (กินแรม 13 GB)
+    import voxcpm.model.voxcpm2 as vm; vm.pick_runtime_dtype = lambda *_: 'float32'
 tts = VoxCPM.from_pretrained('pythainlp/MaFaiTTS-v1', load_denoiser=False, optimize=False); SR = tts.tts_model.sample_rate
 W = 'openai/whisper-large-v3-turbo'; ear = WhisperForConditionalGeneration.from_pretrained(W, dtype=torch.bfloat16).eval()
 proc = WhisperProcessor.from_pretrained(W)
