@@ -3,8 +3,8 @@
 #   python3 tools/voice-make.py --only ko01,s1z1-pic  ทำเฉพาะตัวนี้    --redo ko01  ทำใหม่ด้วยเสียงสุ่มชุดอื่น
 #   --result ผล.txt  รับข้อความที่ผู้ใช้คัดลอกจากหน้าฟัง: จดตัวที่ผ่าน เก็บแบบที่เลือก แล้วบอกคำสั่งทำใหม่
 #   แต่ละเสียงเก็บ 3 แบบ: <รหัส>.flac คือแบบที่เครื่องว่าดีสุด  .2.ogg .3.ogg คือตัวเลือก
-#   --ship  บีบเสียงการ์ดสอนที่ทำแล้วเป็น mp3 24k ใส่ voice/ และรวมเข้าเกม
-#   --push 25  commit และ push ทุก 25 เสียง   --seeds 5  สุ่มกี่แบบต่อประโยค   --list  แค่บอกว่ายังขาดอะไร
+#   --ship  บีบเสียงคำสั่งโซนและการ์ดสอนที่ทำแล้วเป็น mp3 24k ใส่ voice/ และรวมเข้าเกม
+#   --push 25  commit และ push ทุก 25 เสียง   --seeds 5  สุ่มกี่แบบต่อประโยค  --good 1  ได้แบบที่ชัดครบกี่แบบแล้วหยุดสุ่ม   --list  แค่บอกว่ายังขาดอะไร
 # วิธีลงโปรแกรมอยู่ drafts/voice/README.md
 import argparse, difflib, json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.dont_write_bytecode = True; sys.path[:0] = ['drafts/voice', 'tools']
@@ -13,16 +13,17 @@ OUT, INDEX, RATE = 'drafts/voice/ready', 'drafts/voice/ready/index.json', 24000
 MP3 = '-ac 1 -map_metadata -1 -c:a libmp3lame -b:a 24k -ar 24000 -write_xing 0 -id3v2_version 0'.split()  # แบบบีบที่ผู้ใช้เลือก
 ap = argparse.ArgumentParser()
 for k in ('only', 'redo', 'result'): ap.add_argument('--' + k, default='')
-for k, v in (('push', 0), ('seeds', 5)): ap.add_argument('--' + k, type=int, default=v)
+for k, v in (('push', 0), ('seeds', 5), ('good', 3)): ap.add_argument('--' + k, type=int, default=v)
 [ap.add_argument('--' + k, action='store_true') for k in ('list', 'ship')]; a = ap.parse_args()
 
-def lines():  # ประโยคชุดที่ 2, 3 และการ์ดสอน จากตารางที่ tools/voice.js สร้าง
+def lines():  # ทุกประโยคจากตารางที่ tools/voice.js สร้าง
     got, group = [], ''
     for s in open('docs/voice-lines.md', encoding='utf8'):
         if s.startswith('## '): group = s[3:].strip()
         m = re.match(r'\| ([\w-]+) \| (วิบ|วับ) \| (.+?) \| (.+?) \|', s)
-        if m and re.match('ชุดที่ [23]|การ์ดสอน', group): got.append((m[1], group, m[4], m[3], 'wib' if m[2] == 'วิบ' else 'wab'))
-    return got
+        if m and group: got.append((m[1], group, m[4], m[3], 'wib' if m[2] == 'วิบ' else 'wab'))
+    return sorted(got, key=lambda e: not GAME(e[1]))
+GAME = lambda group: group.startswith(('ชุดที่ 1', 'การ์ดสอน'))  # ชุดที่ใส่ในเกมแล้ว ทำก่อน
 ALL = lines() + [(*n, 'wab') for n in NAMES]
 index = json.load(open(INDEX, encoding='utf8')) if os.path.exists(INDEX) else {}
 redo, only = [set(filter(None, v.split(','))) for v in (a.redo, a.only)]
@@ -43,8 +44,8 @@ if a.result:
         v = index[i]
         if not v.get('ok'): drop(i, int(other.get(i, 1))); v.update(ok=True, alts=1)
     save(); print(f"ผ่านรวม {sum(bool(v.get('ok')) for v in index.values())}\nทำใหม่: --redo {','.join(sorted(bad))}"); sys.exit()
-if a.ship:  # เอาเสียงการ์ดสอนใส่เกม
-    got = [i for i, v in index.items() if v['group'] == 'การ์ดสอน']
+if a.ship:  # เอาเสียงคำสั่งโซนและการ์ดสอนใส่เกม
+    got = [i for i, v in index.items() if GAME(v['group'])]
     for i in got: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{OUT}/{i}.flac', *MP3, f'voice/{i}.mp3'], check=True)
     print(f'ใส่ voice/ แล้ว {len(got)}'); sys.exit(subprocess.run(['node', 'tools/voice.js']).returncode)
 done = lambda e: e[0] in index and index[e[0]]['say'] == e[3] and os.path.exists(f'{OUT}/{e[0]}.flac')
@@ -79,7 +80,7 @@ def judge(w, e, whole=None):  # หูฟัง Whisper: ได้ยินว�
     return dict(heard=heard, same=round(same, 2), nll=round(nll, 2), off=round(float(off), 1), sec=round(len(w) / SR, 2))
 
 # ชื่อสระพลาดบ่อยสุด (ได้ดีราว 1 ใน 5) จึงสุ่ม 14 แบบ
-SAY = {'แท็บ': ['แท็บ', 'แท๊บ'], 'ดับเบิลยู': ['ดับเบิ้ลยู', 'ดับเบิลยู'], 'สระ อ': ['สระ อ', 'สระอ'], 'แล้ว ': ['แล้ว... ', 'แล้ว, '],
+SAY = {'ชิฟต์': ['ชิฟต์', 'ชิ้ฟ', 'ชิฟ'], 'แท็บ': ['แท็บ', 'แท๊บ'], 'ดับเบิลยู': ['ดับเบิ้ลยู', 'ดับเบิลยู'], 'สระ อ': ['สระ อ', 'สระอ'], 'แล้ว ': ['แล้ว... ', 'แล้ว, '],
        'มณโฑ': ['มนโท'], 'ฤๅษี': ['รือสี'], 'ปฏัก': ['ปะตัก'], 'เณร': ['เนน'], 'Numpad': ['นัมแพด'], 'วรรณยุกต์': ['วันนะยุก', 'วรรณยุกต์'],
        'ฌอ เฌอ': ['ชอ เชอ'], 'ผู้เฒ่า': ['ผู้เถ้า'], 'ฎอ ชฎา': ['ดอ ชะดา'], 'จุฬา': ['จุลา'], 'ประภาคาร': ['ประพาคาน']}
 def write(e, n):  # คำที่โมเดลอ่านเพี้ยน สลับวิธีเขียนไปตามรอบสุ่ม
@@ -92,7 +93,7 @@ def rank(r, mid):  # ตรงคำก่อน แล้วค่อยดู�
 
 def push(n):
     run = lambda *c: subprocess.run(c, capture_output=True, text=True)
-    msg = f'เสียงพูดรอไว้ก่อน {n} เสียง (S20A)\n\n' + os.environ.get('VOICE_TRAILER', '')
+    msg = f'เสียงพูดชุดใหม่ {n} เสียง (S20)\n\n' + os.environ.get('VOICE_TRAILER', '')
     run('git', 'add', OUT); run('git', 'commit', '-m', msg, '--', OUT)
     for i in range(4):
         r = run('git', 'push', '-u', 'origin', 'HEAD')
@@ -115,7 +116,7 @@ for i, e in enumerate(todo):
             whole, w = w, two[1]
         w = trim(w); tries.append((judge(w, e, whole), w))
         good = [t for t, _ in tries if t['same'] == 1 and t['nll'] < .5 and t['off'] < 2]
-        if len(good) > 2: break  # ได้แบบที่ชัดครบสามแบบแล้ว ไม่ต้องสุ่มต่อ
+        if len(good) >= a.good: break
     if not tries: print(f'{i + 1}/{len(todo)} {e[0]} ไม่ได้เสียงเลย ลอง --redo', flush=True); continue
     mid = float(np.median([r['sec'] for r, _ in tries]))
     best = sorted(tries, key=lambda t: -rank(t[0], mid)); r = best[0][0]
