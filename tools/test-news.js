@@ -30,7 +30,9 @@ module.exports = ({ need, open, onPage, press, until, DO, clean }) => {
   // ปุ่มข้ามขึ้นเมื่อทำไม่ได้นาน และโซนพิมพ์แนะนำทีละปุ่มตอนถึงตา
   const skip = async () => { const p = await open({ hash: '#s4z1', speed: 6, news: true }); await onPage(p, 'news');
     need(await now(p, () => window.Game.news.now().k) === 'home', 'ต้องแนะนำแป้นเหย้าก่อน');
-    await p.waitForSelector('.nskip:not([hidden])', { timeout: 8000 }); await press(p, 'newsoff'); await onPage(p, 'play'); clean(p);
+    await p.waitForSelector('.nskip:not([hidden])', { timeout: 8000 }); await press(p, 'newsoff');
+    // กลับไปเล่นแล้วการ์ดเปลี่ยนภาษาขึ้นต่อแทบทันที เห็นหน้าไหนก่อนก็ได้
+    await until(p, () => window.Game.app.page === 'play' || (window.Game.news.now() || {}).k === 'lang'); clean(p);
       await p.context().close(); };
   // การ์ดเปลี่ยนภาษา: ขึ้นก่อนพิมพ์คำแรก ข้ามไม่ได้ ผ่านจากตัวที่ได้จริงแม้เครื่องไม่ส่งปุ่มเปลี่ยนภาษามา และไม่ขังเด็กเมื่อเปลี่ยนไม่ได้
   const F = (key) => ({ code: 'KeyF', key }), lang = async () => { const at = (p) => now(p, () => { const n = window.Game.news.now(), s = n && n.s; return s && { i: s.i,
