@@ -80,7 +80,7 @@ for r in todo:
     for key in ('way', 'mode'):  # มีให้ฟังทุกวิธี
         if len({t[key] for t in top}) == 1: top = top[:2] + ([t for t in best[3:] if t[key] != top[0][key]] or top[2:])[:1]
     for n, t in enumerate(top, 1): sf.write(f'{OUT}/raw/{r["id"]}-{n}.flac', t['w'], sr); sf.write(f'{OUT}/{r["id"]}-{n}.wav', final(r, t['w'], sr, t), sr)
-    bad = r['id'] not in PICK and sum(fine(t, r) for t in top) < 2
+    bad = bool(r['id'] not in PICK and sum(fine(t, r) for t in top) < 2)
     index[r['id']] = dict(ways=r['ways'], v=VER, bad=bad, takes=[{k: (round(v, 3) if k not in ('way', 'mode') else v) for k, v in t.items() if k != 'w'} for t in top])
     with open(INDEX + '.tmp', 'w', encoding='utf8') as f: json.dump(index, f, ensure_ascii=False, indent=0)
     os.replace(INDEX + '.tmp', INDEX); page()
