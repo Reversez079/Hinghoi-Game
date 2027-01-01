@@ -28,7 +28,7 @@ def loud(w):  # ดังเท่ากันทุกประโยค (เ�
     r = librosa.feature.rms(y=w, frame_length=2048, hop_length=512)[0]; w = w * 10 ** (-19 / 20) / np.sqrt(np.mean(r[r > r.max() * .15] ** 2)); return w * min(1, .94 / np.abs(w).max())
 
 TONE = {'wib': (1, True), 'wab': (0, True)}  # ผู้ใช้เลือก: (ต่ำลงกี่ครึ่งเสียง, ลดความแหลม)
-def soft(w, sr): return w - .55 * sosfiltfilt(butter(2, 3000, 'high', fs=sr, output='sos'), w)  # เหนือ 3000 Hz เบาลงราว 7 dB
+def soft(w, sr, k=.55): return w - k * sosfiltfilt(butter(2, 3000, 'high', fs=sr, output='sos'), w)  # เหนือ 3000 Hz เบาลงราว 7 dB
 def shape(w, sr, semi, rate):  # ลดความสูง (ครึ่งเสียง) และปรับความเร็วแบบเปลี่ยนไปตามเวลา semi กับ rate ยาวเท่า w
     low = np.cumsum(2 ** (semi / 12)); out = np.cumsum(1 / rate)  # ตัวอย่างที่ k อยู่ตรงไหนหลังทำให้ทุ้ม และหลังปรับความเร็ว
     x = map_coordinates(w, [np.interp(np.arange(int(low[-1])), low, np.arange(len(w)))], order=3, mode='nearest')
@@ -53,12 +53,15 @@ def last(w, sr):  # คำท้าย: (เริ่ม, จบ, เวลา�
         k -= 1; top = max(top, e[k])
         if e[k] < top - 9 and top > -18: break
     return k / 100, b / 100, (b - np.flatnonzero(e > -12)[-1]) / 100
-def finish(who, w, sr, tone=None, live=None, pace=1):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว คำท้าย ความแหลม ความดัง
+def finish(who, w, sr, tone=None, live=None, pace=1, aim=None):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว คำท้าย ความแหลม ความดัง
     # live = คำท้ายลากเสียงได้ (ชี้ ลง) ไม่ใช่คำตาย (ลาก ครบ)  None = ไม่แตะคำท้าย  pace = คูณความเร็ว
-    semi, mild = tone or TONE[who]; w = tighten(w.astype(np.float64), sr); t = np.arange(len(w)) / sr; speed = WHO[who][2] * pace; rate = np.full(len(w), speed)
+    # aim = ความสูงที่ต้องการ (Hz) ลดให้ถึงแต่ไม่เกิน 4 ครึ่งเสียง  ลดเท่ากันทุกไฟล์ไม่พอ เพราะเครื่องพูดแต่ละประโยคสูงไม่เท่ากัน
+    semi, mild = tone or TONE[who]; w = tighten(w.astype(np.float64), sr)
+    if aim: semi = float(np.clip(12 * np.log2(max(pitch(w, sr), 40) / aim), 0, 4))
+    t = np.arange(len(w)) / sr; speed = WHO[who][2] * pace; rate = np.full(len(w), speed)
     if live is not None:
         a, b, _ = last(w, sr); want = .36 if live else .3; a = max(a, b - .4); more = np.clip(want / max((b - a) / speed, .05), 1, 1.3); rate /= 1 + np.clip((t - a) / .05, 0, 1) * (t < b + .02) * (more - 1)  # คำท้ายสั้นไป ยืดได้ถึง 30%
-    w = shape(w, sr, np.full(len(w), float(semi)), rate); w = soft(w, sr) if mild else w
+    w = shape(w, sr, np.full(len(w), float(semi)), rate); w = soft(w, sr, .55 if mild is True else mild) if mild else w
     if live:
         _, b, fade = last(w, sr)
         if fade < .09: m = int(.11 * sr); z = min(len(w), int((b + .01) * sr)); w[z - m:z] *= np.cos(np.linspace(0, np.pi / 2, m)) ** .8; w[z:] = 0  # จบห้วน ให้ค่อย ๆ จาง
