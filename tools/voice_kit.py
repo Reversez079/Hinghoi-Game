@@ -16,7 +16,7 @@ NUM = {'1': 'หนึ่ง', '2': 'สอง', '4': 'สี่', '5': 'ห้�
 flat = lambda t: re.sub('[12456]', lambda m: NUM[m[0]], re.sub(r'[\s.,!?ๆ]', '', t).lower())
 
 def pitch(w, sr):  # praat วัดคำสั้น ๆ ได้แม่นกว่า librosa.pyin
-    f = parselmouth.Sound(w.astype(np.float64), sr).to_pitch_ac(.02, 130, voicing_threshold=.3, pitch_ceiling=600).selected_array['frequency']
+    f = parselmouth.Sound(w.astype(np.float64), sr).to_pitch_ac(.02, 130, voicing_threshold=.3, pitch_ceiling=900).selected_array['frequency']
     return float(np.median(f[f > 0])) if (f > 0).any() else 0
 def trim(w):  # ตัดเงียบหัวท้าย เหลือขอบนิดเดียว ปรับดังเท่ากัน
     _, (s, e) = librosa.effects.trim(w, top_db=38, frame_length=1024, hop_length=256); w = w[max(0, s - int(.03 * SR)):e + int(.09 * SR)].copy()
