@@ -15,7 +15,7 @@ if '--page' in sys.argv:
     items = [dict(id=i, v=1, odd=False, say=LINE[i][0], show=f'คำว่า {w}', who=LINE[i][1], group='วิบ' if LINE[i][1] == 'wib' else 'วับ',
                   src=[mp3(f'{OUT}/{i}.{n}.flac') for n in range(3)]) for i, w, _ in WORDS if f'{i}.2' in note]
     data = json.dumps(dict(items=items, groups=['วับ', 'วิบ'], done=0), ensure_ascii=False).replace('</', '<\\/')
-    page = open('tools/voice-page.html', encoding='utf8').read().replace('/*DATA*/null', data).replace('hinghoi-voice-2', 'hinghoi-words-3')
+    page = open('tools/voice-page.html', encoding='utf8').read().replace('/*DATA*/null', data).replace('hinghoi-voice-2', 'hinghoi-words-4')
     open('drafts/voice/words.html', 'w', encoding='utf8').write(page); sys.exit(print(f'{len(items)} ประโยค {len(page) / 1e6:.2f} MB'))
 
 from voice_kit import LEAD, SAID, SR, cut, doubt, flat, hear, librosa, np, sf, torch, trim, tts
