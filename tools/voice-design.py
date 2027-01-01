@@ -39,7 +39,8 @@ if todo:
     from voxcpm import VoxCPM
     print('ใช้การ์ดจอ ' + torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'ไม่เจอการ์ดจอ จะช้ามาก', flush=True)
     os.makedirs(OUT, exist_ok=True)
-    tts = VoxCPM.from_pretrained('openbmb/VoxCPM2', load_denoiser=False, optimize=False)
+    model = next((d for d in ('model', '../model') if os.path.exists(d + '/config.json')), 'openbmb/VoxCPM2')  # มีโมเดลในเครื่องแล้วใช้เลย
+    tts = VoxCPM.from_pretrained(model, load_denoiser=False, optimize=False)
     for i, (name, text, ref) in enumerate(todo, 1):
         wav = tts.generate(text=text, cfg_value=2.5, inference_timesteps=20, **ref)
         sf.write(OUT + '/tmp.wav', wav, tts.tts_model.sample_rate); os.replace(OUT + '/tmp.wav', at(name)); page(); print(f'{i}/{len(todo)} {name}', flush=True)
