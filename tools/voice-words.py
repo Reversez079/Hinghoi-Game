@@ -15,7 +15,7 @@ if '--page' in sys.argv:
     items = [dict(id=i, v=1, odd=False, say=LINE[i][0], show=f'คำว่า {w}', who=LINE[i][1], group='วิบ' if LINE[i][1] == 'wib' else 'วับ',
                   src=[mp3(f'{OUT}/{i}.{n}.flac') for n in range(3)]) for i, w, _ in WORDS if f'{i}.2' in note]
     data = json.dumps(dict(items=items, groups=['วับ', 'วิบ'], done=0), ensure_ascii=False).replace('</', '<\\/')
-    page = open('tools/voice-page.html', encoding='utf8').read().replace('/*DATA*/null', data).replace('hinghoi-voice-2', 'hinghoi-words-2')
+    page = open('tools/voice-page.html', encoding='utf8').read().replace('/*DATA*/null', data).replace('hinghoi-voice-2', 'hinghoi-words-4')
     open('drafts/voice/words.html', 'w', encoding='utf8').write(page); sys.exit(print(f'{len(items)} ประโยค {len(page) / 1e6:.2f} MB'))
 
 from voice_kit import LEAD, SAID, SR, cut, doubt, flat, hear, librosa, np, sf, torch, trim, tts
@@ -27,14 +27,16 @@ def one(text, want, seed, who):
     heard, enc = hear(w); return max(difflib.SequenceMatcher(None, flat(heard), flat(SAID + t)).ratio() for t in want), -min(doubt(enc, SAID + t) for t in want), heard, trim(two[1])
 
 for k, (i, word, ways) in enumerate(WORDS):
-    say, who = LINE[i]; want = list(dict.fromkeys([say] + [say.replace(word, x) for x in ways]))
-    for n, x in enumerate(ways):
+    say, who = LINE[i]; want = list(dict.fromkeys([say] + [say.replace(word, x.split('@')[0]) for x in ways]))
+    for n, (x, _, fast) in enumerate(w.partition('@') for w in ways):
         if f'{i}.{n}' in note: continue
         r = (-1, 0)
         for seed in range(4):
             r = max(r, one(say.replace(word, x), want, 5000 + k * 100 + n * 10 + seed, who), key=lambda t: t[:2])
             if r[0] >= .99 and r[1] > -.3: break
+        if fast: r = (*r[:3], np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-i', 'pipe:0', '-af', f'atempo={fast}',
+            '-f', 'f32le', 'pipe:1'], input=r[3].astype('<f4').tobytes(), capture_output=True, check=True).stdout, dtype='<f4'))
         sf.write(f'{OUT}/{i}.{n}.flac', librosa.resample(r[3], orig_sr=SR, target_sr=24000), 24000, subtype='PCM_16')
-        note[f'{i}.{n}'] = dict(way=x, heard=r[2], same=round(r[0], 2), nll=round(-r[1], 2)); json.dump(note, open(NOTE, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+        note[f'{i}.{n}'] = dict(way=x, fast=fast, heard=r[2], sec=round(len(r[3]) / SR, 2), same=round(r[0], 2), nll=round(-r[1], 2)); json.dump(note, open(NOTE, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
         print(f'{i}.{n}', note[f'{i}.{n}'], flush=True)
 print('ครบแล้ว', flush=True)

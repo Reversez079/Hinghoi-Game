@@ -48,5 +48,9 @@ module.exports = async ({ need, open, onPage, press, until, DO, clean }) => {
     await DO.char(p, { code: 'KeyF', key: 'f' }); await until(p, () => /lang-7 lang-4$/.test(window.L.join(' ')), null, 9000).catch(async () => need(false, 'แบบที่ 2 พูด ' + await said(p)));
     await p.keyboard.down('MetaLeft'); await until(p, () => /lang-5$/.test(window.L.join(' '))).catch(async () => need(false, 'ค้างปุ่มหน้าต่าง พูด ' + await said(p)));
     await p.keyboard.up('MetaLeft'); await bye(p); };
-  await Promise.all([all(0)(), all(1)(), all(2)()]); await Promise.all([cut(), idle(), hold(), mute(), lang()]);
+  // ตัวชี้แบบดาว: การ์ดเขียนว่าดาว เสียงพูดว่าลูกศรต้องเงียบและไม่มีปุ่มลำโพง  ใบอื่นพูดตามเดิม
+  const star = async () => { const p = await start(0.1); await ev(p, () => { window.Game.app.go('opt:mouse:1'); }); await show(p, 'point');
+    await p.waitForTimeout(900); need(await ev(p, () => window.Game.text.news.point[2] !== window.Game.text.points[0].touch), 'ข้อความการ์ดต้องเปลี่ยนตามตัวชี้');
+    need(!await said(p) && !await ev(p, () => document.querySelector('.nw .spk')), 'ตัวชี้ดาวต้องไม่พูดว่าลูกศร'); await show(p, 'left'); await wait(p, 'left-0 left-1', 'ใบอื่น'); await bye(p); };
+  await Promise.all([all(0)(), all(1)(), all(2)()]); await Promise.all([cut(), idle(), hold(), mute(), lang(), star()]);
 };
