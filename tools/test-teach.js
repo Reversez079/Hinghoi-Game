@@ -14,6 +14,7 @@ module.exports = ({ open, onPage, until, press, clean, need, DO }) => {
     else if (need.low && step && step.k === 'roll') want = 'wheel'; else if (/:r:/.test(id)) want = 'link';
       else if (art && A.deskIcons[art]) want = art.replace(
       /^photo-.*/, 'photo');
+    if (want !== 'wheel' && art && A.deskPic(art, id) !== A.deskIcons[art]) want = A.deskPic(art, id); // ของที่มีรูปย่อของตัวเอง ป้ายต้องเป็นรูปเดียวกัน
     const SNIP = { win: 'win', shift: 'key:Shift', s: 'key:S', window: 'wmode', pick: 'pick', a: 'frame', frame: 'key:Enter' };
     if (/^snip:/.test(id)) want = SNIP[id.slice(5)];
     const bar = q('.task'), bub = q('.guide .gbub'), r = (n) => n.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right &&

@@ -924,6 +924,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .foot .btn [data-prop] { display: inline-grid; margin: -10px 6px -6px 0; } .foot .btn [data-prop] canvas { width: 46px; height: 54px; }
 .reading { box-shadow: 0 0 0 5px #fff6e2, 0 0 0 11px #e2603a !important; } .pick.reading { box-shadow: none !important; } .pick.reading .btn {
   box-shadow: 0 0 0 5px #fff6e2, 0 0 0 11px #e2603a; }
+/* มีปุ่มเริ่มใหม่ด้วย = 5 ปุ่ม ลดขอบในให้อยู่แถวเดียวไม่ชนม่าน */
+.scr[data-name=home] .foot .btn:first-child:nth-last-child(5), .scr[data-name=home] .foot .btn:first-child:nth-last-child(5) ~ .btn { padding: 2px 10px; }
 </style>
 <style>
 /* การ์ดของใหม่ (js/news.js) */
