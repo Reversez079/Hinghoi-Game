@@ -22,6 +22,12 @@ def slow(w, sr, rate):  # ยืดเวลาโดยเสียงไม่
         out[i * h:i * h + n] += w[at:at + n] * win
     return out
 
+def lower(w, sr, semi, rate=1):  # ลดเสียงสูงลงกี่ครึ่งเสียง พร้อมปรับความเร็วในครั้งเดียว (เล่นช้าลงให้ทุ้มลง แล้วแก้ความยาวคืน)
+    if not semi: return slow(w, sr, rate)
+    p = 2 ** (-semi / 12); return slow(librosa.resample(w, orig_sr=int(sr * p), target_sr=sr), sr, rate / p)
+def loud(w):  # ดังเท่ากันทุกประโยค (เท่าไฟล์ในเกม) ลดทั้งเกมที่ sound.voice ใน js/config.js
+    r = librosa.feature.rms(y=w, frame_length=2048, hop_length=512)[0]; w = w * 10 ** (-19 / 20) / np.sqrt(np.mean(r[r > r.max() * .15] ** 2)); return w * min(1, .94 / np.abs(w).max())
+
 def quiet(w, sr):  # ช่วงเงียบกลางประโยค [(เริ่ม, จบ)] ที่ยาวเกิน 0.06 วินาที (สั้นกว่านั้นคือเสียงกักของพยัญชนะ)
     h = sr // 200; e = np.sqrt(np.convolve(w ** 2, np.ones(h * 2) / (h * 2), 'same')[::h] + 1e-12); on = np.flatnonzero(e > e.max() * .03)
     return [(a * h, b * h) for a, b in zip(on, on[1:]) if (b - a) * h > .06 * sr]

@@ -13,8 +13,6 @@ done = lambda r: index.get(r['id'], {}).get('ways') == r['ways']
 
 def dips(w, sr):  # เวลารวมกลางประโยคที่เสียงเบากว่า 12% ของจุดดังสุด (วินาที) มาก = สะดุด
     h = sr // 200; e = np.sqrt(np.convolve(w ** 2, np.ones(h * 4) / (h * 4), 'same')[::h] + 1e-12); on = np.flatnonzero(e > e.max() * .12); return float((on[-1] - on[0] + 1 - len(on)) * h / sr)
-def loud(w):  # ดังเท่ากันทุกประโยค
-    r = librosa.feature.rms(y=w, frame_length=2048, hop_length=512)[0]; w = w * 10 ** (-19 / 20) / np.sqrt(np.mean(r[r > r.max() * .15] ** 2)); return w * min(1, .94 / np.abs(w).max())
 def rank(all):  # จังหวะมาก่อน: ไม่สะดุด ไม่เงียบนาน ไม่เร็วกว่าแบบอื่น  เสียงต่างจากต้นแบบได้ถึง 3.5 ครึ่งเสียง
     mid = float(np.median([t['sec'] for t in all])); speed = lambda t: np.log2(t['sec'] / mid)
     return sorted(all, key=lambda t: 2 * max(0, t['off'] - 3.5) + 15 * t['dip'] + 8 * max(0, t['gap'] - .2) + 6 * max(0, -speed(t)) + 6 * max(0, speed(t) - .3))
@@ -66,7 +64,7 @@ for r in todo:
     best = rank(all); top = best[:3]
     if len(r['ways']) > 1 and len({t['way'] for t in top}) == 1: top = top[:2] + [t for t in best[3:] if t['way'] != top[0]['way']][:1]  # มีให้ฟังทั้งสองวิธีเขียน
     for n, t in enumerate(top, 1):
-        sf.write(f'{OUT}/raw/{r["id"]}-{n}.flac', t['w'], sr); sf.write(f'{OUT}/{r["id"]}-{n}.wav', loud(P.slow(P.tighten(t['w'], sr), sr, P.WHO[who][2])), sr)
+        sf.write(f'{OUT}/raw/{r["id"]}-{n}.flac', t['w'], sr); sf.write(f'{OUT}/{r["id"]}-{n}.wav', P.loud(P.slow(P.tighten(t['w'], sr), sr, P.WHO[who][2])), sr)
     bad = len([t for t in top if t['off'] < 3.5 and t['gap'] <= .25]) < 2
     index[r['id']] = dict(ways=r['ways'], bad=bad, takes=[{k: (round(v, 2) if k != 'way' else v) for k, v in t.items() if k != 'w'} for t in top])
     with open(INDEX + '.tmp', 'w', encoding='utf8') as f: json.dump(index, f, ensure_ascii=False, indent=0)
