@@ -3,7 +3,9 @@
 (function () {
   const Game = window.Game, Sound = Game.sound, plan = Game.text.cards.plan, K = (Game.newsTalk = {}), C = () => Game.config.news.talk;
   // v = { q รอพูด, on ช่องที่พูดอยู่, at ช่องล่าสุดของขั้นนี้, gap, idle, more พูดซ้ำไปกี่ครั้ง, wait รอพูดจบมานานเท่าไร }
-  let v = null; const has = (slot) => Sound.has(plan[v.k][slot]);
+  let v = null; const has = (slot) => K.fits(v.k) && Sound.has(plan[v.k][slot]);
+  // ตัวชี้แบบไม้แสงหรือดาวหาง การ์ดเขียนว่าดาว แต่เสียงพูดว่าลูกศร จึงไม่พูดใบนี้
+  K.fits = (k) => k !== 'point' || Game.text.news.point[0] === Game.text.points[0].card;
   // ตอนนี้ควรพูดช่องไหน '' = ทำท่าเดิมต่อ (Enter 3 ที) ไม่ต้องพูดใหม่
   const lang = (s) => { if (s.to) return '7'; if (!s.from) return '1';
     if (!s.ways[s.i]) return s.saw ? '3' : '2'; return s.saw ? '6' : s.held && !s.early ? '5' : '4'; };
@@ -12,7 +14,7 @@
   // เปลี่ยนเมื่อไรพูดใหม่: ปกติดูช่อง การ์ดเปลี่ยนภาษาดูด้วยว่าทำแล้วยังไม่ได้
   const stamp = (n, at) => (n.k === 'lang' ? [at, n.s.i, n.s.bad, !!n.s.early].join() : at);
   const queue = (...q) => { if (v.on) Sound.hush(); v.on = ''; v.q = q.filter(has); v.gap = C().gap; v.idle = 0; };
-  K.has = (k) => Object.values(plan[k] || {}).some(Sound.has);
+  K.has = (k) => K.fits(k) && Object.values(plan[k] || {}).some(Sound.has);
   K.open = (n) => { v = { n, k: n.k, q: [], on: '', at: '', key: null, gap: 0, idle: 0, more: 0, wait: 0, heard: {} }; };
   K.shut = () => { if (v && v.on) Sound.hush(); v = null; };
   // ปุ่มลำโพงบนการ์ด: ขั้นแรกพูดชื่อด้วย
