@@ -1,50 +1,46 @@
-# ออกแบบเสียงใหม่ของวิบกับวับบนคอมของตัวเอง (Windows, Mac หรือ Linux)  ใช้ไฟล์นี้ไฟล์เดียว ไม่ต้องมีไฟล์อื่นของเกม  เสียงที่ได้เป็นเสียงสังเคราะห์
-#   python voice-design.py            ขั้น 1: สร้างต้นแบบจากคำบรรยายใน TONE อย่างละ 3 แบบ ลงโฟลเดอร์ voices
-#   python voice-design.py wib-a-2    ขั้น 2: ใช้ต้นแบบที่ชอบ (ชื่อไฟล์ ไม่ต้องมี .wav) พูดประโยคในเกม ใส่ได้หลายชื่อ
-#   มีเสียงที่ชอบอยู่แล้ว: วางในโฟลเดอร์ voices ตั้งชื่อ wib-my.wav หรือ wab-my.wav แล้วรัน  python voice-design.py wib-my
-#     จะชัดขึ้นมากถ้ามีไฟล์ wib-my.txt คู่กัน เขียนคำที่พูดในไฟล์เสียงให้ตรงทุกคำ (เขียนไม่ครบเสียงจะเพี้ยนหนัก)
-#   ไฟล์ที่ทำแล้วจะข้าม อยากสุ่มใหม่ให้ลบไฟล์นั้นก่อน  อยากเปลี่ยนโทนให้แก้คำใน TONE
-# ต้องทำสองขั้น เพราะถ้าบรรยายใหม่ทุกประโยค จะได้คนละเสียงทุกครั้ง
+# ตัวอย่างเสียงใหม่ของวิบ (ผู้หญิง) กับวับ (ผู้ชาย) โทนสดใสร่าเริง  รันบนคอมที่ลง VoxCPM2 ไว้ ใช้ไฟล์นี้ไฟล์เดียว  เสียงที่ได้เป็นเสียงสังเคราะห์
+#   python voice-design.py      เสร็จแล้วเปิด voices/listen.html กดฟังได้เลย
+#   หยุดกลางคันด้วย Ctrl+C แล้วรันใหม่ได้ ไฟล์ที่เสร็จแล้วจะข้าม  อยากสุ่มใหม่ให้ลบโฟลเดอร์ voices  อยากเปลี่ยนโทนให้แก้คำใน TONE
+# ทำต้นแบบจากคำบรรยายก่อน แล้วให้ต้นแบบนั้นพูดประโยคในเกม เพราะถ้าบรรยายใหม่ทุกประโยค จะได้คนละเสียงทุกครั้ง
 import os, sys
+for s in (sys.stdout, sys.stderr): s.reconfigure(encoding='utf-8', errors='replace')  # หน้าต่างคำสั่งของ Windows บางเครื่องพิมพ์ไทยไม่ได้
 
-MODEL, OUT, TAKES = 'openbmb/VoxCPM2', 'voices', 3  # VoxCPM2 ตัวที่ติดตั้งไว้ ไม่ต้องโหลดอะไรเพิ่ม
-TONE = {  # เขียนเป็นภาษาอังกฤษ ถ้าเขียนไทย VoxCPM2 บางครั้งอ่านคำบรรยายออกเสียงไปด้วย
-    'wib-a': 'A ten-year-old girl, bright, cheerful and playful, smiling, clear pronunciation, not too fast',  # เด็กผู้หญิง ร่าเริง ซน
-    'wib-b': 'A tiny firefly in a children\'s cartoon, small high-pitched voice, excited, full of energy, clear pronunciation',  # หิ่งห้อยในนิทาน
-    'wib-c': 'A teenage girl, bright and energetic, inviting a friend on an adventure, friendly, clear pronunciation, not too fast',  # พี่สาววัยรุ่น
-    'wab-a': 'A twelve-year-old girl, soft, calm and gentle, slow and clear pronunciation',  # เด็กผู้หญิง ใจเย็น
-    'wab-b': 'A teenage girl, soft, warm and calm, telling a bedtime story, slow and clear pronunciation',  # พี่สาวเล่านิทาน
-    'wab-c': 'A twelve-year-old boy, soft, calm and friendly, slow and clear pronunciation',  # เด็กผู้ชาย ใจเย็น
-}
-HELLO = {
-    'wib': 'สวัสดี เราชื่อวิบ วันนี้มาเล่นเมาส์ด้วยกันนะ ค่อย ๆ ทำไปทีละขั้น',
-    'wab': 'สวัสดี เราชื่อวับ วันนี้มาฝึกแป้นพิมพ์ด้วยกันนะ ค่อย ๆ ทำไปทีละขั้น',
-}
-LINES = {
-    'wib': ['ปลุกดอกไม้ให้ตื่น', 'พาช่างขึ้นลิฟต์', 'กดค้าง แล้วลาก', 'ทำเป็นแล้ว เปิดแฟ้ม เลื่อนหา และลบไฟล์'],
-    'wab': ['จำที่อยู่ แล้วพิมพ์เอง', 'ค้างไว้ แล้วกด เอ หนึ่งที', 'กดหนึ่งที เพื่อส่งคำ', 'พูดตามนะ... กอ ไก่'],
-}
+OUT, TAKES = 'voices', 2
+TONE = [  # คำบรรยายเป็นภาษาอังกฤษ ถ้าเขียนไทย VoxCPM2 บางครั้งอ่านคำบรรยายออกเสียงไปด้วย
+    ('wib-a', 'วิบ ก เด็กผู้หญิง ร่าเริง ซน', 'A cheerful ten-year-old girl, bright high-pitched voice, joyful and playful, big smile, clear pronunciation'),
+    ('wib-b', 'วิบ ข สาวน้อยการ์ตูน พลังล้น', 'An anime girl hero, sparkling bright high voice, excited and joyful, full of energy, clear pronunciation'),
+    ('wib-c', 'วิบ ค พี่สาวรายการเด็ก', 'A lively young woman hosting a kids TV show, sunny and cheerful, smiling voice, clear pronunciation'),
+    ('wab-a', 'วับ ก เด็กผู้ชาย ร่าเริง', 'A cheerful twelve-year-old boy, bright clear voice, happy and friendly, big smile, clear pronunciation'),
+    ('wab-b', 'วับ ข หนุ่มน้อยการ์ตูน สดใส', 'An anime boy hero, bright youthful male voice, excited and joyful, full of energy, clear pronunciation'),
+    ('wab-c', 'วับ ค พี่ชายรายการเด็ก', 'A lively young man hosting a kids TV show, sunny and cheerful, smiling male voice, clear pronunciation'),
+]
+HELLO = {'wib': 'เย้! สวัสดี เราชื่อวิบ มาปลุกเมืองด้วยกันนะ ไปกันเลย!', 'wab': 'เย้! สวัสดี เราชื่อวับ มาฝึกพิมพ์ด้วยกันนะ ไปกันเลย!'}
+SAY = {'wib': ['ปลุกดอกไม้ให้ตื่น', 'ทำเป็นแล้ว หมุนล้อเมาส์'], 'wab': ['จำที่อยู่ แล้วพิมพ์เอง', 'กดหนึ่งที เพื่อส่งคำ']}
 
 at = lambda name: os.path.join(OUT, name + '.wav')
-def said(name):  # คำที่พูดในต้นแบบ: จากไฟล์ .txt หรือประโยคแนะนำตัวถ้าสร้างจากขั้น 1
-    f = os.path.join(OUT, name + '.txt')
-    if os.path.exists(f): return open(f, encoding='utf-8-sig').read().strip()
-    return HELLO[name[:3]] if name[:-2] in TONE else None
-picks = [p[:-4] if p.endswith('.wav') else p for p in map(os.path.basename, sys.argv[1:])]
-for p in picks:
-    if p[:3] not in LINES or not os.path.exists(at(p)): sys.exit(f'ไม่เจอ {at(p)} รันขั้น 1 ก่อน แล้วใส่ชื่อไฟล์ที่ชอบ เช่น wib-a-2')
-if picks: jobs = [(f'{p}-say{i}', t, at(p)) for p in picks for i, t in enumerate(LINES[p[:3]], 1)]
-else: jobs = [(f'{k}-{n}', f'({how}){HELLO[k[:3]]}', None) for k, how in TONE.items() for n in range(1, TAKES + 1)]
-jobs = [j for j in jobs if not os.path.exists(at(j[0]))]
-if not jobs: sys.exit('ทำครบแล้ว ฟังได้ในโฟลเดอร์ ' + OUT)
+jobs = []
+for key, _, how in TONE:
+    who = key[:3]
+    for n in range(1, TAKES + 1):
+        ref = f'{key}{n}'; jobs.append((ref, f'({how}){HELLO[who]}', {}))
+        jobs += [(f'{ref}-{i}', t, dict(reference_wav_path=at(ref), prompt_wav_path=at(ref), prompt_text=HELLO[who])) for i, t in enumerate(SAY[who], 1)]
 
-import soundfile as sf
-from voxcpm import VoxCPM
-os.makedirs(OUT, exist_ok=True)
-tts = VoxCPM.from_pretrained(MODEL, load_denoiser=False, optimize=False)
-for i, (name, text, ref) in enumerate(jobs, 1):
-    words = said(name.rsplit('-say', 1)[0]) if ref else None
-    more = dict(prompt_wav_path=ref, prompt_text=words) if words else {}
-    wav = tts.generate(text=text, reference_wav_path=ref, cfg_value=2.5, inference_timesteps=20, **more)
-    sf.write(at(name), wav, tts.tts_model.sample_rate); print(f'{i}/{len(jobs)} {at(name)}', flush=True)
-print('ครบแล้ว ฟังได้ในโฟลเดอร์ ' + OUT)
+def page():  # หน้ากดฟัง
+    row = lambda f, t: f'<p>{t}<br><audio controls preload="none" src="{f}.wav"></audio></p>' if os.path.exists(at(f)) else ''
+    body = ''.join(f'<h2>{label} (แบบ {n})</h2><div>' + row(f'{key}{n}', 'แนะนำตัว') + ''.join(row(f'{key}{n}-{i}', t) for i, t in enumerate(SAY[key[:3]], 1)) + '</div>'
+                   for key, label, _ in TONE for n in range(1, TAKES + 1) if os.path.exists(at(f'{key}{n}')))
+    css = 'body{font:18px/1.6 system-ui,sans-serif;max-width:1000px;margin:auto;padding:20px;background:#f6efe0;color:#33283f}div{display:flex;flex-wrap:wrap;gap:20px}h2{margin:24px 0 0}p{margin:6px 0}'
+    with open(os.path.join(OUT, 'listen.html'), 'w', encoding='utf-8') as f:
+        f.write(f'<!DOCTYPE html><html lang="th"><meta charset="utf-8"><title>เสียงใหม่ของวิบกับวับ</title><style>{css}</style><h1>เสียงใหม่ของวิบกับวับ</h1>{body}</html>')
+
+todo = [j for j in jobs if not os.path.exists(at(j[0]))]
+if todo:
+    import soundfile as sf, torch
+    from voxcpm import VoxCPM
+    print('ใช้การ์ดจอ ' + torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'ไม่เจอการ์ดจอ จะช้ามาก', flush=True)
+    os.makedirs(OUT, exist_ok=True)
+    tts = VoxCPM.from_pretrained('openbmb/VoxCPM2', load_denoiser=False, optimize=False)
+    for i, (name, text, ref) in enumerate(todo, 1):
+        wav = tts.generate(text=text, cfg_value=2.5, inference_timesteps=20, **ref)
+        sf.write(OUT + '/tmp.wav', wav, tts.tts_model.sample_rate); os.replace(OUT + '/tmp.wav', at(name)); page(); print(f'{i}/{len(todo)} {name}', flush=True)
+page(); print('เสร็จแล้ว เปิดไฟล์นี้เพื่อฟัง: ' + os.path.abspath(os.path.join(OUT, 'listen.html')))
