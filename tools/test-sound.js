@@ -70,8 +70,10 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     await p.keyboard.press('Shift'); const stop = Date.now() + 45000; let s; do { s = await p.evaluate((id) => { const G = window.Game, st = G.stage.now, h = G.sound.heard;
         return { pg: G.app.page, end: h['พูดจบ ' + id], acts: G.app.page === 'news' ? G.news.bot() : G.app.page === 'play' && st && st.bot && !st.wait ? st.bot() : null }; }, id);
       if (s.acts) for (const a of [].concat(s.acts)) await DO[a.do](p, a).catch(() => 0); await p.waitForTimeout(60); } while (!s.end && s.pg !== 'done' && Date.now() < stop);
-    need(s.end, id + ' คำสั่งพูดไม่จบ ' + JSON.stringify(await get(p))); if (id === 's1z3') { await until(p, () => window.Game.app.page === 'play'); await press(p, 'hear');
-      await until(p, () => window.Game.sound.heard['พูดจบ s1z3'] > 1, null, 9000).catch(() => need(false, 'ปุ่มบนป้ายต้องพูดซ้ำ')); } await bye(p); };
+    need(s.end, id + ' คำสั่งพูดไม่จบ ' + JSON.stringify(await get(p))); await bye(p); };
+  // ปุ่มลำโพงบนป้าย (ไม่ให้บอตเล่น ไม่งั้นโซนจบก่อนได้กด)
+  const hear = async () => { const p = await loud('#s1z3', 1), end = (n) => until(p, (m) => window.Game.sound.heard['พูดจบ s1z3'] >= m, n, 15000).catch(() =>
+    need(false, n > 1 ? 'ปุ่มบนป้ายต้องพูดซ้ำ' : 'เริ่มโซนต้องพูดจนจบ')); await end(1); await press(p, 'hear'); await end(2); await bye(p); };
   // iPad กับ iPhone: เปิดเสียงได้เฉพาะระหว่างแตะหรือกด (จำลองกติกาของ Safari) นิ้วเพิ่งแตะยังไม่นับ และเสียงถูกพักกลางทางแล้วแตะให้กลับมา
   const safari = () => { const A = window.AudioContext, kind = Object.getOwnPropertyDescriptor(window.BaseAudioContext.prototype, 'state').get;
     const ok = () => { const e = window.event; return !!e && (/^(touchend|click|pointerup|keydown)$/.test(e.type) || (e.type === 'pointerdown' && e.pointerType === 'mouse')); };
@@ -89,7 +91,7 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     // เปิดเกมใหม่ทั้งที่เสียงเปิดค้างไว้จากคราวก่อน: แตะทีแรกต้องดังเลย (เคยเงียบตลอดบน iPad)
     await p.reload(); await p.tap('[data-share="skip"]'); await runs('เปิดเกมใหม่ แตะแล้วต้องมีเสียง');
     await bye(p); };
-  await Promise.all([off(), zone(), type(), card(), hand(), desk(), voice(), kept(), tablet('iPad (gen 7) landscape'), tablet('iPhone 13 landscape')]);
+  await Promise.all([off(), zone(), type(), card(), hand(), desk(), voice(), kept(), hear(), tablet('iPad (gen 7) landscape'), tablet('iPhone 13 landscape')]);
   try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'voice.js'), '--check'], { stdio: 'pipe' }); }
   catch (e) { need(false, String(e.stderr || e)); }
   const Q = ['s1z1', 's1z3', 's2z1', 's2z4', 's5z2', 's6z4']; await Promise.all([0, 1, 2].map(async (i) => { await whole(Q[i]); await whole(Q[i + 3]); }));

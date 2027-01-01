@@ -584,7 +584,8 @@ async function paste(shots, file) { // รวมภาพทุกจอเป�
     try {
       const r = await mine.run(tabs, () => (SUITES[k] ? SUITES[k]() : zone(k))); if (r) shots.push([k, r]);
       console.log(`ผ่าน ${k} ${((Date.now() - t) / 1000).toFixed(0)}s`);
-    } catch (e) { process.exitCode = 1; console.log(`พัง ${k}\n` + String(e.message).split('\n').slice(0, 10).map((l) => '  ' + l.slice(0, 400)).join('\n')); }
+    } catch (e) { process.exitCode = 1; console.log(`พัง ${k}\n` + String(e.message).split('\n').slice(0, 10).map((l) => '  ' + l.slice(0, 400)).join('\n'));
+      console.log('  ที่ ' + (String(e.stack).match(/test[\w-]*\.js:\d+/g) || []).join(' < ')); }
     await Promise.all(tabs.map((c) => c.close().catch(() => 0)));
   } };
   const alone = queue.filter((k) => k === 'slow'), rest = queue.filter((k) => k !== 'slow');

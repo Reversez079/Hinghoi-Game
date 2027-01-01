@@ -19,7 +19,9 @@ module.exports = async ({ need, open, onPage, press, until, DO, clean }) => {
     for (const k of keys.filter((_, i) => i % 3 === part)) { await show(p, k); await until(p, () => window.L.length > 1 && !window.Game.sound.talking());
       const over = await ev(p, () => { const d = document.querySelector('.nw .do'), a = [...d.children]; return !d.querySelector('.spk') || a[0].getBoundingClientRect().left <
         d.getBoundingClientRect().left - 1 || a[a.length - 1].getBoundingClientRect().right > d.getBoundingClientRect().right + 1; }); need(!over, k + ' ปุ่มลำโพงหายหรือข้อความล้น');
-      const end = Date.now() + 15000; while (await ev(p, () => window.Game.app.page === 'news')) { need(Date.now() < end, k + ' ไม่จบ'); await act(p); await p.waitForTimeout(280); }
+      const end = Date.now() + 15000; while (await ev(p, () => window.Game.app.page === 'news')) { need(Date.now() < end, k + ' ไม่จบ'); await act(p); await p.waitForTimeout(280);
+        // เครื่องช้า เวลาในเกมเดินช้ากว่าเวลาจริง รอให้ขั้นนี้ได้พูดก่อนทำต่อ
+        await until(p, () => !window.Game.newsTalk.busy(0), null, 5000).catch(() => 0); }
       const [got, want] = await ev(p, (n) => { const c = window.Game.text.cards.plan[n]; return [window.L.map((i) => 'c-' + i), ['0', '1', '2', '3', '4', '5', 'well'].map((s) => c[s]).filter(Boolean)]; }, k);
       need(JSON.stringify(got.filter((i) => !i.endsWith('-held'))) === JSON.stringify(want), `${k} พูด ${got} ต้องเป็น ${want}`); }
     await bye(p); };
