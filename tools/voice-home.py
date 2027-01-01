@@ -1,10 +1,11 @@
 # ทำเสียงชุดใหม่บนคอมผู้ใช้: สุ่มหลายแบบ คัด 3 แบบ แล้วทำหน้ากดฟังให้เลือก (กติกาอยู่ docs/design/voice.md)
 #   python voice-home.py ask          ประโยคที่ไม่มั่นใจ   --minutes 9  หยุดเองเมื่อครบเวลา รันใหม่แล้วทำต่อ   --only s1z1,s1z3
+#   python voice-home.py remake     ปรับความสูง ความเร็ว ความแหลม และความดังใหม่จาก full/raw/ ไม่ต้องสุ่มเสียงใหม่
 #   ต้องมี home.json (จาก tools/voice-list.py) voice-pick.py และ chosen/wib.wav chosen/wab.wav  ผลอยู่ full/ ต้นฉบับก่อนปรับความเร็วอยู่ full/raw/
 import argparse, html, importlib.util, json, os, sys, time
 import numpy as np, librosa, soundfile as sf
 spec = importlib.util.spec_from_file_location('pick', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice-pick.py')); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
-ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask']); ap.add_argument('--only', default='')
+ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'remake']); ap.add_argument('--only', default='')
 for k, v in (('minutes', 9), ('takes', 6)): ap.add_argument('--' + k, type=int, default=v)
 a = ap.parse_args(); OUT, INDEX = 'full', 'full/index.json'; os.makedirs(OUT + '/raw', exist_ok=True)
 rows = [r for r in json.load(open('home.json', encoding='utf8')) if r['ask'] and not r.get('name') and (not a.only or r['id'] in a.only.split(','))]
@@ -33,7 +34,7 @@ button,input{font:inherit;padding:6px 14px;border:1px solid #cdbb98;border-radiu
 footer{position:fixed;left:0;right:0;bottom:0;background:#33283f;color:#fff;padding:10px;text-align:center}footer button{color:#33283f;margin-left:12px}</style>
 <h1>เลือกเสียงวิบกับวับ</h1><p>กด ก ข ค เพื่อฟัง แบบที่กดล่าสุดคือแบบที่เลือก ถ้าไม่ดีสักแบบกด "ไม่ผ่านเลย" ปิดหน้านี้แล้วเปิดใหม่ได้ ที่เลือกไว้ไม่หาย</p>@BODY
 <footer><span id="c"></span><button id="copy">คัดลอกผลไปส่งในแชท</button></footer><script>
-const KEY = 'hinghoi-pick', mem = JSON.parse(localStorage.getItem(KEY) || '{}'), all = [...document.querySelectorAll('article')], au = new Audio();
+const KEY = 'hinghoi-pick', mem = JSON.parse(localStorage.getItem(KEY) || '{}'), all = [...document.querySelectorAll('article')], au = new Audio(); au.volume = 0.65; // เท่าในเกม
 const draw = () => { let n = 0; for (const a of all) { const m = mem[a.dataset.id] || {}; a.className = m.n === undefined ? '' : +m.n ? 'ok' : 'no'; if (m.n !== undefined) n++;
   a.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.n === m.n)); } document.getElementById('c').textContent = `เลือกแล้ว ${n} จาก @N`; localStorage.setItem(KEY, JSON.stringify(mem)); };
 for (const a of all) { const i = a.querySelector('input'), id = a.dataset.id; i.value = (mem[id] || {}).t || ''; i.oninput = () => { (mem[id] = mem[id] || {}).t = i.value; draw(); };
@@ -43,6 +44,10 @@ document.getElementById('copy').onclick = async (e) => { const on = all.map((a) 
   try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } e.target.textContent = 'คัดลอกแล้ว ไปวางในแชทได้เลย'; };
 draw();</script></html>'''
 
+if a.set == 'remake':
+    for r in (r for r in rows if r['id'] in index):
+        for n in range(1, len(index[r['id']]['takes']) + 1): w, sr = librosa.load(f'{OUT}/raw/{r["id"]}-{n}.flac', sr=None); sf.write(f'{OUT}/{r["id"]}-{n}.wav', P.finish(r['who'], w, sr), sr)
+    page(); sys.exit(f'ปรับใหม่แล้ว {len(index)} ประโยค')
 todo = [r for r in rows if not done(r)]; print(f'ทั้งหมด {len(rows)} เสร็จแล้ว {len(rows) - len(todo)}', flush=True)
 if todo:
     start = time.time()
@@ -64,7 +69,7 @@ for r in todo:
     best = rank(all); top = best[:3]
     if len(r['ways']) > 1 and len({t['way'] for t in top}) == 1: top = top[:2] + [t for t in best[3:] if t['way'] != top[0]['way']][:1]  # มีให้ฟังทั้งสองวิธีเขียน
     for n, t in enumerate(top, 1):
-        sf.write(f'{OUT}/raw/{r["id"]}-{n}.flac', t['w'], sr); sf.write(f'{OUT}/{r["id"]}-{n}.wav', P.loud(P.slow(P.tighten(t['w'], sr), sr, P.WHO[who][2])), sr)
+        sf.write(f'{OUT}/raw/{r["id"]}-{n}.flac', t['w'], sr); sf.write(f'{OUT}/{r["id"]}-{n}.wav', P.finish(who, t['w'], sr), sr)
     bad = len([t for t in top if t['off'] < 3.5 and t['gap'] <= .25]) < 2
     index[r['id']] = dict(ways=r['ways'], bad=bad, takes=[{k: (round(v, 2) if k != 'way' else v) for k, v in t.items() if k != 'w'} for t in top])
     with open(INDEX + '.tmp', 'w', encoding='utf8') as f: json.dump(index, f, ensure_ascii=False, indent=0)

@@ -2,6 +2,7 @@
 #   หยุดกลางคันแล้วรันใหม่ได้ ไฟล์ที่เสร็จแล้วจะข้าม
 import os, sys
 import numpy as np, librosa, soundfile as sf
+from scipy.signal import butter, sosfiltfilt
 for s in (sys.stdout, sys.stderr): s.reconfigure(encoding='utf-8', errors='replace')
 OUT, OLD, TAKES, GAP = 'pick2', 'pick', 6, .17  # GAP = ช่วงเงียบกลางประโยคยาวสุด (วินาที) ก่อนทำให้ช้าลง
 WHO = {  # ต้นแบบ, คำที่ต้นแบบพูด, ความเร็ว (น้อยกว่า 1 = ช้าลง), (ที่เห็น, ที่พูด)
@@ -27,6 +28,11 @@ def lower(w, sr, semi, rate=1):  # ลดเสียงสูงลงกี่
     p = 2 ** (-semi / 12); return slow(librosa.resample(w, orig_sr=int(sr * p), target_sr=sr), sr, rate / p)
 def loud(w):  # ดังเท่ากันทุกประโยค (เท่าไฟล์ในเกม) ลดทั้งเกมที่ sound.voice ใน js/config.js
     r = librosa.feature.rms(y=w, frame_length=2048, hop_length=512)[0]; w = w * 10 ** (-19 / 20) / np.sqrt(np.mean(r[r > r.max() * .15] ** 2)); return w * min(1, .94 / np.abs(w).max())
+
+TONE = {'wib': (1, True), 'wab': (0, False)}  # ผู้ใช้เลือก: (ต่ำลงกี่ครึ่งเสียง, ลดความแหลม)
+def soft(w, sr): return w - .55 * sosfiltfilt(butter(2, 3000, 'high', fs=sr, output='sos'), w)  # เหนือ 3000 Hz เบาลงราว 7 dB
+def finish(who, w, sr, tone=None):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว ความแหลม ความดัง
+    semi, mild = tone or TONE[who]; w = lower(tighten(w.astype(np.float64), sr), sr, semi, WHO[who][2]); return loud(soft(w, sr) if mild else w)
 
 def quiet(w, sr):  # ช่วงเงียบกลางประโยค [(เริ่ม, จบ)] ที่ยาวเกิน 0.06 วินาที (สั้นกว่านั้นคือเสียงกักของพยัญชนะ)
     h = sr // 200; e = np.sqrt(np.convolve(w ** 2, np.ones(h * 2) / (h * 2), 'same')[::h] + 1e-12); on = np.flatnonzero(e > e.max() * .03)
