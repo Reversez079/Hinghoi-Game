@@ -36,6 +36,8 @@ for s in open('docs/voice-lines.md', encoding='utf8'):
         ask = bool(re.search(HARD, m[3])) or OLD.get(m[1], {}).get('same', 1) < .9
         rows.append(dict(id=m[1], who='wib' if m[2] == 'วิบ' else 'wab', say=m[3], ways=ways(m[1], m[3]), ask=ask and m[1] not in PICKED, group=group))
 rows += [dict(id=n[0], who='wab', say=n[3], ways=[n[3]], ask=True, name=True, group=n[1]) for n in NAMES]
+for r in rows:  # คำสั้นมากให้มีแบบที่พูดคำนำก่อนแล้วตัดทิ้งด้วย
+    if not r['ask'] and len(r['ways']) == 1 and count(r['ways'][0]) < 3: r['ways'].append('ทีนี้นะ...|' + r['ways'][0])
 for r in rows: r['syl'], r['live'] = count(r['ways'][0]), live(r['ways'][0])
 json.dump(rows, open('drafts/voice/home.json', 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 print(len(rows), 'เสียง  ประโยคที่ไม่มั่นใจ', sum(r['ask'] and not r.get('name') for r in rows), ' ชื่อสั้น', sum(bool(r.get('name')) for r in rows))
