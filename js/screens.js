@@ -11,6 +11,9 @@
   // ปุ่มฟังคำสั่งซ้ำบนป้าย มีเฉพาะโซนที่มีเสียงพูด
   S.hear = () => (Game.sound.line(Game.stage.now) ? `<button class="spk" data-go="hear" aria-label="${T.menu.hear}" title="${T.menu.hear}">${
     icon('sound', 38)}</button>` : '');
+  // ปุ่มเดียวกันบนการ์ดสอน
+  S.hearCard = (k) => (Game.newsTalk.has(k) ? `<button class="spk" data-go="newsay" aria-label="${T.menu.hear}" title="${T.menu.hear}">${
+    icon('sound', 38)}</button>` : '');
   S.sound = () => S.sq('sound', Game.save.data.opt.sound ? 'sound' : 'mute', T.soundBtn, 'tr');
   // แถบบน: ปุ่มซ้าย ปุ่มถามวับ และปุ่มเสียง อยู่ที่เดิมทุกจอ
   S.bar = (go, ic, label) => S.sq(go, ic, label, 'tl') + S.sq('ask', '?', T.ask, 'tl two') + S.sound();

@@ -109,6 +109,7 @@
     same: () => { Game.save.same(); enter(); },
     fresh: () => { const asked = App.page === 'who'; Game.save.clear(); Game.sign.clear(); News.drop(); if (asked) { enter(); return; }
       show('home'); S.say(ui, T.cleared); },
+    newsay: () => { Sound.wake(); Game.newsTalk.again(); },
     hear: () => { const was = Game.save.data.opt.sound; Sound.hear(Stage.now); if (!was) knob(); },
     full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;

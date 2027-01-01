@@ -2,7 +2,7 @@
 // ลองทำถูกครบทุกไฟแล้วเล่นต่อเอง ไม่นับผิดและไม่จับเวลา  ภาพและท่าอยู่ js/news-pics.js
 (function () {
   const Game = window.Game, S = Game.screens, In = Game.input, T = Game.text, W = T.news, P = Game.newsPics, Duo = Game.players, C = Game.config.news,
-    N = (Game.news = {}), L = Game.newsLang, KB = /^(home|enter|del|space|shift|caps|lang|pad|num|copy|paste|undo)$/;
+    N = (Game.news = {}), L = Game.newsLang, Talk = Game.newsTalk, KB = /^(home|enter|del|space|shift|caps|lang|pad|num|copy|paste|undo)$/;
   let seen = {}, now = null, soon = 0; // now = การ์ดที่เปิดอยู่ { k, i ขั้นที่, t ตัวที่พิมพ์, view ดูซ้ำ, end, idle }
   N.drop = () => { seen = {}; }; N.last = '';
   // ของที่โซนนั้นใช้ตั้งแต่ต้น นอกจากท่าเมาส์ซึ่งดูจาก st.how  ชื่อเดียวกับใน news-pics
@@ -50,7 +50,7 @@
       ? `<span class="whom ${KB.test(k) ? 'k' : 'm'}">${T.duo.who(Duo.who()[KB.test(k) ? 'keys' : 'mouse'],
         KB.test(k) ? T.keys : T.mouse)}</span>` : ''}<h2>${h}</h2>
       <div class="pz">${tag && d ? `<b class="p${d}" style="left:${x}px;top:${y}px">${tag}</b>` : ''}<i class="hot" hidden></i></div>
-      <div class="do"><p>${Array.isArray(say) ? say[i] : say}</p><span class="lights">${p.steps.map(() => '<i></i>').join('')}</span><small>${
+      <div class="do">${S.hearCard(k)}<p>${Array.isArray(say) ? say[i] : say}</p><span class="lights">${p.steps.map(() => '<i></i>').join('')}</span><small>${
         W.go}</small></div></div>
       ${S.btn('newsoff', view ? W.close : W.skip, view ? 'play' : '', 'nskip')}`; };
   const q = (s) => document.querySelector('#ui ' + s), step = () => P[now.k].steps[now.i];
@@ -73,10 +73,11 @@
   const Art = window.Art, origin = () => [150 + (980 - P[now.k].w) / 2, 96 + 88];
   const inside = (s, e) => { if (!Array.isArray(s)) return true; const [x, y] = origin(), m = s[0] === 'drag' ? C.grab : 8;
     return e.x > x + s[1] - m && e.x < x + s[1] + s[3] + m && e.y > y + s[2] - m && e.y < y + s[2] + s[4] + m; };
-  const hit = () => { now.i++; now.redo = false; now.idle = 0; now.roll = 0; Game.sound.hit(); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
+  const hit = () => { now.i++; now.redo = false; now.idle = 0; now.roll = 0; Game.sound.right(now.i - 1); if (!step()) { now.end = C.end; Game.sound.fx('star'); } N.paint(); };
   // ยังไม่ใช่: ป้ายที่ชี้เด้งให้ดู ไม่นับว่าผิด
   const shy = (say) => { const b = !say && q('.pz b') && !q('.pz b').hidden ? q('.pz b') : q('.do p'); b.classList.remove('hop'); void b.offsetWidth;
     b.classList.add('hop'); };
+  N.nudge = () => { if (now.k !== 'lang') shy(); };
   N.event = (kind, e) => { if (now && now.k === 'lang') { L.event(now, kind, e); return; } const s = now && step(); if (!s || (e.el && kind === 'down')) return; const k = Array.isArray(s) ? s[0] : s, [, how,
     code] = /^(\w+):(\w+)$/.exec(k) || [];
     if (kind === 'swap') return;
@@ -106,12 +107,12 @@
       // จับถูกแล้วแต่ลากสั้นไป: ภาพคืนที่เดิม แล้วชี้ที่วิธีทำ
       else { now.pull = null; if (k === 'drag') N.paint(); shy(k === 'drag'); } } };
   // คืน true = จบการ์ดนี้ กลับไปเล่น
-  N.tick = (dt) => { if (!now) return false; if (now.k === 'lang') return L.tick(now, dt);
+  N.tick = (dt) => { if (!now) return false; Talk.tick(now, dt); if (now.k === 'lang') return L.tick(now, dt);
     const g = Art.hold.grip(P[now.k].hold); if (g !== (now.g || '')) { now.g = g; now.redo = true; }
-    if (now.redo) { now.redo = false; N.paint(); } if (now.end) { now.end -= dt; return now.end <= 0; } const was = now.idle; now.idle += dt;
+    if (now.redo) { now.redo = false; N.paint(); } if (now.end) { now.end = Math.max(0.01, now.end - dt); return now.end <= 0.01 && !Talk.busy(dt); } const was = now.idle; now.idle += dt;
     if (was < C.skip && now.idle >= C.skip) N.paint();
     return false; };
-  N.shut = () => { if (!now) return; [now.k, ...(SAME[now.k] || [])].forEach((k) => { seen[k] = true; }); const b = now.box; now = null; soon = 0.35;
+  N.shut = () => { if (!now) return; Talk.shut(); [now.k, ...(SAME[now.k] || [])].forEach((k) => { seen[k] = true; }); const b = now.box; now = null; soon = 0.35;
     if (b && b.isConnected) b.focus({ preventScroll: true }); };
   N.now = () => now;
   // บอตทดสอบ: ท่าต่อไปของการ์ด
