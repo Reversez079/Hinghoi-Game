@@ -18,8 +18,9 @@
     T.two, two)}${W.names.map(([t, k], i) => `<div class="named n${
     i + 1}"><b>${t}</b>${K.html(k, 42)}</div>`).join('')}<div class="card goes"><div class="nx">${face(n.i)}<span><b>${W.stage(n.i + 1, st[n.i].s)}</b><small>${W.train(W.long[n.i])}</small></span></div>
     <button class="btn go big" data-go="play:${n.sid}:${n.z}:main">${S.icon('play', 60)}${W.play}</button>${S.btn('map', W.every, 'map', 'allb')}</div>
-    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${S.btn('post', T.specials[0].n, '', 'hp post')}${S.btn('sky', T.specials[1].n, '', 'hp sky')}${S.btn('ask',
-    T.ask, '', 'hp wab')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
+    <div class="foot">${S.btn('yard', W.yard, 'keys', 'hp pad', '#f4fffb')}${[['post', T.specials[0].n, 'post'], ['sky', T.specials[1].n, 'sky'], ['ask', T.ask,
+      'wab']].map(([go, t, c]) =>
+    S.btn(go, `<span data-prop="${c}:46:54"></span>${t}`, '', 'hp ' + c)).join('')}${Save.any() ? S.btn('fresh', T.fresh, 'again') : ''}</div>`; };
 
   H.map = () => { const n = M.next(), tile = (i) => { const on = n && n.i === i, ok = M.full(i);
     return `<div class="slot"><button class="btn place${on ? ' first' : ''}" data-go="book:${st[i].id}">${face(
@@ -44,12 +45,14 @@
       Game.map.way(sid, z, w)))] : !same && sum ? [W.lack(sum), rest.slice(0, 3).map((k) => card(`play:${sid}:${k}:${lack(sid, k)[0]}`,
       `data-way="${sid}z${k}:main"`, s.z[k - 1], `<span class="st3">${row(k)}</span>`))] : null;
     const go = n ? `play:${n.sid}:${n.z}:main` : 'sum', to = !n ? T.lesson.sum : same ? W.zone : W.to(n.i + 1), name = n && (same ? s.z[n.z - 1] : st[n.i].s);
-    const box = (t, list, c) => `<div class="box ${c}"><div class="lab">${t}</div><div class="ws">${list.join('')}</div></div>`;
+    const next = same ? 'zone' : 'stage', box = (t, list,
+      c) => `<div class="box ${c}"${c === 'onto' && n ? ` data-say="${next}"` : ''}><div class="lab">${t}</div><div class="ws">${list.join('')}</div></div>`;
     const main = more ? `<h2>${W.choose}</h2><div class="two${more[1].length > 2 ? ' slim' : ''}">${box(...more, 'more')}${box(to,
       [n ? card(go, `data-way="${n.sid}z${n.z}:main"`, name)
       : card(go, 'data-cast="wib:happy:140"', W.look)], 'onto')}</div>`
       : `<div class="st3 big3">${row(z)}</div><h2>${!n ? W.all : same ? W.got : W.call[n.i]}</h2>${
-        n ? `<button class="btn go big nz" data-go="${go}"><span class="pic" data-way="${n.sid}z${n.z}:main"></span><span class="tx"><em>${to}</em><b>${
+        n ? `<button class="btn go big nz" data-go="${go}" data-say="${
+          next}"><span class="pic" data-way="${n.sid}z${n.z}:main"></span><span class="tx"><em>${to}</em><b>${
           same ? `<i>${n.z}</i>` : ''}${name}</b></span>${S.icon('play', 44)}</button>` : S.btn(go, to, '', 'go big')}`;
     const rail = Game.players.two() ? Game.players.strip() : `<div class="card dz" aria-hidden="true">${s.z.map((_, k) => `<span class="${k + 1 === z ? 'me'
       : ''}"><b>${k + 1}</b><span class="st3">${row(k + 1)}</span></span>`).join('')}</div>`;

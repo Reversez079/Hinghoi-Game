@@ -59,7 +59,8 @@
 
   // ไอคอนบนจอ เรียงลงมาจากซ้ายบน คอลัมน์ละ 4  คลิกหนึ่งทีเลือก สองทีเปิด
   Desk.icon = (art, name, slot, id) => {
-    const b = add(pc, 'button', 'dicon', I[art] + name); b.style.left = 12 + Math.floor(slot / 4) * 142 + 'px'; b.style.top = 10 + (slot % 4) * 138 + 'px';
+    const b = add(pc, 'button', 'dicon', Art.deskPic(art, name) + name); b.style.left = 12 + Math.floor(slot / 4) * 142 + 'px';
+      b.style.top = 10 + (slot % 4) * 138 + 'px';
     const run = /note|photo|song|sign|^(web|chrome|edge)$/.test(art) ? kind(art) : 'explorer'; if (opt.drag) carry(b); return Desk.pick(b, art, id || art, pc,
       () => Desk.run(run, name));
   };
@@ -240,7 +241,7 @@
     requestAnimationFrame(() => t.isConnected && t.focus({ preventScroll: true }));
   };
   Desk.apps.photo = (w, name) => { w.dataset.dir = name || ''; w.querySelectorAll('.empty').forEach((e) => e.remove()); // ดูรูป
-    const e = name && find(name); add(w, 'div', 'empty', I[(e && e.dataset.art) || 'photo'] + (name || T.name.photo)); };
+    const e = name && find(name); add(w, 'div', 'empty', Art.deskPic((e && e.dataset.art) || 'photo', name) + (name || T.name.photo)); };
   // ย้ายไฟล์ไปถังรีไซเคิล
   Desk.drop = (dir, name) => { const f = Desk.files[dir], i = f.findIndex((e) => e[1] === name); if (i < 0) return;
     Desk.files[T.name.bin] = [...(Desk.files[T.name.bin] || []), f.splice(i, 1)[0]]; const w = wins.explorer; if (w && w.dataset.dir === dir) {
@@ -254,7 +255,8 @@
     add(w, 'div', 'wmenu', '<span>←</span><span>→</span><span>↑</span><span class="addr"></span>').lastChild.textContent = name === T.name.pc ? name
       : `${T.name.pc}  ›  ${name}`; const b = add(w, 'div', 'wbody'), s = add(b, 'div', 'wside'), f = add(b, 'div', 'files');
     Object.keys(SIDE).forEach((k) => { add(s, 'div', T.side[k] === name ? 'on' : '', I[SIDE[k]] + T.side[k]).onclick = () => list(w, T.side[k]); });
-    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', I[art] + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(kind(art), n))));
+    items.forEach(([art, n]) => Desk.pick(add(f, 'button', '', Art.deskPic(art, n) + n), art, n, f, () => (art === 'folder' ? list(w, n) : Desk.run(kind(art),
+      n))));
     if (!items.length) add(f, 'div', 'empty', T.empty); add(w, 'div', 'wfoot', `<span>${T.items(items.length)}</span>`);
   };
 })();

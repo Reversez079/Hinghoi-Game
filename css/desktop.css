@@ -335,3 +335,12 @@
 .task .fine { color: #2f8a5a; } .task .off { color: #d9403a; text-decoration: underline; text-underline-offset: 6px; }
 .dtip { position: absolute; left: 58%; top: 596px; translate: -50% 0; padding: 6px 26px 9px; font-size: 29px; white-space: nowrap; pointer-events: none; }
 .dtip[hidden] { display: none; }
+
+/* รูปในป้าย: ของที่ต้องลาก ➜ แฟ้มที่ต้องใส่  และสิ่งที่วิบกำลังพูดอยู่ */
+.task .pic { display: flex; align-items: center; gap: 8px; } .task .pic[hidden] { display: none; } .task .pic i { font-style: normal; font-size: 38px;
+  color: #b9432a; }
+.task .say.talk { background: #ffe9a6; box-shadow: 0 0 0 5px #ffcf4a; border-radius: 12px; } .gbub.talk { outline: 6px solid #e2603a; outline-offset: 3px; }
+.t1 .pic svg { width: 50px; height: 50px; } .t2 .pic svg { width: 42px; height: 42px; } .t2 .pic i { font-size: 28px; }
+.t3 .pic { gap: 2px; } .t3 .pic svg { width: 34px; height: 34px; } .t3 .pic i { font-size: 22px; }
+.t3 .chip { width: 34px; height: 34px; } .t3 .chip.on { width: 42px; height: 42px; margin: 0 4px; } .t3 .chip svg { width: 26px; height: 26px; }
+.t3 .chip.on svg { width: 34px; height: 34px; } .t3 .role b { font-size: 21px; padding: 2px 9px; }

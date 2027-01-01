@@ -137,3 +137,10 @@
 .spk.on { box-shadow: 0 0 0 4px #fff6e2, 0 0 0 9px #e2603a; } .spk:active { translate: 0 3px; } .task .spk { margin: 0; }
 /* หน้าเดิมที่วาดใหม่เพราะกดปุ่ม (ตั้งค่า เลือกโซน) ต้องอยู่นิ่ง ไม่หล่นลงมาอีก */
 .still, .still *, .still *::before { animation: none !important; }
+
+/* ปุ่มล่างของหน้าแรกมีรูป และวงส้มรอบสิ่งที่วิบกำลังอ่านให้ฟัง (js/guide-talk.js) */
+.foot .btn [data-prop] { display: inline-grid; margin: -10px 6px -6px 0; } .foot .btn [data-prop] canvas { width: 46px; height: 54px; }
+.reading { box-shadow: 0 0 0 5px #fff6e2, 0 0 0 11px #e2603a !important; } .pick.reading { box-shadow: none !important; } .pick.reading .btn {
+  box-shadow: 0 0 0 5px #fff6e2, 0 0 0 11px #e2603a; }
+/* มีปุ่มเริ่มใหม่ด้วย = 5 ปุ่ม ลดขอบในให้อยู่แถวเดียวไม่ชนม่าน */
+.scr[data-name=home] .foot .btn:first-child:nth-last-child(5), .scr[data-name=home] .foot .btn:first-child:nth-last-child(5) ~ .btn { padding: 2px 10px; }

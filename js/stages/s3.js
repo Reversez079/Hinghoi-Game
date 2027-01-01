@@ -130,7 +130,9 @@
     const three = [from, ...pics.filter((p) => p !== from).slice(0, 2)], dirs = shuffle(J.folders, rnd).slice(0, 2), note = shuffle(J.list, rnd).slice(0, 3);
     return { three, dirs, note, slot: REACH.map((r) => shuffle(r, rnd)[0]), goal: three.map((_, i) => dirs[(i + set) % 2]), line: shuffle([0, 1, 2], rnd) }; };
   const deal = (rnd, again, set) => plan(Game.rounds.rng('s3z4', set, 1), set); // จอกับรายการงานต้องได้ชุดเดียวกัน
-  const pull = (p, i) => { const n = J.pics[p.three[i]], f = p.goal[i]; return { pic: 'photo-' + p.three[i], ask: J.drag(n, f), at: n,
+  const pull = (p,
+    i) => { const n = J.pics[p.three[i]], f = p.goal[i]; return { pic: `${Art.stepPic('photo-' + p.three[i])}<i>➜</i>${Art.deskPic('folder', f)}`,
+      ask: J.drag(n, f), at: n,
     // มีหน้าต่างบังอยู่ ต้องปิดก่อน
     now: () => Desk.last() || n, how: () => (Desk.last() ? 'left' : 'hold'), to: () => (Desk.last() ? null : f),
     begin: () => { for (let k = 0; k < i; k++) Desk.into(J.pics[p.three[k]], p.goal[k]); }, // เล่นต่อจากเดิม รูปที่ทำแล้วอยู่ในแฟ้ม

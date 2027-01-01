@@ -42,13 +42,18 @@
       10]])(c); c.fillStyle = hot; c.fill(); c.restore(); } c.restore();
   }
   U.mouse = mouse;
-  function sign(c, x, y, side, word, how) {
+  function sign(c, x, y, side, word, how, on) {
     const small = how && how !== 'key', w = U.width(c, word, 31) + (small ? 78 : 40), h = 76, px = { left: x - w - 24, right: x + 24, up: x - w / 2,
       down: x - w / 2 }[side], py = { left: y - h / 2, right: y - h / 2, up: y - h - 24, down: y + 24 }[side];
     const t = { left: [[px + w - 2, y - 15], [x - 2, y], [px + w - 2, y + 15]], right: [[px + 2, y - 15], [x + 2, y], [px + 2, y + 15]], up: [[x - 15,
       py + h - 2], [x, y - 2], [x + 15, py + h - 2]], down: [[x - 15, py + 2], [x, y + 2], [x + 15, py + 2]] }[side];
+    if (on) { c.fillStyle = '#e2603a'; B(px - 7, py - 7, w + 14, h + 14, 22)(c); c.fill(); c.fillStyle = '#fff6e2'; B(px - 3, py - 3, w + 6, h + 6, 18)(c);
+      c.fill(); }
     P(c, Y(t), '#f0a640', 5); P(c, B(px, py, w, h, 16), g(c, 0, py, 0, py + h, '#ffd27a', '#e2882c'), 9); P(c, B(px + 7, py + 7, w - 14, h - 14, 11), g(c,
-      0, py, 0, py + h, '#fffaf0', '#ffe6bd'), 3); if (small) mouse(c, px + 38, py + 41, 0.42, how); text(c, word, px + (small ? 62 : 20), py + 49, 31,
+      0, py, 0, py + h, '#fffaf0', '#ffe6bd'), 3); if (small) mouse(c, px + 38, py + 41, how === 'still' ? 0.34 : 0.42, how);
+    // หยุดนิ่ง: วงแหวนที่กำลังเต็ม แบบเดียวกับวงรอบไข่
+    if (how === 'still') [['#e9c9a0', 6.283], ['#f09a1e', 4.5]].forEach(([k, a]) => { c.strokeStyle = k; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath();
+      c.arc(px + 38, py + 38, 26, -1.571, a - 1.571); c.stroke(); }); text(c, word, px + (small ? 62 : 20), py + 49, 31,
       PLUM, 'left');
   }
   function arrow(c, p, col) { // เส้นประนำทาง หัวลูกศรปลายสุด
@@ -116,7 +121,8 @@
   U.putSign = (c, x, y, side, word, how) => { const T = window.Game && window.Game.text && window.Game.text.type;
     // ป้ายเปลี่ยนภาษาด้วยปุ่มหน้าต่าง แยกสองป้ายตามจังหวะ ไม่ให้เด็กกดพร้อมกัน
     if (T && word === T.win) { ['Win', 'Space'].forEach((k, i) => { const [bx, by, bw] = U.keyBox(k); U.putSign(c, bx + bw / 2, by - 6, 'up', T.winBeats[i], how); }); return; }
-    U.put(c, ['sign', side, word, how].join(), 860, 240, x, y, 1, (d) => sign(d, 0, 0, side, word, how)); };
+    const say = window.Game && window.Game.guide, on = !!say && say.lit(word); if (say) say.see(word); // on = วิบกำลังพูดป้ายนี้
+    U.put(c, ['sign', side, word, how, on].join(), 860, 240, x, y, 1, (d) => sign(d, 0, 0, side, word, how, on)); };
   // down = ปุ่มที่เด็กกดอยู่ตอนนี้ (left right) ปุ่มที่กดยุบและเข้มลง
   U.putMouse = (c, x, y, s, how, down) => U.put(c, ['mouse', how, down].join(), 220, 250, x, y + (down ? 4 : 0), s, (d) => { mouse(d, 0, 0, 1.05, how);
     if (!down) return; const e = down === 'left' ? -1 : 1; d.scale(1.05, 1.05); d.beginPath(); d.moveTo(e * 2, -56); d.arcTo(e * 38, -56, e * 38, -18, 36);
