@@ -7,10 +7,12 @@ body { margin: 0; background: #1d1340; overflow: hidden; }
 
 /* เลือกโซนและแบบฝึก: ซ้ายโซน ขวาการ์ดภาพ ล่างจำนวนคน ใช้เป็นหน้าจบด้วย */
 .rail { position: absolute; left: 84px; top: 112px; z-index: 1; display: grid; gap: 12px; }
-.rail .btn { width: 330px; min-height: 0; height: 84px; padding: 0 14px; justify-content: flex-start; gap: 14px; font-size: 27px; line-height: 1.25; }
+.rail .btn { width: 330px; min-height: 0; height: 84px; padding: 0 10px; justify-content: flex-start; gap: 8px; font-size: 24px; white-space: nowrap;
+  line-height: 1.25; }
 .rail.n6 .btn { height: 72px; } .rail .btn.go { width: 362px; } .rail .later { filter: saturate(.55) brightness(.93); }
 .rail .no { flex: none; width: 48px; height: 48px; line-height: 48px; border-radius: 50%; font-size: 28px; color: #fff6e2;
   background: linear-gradient(#ff936a, #cf4038); }
+.rail .zp { flex: none; width: 64px; height: 56px; overflow: hidden; border-radius: 10px; } .rail .zp canvas { display: block; width: 64px; height: 56px; }
 .rail .name { text-align: left; } .rail .got { display: flex; gap: 4px; height: 28px; margin-top: 1px; } .rail .got canvas { width: 25px; height: 25px; }
 .rail .got em { font: 500 24px/28px 'Noto Sans Thai Looped', sans-serif; }
 .book { left: 436px; top: 104px; position: absolute; width: 762px; height: 500px; padding: 20px 26px; }

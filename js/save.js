@@ -2,13 +2,13 @@
 (function () {
   const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน yard = ผลในลานซ้อม duo = ดู players.js
     blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, yard: {}, post: null, lesson: null, did: {}, last: 0, check: null,
-      opt: { time: 0, read: 0, sound: 0, lang: 0, fingers: 1, mouse: 0, music: 4, fx: 4, voice: 5 } });
+      opt: { time: 0, read: 0, sound: 1, on: 1, lang: 0, fingers: 1, mouse: 0, music: 4, fx: 4, voice: 5 } });
   const S = (Game.save = { data: blank() });
   S.any = () => !!(Object.keys(S.data.at).length || Object.keys(S.data.stars).length || (S.data.post && S.data.post.n));
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;
     if (d && d.at && d.stars && d.opt && age >= 0 && age < Game.config.keepDays * 864e5) {
-      S.data = { ...blank(), ...d, opt: { ...blank().opt, ...d.opt } };
+      S.data = { ...blank(), ...d, opt: { ...blank().opt, ...d.opt } }; if (!d.opt.on) S.data.opt.sound = 1; // เครื่องที่จำค่าเดิมไว้ (เคยเริ่มแบบปิดเสียง)
       // คาบก่อนจบไปแล้ว: เวลาเรียน คู่เล่น บัตรที่ทำ และผลพิมพ์เริ่มนับใหม่ ดาวยังอยู่
       if (age > Game.config.saveHours * 36e5) { Object.assign(S.data, { lesson: null, duo: null, did: {}, typed: undefined }); S.old = S.any(); } }
   } catch (e) { /* ไม่มีที่เก็บ ใช้ค่าในหน่วยความจำ */ }

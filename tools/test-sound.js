@@ -10,12 +10,13 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     JSON.stringify(await get(p))}`));
   const bye = async (p) => { clean(p); await p.context().close(); };
 
-  // ปิดเสียงอยู่ (ค่าเริ่มต้น): เล่นจบโดยไม่สร้างเครื่องเสียงเลย
-  const off = async () => { const p = await open({ hash: '#s1z3', init: spy }); await onPage(p, 'play'); await bot(p); const h = await get(p);
+  // กดปิดเสียงไว้ (รุ่นนี้ on: 1) เปิดเกมใหม่: เล่นจบโดยไม่สร้างเครื่องเสียงเลย
+  const MUTE = "localStorage.setItem('hinghoi', JSON.stringify({ t: Date.now(), at: {}, stars: {}, opt: { sound: 0, on: 1 } }));";
+  const off = async () => { const p = await open({ hash: '#s1z3', init: `(${spy})();${MUTE}` }); await onPage(p, 'play'); await bot(p); const h = await get(p);
     need(!h.ctx && !h.wake, 'ปิดเสียงต้องไม่สร้างเครื่องเสียง ' + JSON.stringify(h)); await bye(p); };
   // กดปุ่มลำโพงเปิดและปิด เพลงตามหน้า และเสียงครบทั้งโซน
   const zone = async () => { const p = await open({ speed: 2, init: spy }); await onPage(p, 'home'); await press(p, 'map'); await onPage(p, 'map');
-    await press(p, 'sound'); await mode(p, 'full', 'แผนที่'); need((await get(p)).press, 'กดปุ่มต้องมีเสียง'); await press(p, 'book:s1');
+    await mode(p, 'full', 'แผนที่ คลิกแรกแล้วต้องมีเพลงเอง'); await press(p, 'book:s1'); need((await get(p)).press, 'กดปุ่มต้องมีเสียง');
       await onPage(p, 'book');
     await press(p, 'zone:s1:3'); await press(p, 'play:s1:3:main'); await onPage(p, 'play'); await mode(p, 'lite', 'ด่านเมาส์');
     await until(p, () => window.Game.scene.open > 0.97 && window.Game.stage.now.bot()); await DO.click(p, { x: 200, y: 600 }); { const h = await get(p);
@@ -57,7 +58,8 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     need(!(await get(p))['พูด s1z1'], 'ต้องไม่พูดคำสั่งของแบบอื่น'); await p.evaluate(() => { window.location.hash = '#s1z3'; });
     await until(p, () => window.Game.stage.now && window.Game.stage.now.id === 's1z3' && window.Game.stage.now.bot()); await bye(p); };
   // การ์ดสอน การพัก หรือการเปิดเสียงทีหลัง ต้องไม่ทำให้คำสั่งพูดของโซนหาย
-  const kept = async () => { const p = await open({ hash: '#s1z1', speed: 1, init: spy, news: true }); await onPage(p, 'news'); // ยังปิดเสียงอยู่
+  // ยังปิดเสียงอยู่
+  const kept = async () => { const p = await open({ hash: '#s1z1', speed: 1, init: `(${spy})();${MUTE}`, news: true }); await onPage(p, 'news');
     need(!(await get(p))['พูด s1z1'], 'ปิดเสียงต้องไม่พูด'); await p.evaluate(() => { window.Game.save.data.opt.sound = 1; });
     await p.keyboard.press('Shift'); const end = Date.now() + 25000; while (Date.now() < end && !(await get(p))['พูดจบ s1z1']) {
       const s = await p.evaluate(() => (window.Game.app.page === 'news' ? window.Game.news.bot() : null)); if (s) for (const a of s) await DO[a.do](p, a);
@@ -84,8 +86,8 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
   const tablet = async (name) => { const { defaultBrowserType, ...d } = require('playwright').devices[name], p = await open({ ctx: d, init: safari });
     const runs = (why) => until(p, () => window.made.length === 1 && window.made[0].state === 'running', null, 5000).catch(async () => need(false, `${name} ${why} ${
       JSON.stringify(await get(p))}`));
-    await p.tap('[data-share="skip"]'); await onPage(p, 'home'); need(!(await get(p)).ctx, 'ยังไม่เปิดเสียง ต้องไม่สร้างเครื่องเสียง');
-    await p.tap('[data-go="sound"]'); await runs('แตะปุ่มลำโพงแล้วต้องมีเสียง'); await mode(p, 'full', name);
+    need(!(await get(p)).ctx, 'ยังไม่แตะ ต้องไม่สร้างเครื่องเสียง'); await p.tap('[data-share="skip"]'); await onPage(p, 'home');
+    await runs('เสียงเปิดอยู่แล้ว แตะทีแรกต้องดัง'); await mode(p, 'full', name);
     need(await p.evaluate(() => navigator.audioSession.type) === 'playback', 'ต้องดังแม้สวิตช์ปิดเสียงเรียกเข้าอยู่');
     await p.evaluate(() => { window.made[0].block = 'interrupted'; }); await p.waitForTimeout(700); await p.tap('[data-go="map"]'); await runs('เสียงถูกพักแล้วแตะต้องกลับมา');
     // เปิดเกมใหม่ทั้งที่เสียงเปิดค้างไว้จากคราวก่อน: แตะทีแรกต้องดังเลย (เคยเงียบตลอดบน iPad)

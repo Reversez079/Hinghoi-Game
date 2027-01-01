@@ -115,11 +115,15 @@
       step = () => (!inside(f) && kind !== 'open' ? f : kind === 'del' && picked() ? 'menu:del' : want), low = () => { const p = Desk.at(want);
         return !!p && !!p.low; };
     // ขั้นในป้าย  ครั้งแรกบอกชื่อรูปที่ซ้ำ ข้อลองเองให้หาเอง
-    const plan = [{ k: 'open', pic: 'folder', say: J.open(f) }, ...(kind === 'find' ? [{ k: 'roll', pic: 'wheel', say: J.roll(n) }, { k: 'open', pic: 'photo',
-      say: J.pick(n) }] : kind === 'del' ? [{ k: 'right', pic: 'photo', say: J.right(want), card: 'del1' }, { k: 'menu', pic: 'menu', say: J.gone }] : [])];
+    const plan = [{ k: 'open', pic: 'folder-' + f, say: J.open(f) }, ...(kind === 'find' ? [{ k: 'roll', pic: 'wheel', say: J.roll(n) },
+      { k: 'open', pic: 'photo-' + n,
+      say: J.pick(n) }] : kind === 'del' ? [{ k: 'right', pic: () => Art.deskPic('photo', want), say: J.right(want), card: 'del1' },
+        { k: 'menu', pic: 'menu', say: J.gone }] : [])];
     const on = () => (kind === 'open' || !inside(f) ? 0 : kind === 'find' ? (low() ? 1 : 2) : picked() ? 2 : 1);
     const how = () => (kind !== 'del' || step() === f ? 'double' : step() === want ? 'right' : 'left'); // ท่าที่ต้องใช้ตอนนี้
-    return { ask: kind === 'del' ? J.del(f) : kind === 'open' ? J.open(f) : J.find(f, n), at: want, now: step, how, plan, on,
+    return { ask: kind === 'del' ? J.del(f) : kind === 'open' ? J.open(f) : J.find(f, n), at: want, now: step,
+      pic: Art.deskPic('folder', f) + (kind === 'find' ? `<i>➜</i>${Art.deskPic('photo', n)}` : ''), // ป้ายตอนลองเอง: แฟ้มไหน รูปไหน
+      how, plan, on,
       ok: (e) => { if (e.do === 'open') return e.id === want && kind !== 'del' ? true : e.id === undefined || e.id === f ? null : false;
         if (e.do === 'right') return kind === 'del' && inside(f) && e.id === want ? null : false; if (e.do !== 'file') return null;
         if (e.act !== 'del' || e.id !== want || kind !== 'del') return false; Desk.drop(f, want); return true; },

@@ -9,6 +9,7 @@
   // d = ต้องไปทางไหน 1 ขึ้น -1 ลง 0 ไม่บอก
   H2.box = (c, st, d) => {
     const v = st.lift, [x, y] = L.gear, hot = !!v.nag, how = d > 0 ? 'wheelup' : d < 0 ? 'wheeldown' : 'wheel', word = T()[how], still = Game.scene.lite;
+      if (st.phase === 'play') Game.guide.see(word);
     U.put(c, 'rollbox' + how + hot, W + 60, H + 60, x, y, 1, (g) => { U.card(g, -W / 2, -H / 2, W, H, hot ? 'go' : 'cream', 14); U.mouse(g, -8, -30, 1.05, how);
       U.text(g, word, 0, 97, 30); });
     // นิ้วไปตามทางที่ต้องหมุนแล้วยกกลับ เฉพาะฉากแรกหรือตอนติด ฉากอื่นนิ้ววางนิ่ง

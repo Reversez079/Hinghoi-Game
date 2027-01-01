@@ -110,7 +110,7 @@
     fresh: () => { const asked = App.page === 'who'; Game.save.clear(); Game.sign.clear(); News.drop(); if (asked) { enter(); return; }
       show('home'); S.say(ui, T.cleared); },
     newsay: () => { Sound.wake(); Game.newsTalk.again(); },
-    hear: () => { const was = Game.save.data.opt.sound; Sound.hear(Stage.now); if (!was) knob(); },
+    hear: () => { const was = Game.save.data.opt.sound; Game.guide.again(Stage.now); if (!was) knob(); },
     full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
       } knob(); },
@@ -207,7 +207,7 @@
       In.moved < shown)) pointer(App.page !== 'play' ? C.wib.menu : live && st.menu ? C.wib.tiny : C.wib.play,
         live ? st.mood : clock % 4 < 0.14 ? 'blink' : 'normal',
       clock);
-    if (Scene.open === 1 && want === 1) ahead(now); Lesson.tick(ui, App.page); Sound.tick(st, App.page);
+    if (Scene.open === 1 && want === 1) ahead(now); Lesson.tick(ui, App.page); Sound.tick(st, App.page); Game.guide.tick(st, App.page, dt);
     App.frames = (App.frames || 0) + 1; if (document.hidden) asleep = true; else requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now();

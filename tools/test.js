@@ -320,6 +320,7 @@ const SUITES = {
   yard: () => require('./test-yard.js')({ open, onPage, until, press, good, clean, need, DO }),
   sound: () => require('./test-sound.js')({ open, onPage, until, press, clean, need, DO, bot }), // เปิดเสียงแล้วดังถูกจังหวะ ปิดแล้วเงียบจริง
   talk: () => require('./test-talk.js')({ open, onPage, until, press, clean, need, DO }), // เสียงพูดบนการ์ดสอน
+  guide: () => require('./test-guide.js')({ open, onPage, until, press, clean, need, DO, bot }), // วิบอ่านปุ่มและพูดทีละขั้นในด่าน 1-3
   done: () => require('./test-done.js')({ open, onPage, press, clean, need }), // หน้าจบโซน ป้ายต่อไป ตั้งค่าไม่กะพริบ เต็มจอ
   pause: () => require('./test-pause.js')({ open, onPage, until, press, clean, need }), // หน้าหยุด ตั้งค่ากลางโซน
   pointer: () => require('./test-pointer.js')({ open, onPage, until, press, clean, need, DO }), // ปลายลูกศร หน้าแรก ระดับเสียง

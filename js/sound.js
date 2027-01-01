@@ -83,7 +83,7 @@
     return talk.held < N().hold; };
   const again = (st, page) => { if (st !== owed || st.phase === 'over') owed = null; else if (page === 'play' && vol('voice')) S.zone(st, 0.4); };
   const mark = () => { const b = document.querySelector('.spk'); if (b) b.classList.toggle('on', !!(talk && talk.src && (talk.st || b.dataset.go === 'newsay'))); };
-  S.hush = () => hush();
+  S.hush = () => hush(); S.owes = () => !!owed;
   // หน้าตั้งค่า: ปรับระดับ (ปรับแล้วเปิดเสียงให้เลย) และให้ฟังตัวอย่าง  k = music fx voice ไม่ใส่ = ลองฟังทุกอย่าง
   S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); o.sound = 1; Save.write();
     if (syn) ['music', 'fx'].forEach((n) => syn[n].gain.setTargetAtTime(vol(n), ctx.currentTime, 0.05)); };
