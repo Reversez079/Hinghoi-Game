@@ -5,7 +5,7 @@ import numpy as np, librosa, soundfile as sf
 for s in (sys.stdout, sys.stderr): s.reconfigure(encoding='utf-8', errors='replace')
 OUT, OLD, TAKES, GAP = 'pick2', 'pick', 6, .17  # GAP = ช่วงเงียบกลางประโยคยาวสุด (วินาที) ก่อนทำให้ช้าลง
 WHO = {  # ต้นแบบ, คำที่ต้นแบบพูด, ความเร็ว (น้อยกว่า 1 = ช้าลง), (ที่เห็น, ที่พูด)
-    'wib': ('voices/wib-c1.wav', 'เย้! สวัสดี เราชื่อวิบ มาปลุกเมืองด้วยกันนะ ไปกันเลย!', 1,
+    'wib': ('voices/wib-c1.wav', 'เย้! สวัสดี เราชื่อวิบ มาปลุกเมืองด้วยกันนะ ไปกันเลย!', .92,
             [('ปลุกดอกไม้ให้ตื่น', 'ปลุกดอกไม้ให้ตื่น'), ('กดค้าง แล้วลาก', 'กดค้าง แล้วลาก'), ('พาช่างขึ้นลิฟต์', 'พาช่างขึ้นลิฟต์'), ('ทำเป็นแล้ว หมุนล้อเมาส์', 'ทำเป็นแล้ว หมุนล้อเมาส์')]),
     'wab': ('voices/wab-c1.wav', 'เย้! สวัสดี เราชื่อวับ มาฝึกพิมพ์ด้วยกันนะ ไปกันเลย!', .87,
             [('จำที่อยู่ แล้วพิมพ์เอง', 'จำที่อยู่ แล้วพิมพ์เอง'), ('กด 1 ที เพื่อส่งคำ', 'กดหนึ่งที เพื่อส่งคำ'), ('กด Shift ค้าง แล้วกด A', 'กด Shift ค้าง แล้วกด A'), ('ปุ่ม Enter อยู่ขวามือ', 'ปุ่ม Enter อยู่ขวามือ')])}
@@ -38,12 +38,15 @@ def pitch(w, sr):
 def trim(w, sr):
     _, (a, b) = librosa.effects.trim(w, top_db=38); w = w[max(0, a - int(.04 * sr)):b + int(.12 * sr)]; return w * (.9 / max(abs(w).max(), 1e-6))
 
+def before(who, i, rate):  # ไฟล์ก่อนแก้: ความเร็วนี้ถ้ามี ไม่มีก็ความเร็วปกติ
+    f = f'{OLD}/{who}{i}-{rate}.wav'; return f if os.path.exists(f) else f'{OLD}/{who}{i}-1.wav'
+
 def page():
     row = ''
     for who, (_, _, rate, says) in WHO.items():
-        row += f"<h2>{'วิบ ค แบบ 1' if who == 'wib' else 'วับ ค แบบ 1 ช้าลง 13%'}</h2><table><tr><th></th><th>หลังแก้ช่องไฟ</th><th>ก่อนแก้</th></tr>"
+        row += f"<h2>{'วิบ ค แบบ 1 ช้าลง 8%' if who == 'wib' else 'วับ ค แบบ 1 ช้าลง 13%'}</h2><table><tr><th></th><th>หลังแก้ช่องไฟ</th><th>ก่อนแก้</th></tr>"
         for i, (show, _) in enumerate(says):
-            row += f'<tr><td>{show}</td>' + ''.join(f'<td><audio controls preload="none" src="{f}"></audio></td>' for f in (f'{who}{i}.wav', f'../{OLD}/{who}{i}-{rate}.wav')) + '</tr>'
+            row += f'<tr><td>{show}</td>' + ''.join(f'<td><audio controls preload="none" src="{f}"></audio></td>' for f in (f'{who}{i}.wav', '../' + before(who, i, rate))) + '</tr>'
         row += '</table>'
     css = 'body{font:18px/1.6 system-ui,sans-serif;max-width:1000px;margin:auto;padding:20px;background:#f6efe0;color:#33283f}td,th{padding:6px 12px;text-align:left}audio{width:280px}'
     with open(f'{OUT}/listen.html', 'w', encoding='utf-8') as f: f.write(f'<!DOCTYPE html><html lang="th"><meta charset="utf-8"><title>แก้ช่องไฟ</title><style>{css}</style><h1>แก้ช่องไฟการพูด</h1>{row}</html>')
@@ -66,6 +69,6 @@ if __name__ == '__main__':
             f = f'{OUT}/{who}{i}.wav'
             if os.path.exists(f): continue
             w, sr = choose(who, i, rate) if f'{who}{i}' in REDO else librosa.load(f'{OLD}/{who}{i}-1.wav', sr=None)
-            was, old = gaps(w, sr), librosa.load(f'{OLD}/{who}{i}-{rate}.wav', sr=None); w = slow(tighten(w.astype(np.float64), sr), sr, rate); sf.write(f, w, sr)
+            was, old = gaps(w, sr), librosa.load(before(who, i, rate), sr=None); w = slow(tighten(w.astype(np.float64), sr), sr, rate); sf.write(f, w, sr)
             print(f'{who}{i} {show}  เงียบในไฟล์เดิม {gaps(*old)}  ตัวที่ใช้ {was} -> {gaps(w, sr)}  ยาว {len(old[0]) / sr:.2f} -> {len(w) / sr:.2f}', flush=True)
     page(); print('เสร็จแล้ว ' + os.path.abspath(f'{OUT}/listen.html'))
