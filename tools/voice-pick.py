@@ -45,13 +45,24 @@ def tail(w, sr):  # ท้ายประโยคสูงและลากก
     if len(i) < 15: return None
     a, b = i[0], i[-1] + 1; cut = lambda x, y: p[int(a + (b - a) * x):int(a + (b - a) * y)]; mid = lambda q: np.nanmedian(q) if np.isfinite(q).any() else np.nanmedian(p)
     last = i[np.flatnonzero(np.diff(i, prepend=-9) > 2)[-1]]; return a / 100, b / 100, float(12 * np.log2(mid(cut(.7, 1)) / mid(cut(0, .5)))), last / 100
-def finish(who, w, sr, tone=None, calm=True, rate=None):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว ท้ายประโยค ความแหลม ความดัง
-    low, mild = tone or TONE[who]; w = tighten(w.astype(np.float64), sr); t = np.arange(len(w)) / sr; semi = np.full(len(w), float(low)); rate = np.full(len(w), float(rate or WHO[who][2])); e = tail(w, sr) if calm else None
-    if e:
-        a, b, up, last = e; semi += np.clip((t - a - (b - a) * .4) / ((b - a) * .35), 0, 1) * np.clip(up - 1, 0, 3)  # ค่อย ๆ กดลงตั้งแต่กลางประโยค ไม่เกิน 3 ครึ่งเสียง (มากกว่านี้คำท้ายเพี้ยน)
-        last = max(last, b - .45)  # เสียงต่อเนื่องอาจรวมหลายคำ เร่งเฉพาะคำท้าย
-        if b - last > .28: rate *= 1 + np.clip((t - last) / .08, 0, 1) * (min(1.12, (b - last) / .28) - 1)  # เสียงลากท้ายให้สั้นลง
-    w = shape(w, sr, semi, rate); return loud(soft(w, sr) if mild else w)
+def level(w, sr):  # ความดังทุก 10 ms เทียบจุดดังสุด (dB) เกลี่ย 30 ms
+    h = sr // 100; n = len(w) // h; e = np.convolve(np.mean(w[:n * h].reshape(n, h) ** 2, 1), np.ones(3) / 3, 'same'); return 10 * np.log10(e / e.max() + 1e-9)
+def last(w, sr):  # คำท้าย: (เริ่ม, จบ, เวลาที่เสียงค่อย ๆ จาง) วินาที  จางสั้นมาก = ฟังเหมือนถูกตัด
+    e = level(w, sr); on = np.flatnonzero(e > -38); b = k = on[-1]; top = e[k]
+    while k > on[0]:
+        k -= 1; top = max(top, e[k])
+        if e[k] < top - 9 and top > -18: break
+    return k / 100, b / 100, (b - np.flatnonzero(e > -12)[-1]) / 100
+def finish(who, w, sr, tone=None, live=None, pace=1):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว คำท้าย ความแหลม ความดัง
+    # live = คำท้ายลากเสียงได้ (ชี้ ลง) ไม่ใช่คำตาย (ลาก ครบ)  None = ไม่แตะคำท้าย  pace = คูณความเร็ว
+    semi, mild = tone or TONE[who]; w = tighten(w.astype(np.float64), sr); t = np.arange(len(w)) / sr; speed = WHO[who][2] * pace; rate = np.full(len(w), speed)
+    if live is not None:
+        a, b, _ = last(w, sr); want = .36 if live else .3; a = max(a, b - .4); more = np.clip(want / max((b - a) / speed, .05), 1, 1.3); rate /= 1 + np.clip((t - a) / .05, 0, 1) * (t < b + .02) * (more - 1)  # คำท้ายสั้นไป ยืดได้ถึง 30%
+    w = shape(w, sr, np.full(len(w), float(semi)), rate); w = soft(w, sr) if mild else w
+    if live:
+        _, b, fade = last(w, sr)
+        if fade < .09: m = int(.11 * sr); z = min(len(w), int((b + .01) * sr)); w[z - m:z] *= np.cos(np.linspace(0, np.pi / 2, m)) ** .8; w[z:] = 0  # จบห้วน ให้ค่อย ๆ จาง
+    return loud(np.concatenate([w, np.zeros(int(.08 * sr))]))
 
 def quiet(w, sr):  # ช่วงเงียบกลางประโยค [(เริ่ม, จบ)] ที่ยาวเกิน 0.06 วินาที (สั้นกว่านั้นคือเสียงกักของพยัญชนะ)
     h = sr // 200; e = np.sqrt(np.convolve(w ** 2, np.ones(h * 2) / (h * 2), 'same')[::h] + 1e-12); on = np.flatnonzero(e > e.max() * .03)
