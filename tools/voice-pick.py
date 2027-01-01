@@ -3,6 +3,7 @@
 import os, sys
 import numpy as np, librosa, soundfile as sf
 from scipy.signal import butter, sosfiltfilt
+from scipy.ndimage import map_coordinates
 for s in (sys.stdout, sys.stderr): s.reconfigure(encoding='utf-8', errors='replace')
 OUT, OLD, TAKES, GAP = 'pick2', 'pick', 6, .17  # GAP = ช่วงเงียบกลางประโยคยาวสุด (วินาที) ก่อนทำให้ช้าลง
 WHO = {  # ต้นแบบ, คำที่ต้นแบบพูด, ความเร็ว (น้อยกว่า 1 = ช้าลง), (ที่เห็น, ที่พูด)
@@ -23,16 +24,34 @@ def slow(w, sr, rate):  # ยืดเวลาโดยเสียงไม่
         out[i * h:i * h + n] += w[at:at + n] * win
     return out
 
-def lower(w, sr, semi, rate=1):  # ลดเสียงสูงลงกี่ครึ่งเสียง พร้อมปรับความเร็วในครั้งเดียว (เล่นช้าลงให้ทุ้มลง แล้วแก้ความยาวคืน)
-    if not semi: return slow(w, sr, rate)
-    p = 2 ** (-semi / 12); return slow(librosa.resample(w, orig_sr=int(sr * p), target_sr=sr), sr, rate / p)
 def loud(w):  # ดังเท่ากันทุกประโยค (เท่าไฟล์ในเกม) ลดทั้งเกมที่ sound.voice ใน js/config.js
     r = librosa.feature.rms(y=w, frame_length=2048, hop_length=512)[0]; w = w * 10 ** (-19 / 20) / np.sqrt(np.mean(r[r > r.max() * .15] ** 2)); return w * min(1, .94 / np.abs(w).max())
 
-TONE = {'wib': (1, True), 'wab': (0, False)}  # ผู้ใช้เลือก: (ต่ำลงกี่ครึ่งเสียง, ลดความแหลม)
+TONE = {'wib': (1, True), 'wab': (0, True)}  # ผู้ใช้เลือก: (ต่ำลงกี่ครึ่งเสียง, ลดความแหลม)
 def soft(w, sr): return w - .55 * sosfiltfilt(butter(2, 3000, 'high', fs=sr, output='sos'), w)  # เหนือ 3000 Hz เบาลงราว 7 dB
-def finish(who, w, sr, tone=None):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว ความแหลม ความดัง
-    semi, mild = tone or TONE[who]; w = lower(tighten(w.astype(np.float64), sr), sr, semi, WHO[who][2]); return loud(soft(w, sr) if mild else w)
+def shape(w, sr, semi, rate):  # ลดความสูง (ครึ่งเสียง) และปรับความเร็วแบบเปลี่ยนไปตามเวลา semi กับ rate ยาวเท่า w
+    low = np.cumsum(2 ** (semi / 12)); out = np.cumsum(1 / rate)  # ตัวอย่างที่ k อยู่ตรงไหนหลังทำให้ทุ้ม และหลังปรับความเร็ว
+    x = map_coordinates(w, [np.interp(np.arange(int(low[-1])), low, np.arange(len(w)))], order=3, mode='nearest')
+    n = int(.04 * sr) // 2 * 2; h, s = n // 2, int(.01 * sr); win = np.hanning(n + 1)[:n]; x = np.concatenate([np.zeros(s), x, np.zeros(n * 2 + s)])
+    k = int((out[-1] - h) / h); y = np.zeros(k * h + n); at = s
+    for i in range(k):
+        if i:
+            mid = s + int(np.interp(i * h, out, low)); want = x[at + h:at + h + n]; area = x[mid - s:mid + s + n]
+            power = np.sqrt(np.convolve(area ** 2, np.ones(n), 'valid') + 1e-6); at = mid - s + int(np.argmax(np.correlate(area, want, 'valid') / power))
+        y[i * h:i * h + n] += x[at:at + n] * win
+    return y
+def tail(w, sr):  # ท้ายประโยคสูงและลากกว่าต้นประโยคเท่าไร: (เริ่มเสียง, จบเสียง, สูงกว่ากี่ครึ่งเสียง, เริ่มเสียงยาวช่วงสุดท้าย) หน่วยวินาที
+    p, v, _ = librosa.pyin(librosa.resample(w, orig_sr=sr, target_sr=16000), fmin=100, fmax=700, sr=16000, hop_length=160); i = np.flatnonzero(v)
+    if len(i) < 15: return None
+    a, b = i[0], i[-1] + 1; cut = lambda x, y: p[int(a + (b - a) * x):int(a + (b - a) * y)]; mid = lambda q: np.nanmedian(q) if np.isfinite(q).any() else np.nanmedian(p)
+    last = i[np.flatnonzero(np.diff(i, prepend=-9) > 2)[-1]]; return a / 100, b / 100, float(12 * np.log2(mid(cut(.7, 1)) / mid(cut(0, .5)))), last / 100
+def finish(who, w, sr, tone=None, calm=True, rate=None):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว ท้ายประโยค ความแหลม ความดัง
+    low, mild = tone or TONE[who]; w = tighten(w.astype(np.float64), sr); t = np.arange(len(w)) / sr; semi = np.full(len(w), float(low)); rate = np.full(len(w), float(rate or WHO[who][2])); e = tail(w, sr) if calm else None
+    if e:
+        a, b, up, last = e; semi += np.clip((t - a - (b - a) * .4) / ((b - a) * .35), 0, 1) * np.clip(up - 1, 0, 3)  # ค่อย ๆ กดลงตั้งแต่กลางประโยค ไม่เกิน 3 ครึ่งเสียง (มากกว่านี้คำท้ายเพี้ยน)
+        last = max(last, b - .45)  # เสียงต่อเนื่องอาจรวมหลายคำ เร่งเฉพาะคำท้าย
+        if b - last > .28: rate *= 1 + np.clip((t - last) / .08, 0, 1) * (min(1.12, (b - last) / .28) - 1)  # เสียงลากท้ายให้สั้นลง
+    w = shape(w, sr, semi, rate); return loud(soft(w, sr) if mild else w)
 
 def quiet(w, sr):  # ช่วงเงียบกลางประโยค [(เริ่ม, จบ)] ที่ยาวเกิน 0.06 วินาที (สั้นกว่านั้นคือเสียงกักของพยัญชนะ)
     h = sr // 200; e = np.sqrt(np.convolve(w ** 2, np.ones(h * 2) / (h * 2), 'same')[::h] + 1e-12); on = np.flatnonzero(e > e.max() * .03)
