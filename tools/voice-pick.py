@@ -78,7 +78,7 @@ gaps = lambda w, sr: [round(float(b - a) / sr, 2) for a, b in quiet(w, sr)]
 def pitch(w, sr):
     p, v, _ = librosa.pyin(librosa.resample(w, orig_sr=sr, target_sr=16000), fmin=80, fmax=700, sr=16000); return float(np.median(p[v])) if v.any() else 0
 def trim(w, sr):
-    _, (a, b) = librosa.effects.trim(w, top_db=38); w = w[max(0, a - int(.04 * sr)):b + int(.12 * sr)]; return w * (.9 / max(abs(w).max(), 1e-6))
+    _, (a, b) = librosa.effects.trim(w, top_db=50); w = w[max(0, a - int(.08 * sr)):b + int(.12 * sr)]; return w * (.9 / max(abs(w).max(), 1e-6))
 
 def before(who, i, rate):  # ไฟล์ก่อนแก้: ความเร็วนี้ถ้ามี ไม่มีก็ความเร็วปกติ
     f = f'{OLD}/{who}{i}-{rate}.wav'; return f if os.path.exists(f) else f'{OLD}/{who}{i}-1.wav'

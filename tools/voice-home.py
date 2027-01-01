@@ -1,18 +1,19 @@
 # ทำเสียงชุดใหม่บนคอมผู้ใช้: สุ่มหลายแบบ คัด 3 แบบ แล้วทำหน้ากดฟังให้เลือก (กติกาอยู่ docs/design/voice.md)
 #   python voice-home.py ask          ประโยคที่ไม่มั่นใจ   --minutes 9  หยุดเองเมื่อครบเวลา รันใหม่แล้วทำต่อ   --only s1z1,s1z3
 #   python voice-home.py remake     ปรับความสูง ความเร็ว ความแหลม และความดังใหม่จาก full/raw/ ไม่ต้องสุ่มเสียงใหม่
+#   python voice-home.py pick --out end --result "s1z1=2 s1z3=1"   เก็บต้นฉบับแบบที่ผู้ใช้เลือกไว้ใน chosen/ แล้วไม่ทำประโยคนั้นอีก
 #   ต้องมี home.json (จาก tools/voice-list.py) voice-pick.py และ chosen/wib.wav chosen/wab.wav  ผลอยู่ full/ ต้นฉบับก่อนปรับความเร็วอยู่ full/raw/
-import argparse, html, importlib.util, json, os, sys, time
+import argparse, html, importlib.util, json, os, shutil, sys, time
 import numpy as np, librosa, soundfile as sf
 spec = importlib.util.spec_from_file_location('pick', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice-pick.py')); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
-ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'remake']); ap.add_argument('--only', default=''); ap.add_argument('--out', default='full')
-for k, v in (('minutes', 9), ('takes', 8)): ap.add_argument('--' + k, type=int, default=v)
+ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'remake', 'pick']); ap.add_argument('--only', default=''); ap.add_argument('--out', default='full'); ap.add_argument('--result', default='')
+for k, v in (('minutes', 9), ('takes', 8), ('top', 3)): ap.add_argument('--' + k, type=int, default=v)
 a = ap.parse_args(); OUT, INDEX, VER = a.out, a.out + '/index.json', 2; os.makedirs(OUT + '/raw', exist_ok=True)
 rows = [r for r in json.load(open('home.json', encoding='utf8')) if r['ask'] and not r.get('name') and (not a.only or r['id'] in a.only.split(','))]
+picked = lambda r: os.path.exists(f'chosen/{r["id"]}.flac')
 index = json.load(open(INDEX, encoding='utf8')) if os.path.exists(INDEX) else {}
 done = lambda r: index.get(r['id'], {}).get('ways') == r['ways'] and index[r['id']].get('v') == VER
 
-PICK = {'s4z4': 3, 'c-copy-1': 1}  # ผู้ใช้เลือกแล้ว: แบบที่เท่าไรใน full/raw
 PACE = {'wib': .27, 'wab': .26}  # วินาทีต่อพยางค์ (วับ = "กด Ctrl ค้าง แล้วกด C" ที่ผู้ใช้ว่าพอดี)
 pace = lambda who, sec, syl: (sec - .16) / P.WHO[who][2] / syl
 def measure(r, w, sr, base):
@@ -32,14 +33,14 @@ def page():
         for r in (r for r in ready if r['group'] == g):
             n = len(index[r['id']]['takes']); flag = ' <i>เครื่องว่าน่าสงสัย</i>' if index[r['id']]['bad'] else ''
             body += f'<article data-id="{r["id"]}"><b>{html.escape(r["say"])}</b> <small>{"วิบ" if r["who"] == "wib" else "วับ"} {r["id"]}</small>{flag}<div>' + ''.join(
-                f'<button data-n="{k}" data-src="{r["id"]}-{k}.wav">▶ {"กขค"[k - 1]}</button>' for k in range(1, n + 1)) + '<button data-n="0">ไม่ผ่านเลย</button><input placeholder="แปลกตรงไหน (ไม่ใส่ก็ได้)"></div></article>'
+                f'<button data-n="{k}" data-src="{r["id"]}-{k}.wav">▶ {"กขคงจฉช"[k - 1]}</button>' for k in range(1, n + 1)) + '<button data-n="0">ไม่ผ่านเลย</button><input placeholder="แปลกตรงไหน (ไม่ใส่ก็ได้)"></div></article>'
     with open(f'{OUT}/listen.html', 'w', encoding='utf-8') as f: f.write(PAGE.replace('@BODY', body).replace('@N', str(len(ready))))
 PAGE = '''<!DOCTYPE html><html lang="th"><meta charset="utf-8"><title>เลือกเสียงวิบกับวับ</title><style>
 body{font:18px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:16px 16px 90px;background:#f6efe0;color:#33283f}h2{font-size:20px;margin:26px 0 6px}small,i{color:#6d6078}i{color:#a4480f}
 article{background:#fffaf0;border:1px solid #ddcfb4;border-radius:12px;padding:10px 14px;margin:8px 0}article.ok{background:#e8f3dc}article.no{background:#fbe3d3}div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 button,input{font:inherit;padding:6px 14px;border:1px solid #cdbb98;border-radius:10px;background:#fff;color:inherit}button{cursor:pointer}button.on{background:#f0a93a;font-weight:700}input{flex:1;min-width:160px}
 footer{position:fixed;left:0;right:0;bottom:0;background:#33283f;color:#fff;padding:10px;text-align:center}footer button{color:#33283f;margin-left:12px}</style>
-<h1>เลือกเสียงวิบกับวับ</h1><p>กด ก ข ค เพื่อฟัง แบบที่กดล่าสุดคือแบบที่เลือก ถ้าไม่ดีสักแบบกด "ไม่ผ่านเลย" ปิดหน้านี้แล้วเปิดใหม่ได้ ที่เลือกไว้ไม่หาย</p>@BODY
+<h1>เลือกเสียงวิบกับวับ</h1><p>กด ก ข ค ง เพื่อฟัง แบบที่กดล่าสุดคือแบบที่เลือก ถ้าไม่ดีสักแบบกด "ไม่ผ่านเลย" ปิดหน้านี้แล้วเปิดใหม่ได้ ที่เลือกไว้ไม่หาย</p>@BODY
 <footer><span id="c"></span><button id="copy">คัดลอกผลไปส่งในแชท</button></footer><script>
 const KEY = 'hinghoi-pick-' + location.pathname.split('/').slice(-2)[0], mem = JSON.parse(localStorage.getItem(KEY) || '{}'), all = [...document.querySelectorAll('article')], au = new Audio(); au.volume = 0.65; // เท่าในเกม
 const draw = () => { let n = 0; for (const a of all) { const m = mem[a.dataset.id] || {}; a.className = m.n === undefined ? '' : +m.n ? 'ok' : 'no'; if (m.n !== undefined) n++;
@@ -51,11 +52,14 @@ document.getElementById('copy').onclick = async (e) => { const on = all.map((a) 
   try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } e.target.textContent = 'คัดลอกแล้ว ไปวางในแชทได้เลย'; };
 draw();</script></html>'''
 
+if a.set == 'pick':
+    for k, n in (x.split('=') for x in a.result.split()): shutil.copyfile(f'{OUT}/raw/{k}-{n}.flac', f'chosen/{k}.flac')
+    sys.exit(f'เลือกแล้ว {sum(map(picked, rows))} จาก {len(rows)} ประโยค')
 if a.set == 'remake':
     for r in filter(done, rows):
         for n in range(1, len(index[r['id']]['takes']) + 1): w, sr = librosa.load(f'{OUT}/raw/{r["id"]}-{n}.flac', sr=None); sf.write(f'{OUT}/{r["id"]}-{n}.wav', final(r, w, sr, index[r['id']]['takes'][n - 1]), sr)
     page(); sys.exit(f'ปรับใหม่แล้ว {len(index)} ประโยค')
-todo = [r for r in rows if not done(r)]; print(f'ทั้งหมด {len(rows)} เสร็จแล้ว {len(rows) - len(todo)}', flush=True)
+rows = [r for r in rows if not picked(r)]; todo = [r for r in rows if not done(r)]; print(f'ทั้งหมด {len(rows)} เสร็จแล้ว {len(rows) - len(todo)}', flush=True)
 if todo:
     start = time.time()
     from voxcpm import VoxCPM
@@ -68,21 +72,24 @@ if todo:
 for r in todo:
     if time.time() - start > a.minutes * 60 - 50: print('ครบเวลา รันใหม่เพื่อทำต่อ', flush=True); break
     who, all, modes = r['who'], [], SET[r['who']]
-    if r['id'] in PICK: w, sr = librosa.load(f'full/raw/{r["id"]}-{PICK[r["id"]]}.flac', sr=None); all = [dict(measure(r, w, sr, base[who]), way=0, mode=0, w=w)]
-    for n in range(0 if all else a.takes):
-        k, m = n % len(r['ways']), n % len(modes)
-        w = np.asarray(tts.generate(text=r['ways'][k], **modes[m], cfg_value=2.5, inference_timesteps=20, max_len=60), dtype=np.float64).squeeze()
+    for n in range(a.takes):
+        k, m = n % len(r['ways']), int(len(modes) > 1 and n % 4 == 3)  # ผู้ใช้เลือกแบบพูดต่อจากต้นแบบ 6 ใน 7
+        w = np.asarray(tts.generate(text=r['ways'][k].replace('|', ' '), **modes[m], cfg_value=2.5, inference_timesteps=20, max_len=60), dtype=np.float64).squeeze()
         if len(w) < .3 * sr: continue
+        if '|' in r['ways'][k]:  # ตัดคำนำตรงช่วงเงียบยาวสุดในครึ่งแรก
+            q = [x for x in P.quiet(w, sr) if x[0] > .15 * sr and x[1] < len(w) * .7]
+            if not q: continue
+            x = max(q, key=lambda x: x[1] - x[0]); w = w[x[1] - int(min(.08 * sr, (x[1] - x[0]) / 2)):]
         w = P.trim(w, sr); all.append(dict(measure(r, w, sr, base[who]), way=k, mode=m, w=w))
-        if n >= 5 and sum(fine(t, r) for t in all) >= 4: break
+        if len(r['ways']) < 3 and n >= 5 and sum(fine(t, r) for t in all) >= 4: break
     if not all: print(r['id'], 'ไม่ได้เสียงเลย', flush=True); continue
     low = min(t['up'] for t in all); best = sorted(all, key=lambda t: cost(t, r, low)); top = best[:3]
-    for key in ('way', 'mode'):  # มีให้ฟังทุกวิธี
-        if len({t[key] for t in top}) == 1: top = top[:2] + ([t for t in best[3:] if t[key] != top[0][key]] or top[2:])[:1]
+    if len({t['way'] for t in top}) == 1: top = top[:2] + ([t for t in best[3:] if t['way'] != top[0]['way']] or top[2:])[:1]  # มีให้ฟังทุกวิธีเขียน
+    if len(r['ways']) > 2: top = sorted([t for k in range(len(r['ways'])) for t in [t for t in best if t['way'] == k][:2]], key=lambda t: cost(t, r, low))[:a.top]
     for n, t in enumerate(top, 1): sf.write(f'{OUT}/raw/{r["id"]}-{n}.flac', t['w'], sr); sf.write(f'{OUT}/{r["id"]}-{n}.wav', final(r, t['w'], sr, t), sr)
-    bad = bool(r['id'] not in PICK and sum(fine(t, r) for t in top) < 2)
+    bad = bool(sum(fine(t, r) for t in top) < 2)
     index[r['id']] = dict(ways=r['ways'], v=VER, bad=bad, takes=[{k: (round(v, 3) if k not in ('way', 'mode') else v) for k, v in t.items() if k != 'w'} for t in top])
     with open(INDEX + '.tmp', 'w', encoding='utf8') as f: json.dump(index, f, ensure_ascii=False, indent=0)
     os.replace(INDEX + '.tmp', INDEX); page()
-    print(f'{sum(map(done, rows))}/{len(rows)} {r["id"]} {r["say"]}{"  น่าสงสัย" if bad else ""}  ' + ' '.join(f'[{"ABCD"[t["mode"]]} คำท้าย {t["word"]:.2f} จาง {t["fade"]:.2f} จังหวะ {t["pace"]:.2f} สูง {t["up"]:+.0f} ต่าง {t["off"]:.0f}]' for t in top) + f'  สุ่ม {len(all)}  รวม {time.time() - start:.0f} วิ', flush=True)
+    print(f'{sum(map(done, rows))}/{len(rows)} {r["id"]} {r["say"]}{"  น่าสงสัย" if bad else ""}  ' + ' '.join(f'[{"AB"[t["mode"]]}{t["way"] + 1} คำท้าย {t["word"]:.2f} จาง {t["fade"]:.2f} จังหวะ {t["pace"]:.2f} สูง {t["up"]:+.0f} ต่าง {t["off"]:.0f}]' for t in top) + f'  สุ่ม {len(all)}  รวม {time.time() - start:.0f} วิ', flush=True)
 page(); print('ฟังได้ที่ ' + os.path.abspath(f'{OUT}/listen.html'))
