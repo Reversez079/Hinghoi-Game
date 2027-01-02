@@ -53,14 +53,14 @@ def last(w, sr):  # คำท้าย: (เริ่ม, จบ, เวลา�
         k -= 1; top = max(top, e[k])
         if e[k] < top - 9 and top > -18: break
     return k / 100, b / 100, (b - np.flatnonzero(e > -12)[-1]) / 100
-def finish(who, w, sr, tone=None, live=None, pace=1, aim=None):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว คำท้าย ความแหลม ความดัง
+def finish(who, w, sr, tone=None, live=None, pace=1, aim=None, grow=None):  # จากไฟล์ใน full/raw เป็นเสียงที่ใช้จริง: ช่องไฟ ความสูง ความเร็ว คำท้าย ความแหลม ความดัง
     # live = คำท้ายลากเสียงได้ (ชี้ ลง) ไม่ใช่คำตาย (ลาก ครบ)  None = ไม่แตะคำท้าย  pace = คูณความเร็ว
     # aim = ความสูงที่ต้องการ (Hz) ลดให้ถึงแต่ไม่เกิน 4 ครึ่งเสียง  ลดเท่ากันทุกไฟล์ไม่พอ เพราะเครื่องพูดแต่ละประโยคสูงไม่เท่ากัน
     semi, mild = tone or TONE[who]; w = tighten(w.astype(np.float64), sr)
     if aim: semi = float(np.clip(12 * np.log2(max(pitch(w, sr), 40) / aim), 0, 4))
     t = np.arange(len(w)) / sr; speed = WHO[who][2] * pace; rate = np.full(len(w), speed)
     if live is not None:
-        a, b, _ = last(w, sr); want = .36 if live else .3; a = max(a, b - .4); more = np.clip(want / max((b - a) / speed, .05), 1, 1.3); rate /= 1 + np.clip((t - a) / .05, 0, 1) * (t < b + .02) * (more - 1)  # คำท้ายสั้นไป ยืดได้ถึง 30%
+        a, b, _ = last(w, sr); want = .36 if live else .3; a = max(a, b - .4); more = np.clip(want / max((b - a) / speed, .05), 1, 1.3) if grow is None else grow; rate /= 1 + np.clip((t - a) / .05, 0, 1) * (t < b + .02) * (more - 1)  # คำท้ายสั้นไป ยืดได้ถึง 30%
     w = shape(w, sr, np.full(len(w), float(semi)), rate); w = soft(w, sr, .55 if mild is True else mild) if mild else w
     if live:
         _, b, fade = last(w, sr)

@@ -4,11 +4,12 @@
 #   python voice-home.py name         ชื่อตัวอักษร เลข และปุ่ม 122 เสียง (วับ)
 #   python voice-home.py remake     ปรับความสูง ความเร็ว ความแหลม และความดังใหม่จาก full/raw/ ไม่ต้องสุ่มเสียงใหม่
 #   python voice-home.py pick --out end --result "s1z1=2 s1z3=1"   เก็บต้นฉบับแบบที่ผู้ใช้เลือกไว้ใน keep/ แล้วไม่ทำประโยคนั้นอีก
+#   python voice-home.py pack         รวมทุกประโยคที่เลือกแล้วเป็น hinghoi-voice.zip (flac 24 kHz) ไว้ใส่เกม
 #   ต้องมี home.json (จาก tools/voice-list.py) voice-pick.py และต้นแบบใน clear/ (คัดลอกไป keep/ ให้เอง)  ผลอยู่ full/ ต้นฉบับก่อนปรับความเร็วอยู่ full/raw/
 import argparse, html, importlib.util, json, os, shutil, sys, time
 import numpy as np, librosa, soundfile as sf
 spec = importlib.util.spec_from_file_location('pick', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice-pick.py')); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
-ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'rest', 'name', 'remake', 'pick']); ap.add_argument('--only', default=''); ap.add_argument('--out', default='full'); ap.add_argument('--result', default='')
+ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'rest', 'name', 'remake', 'pick', 'pack']); ap.add_argument('--only', default=''); ap.add_argument('--out', default='full'); ap.add_argument('--result', default='')
 for k, v in (('minutes', 9), ('takes', 8), ('top', 3)): ap.add_argument('--' + k, type=int, default=v)
 a = ap.parse_args(); OUT, INDEX, VER = a.out, a.out + '/index.json', 3; os.makedirs(OUT + '/raw', exist_ok=True); KEEP = 'keep'; os.makedirs(KEEP, exist_ok=True)  # chosen/ เป็นของเสียงชุดก่อน
 for w in P.WHO:
@@ -29,8 +30,9 @@ def cost(t, r, low):  # คำท้ายครบก่อน แล้วจ�
     return (12 * max(0, (.33 if r['live'] else .26) - t['word']) + (20 * max(0, .06 - t['fade']) if r['live'] else 0) + 8 * max(0, drift(t, r) - .15)
             + 8 * max(0, t['gap'] - .2) + 2 * max(0, t['off'] - 3) + .2 * min(8, t['up'] - low))
 def fine(t, r): return t['off'] < 3.5 and t['gap'] <= .25 and t['word'] > (.26 if r['live'] else .11) and drift(t, r) < .35
+GROW = {'s4z3-order': 1.75}  # ผู้ใช้ขอให้คำท้าย (แบบ) ยาวขึ้น  ปกติยืดได้ไม่เกิน 1.3
 def final(r, w, sr, t):  # แบบที่ยังเร็วไป ทำให้ช้าลงได้อีกนิด
-    return P.finish(r['who'], w, sr, live=r['live'], pace=float(np.clip(t['pace'] / PACE[r['who']] * 1.1, .88, 1)))
+    return P.finish(r['who'], w, sr, live=r['live'], grow=GROW.get(r['id']), pace=float(np.clip(t['pace'] / PACE[r['who']] * 1.1, .88, 1)))
 
 def page():
     ready = [r for r in json.load(open('home.json', encoding='utf8')) if r['id'] in index and not picked(r)]; body = ''
@@ -63,6 +65,16 @@ draw();</script></html>'''
 if a.set == 'pick':
     for k, n in (x.split('=') for x in a.result.split()): shutil.copyfile(f'{OUT}/raw/{k}-{n}.flac', f'{KEEP}/{k}.flac')
     sys.exit(f'เลือกแล้ว {sum(map(picked, rows))} จาก {len(rows)} ประโยค')
+if a.set == 'pack':
+    import io, zipfile; base = {w: 200 for w in P.WHO}; lost = []; n = 0
+    with zipfile.ZipFile('hinghoi-voice.zip', 'w') as z:
+        for r in json.load(open('home.json', encoding='utf8')):
+            k = once[(r['who'], r['say'])]; f = f'{KEEP}/{k["id"]}.flac'
+            if r.get('name'): continue
+            if not os.path.exists(f): lost.append(r['id']); continue
+            w, sr = librosa.load(f, sr=None); w = final(k, w, sr, measure(k, w, sr, base[k['who']])); b = io.BytesIO(); n += 1
+            sf.write(b, np.clip(librosa.resample(w, orig_sr=sr, target_sr=24000), -1, 1), 24000, format='FLAC', subtype='PCM_16'); z.writestr(r['id'] + '.flac', b.getvalue())
+    sys.exit(f'รวมแล้ว {n} ประโยค  ขาด {len(lost)} {" ".join(lost)}  {os.path.getsize("hinghoi-voice.zip") / 1e6:.1f} MB')
 if a.set == 'remake':
     for r in filter(done, rows):
         for n in range(1, len(index[r['id']]['takes']) + 1): w, sr = librosa.load(f'{OUT}/raw/{r["id"]}-{n}.flac', sr=None); sf.write(f'{OUT}/{r["id"]}-{n}.wav', final(r, w, sr, index[r['id']]['takes'][n - 1]), sr)
