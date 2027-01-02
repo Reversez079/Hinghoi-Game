@@ -9,7 +9,7 @@ set HF_HUB_OFFLINE=1
 set TRANSFORMERS_VERBOSITY=error
 set PYTHONDONTWRITEBYTECODE=1
 for /L %%i in (1,1,3) do (
-  "..\env\Scripts\python.exe" voice-home.py rest --out rest --minutes 100000 %*
+  "..\env\Scripts\python.exe" voice-home.py ask --out new-ask --minutes 100000 %*
   if not errorlevel 1 goto done
 )
 echo.
@@ -18,5 +18,5 @@ pause
 exit /b 1
 :done
 echo.
-echo ALL DONE. Open rest\listen.html
+echo ALL DONE. Open new-ask\listen.html
 pause

@@ -7,9 +7,9 @@ from scipy.ndimage import map_coordinates
 for s in (sys.stdout, sys.stderr): s.reconfigure(encoding='utf-8', errors='replace')
 OUT, OLD, TAKES, GAP = 'pick2', 'pick', 6, .17  # GAP = ช่วงเงียบกลางประโยคยาวสุด (วินาที) ก่อนทำให้ช้าลง
 WHO = {  # ต้นแบบ, คำที่ต้นแบบพูด, ความเร็ว (น้อยกว่า 1 = ช้าลง), (ที่เห็น, ที่พูด)
-    'wib': ('voices/wib-c1.wav', 'เย้! สวัสดี เราชื่อวิบ มาปลุกเมืองด้วยกันนะ ไปกันเลย!', .92,
+    'wib': ('clear/wib-d-ref.wav', 'สวัสดี เราชื่อวิบ วันนี้มาฝึกใช้เมาส์ด้วยกัน ค่อยทำตามไปทีละขั้นตอน', 1,
             [('ปลุกดอกไม้ให้ตื่น', 'ปลุกดอกไม้ให้ตื่น'), ('กดค้าง แล้วลาก', 'กดค้าง แล้วลาก'), ('พาช่างขึ้นลิฟต์', 'พาช่างขึ้นลิฟต์'), ('ทำเป็นแล้ว หมุนล้อเมาส์', 'ทำเป็นแล้ว หมุนล้อเมาส์')]),
-    'wab': ('voices/wab-c1.wav', 'เย้! สวัสดี เราชื่อวับ มาฝึกพิมพ์ด้วยกันนะ ไปกันเลย!', .87,
+    'wab': ('clear/wab-a-ref.wav', 'สวัสดี เราชื่อวับ วันนี้มาฝึกพิมพ์ด้วยกัน ค่อยทำตามไปทีละขั้นตอน', 1,
             [('จำที่อยู่ แล้วพิมพ์เอง', 'จำที่อยู่ แล้วพิมพ์เอง'), ('กด 1 ที เพื่อส่งคำ', 'กดหนึ่งที เพื่อส่งคำ'), ('กด Shift ค้าง แล้วกด A', 'กด Shift ค้าง แล้วกด A'), ('ปุ่ม Enter อยู่ขวามือ', 'ปุ่ม Enter อยู่ขวามือ')])}
 REDO = {'wab2'}  # ประโยคที่สุ่มใหม่ ที่เหลือใช้เสียงเดิมแล้วแก้ช่องไฟ
 
@@ -27,7 +27,7 @@ def slow(w, sr, rate):  # ยืดเวลาโดยเสียงไม่
 def loud(w):  # ดังเท่ากันทุกประโยค (เท่าไฟล์ในเกม) ลดทั้งเกมที่ sound.voice ใน js/config.js
     r = librosa.feature.rms(y=w, frame_length=2048, hop_length=512)[0]; w = w * 10 ** (-19 / 20) / np.sqrt(np.mean(r[r > r.max() * .15] ** 2)); return w * min(1, .94 / np.abs(w).max())
 
-TONE = {'wib': (1, True), 'wab': (0, True)}  # ผู้ใช้เลือก: (ต่ำลงกี่ครึ่งเสียง, ลดความแหลม)
+TONE = {'wib': (0, False), 'wab': (0, False)}  # เสียงผู้ใหญ่ชุดใหม่ใช้ตามที่ผู้ใช้ฟังแล้วเลือก ไม่ปรับ: (ต่ำลงกี่ครึ่งเสียง, ลดความแหลม)
 def soft(w, sr, k=.55): return w - k * sosfiltfilt(butter(2, 3000, 'high', fs=sr, output='sos'), w)  # เหนือ 3000 Hz เบาลงราว 7 dB
 def shape(w, sr, semi, rate):  # ลดความสูง (ครึ่งเสียง) และปรับความเร็วแบบเปลี่ยนไปตามเวลา semi กับ rate ยาวเท่า w
     low = np.cumsum(2 ** (semi / 12)); out = np.cumsum(1 / rate)  # ตัวอย่างที่ k อยู่ตรงไหนหลังทำให้ทุ้ม และหลังปรับความเร็ว
@@ -41,7 +41,7 @@ def shape(w, sr, semi, rate):  # ลดความสูง (ครึ่งเ
         y[i * h:i * h + n] += x[at:at + n] * win
     return y
 def tail(w, sr):  # ท้ายประโยคสูงและลากกว่าต้นประโยคเท่าไร: (เริ่มเสียง, จบเสียง, สูงกว่ากี่ครึ่งเสียง, เริ่มเสียงยาวช่วงสุดท้าย) หน่วยวินาที
-    p, v, _ = librosa.pyin(librosa.resample(w, orig_sr=sr, target_sr=16000), fmin=100, fmax=700, sr=16000, hop_length=160); i = np.flatnonzero(v)
+    p, v, _ = librosa.pyin(librosa.resample(w, orig_sr=sr, target_sr=16000), fmin=70, fmax=700, sr=16000, hop_length=160); i = np.flatnonzero(v)
     if len(i) < 15: return None
     a, b = i[0], i[-1] + 1; cut = lambda x, y: p[int(a + (b - a) * x):int(a + (b - a) * y)]; mid = lambda q: np.nanmedian(q) if np.isfinite(q).any() else np.nanmedian(p)
     last = i[np.flatnonzero(np.diff(i, prepend=-9) > 2)[-1]]; return a / 100, b / 100, float(12 * np.log2(mid(cut(.7, 1)) / mid(cut(0, .5)))), last / 100
@@ -79,7 +79,7 @@ def tighten(w, sr):  # ย่อช่วงเงียบที่ยาวเ
 gaps = lambda w, sr: [round(float(b - a) / sr, 2) for a, b in quiet(w, sr)]
 
 def pitch(w, sr):
-    p, v, _ = librosa.pyin(librosa.resample(w, orig_sr=sr, target_sr=16000), fmin=80, fmax=700, sr=16000); return float(np.median(p[v])) if v.any() else 0
+    p, v, _ = librosa.pyin(librosa.resample(w, orig_sr=sr, target_sr=16000), fmin=70, fmax=700, sr=16000); return float(np.median(p[v])) if v.any() else 0
 def trim(w, sr):
     _, (a, b) = librosa.effects.trim(w, top_db=50); w = w[max(0, a - int(.08 * sr)):b + int(.12 * sr)]; return w * (.9 / max(abs(w).max(), 1e-6))
 

@@ -5,7 +5,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.dont_
 from names import NAMES
 OLD = json.load(open('drafts/voice/ready/index.json', encoding='utf8'))
 HARD = ('ลิฟต์|แท็บ|ชิฟต์|คอนโทรล|เอ็นเทอร์|แคปส์|นัมล็อก|สเปซ|แฟ้ม|ไฟล์|คลุม|ค้าง|ล้อ|ปลุก|ย้อนกลับ|ลูกศร|วรรณยุกต์|[A-Za-z]')
-PICKED = {'s2z2'}  # ผู้ใช้เลือกแล้ว ไฟล์อยู่ chosen/
+PICKED = set()
 KEYS = {'เอ็นเทอร์': 'Enter', 'ชิฟต์': 'Shift', 'คอนโทรล': 'Control', 'แคปส์ล็อก': 'Caps Lock', 'นัมล็อก': 'Num Lock', 'สเปซบาร์': 'Spacebar'}
 ABC = {'เอ': 'A', 'ซี': 'C', 'วี': 'V', 'แซด': 'Z'}
 TRY = {  # วิธีเขียนเฉพาะประโยค (ผู้ใช้ฟังแล้วไม่ผ่าน)  ก่อน | = คำนำที่ตัดทิ้ง ช่วยคำสั้น เช่น 'ทีนี้นะ...|หมุนล้อ'

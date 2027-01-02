@@ -2,21 +2,23 @@
 #   python voice-home.py ask          ประโยคที่ไม่มั่นใจ   --minutes 9  หยุดเองเมื่อครบเวลา รันใหม่แล้วทำต่อ   --only s1z1,s1z3
 #   python voice-home.py rest         ประโยคที่เหลือ (ดับเบิลคลิก make-voices.bat ทำเองจนเสร็จ) หน้าเลือกตั้งแบบ ก ไว้ให้ แก้เฉพาะข้อที่ไม่ชอบ
 #   python voice-home.py remake     ปรับความสูง ความเร็ว ความแหลม และความดังใหม่จาก full/raw/ ไม่ต้องสุ่มเสียงใหม่
-#   python voice-home.py pick --out end --result "s1z1=2 s1z3=1"   เก็บต้นฉบับแบบที่ผู้ใช้เลือกไว้ใน chosen/ แล้วไม่ทำประโยคนั้นอีก
-#   ต้องมี home.json (จาก tools/voice-list.py) voice-pick.py และ chosen/wib.wav chosen/wab.wav  ผลอยู่ full/ ต้นฉบับก่อนปรับความเร็วอยู่ full/raw/
+#   python voice-home.py pick --out end --result "s1z1=2 s1z3=1"   เก็บต้นฉบับแบบที่ผู้ใช้เลือกไว้ใน keep/ แล้วไม่ทำประโยคนั้นอีก
+#   ต้องมี home.json (จาก tools/voice-list.py) voice-pick.py และต้นแบบใน clear/ (คัดลอกไป keep/ ให้เอง)  ผลอยู่ full/ ต้นฉบับก่อนปรับความเร็วอยู่ full/raw/
 import argparse, html, importlib.util, json, os, shutil, sys, time
 import numpy as np, librosa, soundfile as sf
 spec = importlib.util.spec_from_file_location('pick', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice-pick.py')); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
 ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'rest', 'remake', 'pick']); ap.add_argument('--only', default=''); ap.add_argument('--out', default='full'); ap.add_argument('--result', default='')
 for k, v in (('minutes', 9), ('takes', 8), ('top', 3)): ap.add_argument('--' + k, type=int, default=v)
-a = ap.parse_args(); OUT, INDEX, VER = a.out, a.out + '/index.json', 2; os.makedirs(OUT + '/raw', exist_ok=True)
-picked = lambda r: any(os.path.exists(f'chosen/{r["id"]}.{x}') for x in ('flac', 'wav')); once = {}
+a = ap.parse_args(); OUT, INDEX, VER = a.out, a.out + '/index.json', 3; os.makedirs(OUT + '/raw', exist_ok=True); KEEP = 'keep'; os.makedirs(KEEP, exist_ok=True)  # chosen/ เป็นของเสียงชุดก่อน
+for w in P.WHO:
+    if not os.path.exists(f'{KEEP}/{w}.wav'): shutil.copyfile(P.WHO[w][0], f'{KEEP}/{w}.wav')
+picked = lambda r: any(os.path.exists(f'{KEEP}/{r["id"]}.{x}') for x in ('flac', 'wav')); once = {}
 for r in json.load(open('home.json', encoding='utf8')): once.setdefault((r['who'], r['say']), r)  # ข้อความซ้ำทำครั้งเดียว
 rows = [r for r in once.values() if not r.get('name') and (a.set in ('pick', 'remake') or r['ask'] == (a.set == 'ask')) and (not a.only or r['id'] in a.only.split(','))]
 index = json.load(open(INDEX, encoding='utf8')) if os.path.exists(INDEX) else {}
 done = lambda r: index.get(r['id'], {}).get('ways') == r['ways'] and index[r['id']].get('v') == VER
 
-PACE = {'wib': .27, 'wab': .26}  # วินาทีต่อพยางค์ (วับ = "กด Ctrl ค้าง แล้วกด C" ที่ผู้ใช้ว่าพอดี)
+PACE = {'wib': .25, 'wab': .25}  # วินาทีต่อพยางค์ (ผู้ใช้ว่า .26 พอดี .21 เร็วติดกันไป)
 pace = lambda who, sec, syl: (sec - .16) / P.WHO[who][2] / syl
 def measure(r, w, sr, base):
     a, b, fade = P.last(w, sr); e = P.tail(w, sr); k = P.WHO[r['who']][2]
@@ -36,7 +38,7 @@ def page():
             n = len(index[r['id']]['takes']); flag = ' <i>เครื่องว่าน่าสงสัย</i>' if index[r['id']]['bad'] else ''
             body += f'<article data-id="{r["id"]}"><b>{html.escape(r["say"])}</b> <small>{"วิบ" if r["who"] == "wib" else "วับ"} {r["id"]}</small>{flag}<div>' + ''.join(
                 f'<button data-n="{k}" data-src="{r["id"]}-{k}.wav">▶ {"กขคงจฉช"[k - 1]}</button>' for k in range(1, n + 1)) + '<button data-n="0">ไม่ผ่านเลย</button><input placeholder="แปลกตรงไหน (ไม่ใส่ก็ได้)"></div></article>'
-    with open(f'{OUT}/listen.html', 'w', encoding='utf-8') as f: f.write(PAGE.replace('@BODY', body).replace('@N', str(len(ready))).replace('@AUTO', str(a.set == 'rest' or a.out == 'rest').lower()))
+    with open(f'{OUT}/listen.html', 'w', encoding='utf-8') as f: f.write(PAGE.replace('@BODY', body).replace('@N', str(len(ready))).replace('@AUTO', 'true'))
 PAGE = '''<!DOCTYPE html><html lang="th"><meta charset="utf-8"><title>เลือกเสียงวิบกับวับ</title><style>
 body{font:18px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:16px 16px 90px;background:#f6efe0;color:#33283f}h2{font-size:20px;margin:26px 0 6px}small,i{color:#6d6078}i{color:#a4480f}
 article{background:#fffaf0;border:1px solid #ddcfb4;border-radius:12px;padding:10px 14px;margin:8px 0}article.ok{background:#e8f3dc}article.no{background:#fbe3d3}div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -57,7 +59,7 @@ if (AUTO) document.getElementById('auto').textContent = ' ข้อที่เ�
 draw();</script></html>'''
 
 if a.set == 'pick':
-    for k, n in (x.split('=') for x in a.result.split()): shutil.copyfile(f'{OUT}/raw/{k}-{n}.flac', f'chosen/{k}.flac')
+    for k, n in (x.split('=') for x in a.result.split()): shutil.copyfile(f'{OUT}/raw/{k}-{n}.flac', f'{KEEP}/{k}.flac')
     sys.exit(f'เลือกแล้ว {sum(map(picked, rows))} จาก {len(rows)} ประโยค')
 if a.set == 'remake':
     for r in filter(done, rows):
@@ -69,10 +71,8 @@ if todo:
     from voxcpm import VoxCPM
     model = next((d for d in ('model', '../model') if os.path.exists(d + '/config.json')), 'openbmb/VoxCPM2')
     tts = VoxCPM.from_pretrained(model, load_denoiser=False, optimize=False); sr = tts.tts_model.sample_rate
-    short, full = ('chosen/wib-short.wav', 'เย้! สวัสดี เราชื่อวิบ มาปลุกเมืองด้วยกันนะ'), 'chosen/wib.wav'  # ตัด "ไปกันเลย!" ที่จบเสียงสูง
-    SET = {'wib': [dict(reference_wav_path=short[0], prompt_wav_path=short[0], prompt_text=short[1]), dict(reference_wav_path=full)],  # พูดต่อจากต้นแบบ / เอาแค่น้ำเสียง
-           'wab': [dict(reference_wav_path='chosen/wab.wav', prompt_wav_path='chosen/wab.wav', prompt_text=P.WHO['wab'][1])]}
-    base = {w: P.pitch(*librosa.load(f'chosen/{w}.wav', sr=None)) for w in P.WHO}
+    SET = {w: [dict(reference_wav_path=f'{KEEP}/{w}.wav', prompt_wav_path=f'{KEEP}/{w}.wav', prompt_text=P.WHO[w][1])] for w in P.WHO}  # พูดต่อจากต้นแบบ
+    base = {w: P.pitch(*librosa.load(f'{KEEP}/{w}.wav', sr=None)) for w in P.WHO}
 def make(r):
     who, all, modes = r['who'], [], SET[r['who']]
     for n in range(a.takes):
@@ -84,7 +84,7 @@ def make(r):
             if not q: continue
             x = max(q, key=lambda x: x[1] - x[0]); w = w[x[1] - int(min(.08 * sr, (x[1] - x[0]) / 2)):]
         w = P.trim(w, sr); all.append(dict(measure(r, w, sr, base[who]), way=k, mode=m, w=w))
-        if len(r['ways']) < 3 and n >= 5 and sum(fine(t, r) for t in all) >= 4: break
+        if len(r['ways']) < 3 and n >= 3 and sum(fine(t, r) for t in all) >= 3: break
     if not all: raise ValueError('ไม่ได้เสียงเลย')
     low = min(t['up'] for t in all); best = sorted(all, key=lambda t: cost(t, r, low)); top = best[:3]
     if len({t['way'] for t in top}) == 1: top = top[:2] + ([t for t in best[3:] if t['way'] != top[0]['way']] or top[2:])[:1]  # มีให้ฟังทุกวิธีเขียน
