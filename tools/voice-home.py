@@ -26,7 +26,7 @@ def measure(r, w, sr, base):
 def cost(t, r, low):  # คำท้ายครบก่อน แล้วจังหวะ ช่องไฟ ความเหมือนต้นแบบ และท้ายไม่สูงกว่าแบบอื่นของประโยคเดียวกัน
     return (12 * max(0, (.33 if r['live'] else .26) - t['word']) + (20 * max(0, .06 - t['fade']) if r['live'] else 0) + 8 * max(0, abs(np.log2(t['pace'] / PACE[r['who']])) - .15)
             + 8 * max(0, t['gap'] - .2) + 2 * max(0, t['off'] - 3) + .2 * min(8, t['up'] - low))
-def fine(t, r): return t['off'] < 3.5 and t['gap'] <= .25 and t['word'] > (.26 if r['live'] else .2) and abs(np.log2(t['pace'] / PACE[r['who']])) < .35
+def fine(t, r): return t['off'] < 3.5 and t['gap'] <= .25 and t['word'] > (.26 if r['live'] else .11) and abs(np.log2(t['pace'] / PACE[r['who']])) < .35
 def final(r, w, sr, t):  # แบบที่ยังเร็วไป ทำให้ช้าลงได้อีกนิด
     return P.finish(r['who'], w, sr, live=r['live'], pace=float(np.clip(t['pace'] / PACE[r['who']] * 1.1, .88, 1)))
 
