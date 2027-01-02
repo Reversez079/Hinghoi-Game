@@ -39,18 +39,19 @@
     : id === 'sp' ? tile('post', T.post.post, 'map') : id === 'sx' ? tile('sky', T.sky.other, 'map') : id === 'sc' ? tile('map', T.lesson.leave, 'map') : tile('book:' + id, T.zones, 'map')}${
     tile('set', T.set, 'gear')}${tile('home', T.menu.home, 'home')}</div>${Game.players.two()
     ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div>`;
-  const pickOne = ([t, k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
-    aria-pressed="${Game.save.data.opt[k] === i}">${S.keys(x)}</button>`).join('')}</span>`;
+  const pickOne = ([t, k, v], i, a, more) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
+    aria-pressed="${Game.save.data.opt[k] === i}">${S.keys(x)}</button>`).join('')}${more || ''}</span>`;
   // ระดับเสียง 0-5 กดบวกลบ ไม่ต้องลาก
   const level = ([t, k]) => { const n = Game.save.data.opt[k], b = (to, x, name) => `<button class="btn" data-go="vol:${k}:${to}" aria-label="${t} ${name}"${
-    to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
+    to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud${
+    k === 'voice' && !Game.save.data.opt.talk ? ' off' : ''}">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
     [1, 2, 3, 4, 5].map((i) => `<u${i <= n ? ' class="on"' : ''}></u>`).join('')}</i>${b(n + 1, '+', T.louder)}<em>${n ? '' : T.level(0)}</em></span>`; };
   const mice = () => `<div class="mps" role="group" aria-label="${T.setTabs[2]}">${T.points.map((p, i) => `<button class="mp" data-go="opt:mouse:${i}" aria-pressed="${
     Game.save.data.opt.mouse === i}"><canvas data-ptr="${i}" width="476" height="410"></canvas><b>${p.n}</b></button>`).join('')}</div>`;
   // เปิดจากหน้าหยุด (ยังมีโซนค้างอยู่): มีปุ่มกลับแทนหน้าแรก
   H.set = (tab) => `${Game.stage.now ? btn('resume', T.goBack, 'play', 'goback') : S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
-    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound)
-    + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div>`}</div>${
+    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound, 0, 0,
+    btn('tryout', T.tryout, 'sound')) + pickOne(T.guideSound) + T.volume.map(level).join('') : T.settings.map(pickOne).join('')}</div>`}</div>${
     Game.stage.now ? '' : btn('teach', T.share.grown, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 

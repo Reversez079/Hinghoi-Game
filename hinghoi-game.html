@@ -903,6 +903,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 .loud .btn:disabled { opacity: .45; } .loud i { display: flex; align-items: flex-end; gap: 8px; height: 54px; }
 .loud u { width: 28px; height: 22px; border-radius: 7px; background: #e3c79c; } .loud u.on { background: linear-gradient(#ffcf4a, #f08a2a); }
 .loud u:nth-child(2) { height: 30px; } .loud u:nth-child(3) { height: 38px; } .loud u:nth-child(4) { height: 46px; } .loud u:nth-child(5) { height: 54px; }
+.loud.off i { opacity: .35; }
 .loud em { width: 44px; font-style: normal; font-size: 26px; color: #a34f33; }
 /* ตั้งค่า: เลือกตัวชี้ */
 .mps { display: flex; justify-content: center; gap: 20px; } .picks .btn { min-width: 190px; }
@@ -1358,7 +1359,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
     setTitle: 'ตั้งค่า', leftBtn: 'ปุ่มซ้าย', rightBtn: 'ปุ่มขวา',
     settings: [['เวลาเรียน', 'time', ['ไม่ตั้ง', '30', '40', '50 นาที']], ['คำสั่งในเกม', 'read', ['ภาพนำ', 'อ่านเอง']], 
       ['ปุ่มเปลี่ยนภาษา', 'lang', ['ทั้งสองแบบ', '⊞ + Spacebar']], ['สีบอกนิ้ว', 'fingers', ['ปิด', 'เปิด']]],
-    setTabs: ['ทั่วไป', 'เสียง', 'เมาส์'], allSound: ['เสียงทั้งหมด', 'sound', ['ปิด', 'เปิด']], volume: [['เพลง', 'music'], ['เสียงประกอบ', 'fx'], ['เสียงพูด', 'voice']],
+    setTabs: ['ทั่วไป', 'เสียง', 'เมาส์'], allSound: ['เสียงทั้งหมด', 'sound', ['ปิด', 'เปิด']], guideSound: ['เสียงช่วยสอน', 'talk', ['ปิด', 'เปิด']],
+    volume: [['เพลง', 'music'], ['เสียงประกอบ', 'fx'], ['เสียงพูด', 'voice']],
     louder: 'ดังขึ้น', softer: 'เบาลง', level: (n) => (n ? `ระดับ ${n} จาก 5` : 'ปิด'), tryout: 'ลองฟัง',
     // ตัวชี้ 3 แบบ เรียงตาม js/art/pointer.js: ชื่อ หัวการ์ดสอน คำสั่งในการ์ด ป้ายเตือน
     points: [{ n: 'ลูกศร', card: 'ปลายลูกศร คือจุดที่ชี้', touch: 'เอาปลายลูกศรชี้ที่ไฟ', use: 'ใช้ปลายลูกศรแตะ' },
@@ -2314,13 +2316,14 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
 (function () {
   const Game = window.Game, KEY = 'hinghoi', // past = โจทย์ 3 รอบล่าสุดของแต่ละวิธี lv = ระดับของแต่ละโซน yard = ผลในลานซ้อม duo = ดู players.js
     blank = () => ({ t: 0, at: {}, stars: {}, past: {}, lv: {}, duo: null, yard: {}, post: null, lesson: null, did: {}, last: 0, check: null,
-      opt: { time: 0, read: 0, sound: 1, on: 1, lang: 0, fingers: 1, mouse: 0, music: 4, fx: 4, voice: 5 } });
+      opt: { time: 0, read: 0, sound: 1, on: 1, lang: 0, fingers: 1, mouse: 0, music: 4, fx: 4, voice: 5, talk: 1 } });
   const S = (Game.save = { data: blank() });
   S.any = () => !!(Object.keys(S.data.at).length || Object.keys(S.data.stars).length || (S.data.post && S.data.post.n));
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY)), age = d ? Date.now() - d.t : -1;
     if (d && d.at && d.stars && d.opt && age >= 0 && age < Game.config.keepDays * 864e5) {
-      S.data = { ...blank(), ...d, opt: { ...blank().opt, ...d.opt } }; if (!d.opt.on) S.data.opt.sound = 1; // เครื่องที่จำค่าเดิมไว้ (เคยเริ่มแบบปิดเสียง)
+      S.data = { ...blank(), ...d, opt: { ...blank().opt, ...d.opt } }; if (!S.data.opt.voice) S.data.opt.talk = 0;
+      if (!d.opt.on) S.data.opt.sound = 1; // เครื่องที่จำค่าเดิมไว้ (เคยเริ่มแบบปิดเสียง)
       // คาบก่อนจบไปแล้ว: เวลาเรียน คู่เล่น บัตรที่ทำ และผลพิมพ์เริ่มนับใหม่ ดาวยังอยู่
       if (age > Game.config.saveHours * 36e5) { Object.assign(S.data, { lesson: null, duo: null, did: {}, typed: undefined }); S.old = S.any(); } }
   } catch (e) { /* ไม่มีที่เก็บ ใช้ค่าในหน่วยความจำ */ }
@@ -4645,7 +4648,7 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   const Game = window.Game, Save = Game.save, S = (Game.sound = { heard: {}, mode: '' }), N = () => Game.config.sound;
   let ctx = null, syn = null, woke = false, run = null, last = {}, wakes = 0, typed = -99, talk = null, old = {};
   const now = () => performance.now() / 1000, on = () => !!Save.data.opt.sound,
-    vol = (k) => N()[k] * N().steps[Save.data.opt[k]]; // ความดังตามระดับในหน้าตั้งค่า
+    vol = (k) => (k === 'voice' && !Save.data.opt.talk ? 0 : N()[k] * N().steps[Save.data.opt[k]]); // ความดังตามระดับในหน้าตั้งค่า
   // เบราว์เซอร์ให้เริ่มเสียงหลังคลิกหรือกดปุ่มครั้งแรก  iPhone กับ iPad ให้เปิดเฉพาะระหว่างที่กำลังแตะหรือกดอยู่ สั่งทีหลังใน tick ไม่ได้
   // จึงเปิดในตัวรับเหตุการณ์เลย ทั้งก่อนปุ่มทำงาน (true) และหลังปุ่มทำงาน (เพิ่งกดปุ่มลำโพง)  ไม่เปิดเสียงก็ไม่สร้างเครื่องเสียง
   const press = (e) => { if (e.type === 'pointerdown' && e.pointerType === 'touch') return; woke = true; ready(true); }; // นิ้วแตะนับตอนยกนิ้ว
@@ -4716,7 +4719,9 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   S.zone = (st, wait) => { const id = S.line(st); owed = null; if (!id) return; if (!vol('voice') || !ready()) { owed = st; return; }
     S.say(id, wait === undefined ? 0.8 : wait); if (talk) talk.st = st; owed = null; };
   // ปุ่มลำโพงบนป้าย: ปิดเสียงอยู่ก็เปิดให้
-  S.wake = () => { if (!Save.data.opt.voice) Save.data.opt.voice = 3; Save.data.opt.sound = 1; Save.write(); };
+  S.wake = () => { const o = Save.data.opt; if (!o.voice) o.voice = 3; o.talk = o.sound = 1; Save.write(); };
+  // สวิตช์เสียงช่วยสอน (วิบกับวับพูด): ปิดแล้วเพลงกับเสียงประกอบยังดัง ระดับเสียงพูดที่ตั้งไว้ไม่หาย
+  S.guide = (v) => { if (v) S.wake(); else { Save.data.opt.talk = 0; Save.write(); hush(); } };
   S.hear = (st) => { S.wake(); S.zone(st, 0); };
   // ทำเสร็จก่อนพูดจบ: รอให้พูดจบก่อนเปลี่ยนฉาก แต่ไม่เกิน hold วินาทีต่อหนึ่งครั้งที่พูด  app.js ถามทุกเฟรม
   S.hold = (st, dt) => { if (!talk || talk.st !== st || talk.off || !/^(clear|end)$/.test(st.phase)) return false; talk.held = (talk.held || 0) + dt;
@@ -4725,7 +4730,8 @@ input.sfind { font: inherit; width: 100%; box-sizing: border-box; outline: none;
   const mark = () => { const b = document.querySelector('.spk'); if (b) b.classList.toggle('on', !!(talk && talk.src && (talk.st || b.dataset.go === 'newsay'))); };
   S.hush = () => hush(); S.owes = () => !!owed;
   // หน้าตั้งค่า: ปรับระดับ (ปรับแล้วเปิดเสียงให้เลย) และให้ฟังตัวอย่าง  k = music fx voice ไม่ใส่ = ลองฟังทุกอย่าง
-  S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); o.sound = 1; Save.write();
+  S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); if (k === 'voice') o.talk = o.voice ? 1 : 0;
+    o.sound = 1; Save.write();
     if (syn) ['music', 'fx'].forEach((n) => syn[n].gain.setTargetAtTime(vol(n), ctx.currentTime, 0.05)); };
   S.sample = (k) => { if (k !== 'music' && k !== 'voice') S.fx('word'); if (!k || k === 'voice') S.say('s1z1', k ? 0 : 0.5); };
 
@@ -8769,18 +8775,19 @@ window.Game.voices = {
     : id === 'sp' ? tile('post', T.post.post, 'map') : id === 'sx' ? tile('sky', T.sky.other, 'map') : id === 'sc' ? tile('map', T.lesson.leave, 'map') : tile('book:' + id, T.zones, 'map')}${
     tile('set', T.set, 'gear')}${tile('home', T.menu.home, 'home')}</div>${Game.players.two()
     ? btn('mode:1', T.alone) : /^s[qc]$/.test(id) ? '' : btn('mode:2', `<span data-duo></span>${T.friend}`)}</div>`;
-  const pickOne = ([t, k, v]) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
-    aria-pressed="${Game.save.data.opt[k] === i}">${S.keys(x)}</button>`).join('')}</span>`;
+  const pickOne = ([t, k, v], i, a, more) => `<span>${t}</span><span class="seg" role="group" aria-label="${t}">${v.map((x, i) => `<button class="btn" data-go="opt:${k}:${i}"
+    aria-pressed="${Game.save.data.opt[k] === i}">${S.keys(x)}</button>`).join('')}${more || ''}</span>`;
   // ระดับเสียง 0-5 กดบวกลบ ไม่ต้องลาก
   const level = ([t, k]) => { const n = Game.save.data.opt[k], b = (to, x, name) => `<button class="btn" data-go="vol:${k}:${to}" aria-label="${t} ${name}"${
-    to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
+    to < 0 || to > 5 ? ' disabled' : ''}>${x}</button>`; return `<span>${t}</span><span class="loud${
+    k === 'voice' && !Game.save.data.opt.talk ? ' off' : ''}">${b(n - 1, '−', T.softer)}<i role="img" aria-label="${T.level(n)}">${
     [1, 2, 3, 4, 5].map((i) => `<u${i <= n ? ' class="on"' : ''}></u>`).join('')}</i>${b(n + 1, '+', T.louder)}<em>${n ? '' : T.level(0)}</em></span>`; };
   const mice = () => `<div class="mps" role="group" aria-label="${T.setTabs[2]}">${T.points.map((p, i) => `<button class="mp" data-go="opt:mouse:${i}" aria-pressed="${
     Game.save.data.opt.mouse === i}"><canvas data-ptr="${i}" width="476" height="410"></canvas><b>${p.n}</b></button>`).join('')}</div>`;
   // เปิดจากหน้าหยุด (ยังมีโซนค้างอยู่): มีปุ่มกลับแทนหน้าแรก
   H.set = (tab) => `${Game.stage.now ? btn('resume', T.goBack, 'play', 'goback') : S.sq('home', 'home', T.home, 'tl')}${S.sound()}<div class="hang card panel tight sheets"><h2>${T.setTitle}</h2><div class="picks">${
-    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound)
-    + T.volume.map(level).join('') + `<span></span><span>${btn('tryout', T.tryout, 'sound')}</span>` : T.settings.map(pickOne).join('')}</div>`}</div>${
+    T.setTabs.map((t, i) => btn('set:' + i, t, '', i === (tab || 0) ? 'go' : '')).join('')}</div>${tab === 2 ? mice() : `<div class="set">${tab ? pickOne(T.allSound, 0, 0,
+    btn('tryout', T.tryout, 'sound')) + pickOne(T.guideSound) + T.volume.map(level).join('') : T.settings.map(pickOne).join('')}</div>`}</div>${
     Game.stage.now ? '' : btn('teach', T.share.grown, '', 'toteach')}
     <div class="card made"><span data-cast="wib:happy:74"></span><span><small>${T.menu.by}</small><b>${T.menu.maker}</b></span></div>`;
 
@@ -15557,7 +15564,9 @@ window.Game.voices = {
     full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
       } knob(); },
-    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); if (k === 'mouse') aim(); } show('set', arg);
+    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else if (k === 'talk') Sound.guide(+v);
+      else { Game.save.data.opt[k] = +v; Game.save.write(); if (k === 'mouse') aim(); } show('set', arg);
+      if (k === 'talk' && +v) Sound.sample('voice'); // หลังวาดหน้า ไม่งั้นถูกตัด
       if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); },
     vol: (k, v) => { Sound.level(k, +v); show('set', arg); Sound.sample(k); }, tryout: () => { Sound.level(); show('set', arg); Sound.sample(); }
   };
