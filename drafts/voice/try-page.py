@@ -11,7 +11,7 @@ def row(tag, about, files, says):
 part = ''
 for who, name in (('wib', 'วิบ (เมาส์และหน้าจอ)'), ('wab', 'วับ (แป้นพิมพ์)')):
     says = [s for s, _ in SAY[who]]; part += f'<h2>{name}</h2>' + row(name[:3] + ' เสียงตอนนี้', 'เสียงที่ใช้ในเกม', OLD[who], says)
-    for l, v in zip('กขค', [v for v in VOICES if v[1] == who]):
+    for l, v in zip('กขคง', [v for v in VOICES if v[1] == who]):
         files = [f'drafts/voice/try/{v[0]}{x}.flac' for x in ('', '-0', '-1', '-2')]
         if all(map(os.path.exists, files)): part += row(f'{name[:3]} {l}', v[2], files, ['แนะนำตัว', *says])
 page = f'''<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>เลือกเสียงใหม่ของวิบกับวับ</title><style>

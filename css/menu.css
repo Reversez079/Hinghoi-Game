@@ -118,6 +118,7 @@
 .loud .btn:disabled { opacity: .45; } .loud i { display: flex; align-items: flex-end; gap: 8px; height: 54px; }
 .loud u { width: 28px; height: 22px; border-radius: 7px; background: #e3c79c; } .loud u.on { background: linear-gradient(#ffcf4a, #f08a2a); }
 .loud u:nth-child(2) { height: 30px; } .loud u:nth-child(3) { height: 38px; } .loud u:nth-child(4) { height: 46px; } .loud u:nth-child(5) { height: 54px; }
+.loud.off i { opacity: .35; }
 .loud em { width: 44px; font-style: normal; font-size: 26px; color: #a34f33; }
 /* ตั้งค่า: เลือกตัวชี้ */
 .mps { display: flex; justify-content: center; gap: 20px; } .picks .btn { min-width: 190px; }

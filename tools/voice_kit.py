@@ -7,7 +7,7 @@ from transformers.modeling_outputs import BaseModelOutput
 from voxcpm import VoxCPM
 if not re.search('avx512_bf16|amx_bf16', open('/proc/cpuinfo').read()):  # ซีพียูที่คำนวณ bfloat16 เองไม่ได้ ช้ากว่า float32 เกิน 5 เท่า (กินแรม 13 GB)
     import voxcpm.model.voxcpm2 as vm; vm.pick_runtime_dtype = lambda *_: 'float32'
-tts = VoxCPM.from_pretrained('pythainlp/MaFaiTTS-v1', load_denoiser=False, optimize=False); SR = tts.tts_model.sample_rate
+tts = VoxCPM.from_pretrained(os.environ.get('VOICE_MODEL', 'pythainlp/MaFaiTTS-v1'), load_denoiser=False, optimize=False); SR = tts.tts_model.sample_rate
 W = 'openai/whisper-large-v3-turbo'; ear = WhisperForConditionalGeneration.from_pretrained(W, dtype=torch.bfloat16).eval()
 proc = WhisperProcessor.from_pretrained(W)
 START = [ear.config.decoder_start_token_id] + [t for _, t in proc.get_decoder_prompt_ids(language='th', task='transcribe')]
@@ -16,7 +16,7 @@ NUM = {'1': 'หนึ่ง', '2': 'สอง', '4': 'สี่', '5': 'ห้�
 flat = lambda t: re.sub('[12456]', lambda m: NUM[m[0]], re.sub(r'[\s.,!?ๆ]', '', t).lower())
 
 def pitch(w, sr):  # praat วัดคำสั้น ๆ ได้แม่นกว่า librosa.pyin
-    f = parselmouth.Sound(w.astype(np.float64), sr).to_pitch_ac(.02, 130, voicing_threshold=.3, pitch_ceiling=600).selected_array['frequency']
+    f = parselmouth.Sound(w.astype(np.float64), sr).to_pitch_ac(.02, 130, voicing_threshold=.3, pitch_ceiling=900).selected_array['frequency']
     return float(np.median(f[f > 0])) if (f > 0).any() else 0
 def trim(w):  # ตัดเงียบหัวท้าย เหลือขอบนิดเดียว ปรับดังเท่ากัน
     _, (s, e) = librosa.effects.trim(w, top_db=38, frame_length=1024, hop_length=256); w = w[max(0, s - int(.03 * SR)):e + int(.09 * SR)].copy()

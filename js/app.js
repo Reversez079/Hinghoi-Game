@@ -114,7 +114,9 @@
     full: () => { const d = document; Promise.resolve(d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => 0); },
     sound: () => { Game.save.data.opt.sound = 1 - Game.save.data.opt.sound; Game.save.write(); if (App.page === 'set') { show('set', arg); return;
       } knob(); },
-    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else { Game.save.data.opt[k] = +v; Game.save.write(); if (k === 'mouse') aim(); } show('set', arg);
+    opt: (k, v) => { if (k === 'time') Lesson.set(+v); else if (k === 'talk') Sound.guide(+v);
+      else { Game.save.data.opt[k] = +v; Game.save.write(); if (k === 'mouse') aim(); } show('set', arg);
+      if (k === 'talk' && +v) Sound.sample('voice'); // หลังวาดหน้า ไม่งั้นถูกตัด
       if (k === 'time') S.say(ui, +v ? T.lesson.set(C.lesson.times[v]) : T.lesson.off); },
     vol: (k, v) => { Sound.level(k, +v); show('set', arg); Sound.sample(k); }, tryout: () => { Sound.level(); show('set', arg); Sound.sample(); }
   };

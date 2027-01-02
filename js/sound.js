@@ -5,7 +5,7 @@
   const Game = window.Game, Save = Game.save, S = (Game.sound = { heard: {}, mode: '' }), N = () => Game.config.sound;
   let ctx = null, syn = null, woke = false, run = null, last = {}, wakes = 0, typed = -99, talk = null, old = {};
   const now = () => performance.now() / 1000, on = () => !!Save.data.opt.sound,
-    vol = (k) => N()[k] * N().steps[Save.data.opt[k]]; // ความดังตามระดับในหน้าตั้งค่า
+    vol = (k) => (k === 'voice' && !Save.data.opt.talk ? 0 : N()[k] * N().steps[Save.data.opt[k]]); // ความดังตามระดับในหน้าตั้งค่า
   // เบราว์เซอร์ให้เริ่มเสียงหลังคลิกหรือกดปุ่มครั้งแรก  iPhone กับ iPad ให้เปิดเฉพาะระหว่างที่กำลังแตะหรือกดอยู่ สั่งทีหลังใน tick ไม่ได้
   // จึงเปิดในตัวรับเหตุการณ์เลย ทั้งก่อนปุ่มทำงาน (true) และหลังปุ่มทำงาน (เพิ่งกดปุ่มลำโพง)  ไม่เปิดเสียงก็ไม่สร้างเครื่องเสียง
   const press = (e) => { if (e.type === 'pointerdown' && e.pointerType === 'touch') return; woke = true; ready(true); }; // นิ้วแตะนับตอนยกนิ้ว
@@ -76,7 +76,9 @@
   S.zone = (st, wait) => { const id = S.line(st); owed = null; if (!id) return; if (!vol('voice') || !ready()) { owed = st; return; }
     S.say(id, wait === undefined ? 0.8 : wait); if (talk) talk.st = st; owed = null; };
   // ปุ่มลำโพงบนป้าย: ปิดเสียงอยู่ก็เปิดให้
-  S.wake = () => { if (!Save.data.opt.voice) Save.data.opt.voice = 3; Save.data.opt.sound = 1; Save.write(); };
+  S.wake = () => { const o = Save.data.opt; if (!o.voice) o.voice = 3; o.talk = o.sound = 1; Save.write(); };
+  // สวิตช์เสียงช่วยสอน (วิบกับวับพูด): ปิดแล้วเพลงกับเสียงประกอบยังดัง ระดับเสียงพูดที่ตั้งไว้ไม่หาย
+  S.guide = (v) => { if (v) S.wake(); else { Save.data.opt.talk = 0; Save.write(); hush(); } };
   S.hear = (st) => { S.wake(); S.zone(st, 0); };
   // ทำเสร็จก่อนพูดจบ: รอให้พูดจบก่อนเปลี่ยนฉาก แต่ไม่เกิน hold วินาทีต่อหนึ่งครั้งที่พูด  app.js ถามทุกเฟรม
   S.hold = (st, dt) => { if (!talk || talk.st !== st || talk.off || !/^(clear|end)$/.test(st.phase)) return false; talk.held = (talk.held || 0) + dt;
@@ -85,7 +87,8 @@
   const mark = () => { const b = document.querySelector('.spk'); if (b) b.classList.toggle('on', !!(talk && talk.src && (talk.st || b.dataset.go === 'newsay'))); };
   S.hush = () => hush(); S.owes = () => !!owed;
   // หน้าตั้งค่า: ปรับระดับ (ปรับแล้วเปิดเสียงให้เลย) และให้ฟังตัวอย่าง  k = music fx voice ไม่ใส่ = ลองฟังทุกอย่าง
-  S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); o.sound = 1; Save.write();
+  S.level = (k, v) => { const o = Save.data.opt; if (k) o[k] = Math.max(0, Math.min(5, v)); if (k === 'voice') o.talk = o.voice ? 1 : 0;
+    o.sound = 1; Save.write();
     if (syn) ['music', 'fx'].forEach((n) => syn[n].gain.setTargetAtTime(vol(n), ctx.currentTime, 0.05)); };
   S.sample = (k) => { if (k !== 'music' && k !== 'voice') S.fx('word'); if (!k || k === 'voice') S.say('s1z1', k ? 0 : 0.5); };
 

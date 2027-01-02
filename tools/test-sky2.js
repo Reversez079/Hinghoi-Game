@@ -56,7 +56,7 @@ module.exports = async ({ open, onPage, until, clean, need, DO, bot }) => {
     await want(p, (s) => /ก$/.test(s.memo), 'คลิกหน้าข้อความแล้วต้องพิมพ์ต่อท้าย'); await end(p); };
   const duo4 = async () => { const p = await open({ hash: '#sxd4-2p', speed: 6 }); await onPage(p, 'play');
     await bot(p, 30000, () => g(p, () => { const s = window.Game.stage.now;
-    return s.n === 2 && s.opened; })); await until(p, () => document.querySelector('.role').classList.contains('keys')); await end(p); };
+    return s.n === 2 && s.opened && window.Game.app.page === 'play' && !!document.querySelector('.role.keys'); })); await end(p); }; // หน้าสลับที่อาจคั่นพอดี
 
   const keys = async (p) => { for (const k of ['win', 'shift', 's']) await click(p, 'snip:' + k); await want(p, (s) => s.on, 'กดครบสามปุ่มจอต้องมืด'); };
   // ดาว 7: กด S ก่อน คลิกเฉย ๆ ลากขาด ลากเกิน เลือกทั้งจอ และเลิกถ่าย

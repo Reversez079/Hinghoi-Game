@@ -93,7 +93,19 @@ module.exports = async ({ open, onPage, until, press, clean, need, DO, bot }) =>
     // เปิดเกมใหม่ทั้งที่เสียงเปิดค้างไว้จากคราวก่อน: แตะทีแรกต้องดังเลย (เคยเงียบตลอดบน iPad)
     await p.reload(); await p.tap('[data-share="skip"]'); await runs('เปิดเกมใหม่ แตะแล้วต้องมีเสียง');
     await bye(p); };
-  await Promise.all([off(), zone(), type(), card(), hand(), desk(), voice(), kept(), hear(), tablet('iPad (gen 7) landscape'), tablet('iPhone 13 landscape')]);
+  // สวิตช์เสียงช่วยสอน: ปิดแล้ววิบวับไม่พูด แต่เพลงกับเสียงประกอบยังดัง เปิดเกมใหม่ยังจำ  ปุ่มลำโพงบนป้ายหรือเปิดสวิตช์ = พูดอีก
+  const guide = async () => { const p = await open({ speed: 1, init: spy }); await onPage(p, 'home'); const opt = () => p.evaluate(() => window.Game.save.data.opt);
+    const spoke = async () => Object.keys(await get(p)).filter((k) => k.startsWith('พูด ')).join(), set = async () => { await p.evaluate(() => window.Game.app.go('set:1')); await onPage(p, 'set'); };
+    await set(); await press(p, 'opt:talk:0'); let o = await opt(); need(!o.talk && o.voice === 5 && o.sound, 'ปิดเสียงช่วยสอน ต้องไม่แตะระดับเสียงและเสียงอื่น');
+    need(await p.evaluate(() => !!document.querySelector('.loud.off')), 'แถวเสียงพูดต้องจาง'); await p.reload(); await p.waitForSelector('html[data-ready]');
+    need(!(await opt()).talk, 'เปิดเกมใหม่ต้องจำ'); await p.evaluate(() => { window.location.hash = '#s1z3'; window.Game.config.news.on = false; }); await onPage(p, 'play');
+    await p.keyboard.press('Shift'); await mode(p, 'lite', 'ปิดเสียงช่วยสอน'); await p.waitForTimeout(3000); need(!await spoke(), 'ปิดแล้วยังพูด ' + await spoke());
+    await press(p, 'hear'); await until(p, () => window.Game.sound.heard['พูด s1z3']).catch(() => need(false, 'ปุ่มลำโพงบนป้ายต้องพูด')); need((await opt()).talk === 1, 'สวิตช์ต้องเปิดตาม');
+    await set(); await press(p, 'opt:talk:0'); need(!await p.evaluate(() => window.Game.sound.talking()), 'ปิดกลางประโยคต้องเงียบทันที');
+    await press(p, 'opt:talk:1'); await until(p, () => window.Game.sound.heard['พูด s1z1']).catch(() => need(false, 'เปิดสวิตช์ต้องพูดตัวอย่าง'));
+    for (let i = 4; i >= 0; i--) await press(p, 'vol:voice:' + i); o = await opt(); need(!o.talk && !o.voice, 'ลดจนสุดต้องเป็นปิด');
+    await press(p, 'opt:talk:1'); o = await opt(); need(o.talk && o.voice === 3, 'เปิดสวิตช์ตอนระดับเป็นศูนย์ ต้องมีเสียง'); await bye(p); };
+  await Promise.all([off(), zone(), guide(), type(), card(), hand(), desk(), voice(), kept(), hear(), tablet('iPad (gen 7) landscape'), tablet('iPhone 13 landscape')]);
   try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'voice.js'), '--check'], { stdio: 'pipe' }); }
   catch (e) { need(false, String(e.stderr || e)); }
   const Q = ['s1z1', 's1z3', 's2z1', 's2z4', 's5z2', 's6z4']; await Promise.all([0, 1, 2].map(async (i) => { await whole(Q[i]); await whole(Q[i + 3]); }));
