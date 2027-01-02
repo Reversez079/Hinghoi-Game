@@ -1,20 +1,21 @@
 # ทำเสียงชุดใหม่บนคอมผู้ใช้: สุ่มหลายแบบ คัด 3 แบบ แล้วทำหน้ากดฟังให้เลือก (กติกาอยู่ docs/design/voice.md)
 #   python voice-home.py ask          ประโยคที่ไม่มั่นใจ   --minutes 9  หยุดเองเมื่อครบเวลา รันใหม่แล้วทำต่อ   --only s1z1,s1z3
 #   python voice-home.py rest         ประโยคที่เหลือ (ดับเบิลคลิก make-voices.bat ทำเองจนเสร็จ) หน้าเลือกตั้งแบบ ก ไว้ให้ แก้เฉพาะข้อที่ไม่ชอบ
+#   python voice-home.py name         ชื่อตัวอักษร เลข และปุ่ม 122 เสียง (วับ)
 #   python voice-home.py remake     ปรับความสูง ความเร็ว ความแหลม และความดังใหม่จาก full/raw/ ไม่ต้องสุ่มเสียงใหม่
 #   python voice-home.py pick --out end --result "s1z1=2 s1z3=1"   เก็บต้นฉบับแบบที่ผู้ใช้เลือกไว้ใน keep/ แล้วไม่ทำประโยคนั้นอีก
 #   ต้องมี home.json (จาก tools/voice-list.py) voice-pick.py และต้นแบบใน clear/ (คัดลอกไป keep/ ให้เอง)  ผลอยู่ full/ ต้นฉบับก่อนปรับความเร็วอยู่ full/raw/
 import argparse, html, importlib.util, json, os, shutil, sys, time
 import numpy as np, librosa, soundfile as sf
 spec = importlib.util.spec_from_file_location('pick', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice-pick.py')); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
-ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'rest', 'remake', 'pick']); ap.add_argument('--only', default=''); ap.add_argument('--out', default='full'); ap.add_argument('--result', default='')
+ap = argparse.ArgumentParser(); ap.add_argument('set', choices=['ask', 'rest', 'name', 'remake', 'pick']); ap.add_argument('--only', default=''); ap.add_argument('--out', default='full'); ap.add_argument('--result', default='')
 for k, v in (('minutes', 9), ('takes', 8), ('top', 3)): ap.add_argument('--' + k, type=int, default=v)
 a = ap.parse_args(); OUT, INDEX, VER = a.out, a.out + '/index.json', 3; os.makedirs(OUT + '/raw', exist_ok=True); KEEP = 'keep'; os.makedirs(KEEP, exist_ok=True)  # chosen/ เป็นของเสียงชุดก่อน
 for w in P.WHO:
     if not os.path.exists(f'{KEEP}/{w}.wav'): shutil.copyfile(P.WHO[w][0], f'{KEEP}/{w}.wav')
 picked = lambda r: any(os.path.exists(f'{KEEP}/{r["id"]}.{x}') for x in ('flac', 'wav')); once = {}
 for r in json.load(open('home.json', encoding='utf8')): once.setdefault((r['who'], r['say']), r)  # ข้อความซ้ำทำครั้งเดียว
-rows = [r for r in once.values() if not r.get('name') and (a.set in ('pick', 'remake') or r['ask'] == (a.set == 'ask')) and (not a.only or r['id'] in a.only.split(','))]
+rows = [r for r in once.values() if (a.set in ('pick', 'remake') or ('name' if r.get('name') else 'ask' if r['ask'] else 'rest') == a.set) and (not a.only or r['id'] in a.only.split(','))]
 index = json.load(open(INDEX, encoding='utf8')) if os.path.exists(INDEX) else {}
 done = lambda r: index.get(r['id'], {}).get('ways') == r['ways'] and index[r['id']].get('v') == VER
 
@@ -23,10 +24,11 @@ pace = lambda who, sec, syl: (sec - .16) / P.WHO[who][2] / syl
 def measure(r, w, sr, base):
     a, b, fade = P.last(w, sr); e = P.tail(w, sr); k = P.WHO[r['who']][2]
     return dict(off=float(abs(12 * np.log2(max(P.pitch(w, sr), 40) / base))), gap=max(P.gaps(w, sr), default=0), sec=len(w) / sr, pace=float(pace(r['who'], len(w) / sr, r['syl'])), word=float((b - a) / k), fade=float(fade), up=e[2] if e else 0)
+def drift(t, r): x = np.log2(t['pace'] / PACE[r['who']]); return max(0, -x, x - 1.2) if r.get('name') else abs(x)  # ชื่อสั้นลากได้นานกว่าในประโยค
 def cost(t, r, low):  # คำท้ายครบก่อน แล้วจังหวะ ช่องไฟ ความเหมือนต้นแบบ และท้ายไม่สูงกว่าแบบอื่นของประโยคเดียวกัน
-    return (12 * max(0, (.33 if r['live'] else .26) - t['word']) + (20 * max(0, .06 - t['fade']) if r['live'] else 0) + 8 * max(0, abs(np.log2(t['pace'] / PACE[r['who']])) - .15)
+    return (12 * max(0, (.33 if r['live'] else .26) - t['word']) + (20 * max(0, .06 - t['fade']) if r['live'] else 0) + 8 * max(0, drift(t, r) - .15)
             + 8 * max(0, t['gap'] - .2) + 2 * max(0, t['off'] - 3) + .2 * min(8, t['up'] - low))
-def fine(t, r): return t['off'] < 3.5 and t['gap'] <= .25 and t['word'] > (.26 if r['live'] else .11) and abs(np.log2(t['pace'] / PACE[r['who']])) < .35
+def fine(t, r): return t['off'] < 3.5 and t['gap'] <= .25 and t['word'] > (.26 if r['live'] else .11) and drift(t, r) < .35
 def final(r, w, sr, t):  # แบบที่ยังเร็วไป ทำให้ช้าลงได้อีกนิด
     return P.finish(r['who'], w, sr, live=r['live'], pace=float(np.clip(t['pace'] / PACE[r['who']] * 1.1, .88, 1)))
 

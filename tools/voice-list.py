@@ -11,6 +11,8 @@ ABC = {'เอ': 'A', 'ซี': 'C', 'วี': 'V', 'แซด': 'Z'}
 TRY = {  # วิธีเขียนเฉพาะประโยค (ผู้ใช้ฟังแล้วไม่ผ่าน)  ก่อน | = คำนำที่ตัดทิ้ง ช่วยคำสั้น เช่น 'ทีนี้นะ...|หมุนล้อ'
     'c-point-0': ['ปลายลูกสอน คือจุดที่ชี้'],  # ผู้ใช้เลือก
     's8z2': ['เปิดหลายแท็ป แล้วเลือกเกาะ'], 's8z2-can': ['ทำเป็นแล้ว สลับและปิดแท็ป'], 's4z4-can': ['ทำเป็นแล้ว กดเลขที่นัมแพ็ด'],
+    's7z1-can': ['ทำเป็นแล้ว เปิดบาวเซ้อ', 'ทำเป็นแล้ว เปิดบราวเซ้อ', 'ทำเป็นแล้ว เปิด browser'],  # ผู้ใช้บอกว่าอ่าน บาว-เซ้อ
+    's4z3-order': ['พิมพ์ป้ายให้เหมือนแบบ', 'พิมพ์ป้าย ให้เหมือนแบบ', 'พิมพ์ป้ายให้เหมือนกับแบบ'],
     'm-post': ['ไปสะนีย์'], 'd-into0': ['ใส่แฟ้มสวน'], 'd-drag-apple': ['ลากรูปแอปเปิ้ล']}
 READ = {'กากบาท': 'กากะบาท', 'ไปรษณีย์': 'ไปสะนีย์', 'หน้าต่าง ๆ': 'หน้าต่างต่าง'}  # ผู้ใช้บอกคำอ่าน ใช้ทุกประโยค
 RISK = {'ประภาคาร': 'ประพาคาน', 'พัสดุ': 'พัดสะดุ', 'เบราว์เซอร์': 'เบราเซ่อ', 'ลิงก์': 'ลิ้ง', 'ผลไม้': 'ผนละไม้', 'ประโยค': 'ประโหยก',
@@ -37,6 +39,9 @@ def count(t):  # จำนวนพยางค์ ใช้วัดจัง�
 def live(t):  # คำท้ายลากเสียงได้ไหม (ชี้ ลง ไป) คำตายลากไม่ได้ (ลาก ครบ เคาะ)
     t = re.sub('[็-๋]', '', re.sub('[ก-ฮ][ุิ]?์', '', t.strip()))
     return bool(re.search('[A-Za-z]$', t)) and not re.search('(Shift|Lock|Backspace|Tab)$', t) or bool(re.search('([ไใ][ก-ฮ]{1,2}|[เแโ][ก-ฮ])$', t)) or not re.search('[A-Za-zะกขคฆบปพภฟดตถทธสศษซจชฎฏฐฑฒ]$', t)
+def name(t):  # ชื่อสั้น: พูดเดี่ยว และพูดหลังคำนำที่ตัดทิ้ง  ชื่อปุ่มเขียนอังกฤษได้อีกแบบ
+    t = t.replace('ปุ่ม ', 'ปุ่ม').replace('ลูกศร', 'ลูกสอน').replace('แท็บ', 'แท็ป'); e = next((t.replace(k, ' ' + v) for k, v in KEYS.items() if k in t), None)
+    return [t, e or 'ทีนี้นะ...|' + t]
 rows, group = [], ''
 for s in open('docs/voice-lines.md', encoding='utf8'):
     if s.startswith('## '): group = s[3:].strip()
@@ -44,7 +49,7 @@ for s in open('docs/voice-lines.md', encoding='utf8'):
     if m:
         ask = bool(re.search(HARD, m[3])) or OLD.get(m[1], {}).get('same', 1) < .9
         rows.append(dict(id=m[1], who='wib' if m[2] == 'วิบ' else 'wab', say=m[3], ways=ways(m[1], m[3]), ask=ask and m[1] not in PICKED, group=group))
-rows += [dict(id=n[0], who='wab', say=n[3], ways=[n[3]], ask=True, name=True, group=n[1]) for n in NAMES]
+rows += [dict(id=n[0], who='wab', say=n[3], ways=name(n[3]), ask=True, name=True, group=n[1]) for n in NAMES]
 for r in rows:  # คำสั้นมากให้มีแบบที่พูดคำนำก่อนแล้วตัดทิ้งด้วย
     if not r['ask'] and len(r['ways']) == 1 and count(r['ways'][0]) < 3: r['ways'].append('ทีนี้นะ...|' + r['ways'][0])
 for r in rows: r['syl'], r['live'] = count(r['ways'][0]), live(r['ways'][0])
